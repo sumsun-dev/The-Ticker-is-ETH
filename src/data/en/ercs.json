@@ -24837,6 +24837,7 @@
  "b9wkzfsofb": "Hardcoding transfer control rules into each token contract is fragile and unstandardized",
  "b9xr5njzj4": "All three functions, exercisePrivilege, isExercisable, and isExercised, take a _to address as a parameter. This is designed so that someone other than the NFT holder or transaction sender can receive the benefit of the privilege. However, this standard makes no assumptions about who is authorized to perform this exercise. Which externally owned account (EOA) or contract account may call exercisePrivilege is entirely up to the developer using this standard.",
  "ba5gnkzhkr": "acceptance rule",
+ "ba9d6yw0wj": "Original: Caveats, Backwards Compatibility",
  "bac2984tuw": "Platform/registry implementers",
  "baecgzzpbb": "This standard specifies ERC-165 (for querying interface support) and ERC-20 as requirements. Enum.Operation includes ERC20 and ERC20Approve values, so the type of call can be specified not only as a plain Call/DelegateCall/Create but also as an ERC-20 token transfer or approval.",
  "baeq8ytxjo": "Mining schemes differ from token to token, making it hard to standardize mining software and pools",
