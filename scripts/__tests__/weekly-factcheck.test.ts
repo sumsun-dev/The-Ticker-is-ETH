@@ -99,10 +99,10 @@ describe('weeklyFactcheck', () => {
     expect(r.checked).toBe(3);
   });
 
-  it('잘못된 등급·비 JSON 은 그 묶음만 검사 실패, 다른 묶음은 계속', async () => {
+  it('재시도까지 깨진 등급·비 JSON 은 그 묶음만 검사 실패, 다른 묶음은 계속', async () => {
     const many = Array.from({ length: 10 }, (_, i) => ({ kind: 'digest' as const, date: '2026-11-19', title: `t${i}`, claim: 'c', source: 's', urls: [] }));
     let call = 0;
-    const ask = () => (++call === 1 ? 'not json' : JSON.stringify([{ n: 1, grade: 'contradiction', problem: 'p', quote: 'q' }]));
+    const ask = () => (++call <= 2 ? 'not json' : JSON.stringify([{ n: 1, grade: 'contradiction', problem: 'p', quote: 'q' }]));
     const r = weeklyFactcheck(many, 'a', 'b', ask);
     expect(r.failures).toHaveLength(1);
     expect(r.failures[0]).toContain('검사 실패');

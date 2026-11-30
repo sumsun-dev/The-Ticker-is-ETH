@@ -49,13 +49,35 @@ export const lookup = <T>(map: Map<string, T>, url: string): T | undefined => {
   return undefined;
 };
 
-function parseJson(text: string, open: '[' | '{'): unknown {
+const positions = (t: string, ch: string): number[] => [...t].flatMap((c, i) => (c === ch ? [i] : []));
+
+/** 응답 속 JSON 을 찾는다. 앞뒤에 "[1] …" 같은 글이 붙어도 파싱되는 첫 구간을 쓴다 (2026-11-28: position 4 오류로 그날 검사 전체가 빠짐) */
+export function parseJson<T = unknown>(text: string, open: '[' | '{', schema?: z.ZodType<T>): T {
   const close = open === '[' ? ']' : '}';
-  const t = text.trim();
-  const s = t.indexOf(open);
-  const e = t.lastIndexOf(close);
-  if (s === -1 || e === -1) throw new Error(`응답에 JSON ${open === '[' ? '배열' : '객체'} 없음`);
-  return JSON.parse(t.slice(s, e + 1));
+  const starts = positions(text, open);
+  const ends = positions(text, close).reverse().slice(0, 8); // ponytail: 뒤쪽 닫는 괄호 8개만 시도, 긴 꼬리글이면 늘린다
+  for (const s of starts)
+    for (const e of ends) {
+      if (e <= s) continue;
+      try {
+        const v: unknown = JSON.parse(text.slice(s, e + 1));
+        if (!schema) return v as T;
+        const r = schema.safeParse(v); // "[1]" 같은 글 속 괄호도 올바른 JSON 이라 스키마로 거른다
+        if (r.success) return r.data;
+      } catch {
+        // 다음 후보
+      }
+    }
+  throw new Error(`응답에 맞는 JSON ${open === '[' ? '배열' : '객체'} 없음: ${text.slice(0, 80)}`);
+}
+
+/** 모델에 묻고 schema 로 검증. 형식이 깨지면 한 번 더 묻는다 */
+export function askJson<T>(ask: Ask, prompt: string, open: '[' | '{', schema: z.ZodType<T>): T {
+  try {
+    return parseJson(ask(prompt), open, schema);
+  } catch {
+    return parseJson(ask(prompt), open, schema);
+  }
 }
 
 /** 코드 대조: 링크 계정 ≠ 인박스 author, 또는 요약 맨 앞 계정이 링크 계정과 다른 알려진 계정 */
@@ -112,13 +134,13 @@ export function judgeItems(items: CheckItem[], sources: Map<string, string>, ask
   for (let c = 0; c < checkable.length; c += CHUNK) {
     const chunk = checkable.slice(c, c + CHUNK);
     const prompt = `당신은 사실 검사관입니다. 아래 다이제스트 항목(제목·요약·의미)이 각 항목의 "원문"과 맞는지 대조하세요.
-확인할 것: (1) 주어: 누가 말하거나 행동했는가 (2) 입장: 찬성·반대·주장 방향이 원문과 같은가 (3) 수치·이름·EIP 번호가 원문과 맞는가.
+확인할 것: (1) 주어: 누가 말하거나 행동했는가(사람뿐 아니라 경찰·법원·재단 같은 기관도) (2) 입장: 찬성·반대·주장 방향이 원문과 같은가(무엇이 "깨진 것"을 비판했는지 "도입"을 비판했는지 등) (3) 수치·이름·EIP 번호·장소(GitHub PR인지 포럼 글인지)가 원문과 맞는가 (4) 확정 앞당김·일반화: 제안·질문을 결정·인정으로, 특정 EIP 하나를 포크 전체로, 특정 사람의 일정을 다른 대상의 마감으로 바꿔 쓰지 않았는가.
 원문은 링크 트윗과 같은 대화의 다른 글입니다. 원문에 없는 내용이 더 있는 것은 다른 출처에서 왔을 수 있으니 문제가 아닙니다.
-원문과 **모순**되는 것만 ok=false 와 problem(한 줄)으로 쓰세요: 원문 글쓴이가 아닌 사람을 그 말의 주인으로 씀, 입장·방향이 반대, 수치·EIP 번호가 틀림.
+원문과 **모순**되거나 원문보다 **확정·범위를 넓힌** 것만 ok=false 와 problem(한 줄)으로 쓰세요: 원문 글쓴이가 아닌 사람·기관을 그 말·행동의 주인으로 씀, 입장·방향이 반대, 수치·EIP 번호·장소가 틀림, 위 (4)에 해당. 「의미」의 해석·전망은 문제가 아닙니다.
 JSON 배열만 답하세요: [{"n":1,"ok":true},{"n":2,"ok":false,"problem":"..."}]  (모든 번호에 대해)
 
 ${render(chunk, sources)}`;
-    const verdicts = JudgeSchema.parse(parseJson(ask(prompt), '['));
+    const verdicts = askJson(ask, prompt, '[', JudgeSchema);
     for (const v of verdicts) {
       const item = chunk[v.n - 1];
       if (item && !v.ok) out.set(item, v.problem || '원문과 어긋남');
@@ -147,7 +169,7 @@ export function fixItems(
 JSON 배열만 답하세요: [{"n":1,"title":"...","summary":"...","why":"..."}]
 
 ${body}`;
-    for (const f of FixSchema.parse(parseJson(ask(prompt), '['))) {
+    for (const f of askJson(ask, prompt, '[', FixSchema)) {
       const orig = chunk[f.n - 1]?.item;
       if (orig) out.set(orig, { ...orig, title: f.title, summary: f.summary, why: f.why });
     }
@@ -237,7 +259,7 @@ ${digest.intro}
 
 [최종 항목]
 ${list}`;
-  const { intro } = IntroSchema.parse(parseJson(ask(prompt), '{'));
+  const { intro } = askJson(ask, prompt, '{', IntroSchema);
   if (intro.trim() && intro !== digest.intro) {
     next = { ...next, intro };
     report.push('고침: 인트로 — 최종 항목과 어긋난 문장 정리');
