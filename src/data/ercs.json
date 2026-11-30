@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-29T14:40:36.241Z",
+  "updatedAt": "2026-11-30T14:41:16.112Z",
   "ercs": [
     {
       "number": 20,
@@ -24134,6 +24134,168 @@
       "generatedAt": "2026-11-04T14:11:49.653Z"
     },
     {
+      "number": 3450,
+      "titleKo": "BIP-39 니모닉 샤미르 분산 표준",
+      "topic": "계정·지갑",
+      "summary": "BIP-39 복구 니모닉을 N개의 조각으로 나눠, 정해진 수(T) 이상을 모아야만 원본을 복구할 수 있게 하는 표준화된 샤미르 비밀분산 방식입니다.",
+      "why": "니모닉 하나에 자산 접근 권한이 모두 담겨 있어 분실하면 영구히 자산을 잃고, 도난당하면 누구나 자산을 가져갈 수 있습니다. 샤미르 비밀분산은 이런 단일 실패점 문제를 해결할 수 있는 방법이지만, 표준화된 구현이 없어 한 도구로 나눈 조각을 다른 도구로 복구하지 못할 위험이 있었습니다. 도구가 사라지거나 바뀌면 조각을 모두 모아도 원본을 되살릴 수 없게 됩니다. 이 표준은 BIP-39 니모닉에 샤미르 비밀분산을 적용하는 절차를 하나로 정해, 사용자가 니모닉을 여러 조각으로 나눠 따로 보관하고 원본을 폐기한 뒤, 정해진 개수 이상을 모으면 호환되는 어떤 도구로도 안전하게 복구할 수 있도록 합니다.",
+      "before": [
+        "니모닉 하나가 유일한 접근 수단이라 분실하면 자산을 영구히 잃습니다",
+        "니모닉을 도난당하면 누구나 즉시 자산에 접근할 수 있습니다",
+        "샤미르 분산을 쓰더라도 표준 구현이 없어 도구 간 호환이 보장되지 않습니다"
+      ],
+      "after": [
+        "니모닉을 N개 조각으로 나눠 서로 다른 장소에 분산 보관할 수 있습니다",
+        "T개 미만의 조각으로는 원본에 대한 어떤 정보도 드러나지 않습니다",
+        "표준화된 절차 덕분에 다른 호환 도구로도 복구할 수 있습니다",
+        "각 조각도 유효한 BIP-39 니모닉 형태라 겉보기로 구분되지 않습니다"
+      ],
+      "impact": [
+        {
+          "who": "사용자",
+          "text": "니모닉을 여러 조각으로 나눠 분산 보관하고, 분실·도난 위험을 줄일 수 있습니다."
+        },
+        {
+          "who": "지갑 개발자",
+          "text": "표준화된 분할·복구 절차를 구현해 다른 지갑과 호환되는 복구 기능을 제공할 수 있습니다."
+        },
+        {
+          "who": "보관·복구 서비스",
+          "text": "조각 보관이나 다중 당사자 복구 서비스를 상호운용 가능한 방식으로 설계할 수 있습니다."
+        }
+      ],
+      "iface": [],
+      "flow": {
+        "title": "니모닉 분산과 복구 흐름",
+        "steps": [
+          {
+            "label": "사용자",
+            "title": "원본 니모닉 준비",
+            "body": "분산하려는 BIP-39 니모닉과 조각 개수 N, 복구에 필요한 최소 개수 T를 정합니다."
+          },
+          {
+            "label": "지갑·도구",
+            "title": "엔트로피 추출",
+            "body": "니모닉에서 체크섬을 뗀 순수 엔트로피를 바이트 벡터로 복원합니다."
+          },
+          {
+            "label": "지갑·도구",
+            "title": "샤미르 분할",
+            "body": "각 바이트별로 다항식을 계산해 x=1부터 N까지 값을 구하고, 각 y값을 새 니모닉으로 바꿉니다."
+          },
+          {
+            "label": "사용자",
+            "title": "조각 분산 보관",
+            "body": "각 조각의 ID와 니모닉을 서로 다른 장소에 보관하고, 원본 니모닉은 폐기합니다."
+          },
+          {
+            "label": "사용자",
+            "title": "조각 모으기",
+            "body": "복구 시점에 T개 이상의 조각(ID와 니모닉)을 모읍니다."
+          },
+          {
+            "label": "지갑·도구",
+            "title": "보간으로 복구",
+            "body": "라그랑주 보간으로 원래 다항식의 f(0)을 구해 엔트로피를 재구성하고, 이를 원본 니모닉으로 되돌립니다."
+          }
+        ]
+      },
+      "deep": [
+        {
+          "title": "샤미르 비밀분산의 기본 원리",
+          "body": "비밀을 x^0의 계수로 두고 나머지 계수는 무작위로 생성해 차수 T-1의 다항식 f를 만듭니다. 각 조각은 이 다항식 위의 한 점으로, 정수 x와 그에 대응하는 f(x) 값입니다. T개의 점이 모이면 다항식 보간으로 원래 다항식을 복원할 수 있고, T개 미만으로는 원본에 대한 정보가 전혀 노출되지 않습니다.",
+          "ref": "원문: Specification - Shamir's Secret Sharing Scheme"
+        },
+        {
+          "title": "BIP-39 니모닉의 엔트로피와 체크섬",
+          "body": "BIP-39는 128~256비트(ENT)의 엔트로피를 단어 목록으로 표현합니다. 엔트로피의 SHA256 해시 앞부분 ENT/32비트를 체크섬(CS)으로 붙이고, 합쳐진 비트를 11비트씩 끊어 0~2047 범위의 단어 색인으로 변환합니다. 예를 들어 ENT=128이면 CS=4, 전체 132비트가 12단어(MS)가 됩니다. 이 표준은 영어 단어 목록만 지원합니다.",
+          "ref": "원문: BIP-39 Mnemonics"
+        },
+        {
+          "title": "엔트로피 단위로 샤미르 적용",
+          "body": "니모닉을 조각내기 전에 먼저 체크섬을 제외한 순수 엔트로피로 변환합니다. 이렇게 하면 각 조각의 y값을 다시 니모닉으로 바꿀 때 새 체크섬을 계산할 수 있어 조각도 유효한 BIP-39 니모닉이 됩니다. 샤미르 분산은 엔트로피의 바이트 하나하나에 독립적으로 적용되며, 바이트는 GF(256) 유한체의 원소로 취급합니다. 이때 AES와 동일한 라인달 기약다항식 x^8+x^4+x^3+x+1을 법으로 하는 연산을 사용합니다.",
+          "ref": "원문: Applying Shamir's Scheme to BIP-39 Mnemonics"
+        },
+        {
+          "title": "조각 생성 절차",
+          "body": "입력은 니모닉, 조각 수 N, 임계값 T이며 1<T<=N<256과 니모닉의 BIP-39 유효성을 확인합니다. 엔트로피 E(길이 n바이트)를 구하고, 암호학적으로 안전한 균등분포 난수원에서 T-1개의 무작위 바이트 벡터 계수를 생성합니다. x를 1부터 N까지 바꿔가며 f(x)=E+coeff1·x+...+coeffT-1·x^(T-1)을 계산하고, 그 결과를 엔트로피로 삼아 각 조각의 니모닉을 만듭니다.",
+          "ref": "원문: Creating Shares"
+        },
+        {
+          "title": "조각의 데이터 구성",
+          "body": "하나의 조각은 ID(다항식의 x값, 0<x<256)와 BIP-39 니모닉(해당 x에서의 y값)이라는 두 데이터로 구성됩니다. ID를 니모닉의 체크섬 자리에 숨기는 대안도 검토됐지만, 그러면 체크섬이 엔트로피와 맞지 않아 조각이 유효한 BIP-39 니모닉이 되지 못하므로 채택하지 않았습니다.",
+          "ref": "원문: Share Format, Rationale"
+        },
+        {
+          "title": "복구 절차와 검증 미포함",
+          "body": "각 조각의 니모닉에서 엔트로피를 복원한 뒤, 라그랑주 보간 함수 Interpolate(0, {(x_i, y_i)})로 원래 엔트로피 E를 계산하고 이를 다시 니모닉으로 변환해 돌려줍니다. 복구 시 올바른 결과인지 검증하는 절차는 의도적으로 넣지 않았는데, 공격자가 T개를 모았는지 아닌지를 알 수 없게 해 정보 노출을 줄이기 위해서입니다.",
+          "ref": "원문: Recovering the Mnemonic, Rationale - Validation on Recovery"
+        },
+        {
+          "title": "GF(256) 선택 이유",
+          "body": "GF(256)은 AES에서도 쓰여 다양한 언어에 이미 구현체가 많고 다루기 쉬워 채택됐습니다. 대안이었던 GF(2048)은 단어 색인에 직접 적용할 수 있지만 조각의 체크섬이 맞지 않아 유효한 니모닉이 되지 못합니다. 엔트로피 전체 크기에 맞춘 GF(2^n)도 검토됐지만, 니모닉 길이마다 다른 체(field)와 기약다항식이 필요하고 큰 수 연산이 번거로워 제외됐습니다.",
+          "ref": "원문: Rationale - Choice of Field"
+        },
+        {
+          "title": "제안 상태",
+          "body": "이 제안은 Stagnant 상태로, 아직 공식 표준으로 확정되지 않았고 더 이상 진행되지 않는 제안입니다.",
+          "ref": "원문: 상단 메타데이터(status)"
+        }
+      ],
+      "safety": [
+        {
+          "title": "조각 ID 분실 시 복구 불가 위험",
+          "body": "조각의 니모닉과 함께 ID도 반드시 보관해야 합니다. ID가 분실되거나 니모닉과 분리되면 원본을 복구하지 못할 수 있으며, 조각 수와 임계값을 얼마나 아는지에 따라 무차별 대입으로도 복구가 가능할 수도, 불가능할 수도 있습니다."
+        },
+        {
+          "title": "ID가 다른 키의 존재를 암시할 위험",
+          "body": "니모닉 외에 추가로 보관되는 ID 데이터는 공격자에게 다른 키나 이 분산 방식이 쓰이고 있다는 것을 암시할 수 있습니다. 그래서 ID는 그 용도를 알아볼 수 없게 보관해야 합니다."
+        }
+      ],
+      "glossary": [
+        {
+          "term": "샤미르 비밀분산(Shamir's Secret Sharing Scheme)",
+          "def": "비밀을 N개의 조각으로 나눠, 정해진 수(T) 이상이 모여야만 복구할 수 있게 하는 암호학적 방법입니다."
+        },
+        {
+          "term": "BIP-39",
+          "def": "무작위 엔트로피 값을 사람이 다루기 쉬운 단어 목록(니모닉)으로 표현하는 표준입니다."
+        },
+        {
+          "term": "엔트로피(entropy)",
+          "def": "니모닉이 실제로 인코딩하는 원시 무작위 비트값으로, 체크섬을 뗀 부분입니다."
+        },
+        {
+          "term": "GF(256)",
+          "def": "256개의 원소를 가진 유한체로, AES 암호에서도 쓰이는 수학적 구조입니다."
+        },
+        {
+          "term": "라그랑주 보간(Lagrange interpolation)",
+          "def": "여러 점을 지나는 다항식을 수학적으로 복원하는 방법입니다."
+        },
+        {
+          "term": "체크섬(checksum)",
+          "def": "니모닉이 올바르게 입력됐는지 확인할 수 있게 엔트로피에 덧붙이는 검증값입니다."
+        }
+      ],
+      "meta": {
+        "title": "Standardized Shamir Secret Sharing Scheme for BIP-39 Mnemonics",
+        "description": "",
+        "status": "Stagnant",
+        "type": "Standards Track",
+        "category": "ERC",
+        "created": "2021-03-29",
+        "authors": [
+          "Daniel Streit"
+        ],
+        "requires": [],
+        "discussionsTo": "https://ethereum-magicians.org/t/erc-3450-standard-for-applying-shamirs-to-bip-39-mnemonics/5844"
+      },
+      "sourceHash": "bbda34ec506a15fc",
+      "model": "sonnet",
+      "generatedAt": "2026-11-30T14:04:07.571Z"
+    },
+    {
       "number": 3475,
       "titleKo": "추상 스토리지 채권",
       "topic": "토큰",
@@ -24607,6 +24769,501 @@
       "generatedAt": "2026-11-03T14:11:22.521Z"
     },
     {
+      "number": 3561,
+      "titleKo": "신뢰최소화 업그레이드 프록시",
+      "topic": "기타",
+      "summary": "업그레이드 가능한 프록시 컨트랙트에서 새 구현 코드가 실제로 적용되기 전에 일정 기간(Zero Trust Period)을 강제로 대기하게 해, 관리자의 즉각적이고 악의적인 업그레이드를 막는 표준입니다.",
+      "why": "기존 EIP-1967 투명 프록시에서는 관리자가 아무 때나 구현 로직 주소를 바꿀 수 있습니다. 이런 프록시를 운영하는 개발자가 익명이어서 코드를 작성한 사람이 누구인지 알려지지 않았다면, 사용자는 지금 보고 있는 코드가 다음 순간에도 그대로일지 보장받을 수 없습니다. 관리자가 악의적으로, 또는 성급하게 구현 로직을 바꿔 자금을 빼가거나 기능을 망가뜨려도 사용자는 미리 알고 대응할 방법이 없습니다. 탈중앙화된 거버넌스로 업그레이드를 관리하면 되지만 아직 검증되지 않은 프로토콜 초기 단계에는 그런 절차가 병목이 될 수 있습니다. 즉시 적용되는 업그레이드와 완전히 고정된 불변 코드 사이의 중간 지점이 필요합니다.",
+      "before": [
+        "관리자가 아무 때나 구현 로직을 즉시 바꿀 수 있음",
+        "사용자가 다음 업그레이드 내용을 미리 확인할 방법이 없음",
+        "익명 개발자가 운영하는 프록시는 신뢰하기 어려움",
+        "관리자 행동이 추적되지 않을 수 있음"
+      ],
+      "after": [
+        "새 로직은 먼저 제안(proposeTo)된 뒤 Zero Trust Period가 지나야 upgrade()로 적용됨",
+        "NextLogicDefined 이벤트로 다음 로직 주소와 적용 가능 블록을 미리 공개함",
+        "upgrade() 호출 전까지는 cancelUpgrade로 제안을 취소할 수 있음",
+        "모든 관리자 행동(제안, 취소, 기간 설정 등)이 이벤트로 기록됨"
+      ],
+      "impact": [
+        {
+          "who": "사용자",
+          "text": "업그레이드가 적용되기 전 미리 공개된 다음 로직 주소를 확인하고 대응할 여유가 있습니다."
+        },
+        {
+          "who": "익명·소규모 개발팀",
+          "text": "신원을 드러내지 않으면서도 업그레이드 가능성을 유지하고 사용자 신뢰를 얻을 수 있습니다."
+        },
+        {
+          "who": "지갑·모니터링 서비스",
+          "text": "NextLogicDefined 같은 이벤트를 감시해 다가오는 업그레이드를 사용자에게 알릴 수 있습니다."
+        },
+        {
+          "who": "감사자·보안 연구자",
+          "text": "Zero Trust Period 길이와 구현 예시 코드 일치 여부를 검토해 프록시의 신뢰 수준을 평가할 수 있습니다."
+        }
+      ],
+      "iface": [
+        {
+          "sig": "function proposeTo(address implementation, bytes calldata data) external IfAdmin",
+          "ko": "관리자가 다음에 적용할 구현 로직 주소를 지정합니다. 현재 구현이 address(0)이면 즉시 IMPLEMENTATION_SLOT에 적용합니다."
+        },
+        {
+          "sig": "function upgrade(bytes calldata data) external IfAdmin",
+          "ko": "UPGRADE_BLOCK_SLOT이 허용하는 블록에 도달하면 다음 로직 주소를 실제 구현 로직으로 지정하고 초기화합니다."
+        },
+        {
+          "sig": "function cancelUpgrade() external onlyAdmin;",
+          "ko": "upgrade()가 아직 호출되지 않았다면 관리자가 제안된 다음 로직을 취소합니다."
+        },
+        {
+          "sig": "event NextLogicDefined(address indexed nextLogic, uint earliestArrivalBlock); // important to have",
+          "ko": "다음 로직 주소와 그것이 적용 가능해지는 가장 빠른 블록(earliestArrivalBlock)을 기록합니다."
+        },
+        {
+          "sig": "event NextLogicCanceled(address indexed oldLogic);",
+          "ko": "취소된 다음 로직 주소를 기록합니다."
+        },
+        {
+          "sig": "function prolongLock(uint b) external onlyAdmin;",
+          "ko": "관리자가 새 업그레이드 제안이 가능해지는 블록(Propose Block)을 기존보다 더 늦은 값으로만 설정합니다."
+        },
+        {
+          "sig": "event ProposingUpgradesRestrictedUntil(uint block, uint nextProposedLogicEarliestArrival);",
+          "ko": "제안 제한이 풀리는 블록과 그 시점에 다음 로직이 가능해지는 가장 빠른 블록을 기록합니다."
+        },
+        {
+          "sig": "function setZeroTrustPeriod(uint blocks) external onlyAdmin;",
+          "ko": "관리자가 Zero Trust Period(블록 수)를 이전 값보다 큰 값으로만 설정합니다."
+        },
+        {
+          "sig": "event ZeroTrustPeriodSet(uint blocks);",
+          "ko": "새로 설정된 Zero Trust Period 블록 수를 기록합니다."
+        }
+      ],
+      "flow": {
+        "title": "업그레이드 제안부터 적용까지",
+        "steps": [
+          {
+            "label": "관리자",
+            "title": "다음 로직 제안",
+            "body": "proposeTo()로 새 구현 주소를 Next Logic 슬롯에 저장하고 earliestArrivalBlock을 포함한 NextLogicDefined 이벤트를 발생시킵니다."
+          },
+          {
+            "label": "모두(공개)",
+            "title": "Zero Trust Period 대기",
+            "body": "제안 시점부터 Zero Trust Period만큼 블록이 지나야 Upgrade Block 조건이 충족됩니다. 이 기간 동안 사용자는 다음 로직을 검토할 수 있습니다."
+          },
+          {
+            "label": "관리자",
+            "title": "취소 가능",
+            "body": "upgrade()를 호출하기 전까지는 cancelUpgrade()로 제안을 취소할 수 있습니다."
+          },
+          {
+            "label": "관리자",
+            "title": "업그레이드 적용",
+            "body": "대기 블록이 지난 뒤 upgrade()를 호출하면 다음 로직 주소가 IMPLEMENTATION_SLOT에 저장되고 초기화 데이터와 함께 적용됩니다."
+          }
+        ]
+      },
+      "deep": [
+        {
+          "title": "EIP-1967 프록시에 슬롯을 추가하는 방식",
+          "body": "이 표준은 EIP-1967 투명 프록시 설계에 저장 슬롯을 추가하는 형태로 정의됩니다. 관리자의 모든 상호작용은 추적 가능하도록 이벤트를 발생시켜야 하고 모든 관리자 동작은 onlyAdmin() 수정자로 보호되어야 합니다. 기존 EIP-1967의 ADMIN_SLOT, IMPLEMENTATION_SLOT은 그대로 쓰이고 여기에 네 개의 새 슬롯(Next Logic Contract Address, Upgrade Block, Propose Block, Zero Trust Period)이 더해집니다.",
+          "ref": "원문: Specification"
+        },
+        {
+          "title": "Next Logic Contract Address 슬롯",
+          "body": "슬롯 키는 bytes32(uint256(keccak256('eip3561.proxy.next.logic')) - 1)입니다. 원하는 구현 로직 주소는 EIP-1967의 IMPLEMENTATION_SLOT에 실제로 적용되기 전에 먼저 이 슬롯에 '다음 로직'으로 지정되어야 합니다. proposeTo(address implementation, bytes calldata data)로 다음 로직을 지정하며 NextLogicDefined를 내보냅니다. 단 현재 구현이 address(0)이면 데이터를 인자로 받아 즉시 IMPLEMENTATION_SLOT에 업그레이드합니다. upgrade(bytes calldata data)는 UPGRADE_BLOCK_SLOT이 허용하는 시점에 다음 로직 주소를 실제 IMPLEMENTATION_SLOT으로 지정하고 초기화합니다. cancelUpgrade()는 upgrade()가 호출되기 전까지 취소할 수 있으며 NextLogicCanceled를 내보냅니다.",
+          "ref": "원문: Next Logic Contract Address"
+        },
+        {
+          "title": "Upgrade Block 슬롯",
+          "body": "슬롯 키는 bytes32(uint256(keccak256('eip3561.proxy.next.logic.block')) - 1)입니다. 이 블록 번호 이후(또는 그 블록)부터 다음 로직 주소를 EIP-1967 IMPLEMENTATION_SLOT에 설정할 수 있습니다. 즉 upgrade()를 호출할 수 있는 시점입니다. 이 값은 Zero Trust Period에 따라 자동으로 갱신되며 NextLogicDefined 이벤트의 earliestArrivalBlock으로 표시됩니다.",
+          "ref": "원문: Upgrade Block"
+        },
+        {
+          "title": "Propose Block 슬롯",
+          "body": "슬롯 키는 bytes32(uint256(keccak256('eip3561.proxy.propose.block')) - 1)입니다. 이 블록 이후(또는 그 블록)부터 다음 로직을 제안(propose)할 수 있습니다. 편의를 위한 값으로, 예를 들어 지금부터 1년 뒤로 수동 설정할 수도 있고 최댓값으로 설정해 코드를 완전히 봉인할 수도 있습니다. prolongLock(uint b)로 관리자가 설정하며 기존 값보다 큰 값만 허용되고 ProposingUpgradesRestrictedUntil 이벤트를 내보냅니다.",
+          "ref": "원문: Propose Block"
+        },
+        {
+          "title": "Zero Trust Period 슬롯",
+          "body": "슬롯 키는 bytes32(uint256(keccak256('eip3561.proxy.zero.trust.period')) - 1)입니다. 블록 수 단위의 값으로, 이전 값보다 큰 값으로만 설정할 수 있습니다. 기본값(0)일 때는 프록시가 표준 EIP-1967 투명 프록시와 완전히 동일하게 동작합니다. 한 번 설정되면 위에 설명한 모든 규칙이 강제됩니다. setZeroTrustPeriod(uint blocks)로 설정하며 ZeroTrustPeriodSet 이벤트를 내보냅니다.",
+          "ref": "원문: Zero Trust Period"
+        },
+        {
+          "title": "구현 예시에서의 세부 동작",
+          "body": "구현 예시에서 proposeTo는 Zero Trust Period가 0이거나 현재 로직이 address(0)인 경우 다음 로직 슬롯을 거치지 않고 바로 LOGIC_SLOT에 저장한 뒤 delegatecall로 초기화하고 Upgraded를 내보냅니다. 그 외의 경우에만 _setNextLogic을 통해 다음 로직으로 지정됩니다. _setNextLogic은 호출 시점이 Propose Block 이후인지 확인한 뒤 Upgrade Block을 (현재 블록 + Zero Trust Period)로 갱신하고 NextLogicDefined를 내보냅니다. fallback()은 호출자가 관리자인 경우를 막아, 관리자가 실수로 일반 호출을 통해 로직 컨트랙트를 건드리지 않게 합니다.",
+          "ref": "원문: Implementation Example"
+        },
+        {
+          "title": "아직 멈춘 제안",
+          "body": "이 제안은 상태가 Stagnant로, 더 이상 활발히 논의되거나 진행되지 않고 멈춘 상태입니다. 표준으로 확정되지 않았으므로 실제 적용 전에 현재 상태를 다시 확인해야 합니다.",
+          "ref": "원문: 메타데이터(status)"
+        }
+      ],
+      "safety": [
+        {
+          "title": "오버플로우 금지 확인",
+          "body": "사용자는 상호작용하는 신뢰최소화 프록시 코드에 오버플로우를 허용하는 결함이 없는지 확인해야 합니다."
+        },
+        {
+          "title": "구현 예시와 동일한 코드인지 확인",
+          "body": "이상적으로는 원문의 구현 예시 코드와 정확히 같은 코드를 쓰는지 확인해야 합니다."
+        },
+        {
+          "title": "Zero Trust Period 길이 확인",
+          "body": "업그레이드가 보통 사전에 공개되는 경우 최소 2주, 그렇지 않은 대부분의 경우 최소 1개월 이상으로 Zero Trust Period가 합리적으로 설정되어 있는지 사용자가 확인해야 합니다."
+        }
+      ],
+      "glossary": [
+        {
+          "term": "프록시(Proxy)",
+          "def": "실제 로직 컨트랙트로 호출을 위임하며, 로직 주소를 바꿔 업그레이드할 수 있는 컨트랙트입니다."
+        },
+        {
+          "term": "delegatecall",
+          "def": "호출하는 컨트랙트의 저장공간을 그대로 사용하면서 다른 컨트랙트의 코드를 실행하는 호출 방식입니다."
+        },
+        {
+          "term": "EIP-1967",
+          "def": "업그레이드 가능한 투명 프록시가 관리자와 구현 주소를 저장하는 슬롯 위치를 정한 표준입니다."
+        },
+        {
+          "term": "Zero Trust Period",
+          "def": "제안된 다음 로직이 실제로 적용되기까지 반드시 기다려야 하는 블록 수입니다."
+        },
+        {
+          "term": "스토리지 슬롯(storage slot)",
+          "def": "컨트랙트의 상태 값이 저장되는 256비트 단위의 저장 위치입니다."
+        }
+      ],
+      "meta": {
+        "title": "Trust Minimized Upgradeability Proxy",
+        "description": "proxy with a delay before specified upgrade goes live",
+        "status": "Stagnant",
+        "type": "Standards Track",
+        "category": "ERC",
+        "created": "2021-05-09",
+        "authors": [
+          "Sam Porter"
+        ],
+        "requires": [],
+        "discussionsTo": "https://ethereum-magicians.org/t/trust-minimized-proxy/5742"
+      },
+      "sourceHash": "f67523e25ff9395b",
+      "model": "sonnet",
+      "generatedAt": "2026-11-30T14:10:08.017Z"
+    },
+    {
+      "number": 3569,
+      "titleKo": "NFT 메타데이터 봉인 표준",
+      "topic": "NFT·멀티토큰",
+      "summary": "NFT 메타데이터를 다시 바꿀 수 없게 봉인하고 봉인 여부와 저장 위치를 누구나 확인할 수 있게 하는 ERC-721/1155 확장 표준입니다.",
+      "why": "기존 ERC-721과 ERC-1155의 메타데이터 확장은 tokenURI 함수로 메타데이터 위치만 알려줄 뿐, 그 내용이 나중에 바뀌지 않는다는 보증을 전혀 하지 않습니다. 메타데이터가 중앙 서버에 있다면 창작자가 언제든 이미지나 설명을 바꿔버리는 이른바 러그풀이 가능하고 구매자는 이를 사전에 판별할 방법이 없습니다. 또한 많은 NFT의 메타데이터를 한꺼번에 영구화하려면 토큰 하나당 트랜잭션을 한 번씩 보내야 해서 토큰 수가 많아질수록 비용이 선형으로 늘어납니다. 스마트컨트랙트 자체는 외부 저장 계층과 통신할 방법이 없기 때문에, 메타데이터가 탈중앙 저장소에 고정되어 있는지조차 컨트랙트 수준에서 증명할 수 없습니다.",
+      "before": [
+        "tokenURI가 가리키는 메타데이터가 추후 변경될지 보증이 없음",
+        "메타데이터 불변성을 온체인에서 확인할 표준 방법이 없음",
+        "다수 토큰의 메타데이터를 고정하려면 토큰마다 트랜잭션이 필요함",
+        "수집자가 러그풀 위험을 판단할 근거가 부족함"
+      ],
+      "after": [
+        "seal 함수로 하나 또는 연속된 여러 토큰을 한 번에 봉인할 수 있음",
+        "isSealed로 특정 토큰이 봉인되었는지 바로 조회 가능",
+        "sealedURI로 봉인된 메타데이터의 위치를 확인 가능",
+        "하나의 JSON 파일에 여러 토큰 메타데이터를 담아 캐싱 비용을 줄임"
+      ],
+      "impact": [
+        {
+          "who": "NFT 수집자·구매자",
+          "text": "isSealed와 sealedURI를 확인해 메타데이터가 바뀌지 않을 것인지 구매 전에 판단할 수 있습니다."
+        },
+        {
+          "who": "NFT 창작자",
+          "text": "생성 시점이나 이후 원하는 때에 seal을 호출해 여러 토큰의 메타데이터를 한 번에 영구화할 수 있습니다."
+        },
+        {
+          "who": "마켓플레이스·탐색기",
+          "text": "Sealed 이벤트를 감지해 메타데이터를 자동으로 캐싱하거나 봉인 상태를 표시할 수 있습니다."
+        }
+      ],
+      "iface": [
+        {
+          "sig": "function seal(uint256 fromTokenId, uint256 toTokenId, string memory uri) external;",
+          "ko": "지정한 연속 토큰 범위에 대해 봉인용 URI를 설정합니다. 범위 안에 이미 봉인된 토큰이 있으면 실행에 실패합니다."
+        },
+        {
+          "sig": "function sealedURI(uint256 tokenId) external view returns (string);",
+          "ko": "봉인된 토큰 ID의 메타데이터를 찾을 수 있는 URI를 반환합니다. 토큰이 존재하지 않거나 봉인되지 않았으면 실패합니다."
+        },
+        {
+          "sig": "function isSealed(uint256 tokenId) external view returns (bool)",
+          "ko": "해당 토큰 ID가 봉인되었는지 여부를 불값으로 반환합니다."
+        },
+        {
+          "sig": "event Sealed(uint256 indexed fromTokenId, uint256 indexed toTokenId, string memory uri);",
+          "ko": "토큰 범위가 봉인될 때 발생하는 이벤트로, 시작 토큰 ID와 끝 토큰 ID, URI를 담습니다."
+        }
+      ],
+      "flow": {
+        "title": "메타데이터 봉인과 확인 흐름",
+        "steps": [
+          {
+            "label": "창작자",
+            "title": "NFT 생성",
+            "body": "seal 호출은 NFT 생성 시점에 할 수도 있고 생성 이후 원하는 때에 할 수도 있습니다."
+          },
+          {
+            "label": "창작자",
+            "title": "seal 호출",
+            "body": "연속된 토큰 범위와 탈중앙 저장소를 가리키는 URI를 지정해 seal을 호출합니다. 이미 봉인된 토큰이 범위에 있으면 실패합니다."
+          },
+          {
+            "label": "컨트랙트",
+            "title": "Sealed 이벤트 발생",
+            "body": "seal 호출이 성공하면 컨트랙트가 Sealed 이벤트를 발생시켜 범위와 URI를 알립니다."
+          },
+          {
+            "label": "수집자·플랫폼",
+            "title": "봉인 여부 확인",
+            "body": "isSealed와 sealedURI를 조회해 메타데이터가 바뀌지 않을 것인지, 어디에 저장되어 있는지 확인합니다."
+          }
+        ]
+      },
+      "deep": [
+        {
+          "title": "seal 함수의 동작 규칙",
+          "body": "seal은 fromTokenId부터 toTokenId까지의 연속된 토큰 범위에 대해 URI를 설정합니다. 하나의 토큰만 봉인할 경우 fromTokenId와 toTokenId는 같은 값이어야 합니다. 지정한 범위 안에 이미 봉인된 토큰이 하나라도 있으면 이 함수는 반드시 실패(throw)해야 합니다. seal은 NFT 생성 시점에 호출될 수도 있고 생성 후 나중에 호출될 수도 있습니다. 호출 권한은 컨트랙트 창작자나 NFT 창작자로 제한하는 것이 권장되지만 이는 선택 사항이며 구현 방식에 따라 달라질 수 있습니다. 호출이 성공하면 반드시 Sealed 이벤트를 발생시켜야 합니다.",
+          "ref": "원문: Specification"
+        },
+        {
+          "title": "URI의 성격",
+          "body": "seal에 전달되는 uri 인자는 IPFS 같은 탈중앙 파일 시스템에 있는 JSON 파일을 가리키는 것이 바람직합니다(SHOULD). 다만 스마트컨트랙트 자체는 이 URI가 실제로 탈중앙 저장소에 있는지 검증하지 않습니다. 이 확인은 클라이언트 쪽에서 수집자나 플랫폼이 직접 해야 하는 몫입니다.",
+          "ref": "원문: Specification, Rationale"
+        },
+        {
+          "title": "sealedURI와 isSealed 조회 함수",
+          "body": "sealedURI는 특정 토큰 ID의 봉인된 메타데이터를 찾을 수 있는 URI를 반환하며 토큰이 존재하지 않거나 봉인되지 않은 경우 반드시 실패해야 합니다. isSealed는 토큰 ID가 봉인되었는지를 불값으로 반환하며 토큰이 존재하지 않을 경우 실패해야 한다고 명시되어 있습니다.",
+          "ref": "원문: Specification"
+        },
+        {
+          "title": "Sealed 이벤트",
+          "body": "Sealed 이벤트는 토큰 범위가 봉인될 때 발생하며 fromTokenId, toTokenId, uri를 담습니다. fromTokenId와 toTokenId는 indexed 필드입니다. 이 이벤트를 이용해 플랫폼이나 탐색기는 봉인된 토큰의 메타데이터를 자동으로 캐싱하거나 관련 정보를 갱신할 수 있습니다.",
+          "ref": "원문: Specification, Rationale"
+        },
+        {
+          "title": "봉인 메타데이터 JSON 형식",
+          "body": "seal에 전달된 URI가 반환하는 JSON 파일의 최상위 키는 반드시 토큰 ID여야 합니다. 각 키의 값은 name, image, description 등을 담은 메타데이터 객체일 수도 있고 다른 파일을 가리키는 URI 문자열(예: ipfs://SOME_HASH)일 수도 있습니다. 토큰별 메타데이터가 매우 크거나 토큰 수가 많을 때는 값을 별도 URI로 두어 상위 파일의 크기를 줄일 수 있습니다.",
+          "ref": "원문: Specification, Sealed Metadata JSON Format"
+        },
+        {
+          "title": "하나의 파일에 여러 토큰을 담는 이유",
+          "body": "여러 NFT의 메타데이터나 URI를 한 JSON 파일에 담으면 토큰마다 트랜잭션을 보내 메타데이터를 설정할 필요가 없어집니다. 이 파일은 내용이 바뀌지 않는 것이 전제이므로 플랫폼이나 탐색기가 파일 전체를 캐싱해 둘 수 있습니다.",
+          "ref": "원문: Rationale"
+        },
+        {
+          "title": "하위 호환성과 진행 상태",
+          "body": "이 표준은 기존 표준과의 하위 호환성을 제공하지 않으며 ERC-721이나 ERC-1155 같은 기존 NFT 표준에 추가로 덧붙일 수 있는 확장입니다. 보안 고려사항으로는 이 표준의 구현 자체에 직접 관련된 사항이 없다고 원문에 명시되어 있습니다. 이 제안은 현재 상태가 Stagnant로, 더 이상 활발히 논의되지 않고 멈춰 있는 제안입니다.",
+          "ref": "원문: Backwards Compatibility, Security Considerations, 상태"
+        }
+      ],
+      "safety": [],
+      "glossary": [
+        {
+          "term": "봉인(seal)",
+          "def": "특정 토큰 범위의 메타데이터 URI를 한 번만 설정하고 다시는 바꿀 수 없게 고정하는 동작입니다."
+        },
+        {
+          "term": "tokenURI",
+          "def": "ERC-721·ERC-1155 메타데이터 확장에서 토큰의 메타데이터 위치를 반환하는 기존 함수입니다."
+        },
+        {
+          "term": "러그풀(rug pull)",
+          "def": "창작자가 약속과 달리 메타데이터나 자산을 몰래 바꿔 구매자에게 손해를 끼치는 행위를 가리키는 표현입니다."
+        },
+        {
+          "term": "탈중앙 파일 시스템",
+          "def": "IPFS처럼 특정 중앙 서버가 아닌 분산된 네트워크에 파일을 저장해 임의 변경이나 삭제를 어렵게 하는 저장 방식입니다."
+        }
+      ],
+      "meta": {
+        "title": "Sealed NFT Metadata Standard",
+        "description": "",
+        "status": "Stagnant",
+        "type": "Standards Track",
+        "category": "ERC",
+        "created": "2021-05-07",
+        "authors": [
+          "Sean Papanikolas"
+        ],
+        "requires": [],
+        "discussionsTo": "https://ethereum-magicians.org/t/eip-3569-sealed-nft-metadata-standard/7130"
+      },
+      "sourceHash": "2ef8cdeeb12d4f64",
+      "model": "sonnet",
+      "generatedAt": "2026-11-30T14:08:03.779Z"
+    },
+    {
+      "number": 3589,
+      "titleKo": "복수 자산을 묶는 NFT 토큰",
+      "topic": "NFT·멀티토큰",
+      "summary": "ETH, ERC-20, ERC-721, ERC-1155 자산을 하나의 ERC-721 토큰(assembly token)으로 묶어 한 번에 전송하거나 교환할 수 있게 하는 표준입니다.",
+      "why": "NFT 소장품을 서로 교환하려는 수집가들은 지금까지 두 가지 방법밖에 없었습니다. 하나는 마켓에 각자의 NFT를 올려 상대방이 사가길 기다리는 방식인데, 여러 개를 맞교환하려면 거래마다 가스비가 들고 과정도 번거롭습니다. 다른 하나는 소셜미디어나 채팅방에서 찾은 제3자에게 양쪽 자산을 모두 맡겨 대신 교환해 달라고 부탁하는 방식인데, 그 제3자가 자산을 들고 사라질 위험이 있습니다. 여러 자산을 한 번에 맞교환하는 일괄 교환(batch swap)을 안전하게 하려면 이를 일대일 원자적 교환으로 바꿔야 하는데, 그러려면 먼저 ETH, ERC-20, ERC-721, ERC-1155 같은 자산들을 하나로 묶을 방법이 필요합니다.",
+      "before": [
+        "여러 NFT를 교환하려면 마켓에 각각 올려 거래 상대를 기다려야 해 번거롭고 가스비가 많이 든다",
+        "믿을 만한 제3자에게 양쪽 자산을 맡겨 교환을 대신시키는 위험한 방식에 의존해야 한다",
+        "ETH, ERC-20, ERC-721, ERC-1155 자산을 한 묶음으로 다룰 표준 방법이 없다"
+      ],
+      "after": [
+        "여러 자산을 하나의 ERC-721 토큰으로 묶어 한 번의 전송으로 일대일 교환할 수 있다",
+        "묶인 자산의 종류와 수량이 AssemblyAsset 이벤트로 기록되어 지갑이 토큰 ID만으로 내용을 보여줄 수 있다",
+        "묶음 토큰 자체도 다시 묶을 수 있어 컨트랙트가 배치 거래나 교환에 쓰기 쉽다"
+      ],
+      "impact": [
+        {
+          "who": "수집가·사용자",
+          "text": "여러 자산을 한 번에 안전하게 일대일로 교환할 수 있습니다."
+        },
+        {
+          "who": "지갑 개발자",
+          "text": "AssemblyAsset 이벤트와 토큰 ID만으로 묶음에 포함된 자산 구성을 표시할 수 있습니다."
+        },
+        {
+          "who": "마켓·컨트랙트 개발자",
+          "text": "일괄 거래, 일괄 교환 로직을 하나의 ERC-721 토큰 단위로 단순하게 구현할 수 있습니다."
+        }
+      ],
+      "iface": [
+        {
+          "sig": "event AssemblyAsset(address indexed firstHolder, uint256 indexed tokenId, uint256 salt, address[] addresses, uint256[] numbers);",
+          "ko": "자산들이 묶여 하나의 토큰으로 만들어질 때 어떤 자산이 어떤 수량으로 포함됐는지 기록하는 이벤트입니다."
+        },
+        {
+          "sig": "function hash(uint256 _salt, address[] memory _addresses, uint256[] memory _numbers) external pure returns (uint256 tokenId);",
+          "ko": "salt와 자산 주소·수량 목록을 조합해 토큰 ID로 쓰일 서명을 만듭니다."
+        },
+        {
+          "sig": "function mint(address _to, address[] memory _addresses, uint256[] memory _numbers) payable external returns(uint256 tokenId);",
+          "ko": "전송 시 손실이 없는 자산들을 모아 하나의 ERC-721 토큰으로 발행합니다."
+        },
+        {
+          "sig": "function safeMint(address _to, address[] memory _addresses, uint256[] memory _numbers) payable external returns(uint256 tokenId);",
+          "ko": "전송 시 세금 등으로 실제 수령액이 줄어드는 토큰까지 고려해 실제 받은 양을 계산하며 발행합니다."
+        },
+        {
+          "sig": "function burn(address _to, uint256 _tokenId, uint256 _salt, address[] calldata _addresses, uint256[] calldata _numbers) external;",
+          "ko": "토큰을 소각하고 안에 묶여 있던 자산들을 지정한 주소로 돌려줍니다."
+        }
+      ],
+      "flow": {
+        "title": "자산 묶기부터 해체까지",
+        "steps": [
+          {
+            "label": "수집가",
+            "title": "묶을 자산 정하기",
+            "body": "ETH, ERC-20, ERC-721, ERC-1155 중 하나로 합치고 싶은 자산들과 수량을 주소 배열과 수치 배열로 정리합니다."
+          },
+          {
+            "label": "컨트랙트",
+            "title": "mint 또는 safeMint 호출",
+            "body": "자산을 컨트랙트로 전송받고 hash 함수로 토큰 ID를 만들어 하나의 ERC-721 토큰을 발행하며 AssemblyAsset 이벤트를 남깁니다."
+          },
+          {
+            "label": "수집가",
+            "title": "묶음 토큰 전송 또는 교환",
+            "body": "여러 자산이 아니라 하나의 ERC-721 토큰만 주고받으면 되므로 일대일 교환이 간단해집니다."
+          },
+          {
+            "label": "소유자",
+            "title": "burn으로 해체",
+            "body": "_salt, _addresses, _numbers로 토큰 ID를 다시 검증한 뒤 토큰을 소각하고 안에 있던 자산들을 지정한 주소로 돌려받습니다."
+          }
+        ]
+      },
+      "deep": [
+        {
+          "title": "자산을 배열 두 개로 표현하는 방법",
+          "body": "_addresses는 ERC-20, ERC-721, ERC-1155 주소를 이 순서로 이어붙인 배열입니다. _numbers는 ETH 수량, ERC-20 주소 개수, ERC-721 주소 개수, ERC-1155 주소 개수, 그 뒤로 ERC-20 전송량, ERC-721 토큰ID, ERC-1155 토큰ID와 수량을 담은 배열입니다. 구현 예시의 레이아웃은 eth | erc20.length | erc721.length | erc1155.length | erc20 amounts | erc721 ids | erc1155 ids | erc1155 amounts 순서입니다.",
+          "ref": "원문: Specification, Implementation"
+        },
+        {
+          "title": "hash 함수와 토큰 ID 생성",
+          "body": "_salt는 해시 충돌을 막기 위한 값으로 사용자 입력이나 컨트랙트의 증가하는 nonce로 만들 수 있지만(MAY), 토큰 ID는 반드시 hash 함수로 생성해야 합니다(MUST). hash는 _salt와 _addresses, _numbers를 순서대로 keccak256으로 체이닝해 서명을 만들고 이를 토큰 ID로 씁니다.",
+          "ref": "원문: Specification, Implementation"
+        },
+        {
+          "title": "mint와 safeMint의 차이",
+          "body": "mint는 전송 시 손실이 없는 일반 ERC-20 등에 쓰도록 SHOULD로 권장됩니다. safeMint는 전송에 세금이 붙는 PIG token 같은 손실형(lossy) 토큰을 위해 MUST로 구현해야 하며 전송 전후 컨트랙트의 토큰 잔액 차이를 실제 받은 양으로 기록해 numbers 배열을 보정합니다.",
+          "ref": "원문: Specification, Implementation"
+        },
+        {
+          "title": "burn으로 자산 되돌리기",
+          "body": "burn은 토큰 소유자만 호출할 수 있고 전달된 _salt, _addresses, _numbers로 hash를 다시 계산해 _tokenId와 일치하는지 확인합니다. 일치하면 토큰을 소각하고 ETH, ERC-20, ERC-721, ERC-1155 자산을 각각 순서대로 _to 주소에 돌려줍니다.",
+          "ref": "원문: Specification, Implementation"
+        },
+        {
+          "title": "AssemblyAsset 이벤트의 역할",
+          "body": "mint나 safeMint가 실행될 때 firstHolder, tokenId, salt, addresses, numbers를 담아 AssemblyAsset 이벤트를 발생시킵니다. 이 덕분에 지갑은 토큰 ID만으로 그 안에 어떤 자산이 얼마나 들어 있는지 사용자에게 보여줄 수 있습니다.",
+          "ref": "원문: Specification, Rationale"
+        },
+        {
+          "title": "ERC-721을 래퍼로 선택한 이유",
+          "body": "ERC-721은 이미 널리 쓰이고 NFT 지갑의 지원이 잘 되어 있으며 조립된 토큰(assembly token) 자체도 다시 조립할 수 있습니다. 또한 조립 토큰은 일괄 거래, 일괄 교환, 컬렉션 교환 같은 상황에서 자산 묶음보다 스마트 컨트랙트가 다루기 쉽습니다.",
+          "ref": "원문: Rationale"
+        },
+        {
+          "title": "제안 상태",
+          "body": "이 제안은 현재 Stagnant 상태입니다. 논의가 더 진행되지 않고 멈춰 있어 사양이 바뀌거나 채택되지 않을 수 있습니다.",
+          "ref": "원문: Preamble(status)"
+        }
+      ],
+      "safety": [
+        {
+          "title": "일시정지 가능한 토큰의 위험",
+          "body": "자산을 묶은 뒤에 그중 하나의 토큰이 일시정지(pausable)되면 burn 함수가 정상적으로 실행되지 않을 수 있습니다. 이 표준을 쓰는 플랫폼은 지원 목록이나 차단 목록을 두어 이런 상황을 피해야 합니다."
+        }
+      ],
+      "glossary": [
+        {
+          "term": "원자적 교환(atomic swap)",
+          "def": "여러 자산의 교환이 하나의 트랜잭션으로 한 번에 모두 성사되거나 전혀 성사되지 않는 거래 방식입니다."
+        },
+        {
+          "term": "손실형(lossy) 토큰",
+          "def": "전송할 때 세금 등이 붙어서 받는 쪽이 실제로 받는 양이 보낸 양보다 줄어드는 토큰입니다."
+        },
+        {
+          "term": "salt",
+          "def": "같은 자산 조합이라도 서로 다른 토큰 ID를 만들기 위해 해시 계산에 더하는 값입니다."
+        },
+        {
+          "term": "nonce",
+          "def": "컨트랙트가 자동으로 하나씩 증가시키는 일련번호입니다."
+        }
+      ],
+      "meta": {
+        "title": "Assemble assets into NFTs",
+        "description": "",
+        "status": "Stagnant",
+        "type": "Standards Track",
+        "category": "ERC",
+        "created": "2021-05-24",
+        "authors": [
+          "Zhenyu Sun",
+          "Xinqi Yang"
+        ],
+        "requires": [
+          721
+        ],
+        "discussionsTo": "https://github.com/ethereum/EIPs/issues/3590"
+      },
+      "sourceHash": "9dbf6078431a782c",
+      "model": "sonnet",
+      "generatedAt": "2026-11-30T14:13:46.582Z"
+    },
+    {
       "number": 3643,
       "titleKo": "증권형 토큰 표준 T-REX",
       "topic": "토큰",
@@ -25073,6 +25730,356 @@
       "generatedAt": "2026-11-02T11:55:16.700Z"
     },
     {
+      "number": 3722,
+      "titleKo": "포스터: 범용 소셜미디어 컨트랙트",
+      "topic": "기타",
+      "summary": "문자열 두 개(content, tag)만 받아 이벤트로 기록하는 극단적으로 단순한 컨트랙트로, 탈중앙 소셜미디어의 공통 기반 레이어로 쓸 수 있게 합니다.",
+      "why": "이더리움 위에 트윗 같은 글을 남기려면 보통 앱마다 전용 컨트랙트를 만들어 글을 상태(storage)에 저장해야 합니다. 그러면 가스비가 커지고 앱마다 이벤트 구조와 데이터 포맷이 달라져 색인기(indexer)가 앱마다 따로 통합해야 합니다. 또 네트워크마다 컨트랙트 주소가 다르면 지갑이나 앱이 어떤 주소를 신뢰해야 할지 혼란스럽습니다. Poster 같은 공통 표준이 없으면 '글쓰기'라는 같은 기능도 프로젝트마다 다시 설계되고 글 데이터를 모아 보여주는 색인·탐색 작업도 매번 새로 만들어야 합니다.",
+      "before": [
+        "앱마다 글 저장용 컨트랙트를 새로 만들고 상태에 데이터를 저장해 가스비가 커집니다.",
+        "앱마다 이벤트 구조가 달라 색인기가 매번 새로 통합해야 합니다.",
+        "네트워크마다 컨트랙트 주소가 달라 어떤 주소를 신뢰할지 확인하기 번거롭습니다."
+      ],
+      "after": [
+        "post(content, tag) 함수 하나만 호출하면 되고 상태를 저장하지 않아 가스비가 저렴합니다.",
+        "모든 글이 같은 NewPost 이벤트 구조로 기록되어 색인기가 한 번만 통합하면 됩니다.",
+        "싱글톤 팩토리를 통해 거의 모든 EVM 호환 네트워크에 같은 주소로 배포할 수 있습니다."
+      ],
+      "impact": [
+        {
+          "who": "일반 사용자",
+          "text": "지갑에서 트랜잭션 한 번으로 글을 남기고 이 기록은 여러 앱이 공통으로 읽을 수 있는 데이터가 됩니다."
+        },
+        {
+          "who": "앱·프론트엔드 개발자",
+          "text": "자체 저장 컨트랙트를 새로 만들지 않고 Poster에 글을 쓰고 색인기로 이벤트를 모아 화면에 보여주면 됩니다."
+        },
+        {
+          "who": "색인기 운영자",
+          "text": "NewPost 이벤트 하나만 추적하면 여러 앱의 글을 동시에 수집할 수 있습니다."
+        },
+        {
+          "who": "블록 탐색기",
+          "text": "content가 문자열로 기록되어 있어 별도 디코딩 없이 사람이 읽을 수 있는 형태로 보여줄 수 있습니다."
+        }
+      ],
+      "iface": [
+        {
+          "sig": "event NewPost(address indexed user, string content, string indexed tag);",
+          "ko": "글쓴이 주소(user), 글 내용(content), 태그(tag)를 기록하는 이벤트입니다. user와 tag는 인덱싱되어 검색에 쓸 수 있지만 content는 인덱싱되지 않습니다."
+        },
+        {
+          "sig": "function post(string calldata content, string calldata tag) public {",
+          "ko": "누구나 호출할 수 있는 함수로, 호출 시 받은 content와 tag를 msg.sender와 함께 NewPost 이벤트로 발생시킵니다."
+        }
+      ],
+      "flow": {
+        "title": "글 작성부터 화면 표시까지",
+        "steps": [
+          {
+            "label": "사용자",
+            "title": "트랜잭션 전송",
+            "body": "지갑에서 Poster 컨트랙트의 post(content, tag)를 호출해 글을 남깁니다."
+          },
+          {
+            "label": "컨트랙트",
+            "title": "이벤트 발생",
+            "body": "post 함수가 실행되며 msg.sender, content, tag를 담은 NewPost 이벤트를 체인에 기록합니다."
+          },
+          {
+            "label": "색인기",
+            "title": "이벤트 수집",
+            "body": "색인기가 NewPost 이벤트를 모아 오프체인에서 글 목록과 애플리케이션 상태를 구성합니다."
+          },
+          {
+            "label": "앱",
+            "title": "화면 표시",
+            "body": "앱이 색인기 데이터를 읽어 트위터 같은 피드 형태로 사용자에게 보여줍니다."
+          }
+        ]
+      },
+      "deep": [
+        {
+          "title": "컨트랙트 구조",
+          "body": "Poster 컨트랙트는 상태 변수가 전혀 없고 이벤트 NewPost 하나와 함수 post 하나만 가집니다. post(content, tag)는 public 함수로 누구나 호출할 수 있고 실행 시 emit NewPost(msg.sender, content, tag) 한 줄만 실행합니다. 즉 체인에 어떤 상태도 저장하지 않고 호출 당시의 발신자, 내용, 태그를 로그로만 남깁니다.",
+          "ref": "원문: Specification"
+        },
+        {
+          "title": "이벤트 인덱싱 설계",
+          "body": "NewPost 이벤트에서 user(address)와 tag(string)는 indexed로 선언되어 있어 특정 작성자나 태그로 로그를 필터링해 검색할 수 있습니다. 반면 content(string)는 indexed가 아니어서 전체 텍스트 그대로 로그 데이터에 담깁니다. ABI에도 동일하게 user와 tag만 indexed:true로 명시되어 있습니다.",
+          "ref": "원문: Specification/ABI"
+        },
+        {
+          "title": "표준 JSON 포스트 포맷",
+          "body": "원문은 트위터류 앱을 위한 JSON 포맷도 제안합니다. content 배열 안에 여러 글/동작을 한 번의 post() 호출에 담을 수 있습니다. type이 microblog면 text, 답글 대상 replyTo, 이미지 image, 수정 대상 edit을 가질 수 있고 그 외 delete, like, repost, follow, unfollow, block, report 타입이 target을 지정합니다. permissions 타입은 account와 post/delete/like/follow/block/report/permissions 각각의 불린 값으로 다른 계정에 권한을 부여합니다. 권한을 받은 계정은 microblog 글에 from 필드로 대리 작성자를 지정할 수 있습니다.",
+          "ref": "원문: Standard json format for Twitter-like posts"
+        },
+        {
+          "title": "포스트 ID를 emit하지 않는 이유",
+          "body": "원문 Rationale에 따르면 post ID를 이벤트에 포함할지 논의가 있었지만 그렇게 하면 컨트랙트에 상태나 복잡성이 추가되므로 포함하지 않기로 했습니다. 대신 색인기 레이어에서 transactionHash와 logIndex를 조합해 ID를 부여하는 흔한 패턴을 쓰도록 했습니다.",
+          "ref": "원문: Rationale"
+        },
+        {
+          "title": "문자열 대신 bytes를 쓰지 않은 이유",
+          "body": "content를 bytes가 아닌 string으로 emit하기로 한 것은 Etherscan 같은 기존 인터페이스에서 사람이 바로 읽을 수 있게 하기 위해서입니다. 이로 인해 CBOR처럼 더 압축적인 인코딩 방식을 썼을 때 얻을 수 있었던 이득은 포기했지만 사람이 읽을 수 있어야 한다는 기준은 CBOR로는 만족시킬 수 없었다고 설명합니다.",
+          "ref": "원문: Rationale"
+        },
+        {
+          "title": "그래도 내용을 emit하는 이유",
+          "body": "아무것도 emit하지 않으면 가스를 절약할 수 있었지만 그 경우 포스트를 색인하는 데 필요한 노드 요구사항이 급격히 늘어나게 됩니다. 이 때문에 추가 가스를 쓰더라도 실제 내용을 emit하는 쪽이 더 낫다고 판단했습니다.",
+          "ref": "원문: Rationale"
+        },
+        {
+          "title": "참조 구현과 배포 방식",
+          "body": "Poster는 Singleton Factory(EIP-2470)를 이용해 여러 네트워크의 주소 0x000000000000cd17345801aa8147b8D3950260FF에 배포되어 있습니다. 아직 배포되지 않은 체인에서는 원문에 제시된 initCode와 salt 값을 Singleton Factory에 넣어 동일한 주소로 배포할 수 있습니다. 블록 탐색기에서 소스코드를 검증할 때는 옵티마이저를 yes, runs를 10000000으로 설정해야 합니다.",
+          "ref": "원문: Reference Implementation"
+        },
+        {
+          "title": "현재 상태",
+          "body": "이 ERC는 상태가 Stagnant로 표기되어 있어, 더 이상 논의가 진행되지 않고 멈춰 있는 제안입니다.",
+          "ref": "원문: 메타데이터(status)"
+        }
+      ],
+      "safety": [
+        {
+          "title": "컨트랙트 자체는 단순해 위험이 적음",
+          "body": "구현이 매우 단순하기 때문에 컨트랙트 레벨에서는 실질적인 보안 문제가 없다고 명시되어 있습니다."
+        },
+        {
+          "title": "from 필드 위조 가능성",
+          "body": "post 데이터에 msg.sender와 다른 from 필드가 들어 있으면, 클라이언트는 해당 from 주소가 permissions 포스트로 그 권한을 실제로 부여했는지 확인해야 합니다. 확인되지 않으면 무효로 처리하거나 msg.sender 본인의 글로 취급해야 합니다."
+        },
+        {
+          "title": "포스트 데이터 새니타이즈",
+          "body": "클라이언트는 체인에서 읽어온 포스트 데이터를 반드시 새니타이즈해야 합니다."
+        }
+      ],
+      "glossary": [
+        {
+          "term": "이벤트(event)",
+          "def": "컨트랙트 실행 중 블록체인 로그에 기록되는 데이터로, 상태 저장 없이도 외부에서 조회할 수 있습니다."
+        },
+        {
+          "term": "색인기(indexer)",
+          "def": "체인의 이벤트 로그를 모아 오프체인 데이터베이스나 애플리케이션 상태로 가공하는 소프트웨어입니다."
+        },
+        {
+          "term": "싱글톤 팩토리(Singleton Factory)",
+          "def": "EIP-2470에서 정의된, 여러 네트워크에 동일한 주소로 컨트랙트를 배포할 수 있게 해주는 팩토리 컨트랙트입니다."
+        },
+        {
+          "term": "calldata",
+          "def": "함수 호출 시 전달되는 데이터가 저장되는, 읽기 전용의 저렴한 메모리 영역입니다."
+        },
+        {
+          "term": "CBOR",
+          "def": "JSON보다 더 압축적인 바이너리 데이터 인코딩 방식입니다."
+        },
+        {
+          "term": "msg.sender",
+          "def": "현재 함수 호출을 보낸 계정의 주소를 가리키는 솔리디티 전역 변수입니다."
+        }
+      ],
+      "meta": {
+        "title": "Poster",
+        "description": "A ridiculously simple general purpose social media smart contract.",
+        "status": "Stagnant",
+        "type": "Standards Track",
+        "category": "ERC",
+        "created": "2021-07-31",
+        "authors": [
+          "Auryn Macmillan"
+        ],
+        "requires": [],
+        "discussionsTo": "https://ethereum-magicians.org/t/eip-poster-a-ridiculously-simple-general-purpose-social-media-smart-contract/6751"
+      },
+      "sourceHash": "dc854623785d4f32",
+      "model": "sonnet",
+      "generatedAt": "2026-11-30T14:11:30.566Z"
+    },
+    {
+      "number": 3754,
+      "titleKo": "순수 추상 소유권 NFT 표준",
+      "topic": "NFT·멀티토큰",
+      "summary": "URI 없이 소유권만 표현하는 NFT 표준으로, 옵션이나 오라클 멤버십, 쿠폰 같은 추상적 권리를 토큰화해 양도 가능하게 만듭니다.",
+      "why": "ERC-721은 디지털 자산이나 수집품 같은 구체적 자산의 소유권을 나타내는 표준으로 널리 받아들여져 있습니다. 그런데 스마트 컨트랙트 함수 호출 권리, 다른 ERC-721 NFT를 살 수 있는 옵션, 오라클 데이터 피드를 쓸 수 있는 선불 멤버십처럼 자산이 아니라 권리 자체를 나타내려는 경우에도 ERC-721을 그대로 쓰면 자산 소유권 표준이라는 개념과 혼동이 생깁니다. 또한 ERC-721은 URI 필드와 관련 로직을 포함하는데, 권리를 표현할 때는 이런 URI가 필요 없고 URI 처리 과정에서 오류가 생길 여지도 남습니다. 권리를 명확한 개념으로 토큰화하고 쉽게 유동화할 표준이 없는 상태입니다.",
+      "before": [
+        "권리를 ERC-721로 표현하면 자산 소유권 개념과 혼동됩니다.",
+        "필요 없는 URI 필드와 로직을 다뤄야 해서 오류 위험이 남습니다.",
+        "옵션, 멤버십, 쿠폰 같은 권리를 토큰화해 유동화하는 공통 틀이 없습니다."
+      ],
+      "after": [
+        "URI 없이 소유권 자체만 나타내 권리라는 개념이 명확해집니다.",
+        "ERC-721과 같은 전송, 승인 함수를 그대로 써서 권리를 양도할 수 있습니다.",
+        "URI를 다루지 않으므로 그에 따른 오류 위험이 줄어듭니다."
+      ],
+      "impact": [
+        {
+          "who": "컨트랙트 개발자",
+          "text": "옵션, 멤버십, 쿠폰 같은 권리를 ERC-721과 동일한 패턴으로 구현할 수 있습니다."
+        },
+        {
+          "who": "지갑·앱 개발자",
+          "text": "ERC-721 호환 함수만으로 이 토큰을 인식하고 전송 기능을 지원할 수 있습니다."
+        },
+        {
+          "who": "권리 보유자",
+          "text": "가진 권리를 토큰 형태로 다른 사람에게 양도하거나 거래할 수 있습니다."
+        }
+      ],
+      "iface": [
+        {
+          "sig": "event Transfer(address indexed from, address indexed to, uint256 indexed tokenId);",
+          "ko": "권리 토큰의 소유자가 바뀔 때 발생하는 이벤트입니다."
+        },
+        {
+          "sig": "event Approval(address indexed owner, address indexed approved, uint256 indexed tokenId);",
+          "ko": "특정 토큰에 대한 전송 권한을 다른 주소에 승인했을 때 발생하는 이벤트입니다."
+        },
+        {
+          "sig": "event ApprovalForAll(address indexed owner, address indexed operator, bool approved);",
+          "ko": "소유자가 가진 모든 토큰에 대한 권한을 운영자에게 일괄 승인하거나 취소했을 때 발생하는 이벤트입니다."
+        },
+        {
+          "sig": "function balanceOf(address owner) external view returns (uint256);",
+          "ko": "특정 주소가 가진 토큰 개수를 조회합니다."
+        },
+        {
+          "sig": "function ownerOf(uint256 tokenId) external view returns (address);",
+          "ko": "특정 토큰의 현재 소유자 주소를 조회합니다."
+        },
+        {
+          "sig": "function approve(address to, uint256 tokenId) external;",
+          "ko": "특정 토큰을 다른 주소가 대신 전송할 수 있도록 승인합니다."
+        },
+        {
+          "sig": "function getApproved(uint256 tokenId) external view returns (address);",
+          "ko": "특정 토큰에 승인된 주소를 조회합니다."
+        },
+        {
+          "sig": "function setApprovalForAll(address operator, bool approved) external;",
+          "ko": "한 주소에 자신이 가진 모든 토큰에 대한 권한을 일괄 부여하거나 취소합니다."
+        },
+        {
+          "sig": "function isApprovedForAll(address owner, address operator) external view returns (bool);",
+          "ko": "한 주소가 소유자의 모든 토큰에 대한 권한을 가졌는지 조회합니다."
+        },
+        {
+          "sig": "function transferFrom(address from, address to, uint256 tokenId) external;",
+          "ko": "토큰을 한 주소에서 다른 주소로 전송합니다."
+        },
+        {
+          "sig": "function safeTransferFrom(address from, address to, uint256 tokenId) external;",
+          "ko": "받는 쪽이 토큰을 받을 수 있는지 확인하며 전송합니다."
+        },
+        {
+          "sig": "function safeTransferFrom(address from, address to, uint256 tokenId, bytes memory _data) external;",
+          "ko": "추가 데이터를 함께 전달하며 안전하게 토큰을 전송합니다."
+        }
+      ],
+      "flow": {
+        "title": "권리를 토큰으로 만들어 쓰는 흐름",
+        "steps": [
+          {
+            "label": "발행자",
+            "title": "권리 토큰 발행",
+            "body": "옵션, 오라클 멤버십, 쿠폰 같은 권리를 URI 없이 토큰 하나로 발행해 소유권 형태로 만듭니다."
+          },
+          {
+            "label": "소유자",
+            "title": "보유 또는 양도",
+            "body": "ERC-721과 같은 approve, transferFrom 함수로 이 권리를 다른 사람에게 양도하거나 거래할 수 있습니다."
+          },
+          {
+            "label": "최종 소유자",
+            "title": "권리 행사",
+            "body": "토큰을 가진 사람이 함수 호출 권리, 옵션 매수, 오라클 데이터 열람 등 토큰에 연결된 권리를 실제로 행사합니다."
+          }
+        ]
+      },
+      "deep": [
+        {
+          "title": "추상적 소유권이라는 개념",
+          "body": "이 표준은 NFT를 원자적 존재로 두고 그 위에 추상화 계층을 쌓는 것을 목표로 합니다. 디지털 자산보다는 권리 같은 추상적 소유권을 표현하는 데 적합하도록 설계했습니다. 예로 스마트 컨트랙트 함수 호출 권리, ERC-721 NFT를 살 수 있는 옵션, 오라클 데이터 피드를 토큰 수수료 없이 이용할 수 있는 선불 멤버십이 제시됩니다. 이런 토큰화로 온체인 구독 비즈니스 모델도 가능해진다고 설명합니다.",
+          "ref": "원문: Abstract, Motivation"
+        },
+        {
+          "title": "ERC-721과 동일한 인터페이스, URI만 제외",
+          "body": "IERC3754 인터페이스는 Transfer, Approval, ApprovalForAll 이벤트와 balanceOf, ownerOf, approve, getApproved, setApprovalForAll, isApprovedForAll, transferFrom, safeTransferFrom(두 가지 형태)까지 ERC-721과 동일한 함수 집합을 그대로 갖습니다. 다만 ERC-721과 구별되도록 URI를 다루는 데이터 필드와 함수는 명세에서 제외했습니다.",
+          "ref": "원문: Specification"
+        },
+        {
+          "title": "소유권과 권리의 등가 관계",
+          "body": "ERC-721의 NFT가 디지털 자산 소유권을 나타낸다고 받아들여지는 것처럼, 이 표준의 NFT는 추상적 소유권을 나타낸다고 받아들여지는 것을 목표로 합니다. 이 토큰을 소유한다는 것은 그 토큰에 부여된 기능을 수행할 권리를 가진다는 것과 같습니다. 그 위에 추상적 유틸리티 계층을 쌓는 것을 허용하고 장려해 이를 달성하며 토큰화를 통해 그런 권리의 양도도 더 쉬워진다고 설명합니다.",
+          "ref": "원문: Rationale"
+        },
+        {
+          "title": "추가 하위호환성 요구 없음",
+          "body": "이 표준은 추가로 필요한 하위호환성이 없다고 명시합니다.",
+          "ref": "원문: Backwards Compatibility"
+        },
+        {
+          "title": "참조 구현",
+          "body": "참조 구현은 https://github.com/simontianx/ERC3754 에서 제공됩니다.",
+          "ref": "원문: Reference Implementation"
+        },
+        {
+          "title": "보안은 ERC-721보다 강화",
+          "body": "토큰을 민팅할 때 URI를 제공할 필요가 없기 때문에 ERC-721보다 보안이 강화된다고 설명합니다. URI를 다루는 과정에서 생길 수 있는 오류를 피할 수 있다는 점이 그 이유입니다.",
+          "ref": "원문: Security Considerations"
+        },
+        {
+          "title": "현재 상태는 Stagnant",
+          "body": "이 제안은 상태가 Stagnant로, 더 이상 활발히 논의되거나 진행되지 않고 멈춘 상태의 제안입니다.",
+          "ref": "원문: 상태(status)"
+        }
+      ],
+      "safety": [
+        {
+          "title": "URI 미제공으로 보안 강화",
+          "body": "토큰 민팅 시 URI를 제공할 필요가 없어 ERC-721보다 보안이 강화되며, URI 처리 과정에서 생길 수 있는 오류를 피할 수 있습니다."
+        }
+      ],
+      "glossary": [
+        {
+          "term": "NFT(대체불가능토큰)",
+          "def": "각각이 서로 다른 고유한 값을 지녀 1대1로 교환할 수 없는 토큰입니다."
+        },
+        {
+          "term": "URI",
+          "def": "토큰에 연결된 이미지나 설명 같은 메타데이터의 위치를 나타내는 주소 형식의 값입니다."
+        },
+        {
+          "term": "오라클",
+          "def": "블록체인 밖의 데이터를 블록체인 안으로 가져와 주는 서비스입니다."
+        },
+        {
+          "term": "tokenId",
+          "def": "하나의 NFT 컨트랙트 안에서 각 토큰을 구분하는 고유한 번호입니다."
+        },
+        {
+          "term": "approve(승인)",
+          "def": "토큰 소유자가 다른 주소에게 자신의 토큰을 대신 옮길 수 있는 권한을 주는 행위입니다."
+        }
+      ],
+      "meta": {
+        "title": "A Vanilla Non-Fungible Token Standard",
+        "description": "NFTs for representing abstract ownership",
+        "status": "Stagnant",
+        "type": "Standards Track",
+        "category": "ERC",
+        "created": "2021-08-21",
+        "authors": [
+          "Simon Tian"
+        ],
+        "requires": [],
+        "discussionsTo": "https://github.com/ethereum/EIPs/issues/3753"
+      },
+      "sourceHash": "2f75d00c87dcfd66",
+      "model": "sonnet",
+      "generatedAt": "2026-11-30T14:18:47.406Z"
+    },
+    {
       "number": 3770,
       "titleKo": "체인 지정 주소",
       "topic": "이름·메타데이터",
@@ -25182,6 +26189,180 @@
       "sourceHash": "02c77ab218fe03ad",
       "model": "fable",
       "generatedAt": "2026-11-15T10:45:49.369Z"
+    },
+    {
+      "number": 3772,
+      "titleKo": "압축 정수로 스토리지 절약",
+      "topic": "기타",
+      "summary": "uint256 금액을 significant 비트와 shift 값으로 나눠 cint64 같은 더 작은 자료형에 담는 압축 방식을 정의합니다. 이 방식으로 돈을 저장하는 스토리지 비용이 최대 4배까지 줄어듭니다.",
+      "why": "스토리지 슬롯은 초기화에 약 0.8달러, 갱신에 약 0.2달러(20gwei, ETH 2000달러 기준)가 들 만큼 비쌉니다. 그런데 금액을 저장할 때 흔히 쓰는 uint256은 10의 마이너스 18승부터 10의 58승까지 표현할 수 있는 반면, 실제로 다루는 금액은 보통 0.001부터 1조(10의 12승) 사이에 몰려 있어 이 넓은 범위 중 대부분은 낭비됩니다. 10의 15승 정도의 값을 표현하는 데는 약 50비트면 충분한데도 256비트를 통째로 쓰는 셈입니다. 공통 규격이 없으면 컨트랙트마다 비용을 줄이기 위한 비트 패킹 방식을 각자 만들게 되고 압축 방식과 반올림 처리가 구현마다 달라져 자금 손실이나 해석 오류의 위험이 커집니다.",
+      "before": [
+        "금액을 저장할 때마다 uint256 슬롯을 그대로 써서 저장 비용이 높습니다.",
+        "실제로 쓰는 값의 범위는 좁은데도 256비트를 전부 사용합니다.",
+        "압축이 필요하면 프로젝트마다 자체적인 비트 패킹을 따로 설계합니다.",
+        "압축과 반올림 방향에 대한 공통 규칙이 없어 구현마다 오차 처리가 달라집니다."
+      ],
+      "after": [
+        "significant와 shift로 이루어진 cint64~cint248 구조에 금액을 담아 슬롯을 절약합니다.",
+        "compress, decompress, decompressRoundingUp이라는 공통 규칙으로 압축과 해제를 수행합니다.",
+        "지급할 때는 내림(decompress), 징수할 때는 올림(decompressRoundingUp)을 써서 컨트랙트가 손해 보지 않게 합니다.",
+        "압축값은 컨트랙트 내부 상태로만 쓰고 외부에는 항상 해제된 값을 노출합니다."
+      ],
+      "impact": [
+        {
+          "who": "컨트랙트 개발자",
+          "text": "내부 상태의 금액 필드를 cintx로 바꾸면 슬롯 수를 줄여 가스비를 절감할 수 있지만 압축 포맷 선택과 반올림 처리를 직접 설계해야 합니다."
+        },
+        {
+          "who": "DeFi 금고·프로토콜",
+          "text": "지급과 징수에서 반올림 방향을 반대로 적용해야 하며 연산 전에 반드시 압축을 해제해야 정밀도 손실을 막을 수 있습니다."
+        },
+        {
+          "who": "지갑·앱 개발자",
+          "text": "컨트랙트가 노출하는 값은 이미 해제된 값이어야 하므로, 압축된 원시값을 그대로 보여주지 않도록 주의해야 합니다."
+        }
+      ],
+      "iface": [
+        {
+          "sig": "function compress(uint256) internal returns (cint64) {}",
+          "ko": "uint256 금액을 받아 significant와 shift로 이루어진 cint64 압축값으로 변환합니다."
+        },
+        {
+          "sig": "function decompress(cint64) internal returns (uint256) {}",
+          "ko": "cint64의 significant 비트를 shift만큼 왼쪽으로 옮겨 uint256으로 복원합니다(내림, 하위 비트는 0)."
+        },
+        {
+          "sig": "function decompressRoundingUp(cint64) internal returns (uint256) {}",
+          "ko": "decompress와 같은 방식으로 복원하지만 비워진 하위 shift 비트를 모두 1로 채워 올림한 값을 돌려줍니다."
+        }
+      ],
+      "flow": {
+        "title": "압축 저장과 해제 흐름",
+        "steps": [
+          {
+            "label": "호출자",
+            "title": "uint256 금액 전달",
+            "body": "사용자나 다른 컨트랙트가 일반적인 uint256 금액을 컨트랙트에 전달합니다."
+          },
+          {
+            "label": "컨트랙트",
+            "title": "compress 호출",
+            "body": "값의 최상위 1비트부터 significant 비트 수만큼을 떼어내고 밀어낸 비트 수를 shift에 기록해 cintx로 변환합니다."
+          },
+          {
+            "label": "컨트랙트",
+            "title": "스토리지에 저장",
+            "body": "압축된 cintx 값을 다른 필드와 함께 더 적은 슬롯에 담아 저장 비용을 줄입니다."
+          },
+          {
+            "label": "컨트랙트",
+            "title": "필요 시 해제",
+            "body": "사용자에게 지급할 때는 decompress(내림), 사용자에게서 거둘 때는 decompressRoundingUp(올림)으로 값을 복원해 사용합니다."
+          }
+        ]
+      },
+      "deep": [
+        {
+          "title": "cintx 구조: significant와 shift",
+          "body": "압축된 값은 cintx라는 구조체로 표현되며 두 부분으로 나뉩니다. uint256의 최상위 1비트부터 시작하는 유효 비트들을 significant에 담고, 그 유효 비트들을 몇 번 왼쪽으로 밀어야 원래 값이 되는지를 shift에 담습니다. cint64부터 cint120까지는 최하위 8비트를 shift로 쓰고 나머지를 significant로 씁니다(예: cint64 = uint56 significant + uint8 shift). cint128부터 cint248까지는 최하위 7비트를 shift로 쓰고 나머지를 significant로 씁니다(예: cint128 = uint121 significant + uint7 shift). significant를 상위, shift를 하위에 두는 순서는 명세에서 정해진 배치입니다.",
+          "ref": "원문: Specification"
+        },
+        {
+          "title": "압축(compress) 동작",
+          "body": "compress는 uint256 값에서 가장 왼쪽 1비트부터 significant 비트 수만큼을 그대로 떼어 significant에 넣고 그만큼 값을 오른쪽으로 민 비트 수를 shift에 기록합니다. 예를 들어 2의 100승 값을 cint64로 압축하면 significant에는 1 뒤에 55개의 0이 오고 shift는 45가 됩니다. 이 과정에서 significant 비트 수보다 작은 하위 비트들은 버려지므로, 압축은 항상 실제 값보다 작거나 같은 결과를 만드는 손실 압축입니다.",
+          "ref": "원문: Specification, Compression"
+        },
+        {
+          "title": "해제: decompress와 decompressRoundingUp",
+          "body": "decompress는 significant 비트를 shift만큼 왼쪽으로 옮기고 그 자리를 0으로 채워 복원합니다(내림). decompressRoundingUp은 같은 방식으로 옮기되 비워진 하위 shift 비트를 모두 1로 채웁니다(올림). 두 값의 차이가 압축으로 생기는 오차 구간입니다. 명세는 컨트랙트가 사용자에게 돈을 보낼 때는 decompress를, 사용자에게서 돈을 받을 때는 decompressRoundingUp을 쓰라고 규정합니다. 이렇게 하면 오차가 항상 사용자에게만 약간 불리한 방향으로 가고 컨트랙트는 손해를 보지 않습니다.",
+          "ref": "원문: Specification, Decompression / Security Considerations"
+        },
+        {
+          "title": "오차 크기",
+          "body": "cint64의 significant는 56비트입니다. 값이 2의 m승 근처일 때 최대 오차는 2의 (m-56)승 마이너스 1이며, 10진수로는 대략 10의 (n-17)승 수준입니다(n은 자릿수+1). 예를 들어 1조 단위의 값을 cint64로 저장하면 최대 오차는 약 0.0001 수준이고, 100만 단위라면 오차는 거의 0에 가깝습니다. 명세는 이 오차가 정수 나눗셈에서 흔히 생기는 반올림 손실과 같은 성격이며, 슬롯 하나를 아끼는 이득에 비해 무시할 만한 수준이라고 설명합니다.",
+          "ref": "원문: Security Considerations, Error estimation for cint64"
+        },
+        {
+          "title": "연산 시 주의: entropy 중첩",
+          "body": "compress된 값끼리 곱하거나 나누면 각 값이 가진 약 50비트의 정보량(엔트로피)이 합쳐져 결과값의 정보량이 커지는데, 이를 다시 cint64(56비트)로 압축하면 정밀도가 크게 깎입니다. 명세는 압축된 shares와 price를 바로 곱한 뒤 다시 압축값을 쓰는 방식을 잘못된 예로 들고, 대신 압축을 해제한 값으로 곱셈과 나눗셈을 수행한 뒤 필요할 때만 다시 압축하라고 권고합니다. 즉 cintx는 저장 전용 포맷이며 산술 연산은 반드시 decompress한 값으로 해야 합니다.",
+          "ref": "원문: Security Considerations, 2. Losing precision due to incorrect use of cintx"
+        },
+        {
+          "title": "적용 범위: 돈 금액에 한정",
+          "body": "이 압축 방식은 0.001에서 1조 사이처럼 분포가 좁은 금액 값에만 적합합니다. 분포를 알 수 없는 임의의 uint256을 같은 방식으로 압축하면 예상치 못한 오차가 날 수 있어, 명세는 확신이 없으면 압축을 적용하지 말라고 명시합니다. 또한 네이티브 화폐 대비 극단적으로 변동성이 큰 토큰(가격이 2의 56승배까지 치솟는 것과 같은 매우 드문 경우)을 다룰 때는 cint64의 56비트 유효숫자로 부족할 수 있어, 이런 경우에는 cint96이나 cint128처럼 유효 비트가 더 많은 포맷을 쓰라고 권장합니다.",
+          "ref": "원문: Security Considerations, 3~4"
+        },
+        {
+          "title": "컨트랙트 경계 밖으로 노출하지 않음",
+          "body": "명세는 cintx 값이 컨트랙트 내부 상태 관리용이며, 다른 컨트랙트나 클라이언트 같은 외부 세계에는 노출하지 말아야 한다고 규정합니다. 외부에 값을 보여줄 필요가 있으면 컨트랙트가 decompress한 값을 노출해야 합니다.",
+          "ref": "원문: Specification"
+        },
+        {
+          "title": "제안 상태",
+          "body": "이 제안은 Stagnant 상태로, 아직 확정되지 않고 논의가 멈춰 있는 제안입니다.",
+          "ref": "원문: Preamble"
+        }
+      ],
+      "safety": [
+        {
+          "title": "압축은 항상 값을 내리는 손실 압축입니다",
+          "body": "압축된 값을 해제하면 원래 값보다 작거나 같은 결과가 나옵니다. 지급할 때는 decompress(내림), 거둬들일 때는 decompressRoundingUp(올림)을 써야 컨트랙트가 손해를 보지 않습니다."
+        },
+        {
+          "title": "압축값으로 연산하면 정밀도가 크게 손실됩니다",
+          "body": "compress된 값끼리 곱하거나 나눈 뒤 다시 압축하면 정밀도가 크게 깎이므로, 산술 연산은 반드시 해제한 값으로 수행해야 합니다."
+        },
+        {
+          "title": "분포를 모르는 값에는 쓰지 말아야 합니다",
+          "body": "이 압축은 좁은 범위에 분포하는 금액에만 적합하며, 분포가 불확실한 임의의 uint256을 압축하면 예상치 못한 오차가 생길 수 있습니다."
+        },
+        {
+          "title": "극단적으로 변동성이 큰 토큰은 더 큰 포맷이 필요합니다",
+          "body": "가격이 극단적으로 치솟는 토큰은 cint64의 56비트 유효숫자로 부족할 수 있어 cint96이나 cint128 같은 더 큰 포맷을 고려해야 합니다."
+        }
+      ],
+      "glossary": [
+        {
+          "term": "cintx",
+          "def": "significant와 shift 두 부분으로 이루어진 압축된 정수 자료구조입니다."
+        },
+        {
+          "term": "significant",
+          "def": "압축된 값에서 원래 값의 유효한 비트들을 담는 부분입니다."
+        },
+        {
+          "term": "shift",
+          "def": "significant 비트를 몇 번 왼쪽으로 밀어야 원래 값이 되는지를 나타내는 값입니다."
+        },
+        {
+          "term": "손실 압축",
+          "def": "원래 값의 일부 하위 비트를 버려서 복원값이 원래 값보다 작거나 같아지는 압축 방식입니다."
+        },
+        {
+          "term": "엔트로피",
+          "def": "여기서는 값을 표현하는 데 실제로 쓰이는 비트 수(정보량)를 뜻합니다."
+        },
+        {
+          "term": "스토리지 슬롯",
+          "def": "이더리움 컨트랙트가 상태를 저장하는 32바이트 단위의 공간으로, 초기화와 갱신마다 가스비가 듭니다."
+        }
+      ],
+      "meta": {
+        "title": "Compressed Integers",
+        "description": "Using lossy compression on uint256 to improve gas costs, ideally by a factor up to 4x.",
+        "status": "Stagnant",
+        "type": "Standards Track",
+        "category": "ERC",
+        "created": "2021-08-27",
+        "authors": [
+          "Soham Zemse"
+        ],
+        "requires": [],
+        "discussionsTo": "https://github.com/ethereum/EIPs/issues/3772"
+      },
+      "sourceHash": "aebdfd19b8fba73b",
+      "model": "sonnet",
+      "generatedAt": "2026-11-30T14:16:49.248Z"
     },
     {
       "number": 4337,
@@ -25416,6 +26597,314 @@
       "generatedAt": "2026-11-02T11:33:08.314Z"
     },
     {
+      "number": 4341,
+      "titleKo": "순서 있는 NFT 묶음 표준",
+      "topic": "NFT·멀티토큰",
+      "summary": "여러 NFT를 전송할 때 원래 순서를 그대로 보존해, 한자나 이모지처럼 유니코드로 인코딩된 tokenId를 뜻이 통하는 문구로 주고받을 수 있게 합니다.",
+      "why": "ERC-721과 ERC-1155는 NFT를 자산의 단위로 다루기 때문에, 여러 NFT를 한 번에 전송해도 그 순서 정보는 저장되지 않고 버려집니다. 그런데 EIP-3754처럼 tokenId 자체를 유니코드 문자로 쓰면, 토큰 여러 개를 보내는 행위가 곧 문장이나 단어를 전달하는 행위가 됩니다. 이때 순서가 바뀌면 전혀 다른 뜻이 됩니다. 예를 들어 만리장성을 뜻하는 한자 두 글자의 유니코드 (38271, 22478)과 그 순서를 뒤집은 (22478, 38271)은 각각 '长城'과 '城长'으로, 둘 다 실제로 쓰이는 한자 단어이지만 뜻이 다릅니다. ERC-1155의 배치 전송으로는 이 순서를 복원할 방법이 없어서, 한자나 이모지 같은 로그그래프 문자를 의미 그대로 블록체인에서 주고받는 용도를 표준화할 수 없습니다.",
+      "before": [
+        "ERC-1155로 여러 NFT를 배치 전송하면 원래 순서가 사라짐",
+        "같은 토큰 집합이라도 순서를 복원할 방법이 없음",
+        "유니코드 tokenId로 문구를 보내도 수신 측이 올바른 순서를 알 수 없음"
+      ],
+      "after": [
+        "safePhraseTransferFrom으로 순서가 있는 토큰 배열(phrase)을 그대로 전송",
+        "전송과 별도로 phrase 구조에 순서 정보가 저장됨",
+        "retrievePhrase로 저장된 phrase를 조회해 원래 순서의 유니코드 배열을 복원"
+      ],
+      "impact": [
+        {
+          "who": "NFT 컨트랙트 개발자",
+          "text": "EIP-3754 기반 유니코드 NFT에 순서 보존 기능을 추가로 구현해야 합니다."
+        },
+        {
+          "who": "지갑·앱 개발자",
+          "text": "phrase 전송과 조회 기능을 지원해야 사용자가 문구 단위로 토큰을 주고받을 수 있습니다."
+        },
+        {
+          "who": "사용자",
+          "text": "한자, 이모지 등으로 이루어진 덕담이나 문구를 뜻이 유지된 채로 전송하고 받을 수 있습니다."
+        }
+      ],
+      "iface": [
+        {
+          "sig": "event Transfer(address indexed from, address indexed to, uint256 id, uint256 amount);",
+          "ko": "토큰 하나가 from에서 to로 amount만큼 전송되었음을 알립니다."
+        },
+        {
+          "sig": "event TransferBatch(address indexed from, address indexed to, uint256[] ids, uint256[] amounts);",
+          "ko": "여러 토큰이 한 번에 배치로 전송되었음을 알립니다."
+        },
+        {
+          "sig": "event ApprovalForAll(address indexed owner, address indexed operator, bool approved);",
+          "ko": "operator가 owner의 모든 토큰을 대리 관리할 수 있는 권한이 설정되거나 해제되었음을 알립니다."
+        },
+        {
+          "sig": "function safeTransferFrom(address from, address to, uint256 id, uint256 amount, bytes calldata data) external;",
+          "ko": "토큰 하나를 from에서 to로 amount만큼 전송합니다."
+        },
+        {
+          "sig": "function safeBatchTransferFrom(address from, address to, uint256[] calldata ids, uint256[] calldata amounts, bytes calldata data) external;",
+          "ko": "여러 토큰을 ids와 amounts에 따라 한 번에 전송합니다."
+        },
+        {
+          "sig": "function safePhraseTransferFrom(address from, address to, uint256[] calldata phrase, bytes calldata data) external;",
+          "ko": "순서가 있는 토큰 배열인 phrase를 순서를 유지한 채 from에서 to로 전송합니다."
+        },
+        {
+          "sig": "function balanceOf(address owner, uint256 id) external view returns (uint256);",
+          "ko": "owner가 보유한 특정 id 토큰의 수량을 조회합니다."
+        },
+        {
+          "sig": "function balanceOfPhrase(address owner) external view returns (uint256);",
+          "ko": "owner가 보유한 phrase의 개수를 조회합니다."
+        },
+        {
+          "sig": "function balanceOfBatch(address[] calldata owners, uint256[] calldata ids) external view returns (uint256[] memory);",
+          "ko": "여러 owner와 id 조합에 대한 보유량을 한 번에 조회합니다."
+        },
+        {
+          "sig": "function retrievePhrase(address owner, uint256 phraseId) external view returns (uint256[] memory);",
+          "ko": "저장된 phraseId를 조회해 원래 순서의 유니코드(토큰 id) 배열을 돌려받습니다."
+        },
+        {
+          "sig": "function setApprovalForAll(address operator, bool approved) external;",
+          "ko": "operator에게 자신의 모든 토큰을 대리 관리할 권한을 주거나 거둡니다."
+        },
+        {
+          "sig": "function isApprovedForAll(address owner, address operator) external view returns (bool);",
+          "ko": "operator가 owner의 토큰에 대한 대리 관리 권한을 가지고 있는지 확인합니다."
+        }
+      ],
+      "flow": {
+        "title": "한자 문구를 NFT로 전송하는 과정",
+        "steps": [
+          {
+            "label": "발신자",
+            "title": "문구를 유니코드로 분해",
+            "body": "长城(만리장성)을 이루는 두 글자의 십진 유니코드 값 38271, 22478을 순서대로 배열로 만듭니다."
+          },
+          {
+            "label": "발신자",
+            "title": "safePhraseTransferFrom 호출",
+            "body": "순서를 유지한 배열 (38271, 22478)을 phrase 인자로 넣어 전송 함수를 호출합니다."
+          },
+          {
+            "label": "컨트랙트",
+            "title": "토큰과 순서를 함께 저장",
+            "body": "각 토큰의 보유량을 옮기면서 순서 정보를 phrase 구조에 별도로 저장합니다."
+          },
+          {
+            "label": "수신자",
+            "title": "retrievePhrase로 원문 복원",
+            "body": "저장된 phraseId를 조회해 원래 순서의 유니코드 배열을 돌려받아 长城이라는 원문을 복원합니다."
+          }
+        ]
+      },
+      "deep": [
+        {
+          "title": "phrase 구조",
+          "body": "phrase는 몇 개의 기본 문자, 즉 순서가 있는 유니코드 시퀀스로 이루어지며 부호 없는 정수 배열로 저장됩니다. phrase 자체는 유포(전송)되는 대상이 아니며, 어떤 NFT의 보유량도 늘리거나 줄이지 않습니다. phrase는 전송할 수 없지만 조회하고 디코딩해서 원래의 유니코드 시퀀스를 복원할 수 있습니다. 이 정보는 컨트랙트 저장소에 유지되므로 ERC-1155보다 추가 저장 공간이 필요합니다.",
+          "ref": "원문: Rationale - Phrase"
+        },
+        {
+          "title": "순서가 뜻을 결정하는 이유",
+          "body": "长城(만리장성)의 두 한자는 유니코드 십진값으로 각각 38271, 22478입니다. 이 둘을 (38271, 22478) 순서로 묶으면 长城이 되지만, (22478, 38271) 순서로 묶으면 城长이 되어 전혀 다른 단어가 됩니다. 두 단어 모두 실제로 쓰이는 중국어 단어입니다. 이것이 이 표준과 ERC-1155의 핵심적인 차이로 제시됩니다.",
+          "ref": "원문: Motivation"
+        },
+        {
+          "title": "safePhraseTransferFrom과 일반 배치 전송의 차이",
+          "body": "safeBatchTransferFrom은 ERC-1155와 같은 방식으로 ids와 amounts 배열을 받아 여러 토큰을 전송하지만 순서를 보존한다는 보장은 없습니다. 반면 safePhraseTransferFrom은 phrase라는 순서가 있는 배열을 인자로 받아, 전송 과정에서 그 순서 자체를 함께 보존하고 저장합니다. 이를 조회하기 위한 balanceOfPhrase와 retrievePhrase가 별도로 추가되어 있습니다.",
+          "ref": "원문: Specification"
+        },
+        {
+          "title": "선행 표준 EIP-3754",
+          "body": "이 표준은 EIP-3754를 전제 조건으로 합니다. EIP-3754는 NFT를 블록체인 상의 기본 단위로 보고 유니코드로 인코딩된 tokenId를 통해 추상적인 의미를 담을 수 있다고 제안한 표준입니다. 즉 이 표준은 개별 tokenId가 이미 하나의 유니코드 문자를 나타낸다고 가정한 위에서, 여러 tokenId의 순서를 관리하는 기능을 더하는 구조입니다.",
+          "ref": "원문: Backwards Compatibility"
+        },
+        {
+          "title": "적용 대상과 한계",
+          "body": "이 표준은 중국어 한자, 일본어 간지, 한국어 한자 등 로그그래프(한 글자가 하나의 단어나 형태소를 나타내는 문자) 언어와 이모지에 적합하다고 설명됩니다. 이런 문자 체계에서는 몇 글자만으로 풍부한 뜻을 전달할 수 있어 표준화의 실익이 있습니다. 반면 영어처럼 로그그래프가 아닌 언어는 글자 하나하나를 NFT로 표현하는 것이 번거로워 실익이 크지 않다고 명시되어 있습니다.",
+          "ref": "원문: Motivation"
+        },
+        {
+          "title": "제안 상태: Stagnant",
+          "body": "이 ERC는 현재 Stagnant 상태로, 더 이상 활발히 논의되거나 진행되지 않고 멈춰 있는 제안입니다. 표준 채택이나 구현을 검토할 때는 이 점을 고려해야 합니다.",
+          "ref": "원문: 메타데이터(status)"
+        }
+      ],
+      "safety": [],
+      "glossary": [
+        {
+          "term": "유니코드(Unicode)",
+          "def": "전 세계의 문자마다 고유한 숫자를 부여해 통일된 방식으로 표현하고 다루는 정보기술 표준입니다."
+        },
+        {
+          "term": "로그그래프(logograph)",
+          "def": "한자, 간지(일본어 한자), 한자(한국어 한자)처럼 한 글자가 하나의 낱말이나 형태소를 나타내는 문자입니다."
+        },
+        {
+          "term": "phrase",
+          "def": "여러 NFT의 순서 정보를 보관하는 정수 배열 구조로, 그 자체는 전송되지 않고 조회와 복원만 가능합니다."
+        },
+        {
+          "term": "tokenId",
+          "def": "각 NFT를 구분하는 고유 식별 번호입니다. 이 표준에서는 이 번호를 유니코드 문자값으로 그대로 사용합니다."
+        }
+      ],
+      "meta": {
+        "title": "Ordered NFT Batch Standard",
+        "description": "The ordering information of multiple NFTs is retained and managed",
+        "status": "Stagnant",
+        "type": "Standards Track",
+        "category": "ERC",
+        "created": "2021-10-01",
+        "authors": [
+          "Simon Tian"
+        ],
+        "requires": [],
+        "discussionsTo": "https://github.com/ethereum/EIPs/issues/3782"
+      },
+      "sourceHash": "8d8326971a5aa827",
+      "model": "sonnet",
+      "generatedAt": "2026-11-30T14:22:43.470Z"
+    },
+    {
+      "number": 4353,
+      "titleKo": "NFT 예치 토큰 조회 인터페이스",
+      "topic": "NFT·멀티토큰",
+      "summary": "NFT에 예치(스테이킹)된 토큰 수량을 지갑이나 마켓플레이스가 표준 함수 하나로 조회할 수 있게 하는 인터페이스입니다.",
+      "why": "ERC-721 토큰은 에스크로, 보상, 혜택 등 다양한 목적으로 NFT에 예치되거나 묶일 수 있지만, 지금은 이 예치량을 조회하는 표준 방법이 없습니다. 그 결과 NFT 소유자가 실제로 얼마나 많은 토큰을 예치했는지 다른 사용자에게 전달할 수 없고 지갑이나 마켓플레이스, 블록 익스플로러도 이 값을 화면에 표시할 수 없습니다. NFT에 묶인 외부 가치를 식별하고 다른 사람이 검증할 수 있게 하는 일은 보유자에게 중요할 수 있는데, 표준 조회 함수가 없으면 각 프로젝트마다 제각각인 방식으로만 이를 확인해야 합니다.",
+      "before": [
+        "NFT에 토큰이 예치되어 있어도 그 수량을 외부에서 조회할 표준 방법이 없음",
+        "지갑·마켓플레이스·블록 익스플로러가 예치량을 화면에 표시할 수 없음",
+        "프로젝트마다 예치량 저장 방식이 달라 호환되지 않음"
+      ],
+      "after": [
+        "stakedAmount(tokenId) 호출 한 번으로 NFT에 예치된 토큰 수량을 조회",
+        "지갑·마켓플레이스·블록 익스플로러가 표준 방식으로 예치량 표시",
+        "ERC-165로 이 인터페이스를 지원하는지 먼저 확인 가능"
+      ],
+      "impact": [
+        {
+          "who": "지갑·마켓플레이스 개발자",
+          "text": "NFT에 공개된 예치 데이터가 있으면 stakedAmount를 호출해 예치량을 표시할 수 있습니다."
+        },
+        {
+          "who": "NFT 컨트랙트 개발자",
+          "text": "IERC721Staked 인터페이스와 ERC-165 지원을 구현해 예치량을 공개할 수 있습니다."
+        },
+        {
+          "who": "NFT 보유자·구매자",
+          "text": "자신이 보유하거나 구매하려는 NFT에 묶인 토큰 가치를 확인할 수 있습니다."
+        }
+      ],
+      "iface": [
+        {
+          "sig": "function stakedAmount(uint256 tokenId) external view returns (uint256);",
+          "ko": "해당 NFT(tokenId)에 예치되거나 묶여 있는 온체인 토큰 수량을 반환합니다."
+        }
+      ],
+      "flow": {
+        "title": "민팅부터 소각까지의 예치 흐름",
+        "steps": [
+          {
+            "label": "생성자(Creator)",
+            "title": "민팅 시 토큰 예치",
+            "body": "NFT를 민팅할 때 토큰을 예치해 NFT에 고정합니다. burn 외에는 토큰을 외부로 내보내지 않는 구현이 권장됩니다."
+          },
+          {
+            "label": "지갑·마켓플레이스",
+            "title": "예치량 조회 및 표시",
+            "body": "NFT에 공개된 예치 데이터가 있는지 확인한 뒤 stakedAmount(tokenId)를 호출해 현재 예치·고정된 토큰 수량을 가져와 보여줍니다."
+          },
+          {
+            "label": "NFT 보유자",
+            "title": "소각으로 인출",
+            "body": "권장 구현에서는 NFT를 소각(burn)할 때만 예치된 토큰을 인출하고 예치량을 0으로 갱신합니다."
+          }
+        ]
+      },
+      "deep": [
+        {
+          "title": "인터페이스 정의",
+          "body": "이 표준은 IERC721Staked 인터페이스 하나로 구성됩니다. stakedAmount(uint256 tokenId)는 외부에서 호출 가능한 view 함수로, 해당 NFT에 묶인 온체인 토큰 수량(uint256)을 반환합니다. 지갑과 마켓플레이스는 이 함수를 호출해 예치·고정된 토큰 양을 표시해야 합니다. 이 인터페이스의 ERC-165 식별자는 0x3a3d855f로 명시되어 있어, ERC-165를 통해 구현 여부를 먼저 질의할 수 있습니다.",
+          "ref": "원문: Specification"
+        },
+        {
+          "title": "구현 시 정해야 할 요소",
+          "body": "원문이 제안하는 흐름에 따르면 구현자는 세 가지를 정의해야 합니다. 첫째 생성자(Creator)로, NFT 소유자이며 민팅 시점 및 이후에 토큰을 예치하는 자체 규칙이 있습니다. 둘째 토큰 수량(Token Amount)으로, 하나 이상의 예치를 통해 NFT에 묶인 ERC-20 또는 그 파생 토큰의 현재 수량입니다. 셋째 인출 메커니즘(Withdraw Mechanism)으로, 예치된 토큰을 인출하면서 예치 잔액을 정확히 갱신하는 규칙 기반 절차입니다.",
+          "ref": "원문: Constructor/deployment"
+        },
+        {
+          "title": "민팅 시 예치, 소각 시만 인출하는 권장 구현",
+          "body": "이 표준이 제안하고 의도하는 구현 방식은 NFT를 민팅하는 시점에 토큰을 예치하고, burn을 제외한 어떠한 외부 전송도 구현하지 않는 것입니다. 즉 민팅할 때만 예치하고 소각할 때만 인출하는 방식입니다. 지갑이나 마켓플레이스는 NFT에 공개적으로 예치된 토큰이 있는지 확인한 뒤 stakedAmount(tokenId)를 호출해 현재 예치·고정된 토큰 수량을 가져와야 합니다.",
+          "ref": "원문: Staking at mint and locking tokens in NFT"
+        },
+        {
+          "title": "예치 방식에 대해서는 중립적인 표준",
+          "body": "이 표준은 토큰이 어떻게 예치되거나 처리되는지에 대해서는 완전히 중립적입니다. 따라서 토큰 이코노미를 어떻게 설계하고 구매자에게 전달할지, 또는 자신의 컨트랙트를 구매자가 확인할 수 있게 할지는 작성자의 선택이자 책임입니다. 이 표준의 의도는 민팅 시 예치하고 소각 시에만 인출 가능하도록 하는 것이지만 특히 DeFi 환경에서는 동적인 예치·인출을 위해 인터페이스를 변형할 수 있습니다. 이 경우 표준에서 벗어났는지 여부는 실제 컨트랙트 로직에 따라 결정될 수 있습니다.",
+          "ref": "원문: Rationale"
+        },
+        {
+          "title": "제안 상태",
+          "body": "ERC-4353은 Stagnant 상태로, 아직 확정되지 않고 논의가 멈춘 제안입니다. 하위 호환성(Backward Compatibility) 항목도 TBD로 남아 있어 추가 검토가 더 필요합니다.",
+          "ref": "원문: 상태(Stagnant), Backward Compatibility"
+        }
+      ],
+      "safety": [
+        {
+          "title": "잠금 장치 없이는 예치 주장이 신뢰되지 않음",
+          "body": "예를 들어 소각 시에만 토큰을 전송할 수 있도록 하는 잠금 메커니즘이 강제되지 않으면 예치 주장을 신뢰할 수 없습니다. 그렇지 않으면 임의의 방법으로 아무 때나 토큰이 예치되거나 인출될 수 있습니다."
+        },
+        {
+          "title": "임의 전송과 잔액 불일치 문제",
+          "body": "잔액을 올바르게 갱신하지 않고 임의의 전송을 허용하는 컨트랙트는 잠재적인 문제를 일으킵니다. 이런 예외 상황을 염두에 두고 엄격하게 규칙에 기반해 접근해야 합니다."
+        },
+        {
+          "title": "외부 검증 서비스의 가능성",
+          "body": "익스플로러의 트랜잭션을 분석해 토큰의 예치 주장을 검증하는 전담 서비스가 존재할 수 있습니다. 이를 통해 주장의 유효성을 자동으로 확인할 수 있으며 더 나아가 잘못된 주장을 표시하는 기능을 지원하도록 인터페이스를 확장할 수도 있습니다."
+        }
+      ],
+      "glossary": [
+        {
+          "term": "스테이킹(staking)",
+          "def": "토큰을 NFT 등에 예치해 일정 기간 묶어 두는 것입니다."
+        },
+        {
+          "term": "ERC-165",
+          "def": "컨트랙트가 어떤 인터페이스를 지원하는지 외부에서 질의할 수 있게 하는 표준입니다."
+        },
+        {
+          "term": "소각(burn)",
+          "def": "NFT를 영구히 파기해 더 이상 존재하지 않게 만드는 동작입니다."
+        },
+        {
+          "term": "에스크로(escrow)",
+          "def": "조건이 충족될 때까지 자산을 맡아 두는 방식입니다."
+        }
+      ],
+      "meta": {
+        "title": "Interface for Staked Tokens in NFTs",
+        "description": "This interface enables access to publicly viewable staking data of an NFT.",
+        "status": "Stagnant",
+        "type": "Standards Track",
+        "category": "ERC",
+        "created": "2021-10-08",
+        "authors": [
+          "Rex Creed",
+          "Dane Scarborough"
+        ],
+        "requires": [
+          165
+        ],
+        "discussionsTo": "https://ethereum-magicians.org/t/eip-4353-viewing-staked-tokens-in-nft/7234"
+      },
+      "sourceHash": "72c8faf0f2711662",
+      "model": "sonnet",
+      "generatedAt": "2026-11-30T14:19:47.486Z"
+    },
+    {
       "number": 4361,
       "titleKo": "이더리움 계정으로 로그인(SIWE)",
       "topic": "서명·인증",
@@ -25596,6 +27085,201 @@
       "generatedAt": "2026-11-02T11:39:22.878Z"
     },
     {
+      "number": 4393,
+      "titleKo": "NFT 홀더용 팁 토큰 표준",
+      "topic": "NFT·멀티토큰",
+      "summary": "NFT나 EIP-1155 멀티토큰을 보유한 사람에게 소액 후원금(팁)을 보내고, 보유자가 이를 ERC-20 보상으로 인출할 수 있게 하는 표준 인터페이스입니다.",
+      "why": "지금은 NFT나 멀티토큰 보유자에게 소액을 후원하고 싶어도 정해진 방식이 없어 앱마다 제각각의 후원 구조를 직접 만들어야 합니다. 팁을 하나씩 개별 트랜잭션으로 보내면 가스비 부담이 커서 소액 후원 자체가 비효율적입니다. 또한 EIP-1155처럼 하나의 토큰을 여러 명이 나눠 가진 경우 보상을 어떤 기준으로 나눠야 하는지도 정해진 바가 없습니다. 이런 공통 규격이 없으면 게임 내 구매, 콘텐츠 후원, 모금, 로열티 분배, 광고 보상, 리워드 카드 같은 서로 다른 용도마다 호환되지 않는 컨트랙트가 따로 만들어지고 지갑이나 탐색기가 후원 내역을 추적하기도 어려워집니다.",
+      "before": [
+        "NFT 보유자에게 소액을 보낼 표준 방법이 없어 앱마다 제각각의 후원 구조를 만들어야 합니다",
+        "팁을 하나씩 개별 트랜잭션으로 보내면 가스비가 커집니다",
+        "EIP-1155처럼 여러 명이 토큰을 나눠 가진 경우 보상을 공평하게 나눌 방법이 정해져 있지 않습니다",
+        "후원 내역을 공통 이벤트로 남기는 규격이 없어 지갑·탐색기가 추적하기 어렵습니다"
+      ],
+      "after": [
+        "ITipToken 인터페이스로 어떤 NFT·멀티토큰이든 같은 방식으로 팁을 받을 수 있습니다",
+        "tipBatch로 여러 팁을 한 번에 묶어 보내 가스비를 줄일 수 있습니다",
+        "EIP-1155 보유 비율에 따라 팁이 자동으로 나눠 보유자들에게 분배됩니다",
+        "Tip, Deposit, WithdrawReward 등 이벤트만으로 전체 상태를 재구성할 수 있습니다"
+      ],
+      "impact": [
+        {
+          "who": "사용자(팬)",
+          "text": "ERC-20을 예치해 받은 팁 토큰으로 좋아하는 NFT나 콘텐츠에 소액 후원을 보낼 수 있습니다"
+        },
+        {
+          "who": "NFT·멀티토큰 보유자(창작자)",
+          "text": "팁 수신을 승인해 두면 쌓인 보상을 원하는 때에 ERC-20 토큰으로 인출할 수 있습니다"
+        },
+        {
+          "who": "dapp·컨트랙트 개발자",
+          "text": "ITipToken 인터페이스를 구현해 게임 내 구매, 콘텐츠 후원, 로열티 분배 등 다양한 후원 서비스를 만들 수 있습니다"
+        },
+        {
+          "who": "지갑·탐색기 개발자",
+          "text": "표준 이벤트만으로 모든 팁 토큰 컨트랙트의 상태를 추적하고 재구성할 수 있습니다"
+        }
+      ],
+      "iface": [
+        {
+          "sig": "function deposit(address user, uint256 amount) external payable;",
+          "ko": "ERC-20 호환 토큰을 예치하고 그만큼 팁 토큰을 받습니다."
+        },
+        {
+          "sig": "function withdrawReward(uint256 amount) external payable;",
+          "ko": "NFT 보유자가 쌓인 보상을 원하는 시점에 인출합니다."
+        },
+        {
+          "sig": "function balanceOf(address user) external view returns (uint256);",
+          "ko": "사용자가 보유한 팁 토큰 잔액을 조회합니다."
+        },
+        {
+          "sig": "function balanceDepositOf(address user) external view returns (uint256);",
+          "ko": "사용자가 예치해 아직 팁으로 쓰지 않은 금액을 조회합니다."
+        },
+        {
+          "sig": "function rewardPendingOf(address holder) external view returns (uint256);",
+          "ko": "보유자에게 아직 지급되지 않고 쌓여 있는 보상 금액을 조회합니다."
+        }
+      ],
+      "flow": {
+        "title": "팁 전달과 보상 인출 흐름",
+        "steps": [
+          {
+            "label": "사용자",
+            "title": "ERC-20 예치",
+            "body": "사용자가 ERC-20 호환 토큰을 팁 토큰 컨트랙트에 예치하면 그만큼 팁 토큰을 받습니다."
+          },
+          {
+            "label": "NFT 보유자",
+            "title": "팁 수신 승인",
+            "body": "NFT·멀티토큰 보유자가 setApprovalForNFT로 자신의 NFT가 팁을 받을 수 있도록 승인합니다."
+          },
+          {
+            "label": "사용자",
+            "title": "팁 전송",
+            "body": "사용자가 tip 또는 tipBatch로 승인된 NFT에 팁 토큰을 보내면 토큰은 소각되고 같은 가치의 보상이 보유자 앞에 대기 상태로 쌓입니다."
+          },
+          {
+            "label": "컨트랙트",
+            "title": "분배 계산",
+            "body": "멀티토큰처럼 보유자가 여럿이면 각자의 보유 비율대로 보상이 나뉘어 쌓입니다."
+          },
+          {
+            "label": "보유자",
+            "title": "보상 인출",
+            "body": "보유자가 원하는 때에 withdrawReward를 호출해 쌓인 ERC-20 보상을 자신의 계정으로 가져갑니다."
+          }
+        ]
+      },
+      "deep": [
+        {
+          "title": "ITipToken 인터페이스와 EIP-165 식별",
+          "body": "이 표준을 구현하는 컨트랙트는 인터페이스의 모든 함수를 구현해야 하고 정의된 이벤트를 모두 발생시켜 이벤트만으로 컨트랙트 전체 상태를 재구성할 수 있어야 합니다. EIP-165의 supportsInterface가 interfaceID로 0xE47A7022를 받으면 true를 반환해야 합니다. ApprovalForNFT 이벤트 자체의 ERC-165 식별자는 0x985A3267로 별도 지정되어 있습니다. 코드와 문서에서 nft는 EIP-1155 멀티토큰을 가리킬 수도 있습니다.",
+          "ref": "원문: Specification"
+        },
+        {
+          "title": "팁 수신 승인(setApprovalForNFT, isApprovalForNFT)",
+          "body": "setApprovalForNFT는 nft의 supportsInterface가 IERC721이나 IERC1155 중 하나에 대해 true를 반환하지 않으면 되돌려야(revert) 하고 holders 중 하나라도 0 주소이면, 또는 nft가 팁 토큰 컨트랙트를 operator로 승인하지 않았으면 되돌려야 합니다. 처리 후 ApprovalForNFT 이벤트를 발생시켜야 합니다. isApprovalForNFT는 보유자와 NFT가 이전에 승인되었는지만 확인하며 그 사이 실제 보유자가 바뀌었는지는 확인하지 않고 이는 구현자가 소유권 변경 이벤트를 감지해 처리해야 할 몫으로 남겨져 있습니다.",
+          "ref": "원문: Specification"
+        },
+        {
+          "title": "tip과 tipBatch의 동작 규칙",
+          "body": "tip 함수는 nft가 팁 수신 승인을 받지 않았거나 0 주소이면 되돌려야 하고 팁 amount를 소각하면서 보유자 앞에 보상을 쌓아야 합니다. 멀티토큰이라 보유자가 여럿이면 각자의 보유 비율대로 팁을 나눠 받아야 하며 처리 후 Tip 이벤트를 발생시켜야 합니다. tipBatch는 입력 배열들의 길이가 모두 같아야 하고 사용자 주소에 0 주소가 있으면 안 되며 오류가 하나라도 있으면 배치 전체를 되돌려야 하고 누가 어떤 NFT에 얼마를 보냈는지 재구성할 수 있도록 Tip 이벤트를 발생시켜야 합니다.",
+          "ref": "원문: Specification"
+        },
+        {
+          "title": "팁 토큰의 가치 계산 공식",
+          "body": "팁을 보낼 때 이전되는 보상 가치는 사용자의 예치 총 잔액에 팁 양을 곱하고 사용자의 팁 토큰 총 잔액으로 나누는 공식으로 계산합니다. 그래서 무료로 받은 팁을 사용자 잔액에 더하면 팁 한 건당 가치는 희석될 뿐, 사용자가 대표하는 전체 예치 가치는 그대로 유지됩니다. 팁 토큰 컨트랙트가 EIP-20을 상속한 경우 팁을 사용자 간에 직접 전송할 수도 있으며 EIP-20을 상속하지 않는다면 민팅과 소각 시 Transfer 이벤트를 발생시켜야 하고 민트는 from이 0 주소, 소각은 to가 0 주소가 되어야 합니다.",
+          "ref": "원문: Tip Token transfer and value calculations"
+        },
+        {
+          "title": "EIP-1155를 이용한 로열티 분배",
+          "body": "EIP-1155는 하나의 토큰 ID를 여러 보유자가 나눠 가질 수 있습니다. 예를 들어 여러 기여자가 쓴 글을 나타내는 토큰 ID에서 각 기여자가 보유한 잔액이 분배 비율이 됩니다. 보유자 A의 잔액이 25, B의 잔액이 75라면 이 토큰에 보낸 팁은 A에게 25퍼센트, B에게 75퍼센트씩 대기 보상으로 쌓입니다. 로열티를 보유자에게 직접 보내는 구현에서는 tip 함수가 수수료를 제외한 로열티 금액을 사용자 계정에서 보유자에게 바로 전송하도록 만들 수도 있습니다.",
+          "ref": "원문: Royalty distribution"
+        },
+        {
+          "title": "예치(deposit)와 인출(withdrawReward)",
+          "body": "각 팁 토큰 컨트랙트는 한 번에 한 종류의 ERC-20 호환 예치 토큰만 다뤄야 하며 여러 종류를 지원하려면 종류별로 컨트랙트를 따로 배포해야 합니다. 보상으로 쓸 ERC-20 토큰 주소는 생성자나 initialize 메서드에서 전달되어야 하고 0 주소라면 되돌리는 것이 권장됩니다. deposit은 처리 후 Deposit 이벤트를 발생시켜야 합니다. withdrawReward는 인출할 금액만큼 대기 잔액이 충분하지 않으면 되돌려야 하고 성공하면 금액을 보유자에게 보내고 대기 잔액을 줄이며 WithdrawReward 이벤트를 발생시켜야 합니다.",
+          "ref": "원문: Specification / Caveats"
+        },
+        {
+          "title": "배치 처리로 가스비 줄이기",
+          "body": "팁을 오프체인에서 모아 두었다가 tipBatch 한 번으로 호출하면 트랜잭션 초기화 비용을 한 번만 지불하게 됩니다. 같은 사용자가 같은 NFT에 보낸 여러 팁을 오프체인에서 합산해 배치의 한 항목으로 보내면 추가로 절감되고 같은 NFT로 보내는 사용자들을 묶으면 해당 NFT가 EIP-721인지 EIP-1155인지 확인하는 작업을 그룹마다 한 번만 수행할 수 있습니다. 어떤 최적화를 적용하든 Tip과 TipBatch 이벤트로부터 누가 누구에게 어떤 NFT로 얼마를 보냈는지 재구성할 수 있어야 합니다.",
+          "ref": "원문: Minimising Gas Costs"
+        },
+        {
+          "title": "하위 호환성과 제안 상태",
+          "body": "팁 토큰 컨트랙트가 EIP-20을 상속하면 transfer 같은 기능을 그대로 쓸 수 있고 balanceOf는 부모 컨트랙트의 balanceOf를 그대로 호출하는 것이 권장됩니다. 다만 다른 사용자의 팁을 대신 쓸 수 있게 하는 spender 기능은 이 표준에 포함되지 않았습니다. 이 제안은 현재 Stagnant 상태로, 더 이상 논의가 진행되지 않고 멈춰 있는 초안입니다.",
+          "ref": "원문: Backwards Compatibility / 상태"
+        }
+      ],
+      "safety": [
+        {
+          "title": "예치금 보호를 강제할 수 없음",
+          "body": "사용자의 예치금을 팁 토큰 컨트랙트나 외부 에스크로에 잠가 두고 보상 외 용도로 쓰지 않는 것이 권장되지만 표준이 이를 강제할 수는 없습니다. 다만 보유자가 인출할 때 보상이 예치금 풀에서 반드시 지급 가능한 상태여야 합니다."
+        },
+        {
+          "title": "팁을 보내기 전 반드시 승인 필요",
+          "body": "사용자가 NFT에 팁을 보내려면 그 전에 보유자가 팁 토큰 컨트랙트로부터 팁 수신 승인을 받아야 합니다."
+        },
+        {
+          "title": "보상 수령자와 수수료는 투명해야 함",
+          "body": "보유자가 보상을 받는다는 사실이 컨트랙트 코드에서 모호함 없이 명확해야 하며 수수료가 있다면 사용자가 예치를 하기 전에 분명히 알 수 있어야 합니다."
+        },
+        {
+          "title": "수익원 탈취 위험",
+          "body": "악의적인 구현자가 팁 수익원을 가로채려 할 위험이 있지만 팁 거래의 빈도와 건수가 많다는 특성상 이런 부정은 비교적 빨리 드러날 수 있습니다."
+        }
+      ],
+      "glossary": [
+        {
+          "term": "팁 토큰(tip token)",
+          "def": "ERC-20 예치와 교환해 발급되며, NFT 보유자에게 팁을 보낼 때 소각되는 토큰입니다."
+        },
+        {
+          "term": "멀티토큰(EIP-1155)",
+          "def": "하나의 토큰 ID를 여러 계정이 나눠 보유할 수 있는 토큰 표준입니다."
+        },
+        {
+          "term": "홀더(holder, 컨트롤러)",
+          "def": "NFT나 멀티토큰을 보유해 팁을 받을 자격이 있는 계정을 가리키며, 디지털 자산이 아닌 서비스의 소유자를 뜻할 수도 있습니다."
+        },
+        {
+          "term": "에스크로(escrow)",
+          "def": "예치된 ERC-20 토큰이 보유자가 인출하기 전까지 보관되는 계좌입니다."
+        },
+        {
+          "term": "ERC-165",
+          "def": "컨트랙트가 어떤 인터페이스를 지원하는지 조회할 수 있게 하는 표준입니다."
+        },
+        {
+          "term": "배치(tipBatch)",
+          "def": "여러 건의 팁을 하나의 트랜잭션으로 묶어 보내 가스비를 아끼는 함수입니다."
+        }
+      ],
+      "meta": {
+        "title": "Micropayments for NFTs and Multi Tokens",
+        "description": "An interface for tip tokens that allows tipping to holders of NFTs and multi tokens",
+        "status": "Stagnant",
+        "type": "Standards Track",
+        "category": "ERC",
+        "created": "2021-10-24",
+        "authors": [
+          "Jules Lai"
+        ],
+        "requires": [
+          165,
+          721,
+          1155
+        ],
+        "discussionsTo": "https://ethereum-magicians.org/t/eip-proposal-micropayments-standard-for-nfts-and-multi-tokens/7366"
+      },
+      "sourceHash": "d6c38017cb980f76",
+      "model": "sonnet",
+      "generatedAt": "2026-11-30T14:28:27.082Z"
+    },
+    {
       "number": 4400,
       "titleKo": "ERC-721 소비자 역할 확장",
       "topic": "NFT·멀티토큰",
@@ -25748,6 +27432,363 @@
       "sourceHash": "5c619517a1a8c3d4",
       "model": "fable",
       "generatedAt": "2026-11-03T14:04:05.097Z"
+    },
+    {
+      "number": 4430,
+      "titleKo": "사람이 읽는 트랜잭션 설명",
+      "topic": "서명·인증",
+      "summary": "컨트랙트가 트랜잭션을 실행할 바이트코드와 함께 사람이 읽을 수 있는 설명 문자열을 생성해, 지갑이 서명 전 사용자에게 그 내용을 보여줄 수 있게 하는 기법입니다.",
+      "why": "지금의 지갑은 ERC20 전송처럼 흔한 경우를 제외하면 트랜잭션의 의미를 사용자에게 보여주지 못하고 사용자는 뜻을 알 수 없는 바이너리 데이터에 그대로 서명하게 됩니다. ENS의 commit(bytes32)처럼 원래 값을 해시로 블라인드한 데이터는 더 큰 문제인데, 최종 트랜잭션 데이터만 봐서는 이름, 주소, 비밀값 같은 원래 입력값을 전혀 알 수 없어 설명 자체가 불가능합니다. L2의 압축 기법에서도 블라인딩이 흔히 쓰이므로 이런 사례는 앞으로 더 늘어날 것입니다. NatSpec 같은 기존 시도는 언어가 복잡해 하드웨어 지갑 같은 단순한 환경에서 실행하기 어렵고 포맷 문자열 방식은 표현력이 부족해 많은 트랜잭션을 제대로 설명하지 못했습니다.",
+      "before": [
+        "지갑이 ERC20 전송 같은 특수 케이스를 제외하면 바이너리 데이터만 보여줌",
+        "해시로 블라인드된 데이터는 원래 값을 알 수 없어 설명이 불가능함",
+        "NatSpec류는 무거워 하드웨어 지갑 등에서 실행하기 어려움",
+        "포맷 문자열 방식은 표현력이 부족해 많은 트랜잭션을 설명 못함"
+      ],
+      "after": [
+        "컨트랙트가 eipXXXDescribe로 설명 문자열과 실행 코드를 함께 생성",
+        "지갑은 사람이 읽는 설명을 보여주고 사용자는 그 설명에 동의해 서명",
+        "블라인드된 데이터도 원래 입력값을 근거로 의미 있는 설명 가능",
+        "감사자가 컨트랙트 코드와 설명 로직을 함께 검토할 수 있음"
+      ],
+      "impact": [
+        {
+          "who": "사용자",
+          "text": "서명 전에 트랜잭션이 실제로 무엇을 하는지 읽을 수 있습니다."
+        },
+        {
+          "who": "지갑 개발자",
+          "text": "eipXXXDescribe 호출 결과의 description을 보여주고 execcode로 실제 트랜잭션을 보냅니다."
+        },
+        {
+          "who": "dapp·컨트랙트 개발자",
+          "text": "자신의 컨트랙트에 eipXXXDescribe 함수를 구현해 설명 로직을 작성해야 합니다."
+        },
+        {
+          "who": "코드 감사자",
+          "text": "컨트랙트 코드와 설명 생성 로직이 실제로 일치하는지 함께 검토할 수 있습니다."
+        }
+      ],
+      "iface": [
+        {
+          "sig": "function eipXXXDescribe(bytes inputs, bytes32 reserved) view returns (string description, bytes execcode)",
+          "ko": "입력값과 예약 필드를 받아, 사람이 읽을 설명 문자열과 실제 트랜잭션 실행에 쓸 바이트코드를 함께 반환합니다."
+        }
+      ],
+      "flow": {
+        "title": "서명 전 설명 확인 흐름",
+        "steps": [
+          {
+            "label": "사용자",
+            "title": "작업 요청",
+            "body": "dapp에서 특정 작업(예: ENS 커밋)을 요청합니다."
+          },
+          {
+            "label": "컨트랙트",
+            "title": "설명과 코드 생성",
+            "body": "eipXXXDescribe(inputs, reserved)를 정적 호출로 실행해 description과 execcode를 함께 만듭니다."
+          },
+          {
+            "label": "지갑",
+            "title": "설명 표시",
+            "body": "컨트랙트가 돌려준 description을 사람이 읽을 수 있는 문구로 사용자에게 보여줍니다."
+          },
+          {
+            "label": "사용자",
+            "title": "승인 또는 거부",
+            "body": "설명을 읽고 내용에 동의하면 서명을 승인하고, 아니면 거부합니다."
+          },
+          {
+            "label": "지갑",
+            "title": "실제 트랜잭션 전송",
+            "body": "승인되면 설명과 짝을 이루는 execcode를 담아 실제 트랜잭션을 전송합니다."
+          }
+        ]
+      },
+      "deep": [
+        {
+          "title": "함수 시그니처와 반환값",
+          "body": "컨트랙트는 eipXXXDescribe(bytes inputs, bytes32 reserved) view returns (string description, bytes execcode) 함수를 제공합니다. description은 지갑이 사용자에게 보여줄 사람이 읽는 문자열이고 execcode는 사용자가 승인했을 때 실제로 컨트랙트에 보낼 트랜잭션 데이터입니다. 이 둘은 하나의 호출에서 동시에 생성되므로 서로 짝이 맞습니다.",
+          "ref": "원문: Specification"
+        },
+        {
+          "title": "정적 컨텍스트에서 실행",
+          "body": "이 메서드는 static 컨텍스트에서 실행 가능해야 하며 logX나 sstore 같은 부작용은 간접 호출을 통한 것이라도 무시될 수 있습니다. 즉 설명을 생성하는 과정 자체가 체인 상태를 바꾸지 않아야 합니다.",
+          "ref": "원문: Specification"
+        },
+        {
+          "title": "트랜잭션 컨텍스트 값 고정",
+          "body": "평가 중 ADDRESS(to), CALLER(from), VALUE, GASPRICE는 실제로 서명하려는 트랜잭션의 값과 동일해야 합니다. 이렇게 해야 설명을 생성하는 코드가 이 값들을 신뢰하고 사용할 수 있습니다.",
+          "ref": "원문: Specification"
+        },
+        {
+          "title": "블록 컨텍스트 값과 revert 처리",
+          "body": "실행 시 BLOCKHASH, NUMBER, TIMESTAMP, DIFFICULTY는 \"latest\" 블록 값과 최대한 일치시켜야 하고 COINBASE는 zero address여야 합니다. 메서드가 revert하면 서명 절차 전체가 중단되어야 합니다.",
+          "ref": "원문: Specification"
+        },
+        {
+          "title": "블라인드 데이터를 설명하는 기법",
+          "body": "ENS의 commit(bytes32)는 이름과 주소를 블라인드한 해시값을 온체인에 기록하는데, 이 해시만 보면 원래 이름(NAME)과 주소(ADDRESS)를 알 수 없어 의미 있는 설명을 만들 수 없습니다. 이 표준은 해시화 이전의 원래 값(NAME, ADDRESS, SECRET)을 입력으로 받아 \"NAME을 ADDRESS로 커밋합니다(SECRET 포함)\" 같은 설명을 생성하고 그에 맞는 commit(hash(name, owner, secret)) 데이터를 함께 계산하는 방식으로 이 문제를 해결합니다. L2의 압축 기법에서도 블라인딩이 쓰이므로 이 접근은 더 중요해질 것으로 봅니다.",
+          "ref": "원문: Rationale - Meta Description"
+        },
+        {
+          "title": "컨트랙트 주소를 서명에 결속",
+          "body": "서명된 데이터가 다른 컨트랙트에서 재사용되는 것을 막기 위해, 트랜잭션의 to 필드를 통해 컨트랙트 주소가 암묵적으로 데이터에 결속됩니다.",
+          "ref": "원문: Rationale - Entangling the Contract Address"
+        },
+        {
+          "title": "NatSpec, 커스텀 언어, 포맷 문자열과의 차이",
+          "body": "NatSpec류는 언어가 복잡해 하드웨어 지갑 등 단순한 환경에서 돌리기 어렵고 추가 샌드박싱이 필요합니다. 커스텀 언어는 이더리움 트랜잭션의 복잡성을 다루려면 표현력을 다시 만들어야 하는 부담이 있습니다. 포맷 문자열(예: Trustless Signing UI Protocol) 방식은 정규 언어 수준의 표현력만 가져 많은 트랜잭션을 설명하기엔 부족했습니다. 이 표준은 이미 존재하는 EVM을 그대로 활용해 이런 한계를 피합니다.",
+          "ref": "원문: Rationale - Alternatives"
+        },
+        {
+          "title": "제안 상태",
+          "body": "이 제안은 현재 Stagnant 상태로, 아직 표준화가 완료되지 않고 멈춰 있는 제안입니다.",
+          "ref": "원문: 상단 메타데이터(status)"
+        }
+      ],
+      "safety": [
+        {
+          "title": "HTML 삽입을 통한 코드 실행 위험",
+          "body": "컨트랙트가 제공한 설명 텍스트에 HTML이 포함되면, 웹 기반 지갑이 이를 그대로 렌더링하다가 script 태그 등을 실행해 개인키 유출 같은 피해로 이어질 수 있습니다."
+        },
+        {
+          "title": "위장 문자로 인한 이름 속임",
+          "body": "예를 들어 보이지 않는 span 태그나 얇은 공백(thinsp) 문자를 넣은 ENS 이름이 주의 없이 렌더링되면 전혀 다른 실제 이름이 다른 이름처럼 보일 수 있습니다."
+        },
+        {
+          "title": "이스케이프 처리되지 않은 특수문자",
+          "body": "인용부호, 줄바꿈, 폼피드, 탭, 비표준 공백, 백슬래시 등을 제대로 escape하지 않으면 설명 표시가 왜곡될 수 있습니다."
+        },
+        {
+          "title": "UTF-8 관련 렌더링 버그",
+          "body": "UTF-8 처리에는 과거 임의 코드 실행이나 렌더러 크래시로 이어진 버그 사례가 있어, 일반적이지 않은 코드포인트는 대체 문자로 바꾸는 등의 주의가 필요합니다."
+        },
+        {
+          "title": "동형문자 및 방향성 마크 공격",
+          "body": "모양이 비슷한 동형문자(homoglyph)나 우에서좌로 쓰기 마크 같은 문자가 설명 표시 방식에 영향을 줄 수 있습니다."
+        }
+      ],
+      "glossary": [
+        {
+          "term": "정적 호출(static call)",
+          "def": "체인 상태를 바꾸지 않고 결과값만 읽어오는 호출 방식입니다."
+        },
+        {
+          "term": "블라인딩(blinding)",
+          "def": "원래 값을 해시 등으로 가려서 결과 데이터만으로는 원래 값을 알아볼 수 없게 만드는 기법입니다."
+        },
+        {
+          "term": "NatSpec",
+          "def": "솔리디티 코드에 주석 형태로 설명을 붙이는 문서화 표준입니다."
+        },
+        {
+          "term": "동형문자 공격(homoglyph attack)",
+          "def": "모양이 비슷한 다른 문자를 사용해 실제와 다른 문자열처럼 보이게 속이는 공격입니다."
+        },
+        {
+          "term": "COINBASE",
+          "def": "해당 블록을 만든 채굴자나 제안자의 주소를 가리키는 EVM 값입니다."
+        }
+      ],
+      "meta": {
+        "title": "Described Transactions",
+        "description": "A technique for contracts to provide a human-readable description of a transaction's side-effects.",
+        "status": "Stagnant",
+        "type": "Standards Track",
+        "category": "ERC",
+        "created": "2021-11-07",
+        "authors": [
+          "Richard Moore",
+          "Nick Johnson"
+        ],
+        "requires": [],
+        "discussionsTo": "https://ethereum-magicians.org/t/discussion-eip-4430-described-transactions/8762"
+      },
+      "sourceHash": "18499a711f984b57",
+      "model": "sonnet",
+      "generatedAt": "2026-11-30T14:24:03.258Z"
+    },
+    {
+      "number": 4494,
+      "titleKo": "ERC-721 서명 승인(Permit)",
+      "topic": "NFT·멀티토큰",
+      "summary": "NFT 소유자가 온체인 approve 트랜잭션 없이 오프체인 서명(EIP-712)만으로 특정 주소에게 해당 NFT의 사용 권한을 위임할 수 있게 하는 표준입니다.",
+      "why": "기존 ERC-721에서 다른 주소(마켓플레이스, 대출 플랫폼 등)가 내 NFT를 대신 옮기게 하려면 먼저 approve 트랜잭션을 보내고 그 다음 상대방이 transferFrom을 호출하는 두 번의 트랜잭션이 필요합니다. 이는 사용자가 가스비를 두 번 내야 하고 approve와 실제 사용 사이에 시간 간격이 생기는 번거로운 흐름입니다. ERC-20에는 ERC-2612 permit으로 이 문제를 해결하는 방식이 있었지만 ERC-721은 수량이 아닌 개별 tokenId를 다루고 각 토큰이 소유자가 바뀔 수 있다는 점에서 구조가 달라 그대로 적용할 수 없었습니다. 이 표준이 없으면 NFT 소유자는 매번 온체인 approve 트랜잭션의 가스비와 대기 시간을 감수해야 하고 지갑이나 플랫폼은 가스 없는 승인 흐름을 NFT에 제공할 방법이 없습니다.",
+      "before": [
+        "NFT 사용 권한을 주려면 먼저 approve 트랜잭션을 보내야 합니다.",
+        "소유자가 승인마다 가스비를 내야 합니다.",
+        "approve와 실제 사용(전송) 사이에 트랜잭션이 두 번 필요해 UX가 번거롭습니다."
+      ],
+      "after": [
+        "소유자는 오프체인 서명 하나만 만들면 됩니다.",
+        "서명을 받은 상대방이나 릴레이어가 permit 호출과 사용을 처리할 수 있어 소유자는 가스를 안 써도 됩니다.",
+        "deadline으로 승인의 유효 기간을 제한할 수 있습니다.",
+        "같은 tokenId에 대해 소유자가 여러 건의 permit을 발급할 수 있습니다."
+      ],
+      "impact": [
+        {
+          "who": "NFT 소유자/사용자",
+          "text": "approve 트랜잭션 없이 서명만으로 마켓플레이스나 플랫폼에 NFT 사용 권한을 줄 수 있습니다."
+        },
+        {
+          "who": "지갑 개발자",
+          "text": "EIP-712 서명 요청을 지원하면 사용자가 가스 없이 permit 서명을 만들 수 있습니다."
+        },
+        {
+          "who": "NFT 컨트랙트/플랫폼 개발자",
+          "text": "permit과 전송 함수를 한 트랜잭션으로 묶어 제공할 때 잘못된 permit이 악용되지 않도록 구현해야 합니다."
+        },
+        {
+          "who": "릴레이어",
+          "text": "서명된 permit을 대신 제출해 가스비를 대납하는 서비스를 만들 수 있지만 제출 여부를 결정하는 위치가 됩니다."
+        }
+      ],
+      "iface": [
+        {
+          "sig": "function permit(address spender, uint256 tokenId, uint256 deadline, bytes memory sig) external;",
+          "ko": "소유자의 서명을 검증해 spender를 tokenId에 대해 승인 상태로 설정합니다."
+        },
+        {
+          "sig": "function nonces(uint256 tokenId) external view returns(uint256);",
+          "ko": "특정 tokenId의 현재 nonce 값을 반환합니다. permit 서명을 만들 때 필요합니다."
+        },
+        {
+          "sig": "function DOMAIN_SEPARATOR() external view returns(bytes32);",
+          "ko": "이 표준이 정의한 EIP-712 서명에 쓰이는 도메인 구분자를 반환합니다."
+        }
+      ],
+      "flow": {
+        "title": "Permit을 이용한 NFT 승인/전송 흐름",
+        "steps": [
+          {
+            "label": "소유자",
+            "title": "Permit 서명 생성",
+            "body": "소유자가 spender, tokenId, nonce, deadline을 담은 EIP-712 Permit 메시지에 개인키로 서명합니다."
+          },
+          {
+            "label": "소유자",
+            "title": "서명 전달",
+            "body": "가스를 쓰지 않고 서명(sig)을 spender나 릴레이어에게 오프체인으로 전달합니다."
+          },
+          {
+            "label": "spender 또는 릴레이어",
+            "title": "permit 호출",
+            "body": "전달받은 서명으로 컨트랙트의 permit(spender, tokenId, deadline, sig)을 호출해 조건을 검증하고 승인을 등록합니다."
+          },
+          {
+            "label": "spender",
+            "title": "NFT 사용",
+            "body": "승인이 등록된 상태에서 safeTransferFrom 등을 호출해 NFT를 가져가거나 옮깁니다."
+          }
+        ]
+      },
+      "deep": [
+        {
+          "title": "permit 함수가 승인을 설정하는 조건",
+          "body": "permit(spender, tokenId, deadline, sig) 호출이 spender를 tokenId에 승인 상태로 만들고 Approval 이벤트를 내려면 다음이 모두 성립해야 합니다. 현재 블록 시각이 deadline 이하여야 하고 tokenId의 소유자가 제로 주소가 아니어야 하며 nonces[tokenId]가 서명에 쓰인 nonce와 같아야 하고 sig가 소유자의 유효한 secp256k1 또는 EIP-2098 서명이어야 합니다. 이 조건은 소유자가 여전히 그 tokenId를 가지고 있는 동안에만 유효합니다.",
+          "ref": "원문: Specification"
+        },
+        {
+          "title": "nonce와 리플레이 방지",
+          "body": "nonces[tokenId]는 해당 tokenId가 전송될 때마다(즉 소유자가 바뀔 때마다) 증가해야 합니다. 이는 ERC-2612가 permit 생성 시 nonce를 올리는 것과 다른 지점으로, tokenId가 새 소유자에게 넘어가면 이전 소유자가 만든 서명은 더 이상 재사용될 수 없게 됩니다.",
+          "ref": "원문: Specification/Rationale"
+        },
+        {
+          "title": "DOMAIN_SEPARATOR와 EIP-712 메시지 구조",
+          "body": "서명 대상 메시지는 keccak256(0x1901 || DOMAIN_SEPARATOR || structHash) 형태이며 structHash는 Permit(address spender,uint256 tokenId,uint256 nonce,uint256 deadline) 타입 구조체를 해시한 값입니다. DOMAIN_SEPARATOR는 EIP-712에 따라 정의되며 흔히 이름, 버전, chainId, 컨트랙트 주소를 포함해 다른 컨트랙트나 체인에서 벌어지는 재생 공격을 막습니다.",
+          "ref": "원문: Specification"
+        },
+        {
+          "title": "서명 형식: bytes로 받는 이유",
+          "body": "ERC-2612는 서명을 v, r, s로 분리해 받지만 이 표준은 가변 길이 bytes 하나로 받습니다. 이는 65바이트 전통 서명뿐 아니라 64바이트인 EIP-2098 압축 서명도 쉽게 지원하기 위한 선택입니다. EIP-2098 서명은 r,s,v로 쉽게 분리·재구성할 수 없기 때문입니다.",
+          "ref": "원문: Rationale"
+        },
+        {
+          "title": "EIP-165 인터페이스 등록",
+          "body": "이 표준의 인터페이스 ID는 0x5604e225이며 구현한 컨트랙트는 supportsInterface(0x5604e225) 호출에 true를 반환해야 합니다. ERC-721이 이미 EIP-165를 요구하므로, 이 ID 등록을 통해 다른 컨트랙트나 서비스가 해당 NFT 컨트랙트가 이 permit 표준을 지원하는지 쉽게 확인할 수 있습니다.",
+          "ref": "원문: Specification"
+        },
+        {
+          "title": "기존 구현(Uniswap v3)과의 차이",
+          "body": "Uniswap v3 등 기존에 이미 permit 유사 구조를 쓰는 ERC-721 컨트랙트가 있지만 이 표준과는 다릅니다. 기존 구현은 permit 구조가 owner 기준이고 nonce가 permit 생성 시점에 증가하며 permit 함수는 반드시 NFT 소유자(owner로 설정된 주체)가 호출해야 하고 서명이 r, s, v로 분리되어 있습니다. 이 표준은 의도적으로 이 네 가지 지점에서 다르게 설계되었습니다.",
+          "ref": "원문: Backwards Compatibility"
+        },
+        {
+          "title": "제안 상태: Stagnant",
+          "body": "이 제안은 Stagnant 상태로, 더 이상 논의가 진행되지 않고 멈춰 있는 초안입니다. 앞으로 내용이 바뀌거나 최종 표준으로 이어지지 않을 수 있습니다.",
+          "ref": "원문: Preamble"
+        }
+      ],
+      "safety": [
+        {
+          "title": "permit과 전송 결합 시 주의",
+          "body": "permit과 전송 함수를 한 함수에서 함께 쓸 경우, 유효하지 않은 permit이 어떤 식으로도 악용되지 않도록 신중하게 구현해야 합니다. 특히 자동화된 NFT 플랫폼에서 허술한 구현은 다수 사용자 자산의 탈취로 이어질 수 있습니다."
+        },
+        {
+          "title": "프런트러닝 가능성",
+          "body": "Permit 서명자가 특정 상대가 제출하길 바라더라도, 다른 누군가가 먼저 permit을 호출해 제출할 수 있습니다. 다만 서명자 입장에서 최종 결과(승인됨)는 동일합니다."
+        },
+        {
+          "title": "ecrecover의 제로 주소 반환 위험",
+          "body": "ecrecover는 잘못된 서명에 대해 조용히 실패하며 서명자로 제로 주소를 반환할 수 있습니다. 따라서 ownerOf(tokenId)가 제로 주소가 아님을 확인해, 승인되지 않은 tokenId에 permit이 잘못 승인을 만들어내는 것을 막아야 합니다."
+        },
+        {
+          "title": "permit의 검열 가능성",
+          "body": "서명을 받은 릴레이어가 제출을 보류할 수 있어 permit은 검열 가능합니다. deadline으로 유효 기간을 제한하거나, 소유자가 직접 제출해 이전에 서명한 permit을 무효화할 수 있습니다."
+        },
+        {
+          "title": "체인 분기 시 재사용 위험",
+          "body": "DOMAIN_SEPARATOR에 chainId를 담아 배포 시점에 고정하고 서명마다 재계산하지 않으면, 이후 체인이 분기될 경우 다른 체인에서 같은 서명이 재사용될 위험이 있습니다."
+        }
+      ],
+      "glossary": [
+        {
+          "term": "Permit",
+          "def": "온체인 approve 트랜잭션 없이 오프체인 서명으로 권한을 위임하는 방식입니다."
+        },
+        {
+          "term": "EIP-712",
+          "def": "구조화된 데이터에 서명할 때 사용하는, 타입이 있는 메시지 서명 표준입니다."
+        },
+        {
+          "term": "nonce",
+          "def": "같은 서명이 반복 재사용되는 것을 막기 위해 매번 증가시키는 일회용 숫자입니다."
+        },
+        {
+          "term": "DOMAIN_SEPARATOR",
+          "def": "서명이 특정 컨트랙트와 체인에서만 유효하도록 구분해 주는 EIP-712 값입니다."
+        },
+        {
+          "term": "EIP-2098",
+          "def": "서명을 65바이트가 아닌 64바이트로 압축해 저장하는 서명 형식입니다."
+        },
+        {
+          "term": "릴레이어",
+          "def": "사용자 대신 서명된 트랜잭션을 제출하고 가스비를 대납해 주는 주체입니다."
+        }
+      ],
+      "meta": {
+        "title": "Permit for ERC-721 NFTs",
+        "description": "ERC-712-singed approvals for ERC-721 NFTs",
+        "status": "Stagnant",
+        "type": "Standards Track",
+        "category": "ERC",
+        "created": "2021-11-25",
+        "authors": [
+          "Simon Fremaux",
+          "William Schwab"
+        ],
+        "requires": [
+          165,
+          712,
+          721
+        ],
+        "discussionsTo": "https://ethereum-magicians.org/t/eip-extending-erc2612-style-permits-to-erc721-nfts/7519/2"
+      },
+      "sourceHash": "45f91fc50b1ff3b9",
+      "model": "sonnet",
+      "generatedAt": "2026-11-30T14:34:08.402Z"
     },
     {
       "number": 4519,
@@ -25986,6 +28027,636 @@
       "sourceHash": "afa2a24e2e8459f7",
       "model": "fable",
       "generatedAt": "2026-11-04T14:17:40.587Z"
+    },
+    {
+      "number": 4521,
+      "titleKo": "NFT의 ERC-20식 전송 함수",
+      "topic": "NFT·멀티토큰",
+      "summary": "ERC-721 NFT 컨트랙트에 ERC-20과 같은 transfer() 함수를 추가해, ERC-20 전용 지갑과 컨트랙트에서도 NFT를 전송할 수 있게 하는 표준입니다.",
+      "why": "ERC-721 표준은 NFT를 보내는 함수로 transferFrom()과 safeTransferFrom()만 정의하고 ERC-20 토큰에 있는 transfer() 함수는 포함하지 않습니다. 그런데 많은 지갑과 컨트랙트는 토큰을 주고받을 때 transfer()를 호출하도록 만들어져 있습니다. 이 때문에 ERC-20만 처리하도록 설계된 컨트랙트에 NFT가 실수로 전송되면, 그 컨트랙트는 transfer()를 호출할 방법이 없어 NFT가 그 안에 갇혀 버립니다. 또한 개발자가 ERC-20과 NFT를 함께 다루는 서비스를 만들 때도 토큰 종류에 따라 전송 로직을 따로 작성해야 해서 통합이 번거로워집니다.",
+      "before": [
+        "ERC-721에는 transfer() 함수가 없어 ERC-20만 인식하는 컨트랙트나 지갑이 NFT를 처리하지 못합니다.",
+        "NFT가 ERC-20 전용 컨트랙트로 잘못 전송되면 꺼낼 방법이 없어 갇힙니다.",
+        "개발자는 ERC-20과 NFT 전송을 각각 다른 방식으로 구현해야 합니다."
+      ],
+      "after": [
+        "NFT 컨트랙트에 transfer()를 추가하면 ERC-20 전용 컨트랙트와 지갑도 NFT 전송을 처리할 수 있습니다.",
+        "transfer() 호출 시 ERC-721의 Transfer 이벤트가 그대로 발생해 기존 추적 로직과 호환됩니다.",
+        "개발자는 ERC-20과 NFT를 같은 transfer() 호출 방식으로 다룰 수 있습니다."
+      ],
+      "impact": [
+        {
+          "who": "NFT 컨트랙트 개발자",
+          "text": "기존 ERC-721 구현에 transfer() 함수를 추가해 호환성을 넓힐 수 있습니다."
+        },
+        {
+          "who": "지갑 개발자",
+          "text": "ERC-20 전용으로 만든 전송 로직으로도 NFT 처리가 가능합니다."
+        },
+        {
+          "who": "통합 컨트랙트 개발자",
+          "text": "토큰 종류를 구분하지 않고 transfer() 하나로 ERC-20과 NFT를 함께 처리할 수 있습니다."
+        }
+      ],
+      "iface": [
+        {
+          "sig": "function transfer(address to, uint256 tokenId) external returns (bool success);",
+          "ko": "to 주소로 tokenId에 해당하는 NFT를 전송하고 성공 여부를 bool 값으로 반환합니다."
+        }
+      ],
+      "flow": null,
+      "deep": [
+        {
+          "title": "함수 시그니처",
+          "body": "transfer(address to, uint256 tokenId)는 ERC-20의 transfer(address,uint256) 시그니처를 그대로 따르되, 두 번째 매개변수를 전송할 수량이 아니라 특정 tokenId로 해석합니다. 반환형도 ERC-20과 동일한 bool success입니다.",
+          "ref": "원문: Specification"
+        },
+        {
+          "title": "Transfer 이벤트 재사용",
+          "body": "명세는 ERC-4521의 transfer()가 발생시키는 결과가 ERC-721에서 설명하는 Transfer 이벤트를 그대로 발생시켜야 한다(MUST)고 규정합니다. 별도의 이벤트를 새로 만들지 않고 기존 ERC-721 이벤트 추적 체계를 그대로 활용하게 합니다.",
+          "ref": "원문: Specification"
+        },
+        {
+          "title": "bool 반환값 필수",
+          "body": "구현자는 ERC-4521 transfer()에 ERC-20과 동일한 bool 반환값을 반드시 포함해야 합니다. 그렇지 않으면 ERC-20 인터페이스를 전제로 작성된 기존 컨트랙트와 호환되지 않아, safeTransfer를 사용하지 않는 한 NFT가 해당 컨트랙트에 갇힐 수 있습니다.",
+          "ref": "원문: Security Considerations"
+        },
+        {
+          "title": "참조 구현의 처리 순서",
+          "body": "참조 구현은 먼저 msg.sender가 ownerOf[tokenId]인지 확인하고(아니면 NOT_OWNER로 되돌림), balanceOf[msg.sender]를 unchecked로 감소시키고 balanceOf[to]를 증가시킵니다. 이어 getApproved[tokenId]를 삭제하고 ownerOf[tokenId]를 to로 갱신한 뒤 Transfer 이벤트를 발생시키고 success를 true로 반환합니다.",
+          "ref": "원문: Reference Implementation"
+        },
+        {
+          "title": "하위 호환성",
+          "body": "이 EIP는 알려진 하위 호환성 문제를 일으키지 않는다고 명시합니다. 기존 ERC-721 인터페이스에 transfer() 함수를 더하는 방식이라 기존 메서드(transferFrom, safeTransferFrom)는 그대로 유지됩니다.",
+          "ref": "원문: Backwards Compatibility"
+        },
+        {
+          "title": "요구 표준과 제안 상태",
+          "body": "이 제안은 ERC-721을 전제(requires)로 하며 ERC-721 컨트랙트에 간단한 확장을 더하는 형태입니다. 다만 이 제안은 Stagnant 상태로, 더 이상 논의가 진행되지 않고 멈춰 있는 상태입니다.",
+          "ref": "원문: Preamble"
+        }
+      ],
+      "safety": [
+        {
+          "title": "bool 반환값 누락 시 위험",
+          "body": "구현자가 ERC-4521 transfer()에 ERC-20 규격의 bool 반환값을 포함하지 않으면, ERC-20 인터페이스를 전제로 하는 기존 컨트랙트와 호환되지 않습니다. 이 경우 safeTransfer를 쓰지 않는 한 NFT가 해당 컨트랙트 안에 갇힐 수 있습니다."
+        }
+      ],
+      "glossary": [
+        {
+          "term": "ERC-20",
+          "def": "수량으로 주고받는 대체 가능한 토큰(fungible token) 표준입니다."
+        },
+        {
+          "term": "ERC-721",
+          "def": "각각 고유해서 서로 대체할 수 없는 토큰(NFT) 표준입니다."
+        },
+        {
+          "term": "tokenId",
+          "def": "ERC-721에서 각 NFT를 구분하는 고유 식별 번호입니다."
+        },
+        {
+          "term": "Transfer 이벤트",
+          "def": "토큰 소유권이 바뀔 때 블록체인에 기록되는 로그로, 지갑과 익스플로러가 이를 읽어 전송 내역을 추적합니다."
+        }
+      ],
+      "meta": {
+        "title": "721/20-compatible transfer",
+        "description": "Recommends a simple extension to make NFTs compatible with apps and contracts that handle fungibles.",
+        "status": "Stagnant",
+        "type": "Standards Track",
+        "category": "ERC",
+        "created": "2021-12-13",
+        "authors": [
+          "Ross Campbell"
+        ],
+        "requires": [
+          721
+        ],
+        "discussionsTo": "https://ethereum-magicians.org/t/eip-4521-721-20-compatible-transfer/7903"
+      },
+      "sourceHash": "b4c9119a7e86bc7f",
+      "model": "sonnet",
+      "generatedAt": "2026-11-30T14:28:13.238Z"
+    },
+    {
+      "number": 4524,
+      "titleKo": "ERC-20 안전 전송 확장",
+      "topic": "토큰",
+      "summary": "ERC-20 토큰에 EIP-165와 safeTransfer를 추가해, 받는 컨트랙트가 토큰을 받을 준비가 되어 있는지 확인한 뒤에만 전송되도록 합니다.",
+      "why": "기존 ERC-20에는 EIP-165가 없어서, 앱이나 다른 컨트랙트가 특정 토큰이 어떤 확장 표준을 구현했는지 미리 확인할 방법이 없습니다. 예를 들어 ERC-2612 퍼밋처럼 승인과 전송을 한 번에 처리하는 기능이 있어도, 통합하는 쪽에서는 해당 토큰이 이를 지원하는지 알아낼 표준화된 방법이 없습니다. 또한 ERC-20의 기본 transfer 함수는 받는 쪽이 토큰을 처리할 준비가 되어 있는지와 무관하게 그냥 전송을 완료합니다. ERC-721이나 ERC-1155는 이미 safeTransfer로 이 문제를 해결했지만, ERC-20에는 같은 안전장치가 빠져 있어 토큰이 이를 다룰 수 없는 컨트랙트로 전송되어 영구히 묶이는 사고가 일어날 수 있습니다.",
+      "before": [
+        "ERC-20 토큰은 EIP-165를 지원하지 않아 특정 확장 기능(예: ERC-2612 퍼밋) 구현 여부를 조회할 방법이 없음",
+        "기본 transfer/transferFrom은 받는 컨트랙트가 토큰 처리 로직을 갖추고 있는지 확인하지 않고 그대로 전송함",
+        "토큰을 처리하지 못하는 컨트랙트로 보내면 토큰이 영구히 묶일 위험이 있음"
+      ],
+      "after": [
+        "supportsInterface로 토큰이 특정 인터페이스를 구현했는지 쉽게 확인 가능",
+        "safeTransfer/safeTransferFrom은 받는 컨트랙트가 ERC20Receiver를 구현하고 올바른 함수 selector를 반환하는지 확인한 뒤에만 전송함",
+        "수신 준비가 안 된 컨트랙트로 보내면 트랜잭션이 되돌려져(revert) 토큰이 묶이지 않음"
+      ],
+      "impact": [
+        {
+          "who": "컨트랙트 개발자",
+          "text": "토큰을 받으려면 ERC20Receiver의 onERC20Received를 구현하고 지정된 함수 selector를 반환해야 합니다."
+        },
+        {
+          "who": "앱·플랫폼 개발자",
+          "text": "EIP-165의 supportsInterface로 토큰이 어떤 확장 표준을 구현했는지 미리 확인해 통합 로직을 단순화할 수 있습니다."
+        },
+        {
+          "who": "토큰 사용자",
+          "text": "토큰을 받을 준비가 안 된 컨트랙트로 보냈을 때 전송이 되돌려져 토큰이 묶이는 사고를 피할 수 있습니다."
+        }
+      ],
+      "iface": [
+        {
+          "sig": "function safeTransfer(address to, uint256 amount) external returns(bool);",
+          "ko": "받는 쪽이 EOA이거나 ERC20Receiver를 구현한 컨트랙트일 때만 토큰을 전송합니다."
+        },
+        {
+          "sig": "function safeTransfer(address to, uint256 amount, bytes memory data) external returns(bool);",
+          "ko": "추가 데이터(data)를 함께 전달하며 안전하게 토큰을 전송합니다."
+        },
+        {
+          "sig": "function safeTransferFrom(address from, address to, uint256 amount) external returns(bool);",
+          "ko": "승인받은 주소가 대신하여 다른 주소의 토큰을 안전하게 전송합니다."
+        },
+        {
+          "sig": "function safeTransferFrom(address from, address to, uint256 amount, bytes memory data) external returns(bool);",
+          "ko": "승인받은 주소가 대신하여 추가 데이터와 함께 토큰을 안전하게 전송합니다."
+        }
+      ],
+      "flow": {
+        "title": "safeTransfer 처리 흐름",
+        "steps": [
+          {
+            "label": "발송자",
+            "title": "safeTransfer 호출",
+            "body": "safeTransfer 또는 safeTransferFrom을 호출해 토큰 전송을 시작합니다."
+          },
+          {
+            "label": "토큰 컨트랙트",
+            "title": "수신 주소 확인",
+            "body": "받는 주소가 EOA인지 컨트랙트인지 확인합니다."
+          },
+          {
+            "label": "수신 컨트랙트",
+            "title": "onERC20Received 호출",
+            "body": "받는 쪽이 컨트랙트이면 onERC20Received를 호출해 수신 준비 여부를 묻습니다."
+          },
+          {
+            "label": "토큰 컨트랙트",
+            "title": "함수 selector 검증",
+            "body": "반환값이 지정된 함수 selector(0x4fc35859)와 일치하는지 확인합니다."
+          },
+          {
+            "label": "토큰 컨트랙트",
+            "title": "전송 완료 또는 되돌리기",
+            "body": "selector가 일치하면 전송을 완료하고, 그렇지 않거나 ERC20Receiver가 없으면 트랜잭션을 되돌립니다(revert)."
+          }
+        ]
+      },
+      "deep": [
+        {
+          "title": "EIP-165 지원과 인터페이스 식별",
+          "body": "이 표준을 따르는 ERC-20 컨트랙트는 IERC20과 IERC165를 함께 구현하는 SaferERC-20 인터페이스를 구현해야 합니다. 이 인터페이스의 EIP-165 interfaceId는 0x534f5876입니다. 이를 통해 다른 컨트랙트나 앱이 supportsInterface를 호출해 해당 토큰이 이 표준을 구현했는지 미리 확인할 수 있습니다.",
+          "ref": "원문: Specification"
+        },
+        {
+          "title": "safeTransfer / safeTransferFrom 네 가지 함수",
+          "body": "표준은 data 파라미터가 있는 버전과 없는 버전으로 각각 safeTransfer와 safeTransferFrom을 두 개씩, 총 네 개의 함수를 요구합니다. 이들은 ERC-20의 기존 transfer, transferFrom과 동일한 역할을 하지만, 전송 전에 수신 측이 토큰을 받을 준비가 되어 있는지 확인하는 절차가 추가됩니다.",
+          "ref": "원문: Specification"
+        },
+        {
+          "title": "EOA와 컨트랙트에 대한 전송 규칙",
+          "body": "safeTransfer와 safeTransferFrom은 수신 주소가 EOA(사람이 직접 소유하는 외부 계정)일 때는 기존 ERC-20처럼 그대로 전송해야 합니다. 수신 주소가 컨트랙트일 경우에는 그 컨트랙트가 ERC20Receiver를 구현하고 있어야 하며, 구현되어 있지 않거나 호출 시 지정된 함수 selector를 반환하지 않으면 전송은 반드시 되돌려져야(revert) 합니다.",
+          "ref": "원문: Specification"
+        },
+        {
+          "title": "ERC20Receiver 콜백과 함수 selector",
+          "body": "토큰을 안전하게 받고자 하는 컨트랙트는 ERC20Receiver 인터페이스의 onERC20Received(address _operator, address _from, uint256 _amount, bytes _data)를 구현해야 하며, 이 함수는 반드시 함수 selector 0x4fc35859를 반환해야 합니다. 이 값을 반환하지 않으면 토큰 컨트랙트는 전송을 거부하고 되돌립니다.",
+          "ref": "원문: Specification"
+        },
+        {
+          "title": "메타데이터 URI를 포함하지 않은 이유",
+          "body": "ERC-721, ERC-1155처럼 로고 등을 가리키는 메타데이터 URI를 함께 추가하는 방안도 고려되었지만, 이 EIP를 최소한으로 유지하기 위해 포함하지 않았습니다. 또한 이미 EIP-1046이 ERC-20 토큰의 메타데이터 URI를 충분히 다루고 있다고 설명합니다.",
+          "ref": "원문: Rationale"
+        },
+        {
+          "title": "하위 호환성",
+          "body": "이 EIP는 기존 ERC-20의 전체 함수 집합을 그대로 유지한 채 기능을 추가하는 것이므로, 하위 호환성 문제가 없다고 원문은 밝히고 있습니다.",
+          "ref": "원문: Backwards Compatibility"
+        },
+        {
+          "title": "제안 상태",
+          "body": "이 EIP는 현재 Stagnant(정체) 상태로, 더 이상 활발히 논의되거나 진행되지 않고 멈춰 있는 제안입니다.",
+          "ref": "원문: 메타데이터(status)"
+        }
+      ],
+      "safety": [
+        {
+          "title": "onERC20Received 콜백의 재진입 위험",
+          "body": "onERC20Received는 수신 컨트랙트로 외부 호출을 거는 콜백 함수입니다. 콜백 함수는 과거에 재진입(reentrancy) 공격의 통로로 악용된 사례가 있으므로, 구현 시 이러한 취약점이 없도록 주의해야 합니다."
+        }
+      ],
+      "glossary": [
+        {
+          "term": "EIP-165",
+          "def": "컨트랙트가 특정 인터페이스(표준)를 구현했는지 supportsInterface 호출로 알려주는 표준입니다."
+        },
+        {
+          "term": "함수 selector",
+          "def": "함수의 서명을 해시해 만든 4바이트 식별값으로, 어떤 함수가 호출되었는지 구분하는 데 쓰입니다."
+        },
+        {
+          "term": "EOA",
+          "def": "사람이 개인키로 직접 소유하는 외부 계정으로, 스마트 컨트랙트가 아닌 일반 지갑 주소입니다."
+        },
+        {
+          "term": "revert",
+          "def": "트랜잭션 실행 중 조건이 맞지 않으면 모든 상태 변경을 취소하고 처음 상태로 되돌리는 것입니다."
+        },
+        {
+          "term": "재진입(reentrancy)",
+          "def": "콜백 도중 원래 함수를 다시 호출해 상태 검증을 우회하는 공격 기법입니다."
+        },
+        {
+          "term": "콜백 함수",
+          "def": "한 컨트랙트가 다른 컨트랙트를 호출할 때, 그 상대가 응답으로 실행하도록 정의해 둔 함수입니다."
+        }
+      ],
+      "meta": {
+        "title": "Safer ERC-20",
+        "description": "Extending ERC-20 with ERC165 and adding safeTransfer (like ERC-721 and ERC-1155)",
+        "status": "Stagnant",
+        "type": "Standards Track",
+        "category": "ERC",
+        "created": "2021-12-05",
+        "authors": [
+          "William Schwab"
+        ],
+        "requires": [
+          20,
+          165
+        ],
+        "discussionsTo": "https://ethereum-magicians.org/t/why-isnt-there-an-erc-for-safetransfer-for-erc20/7604"
+      },
+      "sourceHash": "fba52c20ca40b4f4",
+      "model": "sonnet",
+      "generatedAt": "2026-11-30T14:36:43.314Z"
+    },
+    {
+      "number": 4527,
+      "titleKo": "지갑용 QR코드 데이터 전송 프로토콜",
+      "topic": "계정·지갑",
+      "summary": "오프라인 서명기(콜드 월렛)와 조회전용(watch-only) 지갑이 QR코드로 공개키, 서명 요청, 서명 결과를 주고받는 표준 데이터 형식을 정합니다.",
+      "why": "오프라인 서명기(하드웨어 지갑, 오프라인 모드 휴대폰 등)는 네트워크에 연결되지 않아 트랜잭션을 직접 만들 수 없고 조회전용 지갑이 만든 서명 대상 데이터를 받아 서명한 뒤 다시 돌려줘야 합니다. 이때 USB, 블루투스, 파일 전송 같은 방법은 공격 표면이 넓거나 소프트웨어 변경에 쉽게 깨지며 사용자가 무엇에 서명하는지 투명하게 확인하기도 어렵습니다. QR코드는 사용자가 도구로 내용을 직접 디코딩해 확인할 수 있어 투명성과 보안성이 높고 호환성도 좋지만 그동안 오프라인 서명기와 조회전용 지갑 사이에 QR코드로 어떤 데이터를 어떻게 인코딩해 주고받을지에 대한 표준이 없었습니다.",
+      "before": [
+        "QR코드로 지갑 간 데이터를 주고받는 표준 인코딩 방식이 없었습니다.",
+        "서명 요청 데이터의 형식(트랜잭션, 타입드 데이터, 메시지 등)이 지갑마다 달라 호환되지 않았습니다.",
+        "공개키나 파생 경로를 전달하는 공통 방법이 없어 주소 생성과 잔액 조회 연동이 제각각이었습니다.",
+        "USB나 블루투스처럼 공격 표면이 크고 투명성이 낮은 전송 방법에 의존해야 했습니다."
+      ],
+      "after": [
+        "UR(Uniform Resources) 기반 CBOR 인코딩으로 애니메이션 QR코드를 통해 공개키, 서명 요청, 서명 결과를 표준화된 형식으로 주고받습니다.",
+        "eth-sign-request로 레거시 트랜잭션, EIP-712 타입드 데이터, EIP-191 서명 메시지, EIP-2718 타입드 트랜잭션을 모두 표현할 수 있습니다.",
+        "crypto-hdkey로 확장 공개키와 파생 경로를 전달해 조회전용 지갑이 주소를 생성하고 잔액을 조회할 수 있습니다.",
+        "eth-signature로 서명 결과를 표준화된 형식으로 돌려받을 수 있습니다."
+      ],
+      "impact": [
+        {
+          "who": "지갑 사용자",
+          "text": "하드웨어 지갑이나 오프라인 휴대폰으로 서명할 때 QR코드로 서명할 내용을 직접 확인하고 자신의 주소로 서명되는지 검증할 수 있습니다."
+        },
+        {
+          "who": "조회전용 지갑 개발자",
+          "text": "eth-sign-request, crypto-hdkey 같은 표준 UR 타입으로 공개키 조회와 서명 요청 전송을 구현할 수 있습니다."
+        },
+        {
+          "who": "오프라인 서명기(하드웨어 지갑) 제조사",
+          "text": "표준화된 데이터 형식을 따르면 여러 조회전용 지갑과 호환되는 QR코드 서명 기능을 제공할 수 있습니다."
+        }
+      ],
+      "iface": [],
+      "flow": {
+        "title": "오프라인 서명기와 조회전용 지갑의 작동 흐름",
+        "steps": [
+          {
+            "label": "오프라인 서명기",
+            "title": "공개키 전달",
+            "body": "QR코드로 확장 공개키와 파생 경로를 조회전용 지갑에 전달해 주소 생성과 잔액 조회에 쓰게 합니다."
+          },
+          {
+            "label": "조회전용 지갑",
+            "title": "서명 요청 생성",
+            "body": "트랜잭션이나 타입드 데이터 등 서명이 필요한 미서명 데이터를 만들어 QR코드로 오프라인 서명기에 보냅니다."
+          },
+          {
+            "label": "오프라인 서명기",
+            "title": "서명 후 반환",
+            "body": "전달받은 데이터를 서명하고 그 서명값을 QR코드로 다시 조회전용 지갑에 돌려줍니다."
+          },
+          {
+            "label": "조회전용 지갑",
+            "title": "트랜잭션 완성 및 전파",
+            "body": "받은 서명으로 서명된 트랜잭션을 구성하고 네트워크에 브로드캐스트합니다."
+          }
+        ]
+      },
+      "deep": [
+        {
+          "title": "오프라인 서명기와 조회전용 지갑의 4단계 절차",
+          "body": "원문은 오프라인 서명기(개인키를 보관하고 네트워크에 연결되지 않은 기기)와 조회전용 지갑(네트워크에 연결되어 이더리움과 상호작용하는 지갑) 사이의 작업 순서를 4단계로 정의합니다. 먼저 오프라인 서명기가 공개키 정보를 QR코드로 조회전용 지갑에 전달해 주소를 생성하고 잔액을 동기화할 수 있게 합니다. 다음으로 조회전용 지갑이 트랜잭션이나 타입드 데이터 등 미서명 데이터를 만들어 QR코드로 오프라인 서명기에 보냅니다. 오프라인 서명기는 이를 서명하고 서명값을 QR코드로 돌려주며 마지막으로 조회전용 지갑이 서명값을 받아 서명된 트랜잭션을 구성하고 브로드캐스트 등의 작업을 수행합니다.",
+          "ref": "원문: Specification - Process"
+        },
+        {
+          "title": "애니메이션 QR코드와 UR/CBOR 인코딩",
+          "body": "QR코드 한 장에 담을 수 있는 데이터는 제한되어 있어, 이 표준은 BlockchainCommons가 만든 Uniform Resources(UR)를 확장해 애니메이션 QR코드로 데이터를 전송합니다. 바이너리 데이터는 CBOR(Concise Binary Object Representation)로 인코딩하고 그 구조는 CDDL(Concise Data Definition Language)로 표현합니다.",
+          "ref": "원문: Specification - Data Transmission Protocol"
+        },
+        {
+          "title": "crypto-keypath로 표현하는 파생 경로",
+          "body": "crypto-keypath는 키의 파생 경로를 나타내는 구조로, components(경로를 구성하는 각 단계와 경화 여부), source-fingerprint(경로의 조상 키 또는 마스터 키의 지문), depth(파생 단계 수)로 구성됩니다. components가 비어 있으면 source-fingerprint는 반드시 마스터 키의 지문이어야 합니다. 각 path-component는 자식 인덱스(child-index), 인덱스 범위, 와일드카드 범위 중 하나와 경화 여부(is-hardened)로 이루어집니다.",
+          "ref": "원문: CDDL for Key Path"
+        },
+        {
+          "title": "crypto-hdkey로 전달하는 확장 공개키",
+          "body": "오프라인 서명기가 조회전용 지갑에 전달하는 hd-key는 derived-key로 구성되며 key-data(33바이트 공개키), chain-code(32바이트, 자식 키 파생에 쓰이며 더 이상 파생이 불가능하면 생략), origin(crypto-keypath로 표현하는 파생 경로), name(키의 짧은 이름), source(기기 정보 등 설명)를 담습니다. chain-code가 없으면 그 키는 단독 키이며 origin으로 파생 경로만 알려줄 수 있습니다. 여러 공개키를 한꺼번에 전달하려면 crypto-account 타입을 쓸 수 있습니다.",
+          "ref": "원문: CDDL for Extended Public Keys"
+        },
+        {
+          "title": "eth-sign-request로 보내는 서명 요청",
+          "body": "새로 정의된 eth-sign-request는 sign-data(서명 대상 바이트), data-type(서명 대상 데이터의 종류), chain-id(기본값 1), derivation-path(서명에 쓸 개인키의 경로), 그리고 선택 항목으로 request-id(요청을 식별하는 UUID), address(검증용 이더리움 주소), origin(요청을 보낸 지갑 이름 등)을 담습니다. data-type은 1이면 레거시 트랜잭션의 RLP 인코딩, 2면 EIP-712 타입드 서명 데이터, 3이면 EIP-191 personal_sign 같은 원시 메시지, 4면 EIP-2718 타입드 트랜잭션을 의미합니다.",
+          "ref": "원문: CDDL for Eth Sign Request"
+        },
+        {
+          "title": "eth-signature로 돌려받는 서명 결과",
+          "body": "오프라인 서명기가 서명을 마치면 eth-signature 타입으로 결과를 돌려줍니다. 여기에는 요청을 식별하는 request-id(UUID), 65바이트 길이의 signature(r, s, v로 구성된 서명값), 선택 항목으로 서명을 제공한 기기 정보를 담는 origin이 포함됩니다.",
+          "ref": "원문: CDDL for Eth Signature"
+        },
+        {
+          "title": "UR을 선택한 이유",
+          "body": "원문은 UR을 고른 이유로 세 가지를 듭니다. 알파뉴메릭 QR코드 모드를 써서 효율적이고 각 파트에 전체 메시지의 CRC32 체크섬을 포함해 조각들이 올바르게 재구성됐는지 확인할 수 있으며 Fountain Code를 사용해 유한하거나 무한한 길이의 데이터 조각을 모두 처리할 수 있어 수신자가 데이터를 더 쉽게 복원할 수 있습니다. 또한 crypto-keypath, crypto-hdkey 같은 기존 UR 타입이 있어 새 타입을 추가하기 쉽고 에어갭 지갑 커뮤니티가 UR을 계속 발전시키고 있다는 점도 이유로 제시됩니다.",
+          "ref": "원문: Rationale"
+        },
+        {
+          "title": "Stagnant 상태인 제안",
+          "body": "이 ERC는 현재 상태가 Stagnant로, 더 이상 활발히 논의되거나 개정되지 않고 멈춰 있는 제안입니다. 실제 구현은 Keystone 팀이 공개한 ur-registry-eth 패키지에서 테스트 케이스와 참조 구현 형태로 확인할 수 있다고 원문에 적혀 있지만 표준 자체는 더 바뀌거나 갱신되지 않을 수 있습니다.",
+          "ref": "원문: Test Cases / Reference Implementation / 상태"
+        }
+      ],
+      "safety": [
+        {
+          "title": "서명 전 사용자에게 전체 내용 표시",
+          "body": "오프라인 서명기는 eth-sign-request에 담긴 모든 데이터를 디코딩해 서명 전에 사용자에게 보여주고 확인받아야 합니다."
+        },
+        {
+          "title": "주소 필드로 서명 키 검증",
+          "body": "eth-sign-request에 address 필드를 포함하는 것이 권장되며 포함된 경우 오프라인 서명기는 그 주소가 실제로 서명에 쓸 키의 주소와 같은지 검증해야 합니다."
+        }
+      ],
+      "glossary": [
+        {
+          "term": "오프라인 서명기(offline signer)",
+          "def": "개인키를 보관하지만 네트워크에는 연결되지 않은 기기나 앱입니다."
+        },
+        {
+          "term": "조회전용 지갑(watch-only wallet)",
+          "def": "네트워크에 연결되어 블록체인과 상호작용하지만 개인키는 갖지 않는 지갑입니다."
+        },
+        {
+          "term": "UR(Uniform Resources)",
+          "def": "QR코드로 임의 길이의 데이터를 애니메이션으로 전송하기 위한 BlockchainCommons의 인코딩 규격입니다."
+        },
+        {
+          "term": "CBOR",
+          "def": "바이너리 데이터를 간결하게 표현하는 이진 직렬화 형식입니다."
+        },
+        {
+          "term": "CDDL",
+          "def": "CBOR 데이터의 구조를 정의하는 명세 언어입니다."
+        },
+        {
+          "term": "파생 경로(derivation path)",
+          "def": "하나의 마스터 키에서 여러 자식 키를 만들어내는 계층적 경로입니다."
+        }
+      ],
+      "meta": {
+        "title": "QR Code transmission protocol for wallets",
+        "description": "QR Code data transmission protocol between wallets and offline signers.",
+        "status": "Stagnant",
+        "type": "Standards Track",
+        "category": "ERC",
+        "created": "2021-12-07",
+        "authors": [
+          "Aaron Chen",
+          "Sora Lee",
+          "ligi",
+          "Dan Miller",
+          "AndreasGassmann",
+          "xardass",
+          "Lixin Liu"
+        ],
+        "requires": [],
+        "discussionsTo": "https://ethereum-magicians.org/t/add-qr-code-scanning-between-software-wallet-cold-signer-hardware-wallet/6568"
+      },
+      "sourceHash": "d03583959c2520fa",
+      "model": "sonnet",
+      "generatedAt": "2026-11-30T14:32:36.409Z"
+    },
+    {
+      "number": 4546,
+      "titleKo": "통합 입금 컨트랙트",
+      "topic": "금고·DeFi",
+      "summary": "하나의 공용 컨트랙트가 이더, ERC-20, NFT 입금을 대신 처리해 사용자가 토큰 승인을 한 번만 하고 여러 앱에 입금할 수 있게 합니다.",
+      "why": "ERC-20 토큰을 앱에 입금하려면 사용자는 먼저 토큰 사용을 승인(approve)해야 합니다. 입금마다 정확한 금액만큼 승인 트랜잭션을 따로 보내면 번거롭고 수수료도 반복해서 들고 한 번에 무제한 금액을 승인하면 편리하지만 해당 앱이 사용자의 전체 잔액을 가져갈 수 있는 보안 위험이 생깁니다. 또한 승인이라는 개념은 새로운 사용자나 비전문가에게 설명하기 어렵고 이 과정을 ERC-20 입금을 지원하는 모든 개별 앱에서 똑같이 반복해야 합니다.",
+      "before": [
+        "매 입금마다 정확한 금액만큼 승인 트랜잭션을 따로 보내야 합니다",
+        "무제한 승인을 하면 해당 앱 컨트랙트가 전체 잔액을 가져갈 위험이 있습니다",
+        "승인 개념을 새 사용자에게 설명하기 어렵고 모든 앱에서 같은 과정을 반복해야 합니다"
+      ],
+      "after": [
+        "통합 입금 컨트랙트 하나에만 승인하면 여러 앱에 반복 승인 없이 입금할 수 있습니다",
+        "받는 앱 컨트랙트에 토큰 전송 권한을 직접 줄 필요가 없습니다",
+        "앱은 토큰 전송 로직을 직접 구현하지 않고 입금 수락 여부만 결정하면 됩니다"
+      ],
+      "impact": [
+        {
+          "who": "사용자",
+          "text": "토큰 승인 절차가 줄고 무제한 승인으로 인한 위험이 낮아집니다"
+        },
+        {
+          "who": "지갑",
+          "text": "토큰을 여러 앱에서 쓸 수 있도록 활성화한다는 단순한 안내로 UX를 만들 수 있습니다"
+        },
+        {
+          "who": "앱·컨트랙트 개발자",
+          "text": "토큰 전송 로직을 직접 구현하지 않고 입금 수락 함수만 구현하면 됩니다"
+        }
+      ],
+      "iface": [
+        {
+          "sig": "depositERC20(address to, address token, uint amount) external;",
+          "ko": "msg.sender가 보유한 ERC-20 토큰을 amount만큼 to 컨트랙트로 입금합니다."
+        },
+        {
+          "sig": "depositERC721(address to, address token, uint tokenId) external;",
+          "ko": "ERC-721 NFT를 to 컨트랙트로 입금합니다."
+        },
+        {
+          "sig": "safeDepositERC721(address to, address token, uint tokenId, bytes memory data) external;",
+          "ko": "추가 데이터(data)와 함께 ERC-721 NFT를 안전하게 입금합니다."
+        },
+        {
+          "sig": "safeDepositERC1155(address to, address token, uint tokenId, uint value, bytes calldata data) external;",
+          "ko": "ERC-1155 토큰 하나를 지정한 수량(value)만큼 to 컨트랙트로 입금합니다."
+        },
+        {
+          "sig": "batchDepositERC1155(address to, address token, uint[] calldata tokenIds, uint[] calldata values, bytes calldata data) external;",
+          "ko": "여러 종류의 ERC-1155 토큰을 한 번에 일괄 입금합니다."
+        },
+        {
+          "sig": "depositEther(address to) external payable;",
+          "ko": "msg.value만큼의 이더를 to 컨트랙트로 입금합니다."
+        },
+        {
+          "sig": "function acceptERC20Deposit(address depositor, address token, uint amount) external returns (bool);",
+          "ko": "받는 컨트랙트가 ERC-20 입금을 받아들일지 결정합니다. true를 반환해야 실제 입금이 진행됩니다."
+        },
+        {
+          "sig": "function acceptERC721Deposit(address depositor, address token, uint tokenId) external returns (bool);",
+          "ko": "받는 컨트랙트가 ERC-721 NFT 입금을 받아들일지 결정합니다."
+        },
+        {
+          "sig": "function acceptERC1155Deposit(address depositor, address token, uint tokenId, uint value, bytes calldata data) external returns (bool);",
+          "ko": "받는 컨트랙트가 단일 ERC-1155 입금을 받아들일지 결정합니다."
+        },
+        {
+          "sig": "function acceptERC1155BatchDeposit(address depositor, address token, uint[] calldata tokenIds, uint[] calldata values, bytes calldata data) external returns (bool);",
+          "ko": "받는 컨트랙트가 ERC-1155 일괄 입금을 받아들일지 결정합니다."
+        },
+        {
+          "sig": "function acceptEtherDeposit(address depositor, uint amount) external returns (bool);",
+          "ko": "받는 컨트랙트가 이더 입금을 받아들일지 결정합니다."
+        }
+      ],
+      "flow": {
+        "title": "입금 처리 흐름",
+        "steps": [
+          {
+            "label": "사용자",
+            "title": "토큰 승인",
+            "body": "통합 입금 컨트랙트에 토큰 사용 한도를 한 번만 승인합니다."
+          },
+          {
+            "label": "사용자",
+            "title": "입금 함수 호출",
+            "body": "원하는 앱(to)을 지정해 depositERC20 등 입금 함수를 호출합니다."
+          },
+          {
+            "label": "통합 입금 컨트랙트",
+            "title": "수락 여부 확인",
+            "body": "to가 컨트랙트인지 확인하고 accept 함수를 호출해 입금을 받아들이는지 확인합니다."
+          },
+          {
+            "label": "통합 입금 컨트랙트",
+            "title": "자산 전송",
+            "body": "accept 함수가 true를 반환하면 토큰, NFT, 이더를 실제로 전송합니다."
+          },
+          {
+            "label": "앱 컨트랙트",
+            "title": "발신자 검증",
+            "body": "msg.sender가 통합 입금 컨트랙트 주소인지 확인한 뒤 입금을 처리합니다."
+          }
+        ]
+      },
+      "deep": [
+        {
+          "title": "싱글톤 구조와 변경 불가성",
+          "body": "통합 입금 컨트랙트는 식별 가능한 주소(예: 0x1111119a9e30bceadf9f939390293ffacef93fe9)에 배포되어야 하며(SHOULD) 업그레이드가 불가능하고 상태 변수를 바꿀 수 없어야 합니다(MUST). 모든 사용자와 앱이 신뢰할 수 있는 단일 지점을 공유하기 위한 조건입니다.",
+          "ref": "원문: Specification"
+        },
+        {
+          "title": "입금 함수의 공통 규칙",
+          "body": "depositERC20, depositERC721, safeDepositERC721, safeDepositERC1155, batchDepositERC1155, depositEther 함수는 모두 to가 코드 크기 0인 주소(일반 계정)이면 반드시 되돌려야(revert) 합니다. 또한 각 함수는 to 주소의 accept 함수를 호출해 입금을 받아들이는지 확인해야 하며 true가 아니면 되돌려야 하고 자산 전송 자체가 실패해도 되돌려야 합니다.",
+          "ref": "원문: Specification"
+        },
+        {
+          "title": "받는 컨트랙트의 accept 인터페이스",
+          "body": "ERC20Receiver, ERC721Receiver, ERC1155Receiver, EtherReceiver 인터페이스는 각각 acceptERC20Deposit, acceptERC721Deposit, acceptERC1155Deposit, acceptERC1155BatchDeposit, acceptEtherDeposit 함수를 정의합니다. 받는 컨트랙트는 이 중 원하는 함수만 구현(MAY)할 수 있고 특정 자산 유형의 accept 함수를 구현하지 않으면 그 유형의 입금은 보내지면 안 됩니다(MUST NOT).",
+          "ref": "원문: Specification"
+        },
+        {
+          "title": "설계 근거",
+          "body": "단일 컨트랙트가 모든 토큰 전송을 처리하면 사용자는 토큰당 한 번만 승인하면 여러 앱에 입금할 수 있습니다. 받는 컨트랙트는 입금자에게 토큰 지출 승인을 맡길 필요가 없어 신뢰 요구사항이 줄고 토큰 전송 로직을 직접 구현할 필요가 없어 구현 복잡도도 낮아집니다. 이를 바탕으로 \"다른 앱에서 쓰도록 토큰을 활성화한다\"는 단순한 메시지로 사용자 경험을 설계할 수 있습니다.",
+          "ref": "원문: Rationale"
+        },
+        {
+          "title": "하위 호환성",
+          "body": "이 ERC는 하위 호환되지 않습니다. 이 입금 시스템을 쓰려는 컨트랙트는 accept 함수를 직접 구현해야 합니다. 업그레이드 가능한 기존 컨트랙트는 나중에 accept 함수를 추가해 지원할 수 있고 기존 방식(컨트랙트 자체에 대한 승인)과 새 입금 방식을 함께 허용해 기존 승인을 보존하면서 신규 사용자에게는 새 방식을 안내할 수 있습니다.",
+          "ref": "원문: Backwards Compatibility"
+        },
+        {
+          "title": "참조 구현의 ERC-20 처리 방식",
+          "body": "참조 구현의 depositERC20은 저수준 call로 token의 transferFrom을 호출하고 반환 데이터가 있으면 이를 bool로 디코딩해 true인지 확인합니다. 이는 transferFrom이 표준과 다르게 bool을 반환하지 않는 일부 ERC-20 토큰과도 동작하도록 한 하위 호환 처리입니다. 모든 함수는 내부적으로 to가 컨트랙트인지(extcodesize > 0) 먼저 확인합니다.",
+          "ref": "원문: Reference Implementation"
+        },
+        {
+          "title": "제안 상태",
+          "body": "이 ERC는 Stagnant 상태입니다. 더 이상 활발히 논의되지 않고 있어 앞으로 내용이 바뀌거나 표준으로 채택되지 않을 수 있습니다.",
+          "ref": "원문: Preamble (status)"
+        }
+      ],
+      "safety": [
+        {
+          "title": "구현을 최소화해야 합니다",
+          "body": "통합 입금 컨트랙트 구현은 버그 위험을 줄이기 위해 최대한 작아야 하며 엔지니어가 몇 분 안에 읽고 이해할 수 있을 정도로 단순해야 합니다."
+        },
+        {
+          "title": "받는 컨트랙트는 msg.sender를 검증해야 합니다",
+          "body": "받는 컨트랙트는 msg.sender가 통합 입금 컨트랙트 주소와 같은지 반드시 확인해야 합니다(MUST). 이를 하지 않으면 누구나 accept 함수를 직접 호출해 입금을 가짜로 시뮬레이션할 수 있습니다."
+        }
+      ],
+      "glossary": [
+        {
+          "term": "승인(approve)",
+          "def": "ERC-20 토큰 소유자가 다른 주소에게 자신의 토큰을 대신 옮길 수 있는 권한을 주는 것입니다."
+        },
+        {
+          "term": "transferFrom",
+          "def": "승인받은 주소가 소유자 대신 토큰을 옮길 때 호출하는 함수입니다."
+        },
+        {
+          "term": "싱글톤 컨트랙트",
+          "def": "하나만 배포되어 여러 앱이 공유해서 쓰는 컨트랙트입니다."
+        },
+        {
+          "term": "ERC-1155",
+          "def": "하나의 컨트랙트로 여러 종류의 토큰을 한꺼번에 관리할 수 있는 멀티토큰 표준입니다."
+        },
+        {
+          "term": "msg.sender",
+          "def": "현재 함수를 호출한 주소를 가리키는 값입니다."
+        }
+      ],
+      "meta": {
+        "title": "Wrapped Deposits",
+        "description": "A singleton contract for managing asset deposits.",
+        "status": "Stagnant",
+        "type": "Standards Track",
+        "category": "ERC",
+        "created": "2021-12-11",
+        "authors": [
+          "Justice Hudson"
+        ],
+        "requires": [],
+        "discussionsTo": "https://ethereum-magicians.org/t/wrapped-deposit-contract-eip/7740"
+      },
+      "sourceHash": "bbee5be4e88cf657",
+      "model": "sonnet",
+      "generatedAt": "2026-11-30T14:41:16.001Z"
     },
     {
       "number": 4626,
@@ -26238,6 +28909,350 @@
       "sourceHash": "698c05bff73bfb79",
       "model": "fable",
       "generatedAt": "2026-11-02T11:22:29.369Z"
+    },
+    {
+      "number": 4671,
+      "titleKo": "소울바운드 토큰(NTT) 표준",
+      "topic": "NFT·멀티토큰",
+      "summary": "대학 졸업장, 운전면허, 신분증처럼 양도할 수 없는 개인 소유증명을 토큰으로 발급하고 검증할 수 있는 표준입니다.",
+      "why": "지금까지 블록체인 위의 토큰은 대부분 자유롭게 사고팔 수 있는 자산으로 설계되어 왔습니다. 그런데 대학 졸업장, 운전면허, 신분증, 결혼 증명서처럼 본인에게만 의미가 있고 거래되어서는 안 되는 증명서들도 블록체인으로 발급되는 사례가 늘고 있습니다. 공통 표준이 없으면 이런 증명서들은 프로젝트마다 서로 다른 방식으로 구현되어 다른 서비스가 신뢰하고 검증하기 어렵고, 일반적인 토큰 규격을 그대로 쓰면 증명서가 사고팔리거나 다른 사람에게 넘어갈 위험도 생깁니다. 이 표준은 발행자가 취소할 수는 있지만 양도는 원천적으로 불가능한 증명서용 토큰의 공통 인터페이스를 정의해, 제3자가 소유 여부와 유효성을 손쉽게 확인할 수 있게 합니다.",
+      "before": [
+        "증명서마다 컨트랙트 구조가 달라 제3자가 검증하기 어렵습니다",
+        "일반 토큰 표준을 쓰면 증명서가 거래되거나 양도될 위험이 있습니다",
+        "자격 취소 방법이 표준화되어 있지 않습니다"
+      ],
+      "after": [
+        "balanceOf/ownerOf/isValid/hasValid로 소유와 유효성을 통일된 방식으로 조회합니다",
+        "토큰에 전송 기능이 없어 양도나 거래가 원천적으로 불가능합니다",
+        "발행 기관이 Revoked 이벤트로 자격을 취소할 수 있습니다"
+      ],
+      "impact": [
+        {
+          "who": "사용자",
+          "text": "졸업장, 면허, 신분증 같은 증명서를 지갑에 보관하고 제3자에게 소유 사실을 증명할 수 있습니다."
+        },
+        {
+          "who": "지갑 개발자",
+          "text": "NTT Store 인터페이스로 사용자가 보유한 비거래성 토큰 목록을 조회해 보여줄 수 있습니다."
+        },
+        {
+          "who": "발행 기관(컨트랙트 개발자)",
+          "text": "졸업장, 면허 등 한 가지 증명서 유형마다 하나의 컨트랙트로 발행과 취소를 관리합니다."
+        },
+        {
+          "who": "검증자(제3자 서비스)",
+          "text": "hasValid/isValid 호출만으로 사용자가 유효한 자격을 가졌는지 확인할 수 있습니다."
+        }
+      ],
+      "iface": [
+        {
+          "sig": "event Minted(address owner, uint256 tokenId);",
+          "ko": "토큰 tokenId가 owner에게 발행될 때 발생하는 이벤트입니다."
+        },
+        {
+          "sig": "event Revoked(address owner, uint256 tokenId);",
+          "ko": "owner의 토큰 tokenId가 취소될 때 발생하는 이벤트입니다."
+        },
+        {
+          "sig": "function balanceOf(address owner) external view returns (uint256);",
+          "ko": "owner가 소유한 토큰 수를 셉니다."
+        },
+        {
+          "sig": "function ownerOf(uint256 tokenId) external view returns (address);",
+          "ko": "tokenId 토큰의 소유자 주소를 반환합니다."
+        },
+        {
+          "sig": "function isValid(uint256 tokenId) external view returns (bool);",
+          "ko": "tokenId 토큰이 취소되지 않았는지 확인합니다."
+        },
+        {
+          "sig": "function hasValid(address owner) external view returns (bool);",
+          "ko": "owner가 유효한 토큰을 가졌는지 확인합니다."
+        }
+      ],
+      "flow": {
+        "title": "증명서 발급과 검증 흐름",
+        "steps": [
+          {
+            "label": "발행 기관",
+            "title": "토큰 발행(mint)",
+            "body": "발행 기관이 사용자 주소에 토큰을 발행하고 Minted 이벤트를 발생시킵니다."
+          },
+          {
+            "label": "소유자",
+            "title": "지갑에 보관",
+            "body": "사용자는 받은 토큰을 지갑에 보관합니다. 표준에는 전송 기능이 없어 다른 지갑으로 옮길 수 없습니다."
+          },
+          {
+            "label": "검증자",
+            "title": "유효성 확인",
+            "body": "제3자는 hasValid(owner) 또는 isValid(tokenId)를 호출해 토큰이 취소되지 않았는지 확인합니다."
+          },
+          {
+            "label": "발행 기관",
+            "title": "필요 시 취소(revoke)",
+            "body": "면허 정지 등의 이유로 발행 기관이 토큰을 취소하면 Revoked 이벤트가 발생하지만 기록 자체는 남습니다."
+          }
+        ]
+      },
+      "deep": [
+        {
+          "title": "핵심 인터페이스: IERC4671",
+          "body": "ERC-165를 상속하는 기본 인터페이스는 balanceOf(owner), ownerOf(tokenId), isValid(tokenId), hasValid(owner) 네 개의 조회 함수와 Minted(owner, tokenId), Revoked(owner, tokenId) 두 이벤트로 구성됩니다. 한 컨트랙트는 하나의 발행 기관이 발급하는 한 가지 유형의 증명서를 나타내며, 예를 들어 프랑스 국민 신분증용 컨트랙트와 EIP 작성자 배지용 컨트랙트는 서로 다른 컨트랙트입니다. 한 주소는 여러 토큰을 가질 수 있고 각 토큰은 고유한 tokenId를 가집니다. 발행 기관은 토큰을 취소(revoke)할 수 있지만 삭제할 수는 없어, 한때 소유했었다는 기록은 영구히 남습니다.",
+          "ref": "원문: Specification - Non-Tradable Token"
+        },
+        {
+          "title": "메타데이터 확장(IERC4671Metadata)",
+          "body": "name(), symbol(), tokenURI(tokenId) 세 함수를 추가해 토큰 종류의 이름과 약칭, 그리고 개별 토큰의 메타데이터를 가져올 URI를 제공합니다.",
+          "ref": "원문: Extensions - Metadata"
+        },
+        {
+          "title": "열거 확장(IERC4671Enumerable)",
+          "body": "emittedCount(), holdersCount()로 전체 발행 수와 보유자 수를 조회하고, tokenOfOwnerByIndex(owner, index)와 tokenByIndex(index)로 보유자별 또는 전체 토큰을 인덱스로 순회할 수 있게 합니다.",
+          "ref": "원문: Extensions - Enumerable"
+        },
+        {
+          "title": "위임 확장(IERC4671Delegate)",
+          "body": "delegate(operator, owner)와 delegateBatch(operators, owners)로 특정 owner에게 토큰을 발행할 수 있는 1회용 권한을 operator에게 부여합니다. 권한을 받은 operator는 mint(owner) 또는 mintBatch(owners)를 호출해 실제로 토큰을 발행하며, issuerOf(tokenId)로 어떤 주소가 해당 토큰을 발행했는지 조회할 수 있습니다.",
+          "ref": "원문: Extensions - Delegation"
+        },
+        {
+          "title": "합의 확장(IERC4671Consensus)",
+          "body": "voters()로 미리 정해진 투표권자 목록을 조회하고, approveMint(owner)와 approveRevoke(tokenId)로 각각 발행과 취소에 투표합니다. 사전에 정해진 투표권자들의 합의로 발행과 취소를 결정하는 구조입니다.",
+          "ref": "원문: Extensions - Consensus"
+        },
+        {
+          "title": "풀 확장(IERC4671Pull)",
+          "body": "pull(tokenId, owner, signature)는 토큰 소유자가 자신의 다른 지갑으로 토큰을 옮기고 싶을 때 쓰는 함수입니다. 호출자는 (tokenId, owner, recipient) 튜플에 대해 owner 지갑으로 서명한 signature를 제공해야 합니다.",
+          "ref": "원문: Extensions - Pull"
+        },
+        {
+          "title": "NTT 스토어",
+          "body": "제3자가 한 주소가 보유한 비거래성 토큰들을 편리하게 조회할 수 있도록, 사용자가 자신의 IERC4671Enumerable 컨트랙트 주소를 등록해 두는 스토어 인터페이스입니다. add(token)과 remove(token)으로 등록/해제하고, get(owner)으로 한 주소가 등록한 토큰 컨트랙트 목록을 조회합니다. 등록/해제 시 각각 Added, Removed 이벤트가 발생합니다.",
+          "ref": "원문: NTT Store"
+        },
+        {
+          "title": "온체인 대신 오프체인 메타데이터를 선택한 이유, 그리고 현재 상태",
+          "body": "표준은 토큰 데이터를 tokenURI()를 통해 오프체인에 두기로 했습니다. 비거래성 토큰은 개인 소유물을 나타내므로 경우에 따라 암호화가 필요할 수 있는데, 암호화 방식은 사용 사례마다 달라 표준에서 규정하지 않기로 했습니다. 또한 솔리디티가 제네릭이나 구조체 상속을 지원하지 않아 범용적인 메타데이터 저장소를 만들기 어려웠다는 점도 이유입니다. 이 제안은 현재 Stagnant(정체) 상태로, 더 이상 활발히 논의되거나 바뀌지 않고 있습니다.",
+          "ref": "원문: Rationale / 상태"
+        }
+      ],
+      "safety": [
+        {
+          "title": "tokenURI의 개인정보 노출 위험",
+          "body": "비거래성 토큰은 신분증처럼 개인 소유물을 나타내므로, 사용자는 tokenURI가 반환하는 메타데이터를 암호화하고 싶을 수 있습니다. 표준은 암호화 방식을 규정하지 않으며, 컨트랙트 제작자가 해당 URI를 항상 이용 가능하게 유지할 책임을 집니다."
+        },
+        {
+          "title": "지갑 분실 시 복구 수단 없음",
+          "body": "표준에는 토큰을 한 지갑에서 다른 지갑으로 옮기는 전송 기능이 정의되어 있지 않습니다. 따라서 지갑을 분실하면 발행 기관이 토큰을 다시 발급해 주는 것 외에는 복구할 방법이 없어, 사용자는 토큰을 받을 지갑 관리에 신중해야 합니다."
+        }
+      ],
+      "glossary": [
+        {
+          "term": "소울바운드(Soulbound)",
+          "def": "한번 지갑에 귀속되면 다른 지갑으로 양도하거나 거래할 수 없는 토큰 성질을 뜻합니다."
+        },
+        {
+          "term": "tokenId",
+          "def": "한 컨트랙트 안에서 개별 토큰을 구분하는 고유 식별 번호입니다."
+        },
+        {
+          "term": "ERC-165",
+          "def": "컨트랙트가 어떤 인터페이스를 지원하는지 조회할 수 있게 해주는 표준입니다."
+        },
+        {
+          "term": "발행(mint)",
+          "def": "새 토큰을 특정 주소에 만들어 주는 행위입니다."
+        },
+        {
+          "term": "취소(revoke)",
+          "def": "발행된 토큰을 무효로 만드는 것으로, 토큰 자체를 삭제하지는 않습니다."
+        },
+        {
+          "term": "tokenURI",
+          "def": "토큰의 메타데이터(설명, 이미지 등)를 가져올 수 있는 주소(URI)를 반환하는 함수입니다."
+        }
+      ],
+      "meta": {
+        "title": "Non-Tradable Tokens Standard",
+        "description": "A standard interface for non-tradable tokens, aka badges or souldbound NFTs.",
+        "status": "Stagnant",
+        "type": "Standards Track",
+        "category": "ERC",
+        "created": "2022-01-13",
+        "authors": [
+          "Omar Aflak",
+          "Pol-Malo Le Bris",
+          "Marvin Martin"
+        ],
+        "requires": [
+          165
+        ],
+        "discussionsTo": "https://ethereum-magicians.org/t/eip-4671-non-tradable-token/7976"
+      },
+      "sourceHash": "4f26023a751bd012",
+      "model": "sonnet",
+      "generatedAt": "2026-11-30T14:35:53.042Z"
+    },
+    {
+      "number": 4799,
+      "titleKo": "NFT 소유권 위임 표준",
+      "topic": "NFT·멀티토큰",
+      "summary": "NFT가 다른 컨트랙트에 보관(에스크로)되어 있어도, 그 NFT의 진짜 소유자가 누구인지 표준화된 방식으로 지정하고 조회할 수 있게 합니다.",
+      "why": "NFT를 다른 컨트랙트에 담아 새 기능을 더하는 래핑을 하면, 원본 NFT의 소유자 필드가 래핑 컨트랙트 주소로 바뀌어버립니다. 그러면 입장권, 에어드랍, 거주 권리처럼 원본 NFT 소유자에게 혜택을 주려는 서비스는 누구에게 줘야 할지 알 수 없게 됩니다. 이전에는 이런 복잡한 소유권 구조를 NFT를 발행하는 시점부터 컨트랙트 안에 미리 설계해 둬야 했고 이미 발행되어 돌아다니는 NFT에는 대여, 담보, 분할소유 같은 기능을 나중에 붙일 방법이 없었습니다. 래핑을 하는 순간 원본 NFT가 가진 신뢰성과 혜택 접근권을 잃어버렸습니다.",
+      "before": [
+        "NFT를 래핑하면 소유자 필드가 래핑 컨트랙트 주소로 바뀌어 원래 받던 혜택을 받을 수 없음",
+        "대여, 담보, 분할소유 같은 기능은 NFT를 발행하는 시점에 미리 컨트랙트에 설계해 둬야 함",
+        "외부 앱은 ownerOf만 보고 래핑 컨트랙트를 실제 소유자로 오인함"
+      ],
+      "after": [
+        "designatedTokenOf 함수로 래핑 뒤에도 실제 소유자를 표준화된 방식으로 추적 가능",
+        "이미 발행된 NFT에도 대여, 담보, 분할소유 같은 새 기능을 나중에 덧붙일 수 있음",
+        "혜택을 분배하는 앱이 래핑 컨트랙트가 아니라 진짜 소유자를 찾아 전달 가능"
+      ],
+      "impact": [
+        {
+          "who": "사용자",
+          "text": "NFT를 다른 컨트랙트에 맡겨도 원래 누리던 혜택(에어드랍, 입장권 등)을 계속 받을 수 있습니다."
+        },
+        {
+          "who": "지갑·앱 개발자",
+          "text": "ownerOf로 받은 주소가 ERC-4799를 지원하면 designatedTokenOf를 추가로 조회해 실제 소유자에게 혜택을 전달해야 합니다."
+        },
+        {
+          "who": "NFT 컨트랙트 개발자",
+          "text": "기존에 발행된 NFT를 건드리지 않고도 대여, 담보, 분할소유 같은 새 기능을 가진 래핑 컨트랙트를 따로 설계할 수 있습니다."
+        }
+      ],
+      "iface": [
+        {
+          "sig": "function ownerOf(uint256 tokenId) external view returns (address);",
+          "ko": "특정 NFT(tokenId)의 현재 소유자 주소를 반환합니다. 0 주소에 할당된 토큰은 무효로 간주되어 조회 시 오류가 납니다."
+        },
+        {
+          "sig": "function designatedTokenOf(IERC4799NFT sourceContract, uint256 sourceTokenId) external view returns (IERC4799NFT, uint256);",
+          "ko": "source NFT가 소유권을 위임하고 있는 target NFT의 컨트랙트 주소와 tokenId를 반환합니다."
+        }
+      ],
+      "flow": {
+        "title": "소유권 체인 조회 흐름",
+        "steps": [
+          {
+            "label": "사용자",
+            "title": "NFT를 ODC에 전송",
+            "body": "source NFT를 소유권 위임 컨트랙트(ODC)로 보내면, source NFT의 ownerOf 결과는 이제 ODC 주소가 됩니다."
+          },
+          {
+            "label": "사용자/ODC",
+            "title": "target NFT 지정",
+            "body": "ODC가 designateToken 등을 통해 source NFT를 target 컨트랙트의 특정 tokenId에 연결하고 OwnershipDesignation을 발생시킵니다."
+          },
+          {
+            "label": "외부 앱",
+            "title": "ownerOf 조회",
+            "body": "혜택을 주려는 앱이 source NFT의 ownerOf를 조회하면 ODC 주소가 나옵니다."
+          },
+          {
+            "label": "외부 앱",
+            "title": "designatedTokenOf 조회",
+            "body": "ODC가 IERC4799를 지원하면 designatedTokenOf(source)를 호출해 연결된 target 컨트랙트와 tokenId를 확인합니다."
+          },
+          {
+            "label": "외부 앱",
+            "title": "체인 끝까지 추적",
+            "body": "target도 또 다른 ODC일 수 있으므로 maxDepth까지 반복 조회해 최종적으로 사람인 소유자에게 혜택을 전달합니다."
+          }
+        ]
+      },
+      "deep": [
+        {
+          "title": "IERC4799NFT 인터페이스",
+          "body": "ERC-165를 상속하며 Transfer 이벤트와 ownerOf 함수만 정의하는 최소 인터페이스입니다. ERC-721을 포함해 이미 배포된 거의 모든 NFT 컨트랙트가 암묵적으로 이 인터페이스를 구현하고 있습니다. ownerOf는 tokenId에 대한 소유자 주소를 반환하며, 0 주소에 할당된 토큰은 무효로 간주되어 조회 시 오류가 납니다.",
+          "ref": "원문: Specification"
+        },
+        {
+          "title": "IERC4799와 designatedTokenOf",
+          "body": "소유권 위임 컨트랙트(ODC)는 designatedTokenOf(sourceContract, sourceTokenId) 함수를 구현해 source NFT 하나를 target 컨트랙트와 tokenId 하나에 매핑합니다. 이 매핑이 바뀔 때는 OwnershipDesignation 이벤트를 발생시킵니다. ODC는 자신이 믿는 위임 소유권을 이 함수를 통해 표현합니다.",
+          "ref": "원문: Specification, Rationale"
+        },
+        {
+          "title": "소유권의 진위 검증",
+          "body": "위임된 소유권은 ODC가 실제로 source NFT의 ownerOf 결과로 등록되어 있는 경우에만 유효합니다. 클라이언트는 이를 반드시 source 컨트랙트에 직접 질의해 확인해야 합니다. 이 명세를 따르는 클라이언트는 ODC 주소 자체에는 혜택을 분배해서는 안 되고 designatedTokenOf가 가리키는 target 토큰의 소유자에게 분배해야 합니다.",
+          "ref": "원문: Specification"
+        },
+        {
+          "title": "DAG 구조와 체인의 끝",
+          "body": "하나의 source NFT는 정확히 하나의 target NFT를 가리키며 NFT들이 연쇄적으로 연결되면 방향성이 있는 비순환 그래프(DAG)를 이룹니다. 이 체인의 끝(terminal) 주소가 해당 체인에 속한 모든 NFT의 위임된 소유자가 됩니다.",
+          "ref": "원문: Abstract"
+        },
+        {
+          "title": "ERC-721과의 하위 호환성",
+          "body": "IERC4799NFT는 IERC721이 암묵적으로 확장(extend)하는 인터페이스이므로, 이미 배포된 모든 ERC-721 컨트랙트는 추가 코드 없이 IERC4799NFT 요건을 그대로 만족합니다. 따라서 IERC4799NFT를 래핑하는 ERC-4799 표준은 ERC-721과 완전히 하위 호환됩니다.",
+          "ref": "원문: Backwards Compatibility"
+        },
+        {
+          "title": "참조 구현: ERC721Composable",
+          "body": "원문의 참조 구현인 ERC721Composable은 source NFT의 소유자이거나 getApproved로 승인된 주소만 designateToken을 호출해 target을 지정할 수 있도록 제한합니다. onERC721Received에서는 전송받은 토큰을 보낸 주소에게 다시 approve해 주고 supportsInterface로 IERC4799와 IERC721Receiver 인터페이스를 노출합니다.",
+          "ref": "원문: Reference Implementation"
+        },
+        {
+          "title": "designatedOwnerOf 재귀 조회",
+          "body": "참조 구현의 DesignatedOwner 컨트랙트는 tokenContract.ownerOf로 현재 소유자를 구한 뒤, 그 소유자가 IERC4799를 supportsInterface로 지원하면 designatedTokenOf를 호출해 다음 토큰으로 넘어가는 과정을 maxDepth 횟수만큼 재귀적으로 반복해 최종 소유자를 찾아냅니다.",
+          "ref": "원문: Reference Implementation"
+        },
+        {
+          "title": "제안 상태",
+          "body": "이 표준은 현재 Stagnant 상태로, 더 이상 논의가 진행되지 않고 멈춰 있는 제안입니다.",
+          "ref": "원문: 메타데이터(status)"
+        }
+      ],
+      "safety": [
+        {
+          "title": "길거나 순환하는 소유권 체인",
+          "body": "악의적인 사용자가 지나치게 길거나 순환하는 소유권 체인을 만들면, 위임된 소유자를 조회하는 애플리케이션이 가스를 모두 소모해 작동하지 못할 수 있습니다. 이를 막기 위해 클라이언트는 조회 시 maxDepth 값을 두어 일정 횟수의 체인 탐색 이후에는 연산을 중단해야 합니다."
+        }
+      ],
+      "glossary": [
+        {
+          "term": "에스크로",
+          "def": "자산을 제3자인 스마트 컨트랙트가 대신 보관하는 상태입니다."
+        },
+        {
+          "term": "래핑",
+          "def": "기존 NFT를 다른 컨트랙트가 보관하게 하여 새로운 기능을 덧붙이는 것입니다."
+        },
+        {
+          "term": "DAG(방향성 비순환 그래프)",
+          "def": "모든 연결에 방향이 있고 다시 제자리로 돌아오는 순환이 없는 연결 구조입니다."
+        },
+        {
+          "term": "ODC",
+          "def": "소유권 위임 컨트랙트(Ownership Designation Contract)로, source NFT와 target NFT를 연결하는 역할을 합니다."
+        },
+        {
+          "term": "ERC-165",
+          "def": "어떤 컨트랙트가 특정 인터페이스를 구현하고 있는지 확인할 수 있게 해 주는 표준입니다."
+        }
+      ],
+      "meta": {
+        "title": "Non-Fungible Token Ownership Designation Standard",
+        "description": "A standardized interface for designating ownership of an NFT",
+        "status": "Stagnant",
+        "type": "Standards Track",
+        "category": "ERC",
+        "created": "2022-02-13",
+        "authors": [
+          "David Buckman",
+          "Isaac Buckman"
+        ],
+        "requires": [
+          165
+        ],
+        "discussionsTo": "https://ethereum-magicians.org/t/erc-4799-non-fungible-token-wrapping-standard/8396"
+      },
+      "sourceHash": "31f92113b9460566",
+      "model": "sonnet",
+      "generatedAt": "2026-11-30T14:39:46.227Z"
     },
     {
       "number": 4804,
