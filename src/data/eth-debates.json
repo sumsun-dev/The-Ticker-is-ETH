@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-28T01:11:12.265Z",
+  "updatedAt": "2026-12-01T01:04:51.145Z",
   "processedDigests": [
     "2026-08-24",
     "2026-08-25",
@@ -41,9 +41,492 @@
     "2026-11-19",
     "2026-11-22",
     "2026-11-25",
-    "2026-11-28"
+    "2026-11-28",
+    "2026-12-01"
   ],
   "debates": [
+    {
+      "id": "ai-elliptic-curve-break-threat",
+      "title": "AI가 타원곡선 암호의 숨은 돌파구를 찾아 양자 전환을 앞당길 위협인가?",
+      "category": "프로토콜 설계",
+      "summary": "11월 말 mert가 어느 AI 연구소가 기존 암호 일부를 약화시킬 결과를 쥐고 있다는 소문을 전하며 공격 쪽에 치우친 결과일 것이라 추측하자, ercwl은 방어적 결과가 나와도 해시 기반은 안전하되 타원곡선·페어링(bilinear/EC) 기반이 덜 안전하다고 판명되면 크립토 자산 간 상관성 탓에 시장 전체에 악재라며 이를 주가처럼 선반영해야 한다고 주장했다. toly는 이산로그 문제(discrete log)가 풀리면 우주 자체에 비현실적 결과를 뜻한다며 패닉이 과장이라 맞섰고, zkDragon은 비트 보안 더블링 논증으로, lucca__pacioli는 AI가 깰 수 있으면 고칠 수도 있다는 논거로 공포를 반박했다.",
+      "keyPoints": [
+        "AI가 찾아낼 암호 해독 궤적을 주가 실적 전망처럼 가격에 선반영하는 것이 타당한가?",
+        "깨진다면 해시 기반·타원곡선·격자(lattice) 기반 중 어느 쪽이 먼저 흔들리는가?",
+        "AI가 암호를 깰 수 있다면 같은 능력으로 고칠 수도 있는가, 유실된 주소 복구는 기술로 풀 수 있는 문제인가?"
+      ],
+      "background": "이 논쟁은 AI의 수학 능력 향상이 이더리움 등이 의존하는 타원곡선 암호(ECDLP, 페어링)나 격자 기반 암호의 미발견 돌파구를 찾아낼 수 있는지를 다툰다. 해시 기반 서명은 양자·AI에 견고하다고 평가되는 반면 secp256k1 서명과 BLS·KZG 같은 페어링은 더 노출돼 있다. 이더리움의 후양자(post-quantum) 로드맵(pqai)은 특정 시간표를 전제하는데, AI에 의한 급작스러운 돌파는 그 일정을 압축시킨다. 이번 라운드는 '어느 AI 연구소가 기존 암호 일부를 약화시킬 결과를 쥐고 있다'는 소문에서 촉발됐다. 반론 측은 비트 보안을 두 배로 늘리면 안전하다는 논증을 펴지만, 유실된 비트코인 P2PK 출력은 시드 문구(seed phrase)가 생기기 전 자산이라 더 큰 키로의 소프트포크로 구제되지 않는다는 반박이 맞물린다.",
+      "whyItMatters": "이 갈등은 생태계가 타원곡선과 격자 기반 암호 중 어느 쪽이 먼저 흔들릴지 합의 없이 PQ 전환을 서두르고 있음을 드러낸다. 방어적 결과가 나와도 상관성 높은 크립토 자산 전체엔 악재일 수 있다는 점에서, 소문의 결과가 실제로 공개되는지와 Justin Drake·Eli Ben-Sasson 같은 인물들의 입장 변화를 지켜볼 필요가 있다.",
+      "keywords": [
+        "AI cryptography break",
+        "ercwl",
+        "secp512k1",
+        "Ring-LWE",
+        "pqai"
+      ],
+      "positions": [
+        {
+          "stance": "pro",
+          "label": "선반영·대비가 정당한 실질 위협이다",
+          "holders": [
+            {
+              "handle": "VitalikButerin",
+              "name": "vitalik.eth",
+              "role": "이더리움 창시자",
+              "avatar": "https://pbs.twimg.com/profile_images/2042521108067352576/3rv2_9m1_400x400.jpg"
+            },
+            {
+              "handle": "laurashin",
+              "name": "Laura Shin",
+              "role": "Unchained, 미디어·심층 취재",
+              "avatar": "https://pbs.twimg.com/profile_images/1539462748173746176/hxR80FYT_400x400.png"
+            },
+            {
+              "handle": "ercwl",
+              "name": "Eric Wall",
+              "role": "크립토 논평가",
+              "watchlist": true,
+              "avatar": "https://pbs.twimg.com/profile_images/1903145669155516416/GEy4nUhc_400x400.jpg"
+            }
+          ],
+          "points": [
+            "주가가 성장 궤적을 선반영하듯 AI의 암호 해독 궤적도 가격에 선반영하는 것이 맞다.",
+            "방어적 결과가 나와도 해시 기반은 안전하되 타원곡선·페어링(bilinear/EC)이 덜 안전하다고 판명되면 크립토 자산 간 베타·상관성 탓에 시장 전체에 악재다.",
+            "secp512k1 같은 더 큰 키로 가는 소프트포크는 이미 유실된(시드 문구 없는) 코인을 구제하지 못하므로 문제를 해결하지 못한다.",
+            "ECDLP나 페어링에 이차체(quadratic sieve)급 미발견 알고리즘이 존재한다면 AI가 그것을 찾아낼 수 있다."
+          ]
+        },
+        {
+          "stance": "con",
+          "label": "과장된 공포다",
+          "holders": [
+            {
+              "handle": "LindellYehuda",
+              "name": "Yehuda Lindell",
+              "watchlist": false,
+              "avatar": "https://pbs.twimg.com/profile_images/1138161007048777728/nYhev-uH_400x400.jpg",
+              "role": "암호학자"
+            },
+            {
+              "handle": "matthew_d_green",
+              "name": "Matthew Green",
+              "watchlist": false,
+              "avatar": "https://pbs.twimg.com/profile_images/1876672891107868672/MheNrACO_400x400.jpg",
+              "role": "암호학자"
+            },
+            {
+              "handle": "toly",
+              "name": "toly 🇺🇸",
+              "watchlist": true,
+              "avatar": "https://pbs.twimg.com/profile_images/2120273337930915840/Vew9h7W3_400x400.jpg"
+            },
+            {
+              "handle": "zkDragon",
+              "name": "Dev",
+              "watchlist": true,
+              "avatar": "https://pbs.twimg.com/profile_images/1463738500591894529/eQbV2qir_400x400.jpg"
+            },
+            {
+              "handle": "lucca__pacioli",
+              "name": "Lucca P.",
+              "watchlist": true,
+              "avatar": "https://pbs.twimg.com/profile_images/1753559172614905856/gTXcYoGw_400x400.jpg"
+            },
+            {
+              "handle": "mert",
+              "name": "mert",
+              "watchlist": true,
+              "avatar": "https://pbs.twimg.com/profile_images/1975912876243095552/YlVLO4Oz_400x400.jpg"
+            }
+          ],
+          "points": [
+            "이산로그 문제가 풀리면 우주 자체에 비현실적 결과를 뜻하므로 패닉은 과장이며, 패닉하는 이들은 보유 자산에 정렬돼(bag-aligned) 있다.",
+            "비트 보안은 두 배로 늘리면 완전히 안전해지므로 광범위한 암호 보안 설명 캠페인이 필요하다.",
+            "AI가 깰 수 있으면 고칠 수도 있으며, 블록체인은 가장 회복력 있는 소프트웨어라 소프트웨어가 살아남는다면 암호가 살아남는다.",
+            "AI가 수학에 극도로 능해진다면 공격적 결과에만 국한되고 방어적 결과가 없을 리 없으며, 결과는 실제 위협이 될 만큼은 아닐 것이다."
+          ]
+        },
+        {
+          "stance": "neutral",
+          "label": "ground truth로의 경주이며 격자 쪽 미래가 더 불확실하다",
+          "holders": [
+            {
+              "handle": "dankrad",
+              "name": "Dankrad Feist",
+              "role": "EF 리서처, 데이터 가용성·확장성",
+              "avatar": "https://pbs.twimg.com/profile_images/1115816977061351424/HdvT_PLp_400x400.png"
+            },
+            {
+              "handle": "adietrichs",
+              "name": "ansgar.eth",
+              "role": "EF 리서처, ethlabs 전무(executive director)",
+              "watchlist": true,
+              "avatar": "https://pbs.twimg.com/profile_images/1575685906786402304/P5UbjDt6_400x400.jpg"
+            },
+            {
+              "handle": "valkenburgh",
+              "name": "Peter Van Valkenburgh",
+              "role": "Coin Center 전무이사(Executive Director)",
+              "watchlist": true,
+              "avatar": "https://pbs.twimg.com/profile_images/1602012347115229184/MDDqkP-t_400x400.jpg"
+            }
+          ],
+          "points": [
+            "결국 ground truth를 향한 경주이며 일부 암호는 완전 견고·일부는 약화·소수는 완전 돌파로 갈릴 것이고, 격자 기반 암호의 미래가 타원곡선보다 훨씬 불확실하다.",
+            "이번 건은 HAWK처럼 특정 격자 방식의 또 다른 약점일 가능성이 크며, 실용적 공격이 나오더라도 마이그레이션을 서두르지 않은 것이 오히려 다행일 수 있다.",
+            "대칭암호의 보안 마진은 크지만 돌파 가능성 자체를 배제할 수는 없다."
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "date": "2026-11-02",
+          "by": "LindellYehuda",
+          "stance": "con",
+          "quote": "하지만 지금 이것에 대한 증거가 없고, 타원곡선이 위협받는다는 증거는 더더욱 없다. 'AI가 수학을 하니 우리의 암호 난해성 가정을 깰 것'이라는 근거 없는 일반론을 넘어서는 것이 없다.",
+          "url": "https://x.com/LindellYehuda/status/2117248070006317384",
+          "digest": "2026-11-04",
+          "relation": "none",
+          "original": "@davidmanheim @VitalikButerin @sja1729 But there's no evidence of this at this time, and certainly no evidence of EC being under threat, beyond a general \"wow, AI is doing math so it must break our cryptography hardness assumptions\" without any basis.  2/2",
+          "translation": "@davidmanheim @VitalikButerin @sja1729 하지만 현재로서는 이에 대한 증거가 없으며, EC(타원곡선, elliptic curve)가 위협받고 있다는 증거도 전혀 없다. '와, AI가 수학을 하고 있으니 분명 우리 암호학의 난이도 가정(hardness assumption)을 깰 것'이라는 근거 없는 일반론 외에는 아무것도 없다. 2/2",
+          "author": "LindellYehuda"
+        },
+        {
+          "date": "2026-11-02",
+          "by": "laurashin",
+          "stance": "pro",
+          "quote": "Yehuda, 당신은 이 말을 계속하지만 다른 사람들이 말한 것, 즉 증거가 있다면 먼저 비밀로 유지될 것이라는 점을 다루지 못한다. 진실이라면 먼저 공개될 것이라는 암묵적 가정이 있다.",
+          "url": "https://x.com/laurashin/status/2117273279182381193",
+          "digest": "2026-11-04",
+          "replyTo": "LindellYehuda",
+          "relation": "reply",
+          "original": "Yehuda, I see you keep making this point, but I don't feel it addresses what everyone else has been saying -- that if there were evidence, it would be kept secret first so measures could be taken before it gets into the wrong hands. Your response has this implicit assumption that it would be broadcast publicly first if it were true",
+          "author": "laurashin",
+          "translation": "Yehuda, 당신이 이 점을 계속 반복하는 건 알겠지만, 다른 모든 사람이 해 온 말, 즉 증거가 있다면 그것이 나쁜 손에 들어가기 전에 대비할 수 있도록 먼저 비밀로 유지될 것이라는 말을 다루지 못한다고 생각합니다. 당신의 답에는 그것이 사실이라면 먼저 공개적으로 알려질 것이라는 암묵적 가정이 있습니다."
+        },
+        {
+          "date": "2026-11-02",
+          "by": "matthew_d_green",
+          "stance": "con",
+          "quote": "우리는 지금 모든 해시 함수와 암호를 찾아낸 최선의 공격보다 훨씬 많은 라운드로 돌리고 있기 때문이다. 그리고 키 의존적 라운드는 대칭 방식에 복잡성을 더한다.",
+          "url": "https://x.com/matthew_d_green/status/2117296515962343908",
+          "digest": "2026-11-04",
+          "replyTo": "dankrad",
+          "relation": "reply",
+          "original": "@dankrad @LindellYehuda @durumcrustulum Because we’re currently running all of our hash functions and ciphers many rounds beyond the best attacks we’ve been able to find. And adding key-dependent rounds really does add complexity to symmetric schemes. https://eprint.iacr.org/2019/1492.pdf",
+          "translation": "@dankrad @LindellYehuda @durumcrustulum 왜냐하면 우리는 현재 모든 해시 함수(hash function)와 암호(cipher)를 우리가 찾아낼 수 있었던 최선의 공격보다 훨씬 많은 라운드(round)로 돌리고 있기 때문이다. 그리고 키에 의존하는 라운드를 추가하는 것은 대칭 암호 체계(symmetric scheme)에 실제로 복잡성을 더해준다. https://eprint.iacr.org/2019/1492.pdf",
+          "author": "matthew_d_green"
+        },
+        {
+          "date": "2026-11-02",
+          "by": "dankrad",
+          "stance": "neutral",
+          "quote": "EC 돌파구가 대칭암호에 적용되지 않는 것은 분명하다. 하지만 (EC에 적용되지 않는) 대칭암호만의 돌파구도 있을 수 있다.",
+          "url": "https://x.com/dankrad/status/2117323548536754635",
+          "digest": "2026-11-04",
+          "replyTo": "nfinf5",
+          "relation": "reply",
+          "original": "@nfinf5 @matthew_d_green @LindellYehuda @durumcrustulum Obviously an EC breakthrough won't apply to symmetric crypto. But there could also be a symmetric crypto breakthrough (that won't apply to EC)",
+          "translation": "@nfinf5 @matthew_d_green @LindellYehuda @durumcrustulum 당연히 EC(타원곡선) 분야의 돌파구는 대칭 암호(symmetric crypto)에는 적용되지 않을 것이다. 하지만 대칭 암호 분야에서도 돌파구가 있을 수 있다(이는 EC에는 적용되지 않는다).",
+          "author": "dankrad"
+        },
+        {
+          "date": "2026-11-03",
+          "by": "VitalikButerin",
+          "stance": "pro",
+          "quote": "내 우려는 이렇게 표현하겠다. ECDLP나 페어링에 대한 이차체(quadratic sieve)에 상응하는 것, 그리고 격자를 깨는 오늘보다 강력한 알고리즘이 존재하는데 우리가 아직 찾지 못했을 뿐이고, 50년 이상의 수학을 5년에 스피드런하는 AI가 그것을 찾아낸다면?",
+          "url": "https://x.com/VitalikButerin/status/2117443537868562768",
+          "digest": "2026-11-04",
+          "replyTo": "davidmanheim",
+          "relation": "reply",
+          "original": "@davidmanheim @LindellYehuda @sja1729 I would describe my worry as: what if the equivalent of quadratic sieve for ECDLP or pairings (and similarly, more-powerful-than-today algorithms for breaking lattices) exist, and we've just not yet managed to find them - but AI speedrunning 50+ years of math in 5 years will.",
+          "translation": "@davidmanheim @LindellYehuda @sja1729 내 우려를 이렇게 설명하고 싶다. ECDLP(타원곡선 이산로그 문제)나 페어링(pairing)에 대해 이차 체(quadratic sieve)에 해당하는 것이 존재하고(마찬가지로 격자(lattice)를 깨는 데 오늘날보다 더 강력한 알고리즘이 존재하고), 우리가 아직 그것을 찾아내지 못했을 뿐이라면 어떨까. 그런데 AI가 50년 넘는 수학의 역사를 5년 만에 속주행(speedrun)해서 그것을 찾아낼 수도 있다는 것이다.",
+          "author": "VitalikButerin"
+        },
+        {
+          "date": "2026-11-28",
+          "by": "mert",
+          "stance": "con",
+          "quote": "어느 AI 연구소가 기존 암호 일부를 약화시킬 결과를 쥐고 있다는 것이 거의 확실시된다. 내 직감으로는 과거 AI 결과들처럼 무언가를 깨는 더 빠른 알고리즘을 찾아내겠지만, 실제 위협이 될 만큼은 아닐 것이다.",
+          "url": "https://x.com/mert/status/2126804919969779713",
+          "digest": "2026-12-01",
+          "relation": "none",
+          "original": "it is all but confirmed that an AI lab is sitting on a result that would weaken [some] existing cryptography\n\nmy hunch is that similar to most past AI results, it will find a faster algorithm for cracking something but that it won't be anywhere near enough to make a real cryptographic attack feasible\n\ni.e if something took 2B years to crack and now it takes 0.8B with this new finding\n\nsimilar findings have been reported before\n\nwhen this happens, I suspect there will be mass panic and things blown out of proportion as most people, especially on CT, just have no idea how any of this works\n\nthat will be your edge\n\npretty much all serious crypto core teams have already planned for such scenarios and have migrations in plan even in the case where I'm completely wrong or in the case where breakthroughs continue in succession\n\ntrillions",
+          "author": "mert",
+          "translation": "어떤 AI 연구소가 기존 암호체계(cryptography) 일부를 약화시킬 수 있는 결과를 보유하고 있다는 것이 거의 확실시되고 있다. 내 직감으로는, 과거 대부분의 AI 관련 결과들과 비슷하게 이번에도 무언가를 깨는 더 빠른 알고리즘을 찾아내겠지만, 실제로 현실적인 암호 공격을 가능하게 할 만한 수준에는 전혀 미치지 못할 것이다. 즉 어떤 것을 깨는 데 20억 년이 걸렸다면, 이번 새로운 발견으로 그것이 8억 년으로 줄어드는 정도일 것이다. 비슷한 발견들은 이전에도 보고된 바 있다. 이런 일이 벌어지면 대규모 패닉이 일어나고 사태가 과장되게 부풀려질 것이라고 생각한다. 특히 크립토 트위터(CT)에 있는 대부분의 사람들은 이게 어떻게 작동하는지 전혀 모르기 때문이다. 그것이 바로 당신의 우위(edge)가 될 것이다. 진지한 크립토 코어팀들은 거의 전부 이런 시나리오를 이미 대비해왔고, 마이그레이션 계획도 세워두고 있다. 내가 완전히 틀렸을 경우나, 돌파구가 연속해서 계속 나오는 경우에도 말이다. 수조 달러."
+        },
+        {
+          "date": "2026-11-28",
+          "by": "ercwl",
+          "stance": "pro",
+          "quote": "회사 주가는 강한 분기 실적에 100% 오를 수 있다. 사람들은 성장 궤적을 선반영한다. 주식엔 그게 맞고 AI 암호 해독 궤적엔 틀리다고 할 수 있나?",
+          "url": "https://x.com/ercwl/status/2126821182397665365",
+          "digest": "2026-12-01",
+          "replyTo": "mert",
+          "relation": "reply",
+          "original": "@mert You will be right, but the question will be the following. A company stock can rally 100% on a strong quarterly financial result. People price in the growth trajectory. Is it correct to do that for stocks, but incorrect to do that for AI cryptographic break trajectories?",
+          "author": "ercwl",
+          "translation": "당신 말이 맞을 것이다. 하지만 문제는 다음과 같다. 한 기업의 주가는 강력한 분기 실적 발표만으로도 100% 급등할 수 있다. 사람들은 성장 경로(growth trajectory)를 미리 가격에 반영한다. 주식에 대해서는 그렇게 하는 것이 맞고, AI의 암호 해독(cryptographic break) 경로에 대해서는 그렇게 하는 것이 틀리다고 할 수 있는가?"
+        },
+        {
+          "date": "2026-11-29",
+          "by": "ercwl",
+          "stance": "pro",
+          "quote": "방어적 결과도 매우 많을 것이고 이미 일부 봤다. 하지만 이건 실력 공개이고, 해시 기반이 안전하다 판명돼도 bilinear/EC가 덜 안전하다면 크립토 자산 간 베타·상관성 탓에 가격엔 여전히 안 좋다.",
+          "url": "https://x.com/ercwl/status/2126832123927503269",
+          "digest": "2026-12-01",
+          "replyTo": "mert",
+          "relation": "reply",
+          "original": "@mert There will very likely be defensive results, we’ve even seen some of those already. But it is a dick reveal, and let’s say our hash-based crypto is deemed safe but bilinear/EC less so, that’s still not good for price, given crypto asset market beta/correlations.",
+          "author": "ercwl",
+          "translation": "방어적인 결과들도 분명 나올 것이고, 이미 몇 가지는 확인된 바 있다. 하지만 이건 일종의 '딕 리빌(dick reveal)'과 같은 것이다. 가령 해시 기반(hash-based) 암호는 안전하다고 판명되고 쌍선형(bilinear)/타원곡선(EC) 기반은 덜 안전하다고 판명된다 해도, 크립토 자산 시장의 베타(beta)·상관관계(correlation)를 고려하면 그래도 가격에는 좋지 않다."
+        },
+        {
+          "date": "2026-11-29",
+          "by": "zkDragon",
+          "stance": "con",
+          "quote": "광범위한 암호 보안 설명 캠페인을 시작해야 할 것 같다. 비트 보안이 작동하는 방식상 비트 수를 두 배로 늘리면 완전히 안전해진다.",
+          "url": "https://x.com/zkDragon/status/2126836045719183788",
+          "digest": "2026-12-01",
+          "replyTo": "ercwl",
+          "relation": "reply",
+          "original": "I think we'll have to start a wide-spread cryptography security explanation campaign. The way bits of security work, doubling the bits of security makes you beyond  safe.\n\nIn 1995 (earliest I can find) 128 bit RSA was quoted as RSA-2304. Today with the best known attack it would be ~80 bits, but its estimated attack cost is over $1 trillion. (b/c it is actually slower in real hardware)\n\nAKA going to 256 bits (or even 192 bits) is an insane security margin, greater than the rest of histories crypt-analysis.",
+          "author": "zkDragon",
+          "translation": "암호 보안에 대한 대규모 설명 캠페인을 시작해야 할 것 같다. 보안 비트(bits of security)가 작동하는 방식을 보면, 보안 비트 수를 두 배로 늘리면 그 이상으로 안전해진다. 1995년(내가 찾을 수 있는 가장 이른 자료) 기준으로 128비트 RSA는 RSA-2304로 표기되었다. 오늘날 알려진 최선의 공격법으로는 이것이 약 80비트에 해당하지만, 그 공격에 드는 비용은 1조 달러가 넘는 것으로 추정된다. (실제 하드웨어에서는 실제로 더 느리게 작동하기 때문이다.) 다시 말해 256비트(심지어 192비트)로 가는 것은 역사상 다른 모든 암호분석(cryptanalysis)을 합친 것보다 더 압도적인 보안 여유(security margin)다."
+        },
+        {
+          "date": "2026-11-29",
+          "by": "ercwl",
+          "stance": "pro",
+          "quote": "문제는 secp512k1 같은 걸 켜는 소프트포크가 아무것도 해결하지 못한다는 것이다.",
+          "url": "https://x.com/ercwl/status/2126837817087037826",
+          "digest": "2026-12-01",
+          "replyTo": "zkDragon",
+          "relation": "reply",
+          "original": "@zkDragon @mert Yeah the problem is that a softfork enabling something like ”secp512k1” doesn’t solve anything though",
+          "author": "ercwl",
+          "translation": "그렇다. 다만 문제는 'secp512k1' 같은 것을 활성화하는 소프트포크(softfork)로는 아무것도 해결되지 않는다는 점이다."
+        },
+        {
+          "date": "2026-11-29",
+          "by": "ercwl",
+          "stance": "pro",
+          "quote": "이 소문의 유력한 귀결: Ring-LWE가 깨지고, FHE는 폐기되고, 솔라나 Falcon은 보류되고, ECC는 재검토 대상이 된다.",
+          "url": "https://x.com/ercwl/status/2126843836450115698",
+          "digest": "2026-12-01",
+          "relation": "none",
+          "original": "@mert A likely outcome of these rumors: Ring-LWE is broken, FHE is trashed, Solana Falcon gets shelved, ECC gets eyeballed. Long term benefit, possible, admittedly: Bitcoin PQS SHRINCs upgrade accelerates, marketing eventually improves, although this won’t be without struggle.",
+          "author": "ercwl",
+          "translation": "이 소문들의 가능성 있는 결과는 다음과 같다. Ring-LWE가 깨지고, FHE(완전동형암호, fully homomorphic encryption)는 쓸모없어지고, 솔라나(Solana)의 Falcon은 보류되고, ECC(타원곡선암호, elliptic curve cryptography)는 의심의 눈초리를 받게 된다는 것이다. 다만 솔직히 말해 장기적으로는 이득이 있을 가능성도 있다. 비트코인의 PQS SHRINCs 업그레이드가 가속화되고, 마케팅도 결국 개선될 수 있지만, 이것이 진통 없이 이루어지지는 않을 것이다."
+        },
+        {
+          "date": "2026-11-29",
+          "by": "toly",
+          "stance": "con",
+          "quote": "그렇다. 이산로그를 깨는 것은 우주에 비현실적 결과를 뜻하기 때문이다. 시뮬레이션이 어딘가 바보 같은 것이다.",
+          "url": "https://x.com/toly/status/2126844417827029332",
+          "digest": "2026-12-01",
+          "replyTo": "ercwl",
+          "relation": "reply",
+          "original": "@ercwl @mert Yes. Because cracking discrete log would mean absurd results for the universe.  The simulation is stupid in some way.",
+          "author": "toly",
+          "translation": "맞다. 이산로그(discrete log)를 깨는 것은 우주에 대해 터무니없는 결과를 의미하기 때문이다. 시뮬레이션이 어떤 식으로든 엉성하다는 뜻이다."
+        },
+        {
+          "date": "2026-11-29",
+          "by": "ercwl",
+          "stance": "pro",
+          "quote": "Justin Drake와 Eli Ben-Sasson 같은 사람들조차 당신과 견해가 다른데, 평균적 시장 참여자가 당신 관점을 공유할 것 같나?",
+          "url": "https://x.com/ercwl/status/2126853010261520563",
+          "digest": "2026-12-01",
+          "replyTo": "toly",
+          "relation": "reply",
+          "original": "@toly @mert You think the average market participant will share your PoV when even folks like Justin Drake and Eli Ben-Sasson don’t?",
+          "author": "ercwl",
+          "translation": "Justin Drake나 Eli Ben-Sasson 같은 사람들조차 당신의 관점(PoV)을 공유하지 않는데, 평범한 시장 참여자들이 당신의 관점을 공유할 것이라고 생각하는가?"
+        },
+        {
+          "date": "2026-11-29",
+          "by": "toly",
+          "stance": "con",
+          "quote": "그들의 패닉은 보유 자산에 정렬된 것이다.",
+          "url": "https://x.com/toly/status/2126853301409128701",
+          "digest": "2026-12-01",
+          "replyTo": "ercwl",
+          "relation": "reply",
+          "original": "@ercwl @mert Their panic is bag aligned",
+          "author": "toly",
+          "translation": "그들의 패닉은 자기 보유 자산(bag)에 맞춰진 것이다."
+        },
+        {
+          "date": "2026-11-29",
+          "by": "lucca__pacioli",
+          "stance": "con",
+          "quote": "뭔가를 깰 수 있는 AI는 고칠 수도 있다. 10가지 깨는 법을 찾고 고치는 법은 하나도 못 찾는다는 건 비논리적이다. 블록체인은 만들어진 가장 회복력 있는 소프트웨어이며, 어떤 소프트웨어든 살아남는다면 그것은 크립토다.",
+          "url": "https://x.com/lucca__pacioli/status/2126926072981643380",
+          "digest": "2026-12-01",
+          "replyTo": "ercwl",
+          "relation": "reply",
+          "original": "@ercwl @mert If AI that can break shit, can also fix shit.\n\nIts illogical to think it cant find 10 ways to break something and none to fix it.\n\nBlockchains are the most resilient piece of software made, if any software will survive its crypto.",
+          "author": "lucca__pacioli",
+          "translation": "무언가를 깨뜨릴 수 있는 AI라면 그것을 고칠 수도 있다. 무언가를 깨뜨릴 방법 열 가지는 찾아내면서 고칠 방법은 하나도 찾지 못할 것이라고 생각하는 것은 비논리적이다. 블록체인은 지금까지 만들어진 소프트웨어 중 가장 복원력(resilient)이 강한 것이며, 어떤 소프트웨어가 살아남는다면 그것은 바로 크립토일 것이다."
+        },
+        {
+          "date": "2026-11-29",
+          "by": "ercwl",
+          "stance": "pro",
+          "quote": "취약한 P2PK 출력의 원래 소유자가 누구인지 알아내는 것은 안타깝게도 기술 문제가 아니며, 아무리 수학·과학·공학에 뛰어나도 타임머신·순간이동·투명망토를 발명하지 않는 한 기술로 고칠 수 없다.",
+          "url": "https://x.com/ercwl/status/2126928772871897286",
+          "digest": "2026-12-01",
+          "replyTo": "lucca__pacioli",
+          "relation": "reply",
+          "original": "@lucca__pacioli @mert To figure out who the original owners of vulnerable P2PK outputs were is not a technology problem sadly, and cannot be fixed with technology, no matter how good it gets at math, science or engineering, unless it invents a time machine, a teleporter and a cloak of invisibility.",
+          "author": "ercwl",
+          "translation": "취약한 P2PK 출력(output)의 원래 소유자가 누구였는지를 알아내는 것은 안타깝게도 기술적인 문제가 아니며, 그 기술이 수학, 과학, 공학에서 얼마나 뛰어나지든 간에 기술로는 해결될 수 없다. 타임머신과 텔레포터, 투명 망토를 발명하지 않는 한 말이다."
+        },
+        {
+          "date": "2026-11-29",
+          "by": "adietrichs",
+          "stance": "neutral",
+          "quote": "동의한다. 우리가 보게 될 건 ground truth로의 경주다. 일부는 완전한 견고성, 일부는 약화된 보안, 소수는 완전한 돌파가 될 것이다. 격자 기반 암호는 훨씬 더 불확실한 미래를 가진다고 본다.",
+          "url": "https://x.com/adietrichs/status/2127131153807372795",
+          "digest": "2026-12-01",
+          "replyTo": "no__________end",
+          "relation": "reply",
+          "original": "@no__________end @casparschwa Agree - all we will see is race to ground truth. That will be full robustness for some, weakened security for others, and a few will full break.\n\nFor pqai - Ethereum is taking the maximally conservative path there. I do think lattice based crypto has a much more uncertain future.",
+          "author": "adietrichs",
+          "translation": "동의한다. 우리가 보게 될 것은 결국 그라운드 트루스(ground truth)를 향한 경쟁일 뿐이다. 그 결과 어떤 것들은 완전한 견고함(robustness)을 유지하고, 어떤 것들은 보안이 약화되며, 일부는 완전히 깨질 것이다. pqai에 대해서는, 이더리움이 그 부분에서 최대한 보수적인 경로를 택하고 있다. 나는 격자 기반 암호(lattice-based crypto)가 훨씬 더 불확실한 미래를 가지고 있다고 생각한다."
+        },
+        {
+          "date": "2026-11-29",
+          "by": "valkenburgh",
+          "stance": "neutral",
+          "quote": "내 추측은 7월 HAWK처럼 특정 격자 방식의 또 다른 약점이다. 재밌는 건 실용적 공격이 나와도 마이그레이션을 미룬 것을 다행으로 여기게 될 수 있다는 점이다.",
+          "url": "https://x.com/valkenburgh/status/2127184381668184451",
+          "digest": "2026-12-01",
+          "replyTo": "mert",
+          "relation": "reply",
+          "original": "@mert My guess is another weakness in a particular lattice scheme, like HAWK in July. The funny part is that even a practical attack could leave you glad you dragged your feet on the migration.",
+          "author": "valkenburgh",
+          "translation": "내 추측으로는 7월의 HAWK 사례처럼 특정 격자 기반(lattice) 스킴에서 또 다른 약점이 발견된 것일 가능성이 크다. 재미있는 부분은, 설령 실제로 실행 가능한 공격이 나온다 해도 마이그레이션을 미루고 있던 것이 오히려 다행스럽게 느껴질 수도 있다는 점이다."
+        }
+      ],
+      "firstSeen": "2026-11-02",
+      "lastActivity": "2026-11-29",
+      "status": "active",
+      "rootUrl": "https://x.com/mert/status/2126804919969779713",
+      "engagement": {
+        "likes": 1570,
+        "retweets": 101,
+        "quotes": 22,
+        "replies": 151,
+        "views": 130256
+      }
+    },
+    {
+      "id": "ethereum-emergency-crypto-swap-feasibility",
+      "title": "이더리움은 핵심 암호가 깨지면 며칠·몇 주 안에 긴급 대응할 수 있나?",
+      "category": "프로토콜 설계",
+      "summary": "adietrichs는 pqai 우선순위화 덕분에 완전한 암호 견고성 확보에 12~18개월이 걸리더라도 그보다 짧은 일·주·월 단위의 긴급 대응책을 준비해둘 수 있다고 밝혔고, 5dayoldburrito는 EIP 하나가 포함되는 데 지금도 몇 달에서 몇 년이 걸리는데 며칠·몇 주 대응이 가능하냐고 반문했다.",
+      "keyPoints": [
+        "현재 EIP·하드포크(hard fork) 프로세스 속도로 며칠·몇 주 단위의 긴급 암호 교체가 실제로 가능한가?",
+        "대응 방식은 깨짐의 성격(국가 단위 행위자가 몇 달 들여 키 하나를 깨는 수준인가, 누구나 노트북으로 5초 만에 깨는 수준인가)에 따라 어떻게 달라지는가?"
+      ],
+      "background": "이더리움의 pqai 이니셔티브는 후양자(post-quantum)·AI 견고 암호를 우선순위에 둔다. adietrichs(Ansgar Dietrichs)는 pqai를 우선시하면 어떤 시간 규모에도 쓸 대응책을 준비해둔다고 본다. 평시의 EIP-메인넷 파이프라인(PFI→CFI→SFI, 다중 클라이언트 테스트, 하드포크 조율)은 몇 달에서 몇 년이 걸리며, 비상시 이 과정을 압축할 수 있느냐가 쟁점이다. 국가 단위 행위자가 몇 달에 걸쳐 키 하나를 깨는 위협과 누구나 노트북으로 몇 초 만에 키를 깨는 위협은 성격이 다르고 대응도 달라진다.",
+      "whyItMatters": "이더리움이 암호 교체를 실제로 몇 주 안에 해낼 수 있는지가 pqai 전환 전략의 신뢰성을 가른다. 대응 역량이 깨짐의 심각도별로 준비돼 있는지, 그리고 평시의 느린 거버넌스가 비상시 압축될 수 있는지를 지켜봐야 한다.",
+      "sources": [],
+      "keywords": [
+        "pqai",
+        "adietrichs",
+        "post-quantum Ethereum",
+        "emergency hard fork"
+      ],
+      "positions": [
+        {
+          "stance": "pro",
+          "label": "어떤 시간 규모든 대응책을 준비할 수 있다",
+          "holders": [
+            {
+              "handle": "adietrichs",
+              "name": "ansgar.eth",
+              "role": "EF 리서처, ethlabs 전무(executive director)",
+              "watchlist": true,
+              "avatar": "https://pbs.twimg.com/profile_images/1575685906786402304/P5UbjDt6_400x400.jpg"
+            }
+          ],
+          "points": [
+            "pqai를 우선순위에 두면 완전한 견고성까지 12~18개월이 걸려도 그보다 짧은 일·주·월 단위 대응책을 미리 갖춰둔다.",
+            "대응은 각 시간 규모와 깨짐의 정확한 성격에 맞춰지며, 대부분의 깨짐은 국가 단위 행위자가 몇 달을 들여 키 하나를 깨는 수준이지 누구나 노트북으로 5초 만에 깨는 수준이 아니다."
+          ]
+        },
+        {
+          "stance": "con",
+          "label": "현재 프로세스 속도로는 불가능하다",
+          "holders": [
+            {
+              "handle": "5dayoldburrito",
+              "name": "5dayoldburrito Ξ🌶️",
+              "watchlist": true,
+              "avatar": "https://pbs.twimg.com/profile_images/1881664617195147267/9ZnvxSAp_400x400.jpg"
+            }
+          ],
+          "points": [
+            "이더리움이 쓰는 암호가 깨졌을 때 며칠·몇 주 안의 대응이 과연 가능한가? 지금도 EIP 하나가 포함되는 데 몇 달, 길면 몇 년이 걸린다."
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "date": "2026-11-29",
+          "by": "adietrichs",
+          "stance": "pro",
+          "quote": "중요한 고려사항: pqai 하에서도 이더리움이 양자·AI 수학에 완전히 견고한 암호에 이르는 데 12~18개월이 걸린다. 하지만 pqai를 우선시한다는 것은, 필요해질 경우 그보다 짧은 어떤 시간 규모(일·주·월)에도 쓸 대응책을 준비해둔다는 뜻이다.",
+          "url": "https://x.com/adietrichs/status/2127042609537274272",
+          "digest": "2026-12-01",
+          "relation": "none",
+          "original": "Important consideration: Even under pqai, Ethereum will take 12-18 months to get to cryptography fully robust to quantum &amp; AI maths.\n\nBut, prioritizing pqai also means having responses ready for any timescale below that (days / weeks / months), should we ever need them.",
+          "author": "adietrichs",
+          "translation": "중요하게 고려할 점은, pqai 체계 아래에서도 이더리움이 양자(quantum) 및 AI 수학에 완전히 견고한 암호체계에 도달하는 데 12~18개월이 걸릴 것이라는 점이다. 하지만 pqai를 우선시한다는 것은 동시에 그보다 더 짧은 모든 시간 범위, 즉 며칠, 몇 주, 몇 달 단위에 대해서도 필요할 경우를 대비한 대응책을 준비해두는 것을 의미한다."
+        },
+        {
+          "date": "2026-11-29",
+          "by": "5dayoldburrito",
+          "stance": "con",
+          "quote": "이더리움이 쓰는 암호가 깨지면 며칠·몇 주 안의 대응이 가능하기는 한가? 지금 EIP 하나가 포함되는 데 걸리는 시간은 몇 달, 길게는 몇 년이다.",
+          "url": "https://x.com/5dayoldburrito/status/2127054429417545777",
+          "digest": "2026-12-01",
+          "replyTo": "adietrichs",
+          "relation": "reply",
+          "original": "@adietrichs Is a respons in days/weeks even possible if cryptography that Ethereum uses breaks?\n\nThe time it takes for an EIP to get included right now is months if not years",
+          "author": "5dayoldburrito",
+          "translation": "이더리움이 사용하는 암호체계가 깨질 경우, 며칠이나 몇 주 안에 대응하는 것이 과연 가능한가? 지금 EIP가 채택되는 데 걸리는 시간은 몇 년까지는 아니더라도 몇 달은 걸린다."
+        },
+        {
+          "date": "2026-11-29",
+          "by": "adietrichs",
+          "stance": "pro",
+          "quote": "대응은 각 시간 규모와, 중요하게는 깨짐의 정확한 성격에 맞춰진다. 예컨대 대부분의 깨짐은 '국가 단위 행위자가 몇 달을 들여 키 하나를 깬다' 쪽이지 '누구나 노트북으로 5초 만에 깬다' 쪽이 아니다.",
+          "url": "https://x.com/adietrichs/status/2127060334456291628",
+          "digest": "2026-12-01",
+          "replyTo": "5dayoldburrito",
+          "relation": "reply",
+          "original": "Response would be specific to each time scale and importantly the exact nature of the break. E.g. most breaks would be more of the \"a nation state could crack one key with months of work\" sort, not the \"anyone can break a key in 5s on a laptop\".\n\nBut what you are mentioning is the time it takes to ship an EIP through the regular \"peace time\" hard fork cycle. E.g. to see nimble incident response times, have a look at the 2016 Ethereum Shanghai attacks:",
+          "author": "adietrichs",
+          "translation": "대응 방식은 각 시간 범위마다, 그리고 무엇보다 그 해독(break)의 정확한 성격에 따라 달라질 것이다. 예를 들어 대부분의 해독 사례는 '어느 국가 단위 행위자가 몇 달간의 작업으로 키 하나를 깰 수 있다'는 종류에 가까울 것이며, '누구나 노트북으로 5초 안에 키를 깰 수 있다'는 종류는 아닐 것이다. 하지만 당신이 언급하는 것은 평상시(peace time)의 일반적인 하드포크 사이클을 통해 EIP를 배포하는 데 걸리는 시간이다. 예를 들어 신속한 사고 대응 시간이 어떤 모습인지 보려면 2016년 이더리움 상하이(Shanghai) 공격을 살펴보라."
+        }
+      ],
+      "firstSeen": "2026-11-29",
+      "lastActivity": "2026-11-29",
+      "status": "active",
+      "rootUrl": "https://x.com/adietrichs/status/2127042609537274272",
+      "engagement": {
+        "likes": 24,
+        "retweets": 1,
+        "quotes": 1,
+        "replies": 2,
+        "views": 946
+      }
+    },
     {
       "id": "glamsterdam-scaling-governance-trust",
       "title": "이더리움의 스케일링 가속은 거버넌스 신뢰와 불변성 정체성을 희생시키고 있는가?",
@@ -530,7 +1013,7 @@
       ],
       "firstSeen": "2026-11-23",
       "lastActivity": "2026-11-23",
-      "status": "active",
+      "status": "cooling",
       "rootUrl": "https://x.com/lex_node/status/2124876178490294721",
       "engagement": {
         "likes": 1,
@@ -638,7 +1121,7 @@
       ],
       "firstSeen": "2026-11-23",
       "lastActivity": "2026-11-23",
-      "status": "active",
+      "status": "cooling",
       "rootUrl": "https://x.com/adietrichs/status/2124885786273148985",
       "engagement": {
         "likes": 38,
@@ -3110,164 +3593,6 @@
       "publish": false
     },
     {
-      "id": "ai-elliptic-curve-break-threat",
-      "title": "AI가 타원곡선 암호의 숨은 돌파구를 찾아 양자 전환을 앞당길 위협인가?",
-      "category": "프로토콜 설계",
-      "summary": "Vitalik Buterin이 ECDLP(타원곡선 이산로그 문제)나 페어링에 대해 이차체(quadratic sieve)급 미발견 알고리즘이 존재한다면 AI가 그것을 찾아낼 수 있다고 우려하자, Lindell Yehuda는 근거 없는 일반론이라 반박했고 Matthew Green 같은 암호학자들은 대칭암호의 큰 보안 마진을 들어 선을 그었으며 dankrad는 대칭암호만의 돌파 가능성도 배제할 수 없다고 응수했다.",
-      "keyPoints": [
-        "타원곡선·격자(lattice)에 대해 아직 발견되지 않은 더 강력한 고전 알고리즘이 존재할 가능성이 있는가",
-        "AI가 50년치 수학을 압축해 그런 돌파구를 실제로 찾아낼 수 있는가",
-        "해시·대칭암호의 큰 보안 마진을 보고 타원곡선도 안심할 수 있는가"
-      ],
-      "background": "이더리움의 서명과 주소 체계는 타원곡선 암호(ECC)에 의존하며, 양자컴퓨터가 이를 깬다고 알려져 양자내성(post-quantum) 전환이 로드맵에 올라 있다. Vitalik은 위협이 양자컴퓨터뿐 아니라 AI 에이전트가 기존 기법보다 훨씬 강력한 고전 공격을 발견하는 경로로도 올 수 있다고 본다. 이차체는 정수 인수분해의 고전 알고리즘으로, 그에 상응하는 ECDLP 공격은 아직 알려지지 않았다. 이 논쟁은 양자내성 전환의 긴급도를 좌우하는 위협 모델을 공개 검증하는 과정이다.",
-      "whyItMatters": "위협 모델의 신빙성이 양자내성 전환 타임라인의 긴급도를 결정한다. 대칭암호와 타원곡선의 보안 마진이 다르다는 합의가 어느 선까지 가느냐가 로드맵 우선순위에 반영될 수 있다.",
-      "keywords": [
-        "ECDLP",
-        "post-quantum Ethereum",
-        "quadratic sieve",
-        "lattice cryptanalysis"
-      ],
-      "positions": [
-        {
-          "stance": "pro",
-          "label": "미발견 돌파구를 AI가 찾아낼 수 있다",
-          "holders": [
-            {
-              "handle": "VitalikButerin",
-              "name": "vitalik.eth",
-              "role": "이더리움 창시자",
-              "avatar": "https://pbs.twimg.com/profile_images/2042521108067352576/3rv2_9m1_400x400.jpg"
-            },
-            {
-              "handle": "laurashin",
-              "name": "Laura Shin",
-              "role": "Unchained, 미디어·심층 취재",
-              "avatar": "https://pbs.twimg.com/profile_images/1539462748173746176/hxR80FYT_400x400.png"
-            }
-          ],
-          "points": [
-            "ECDLP나 페어링에 이차체급 알고리즘이 존재하는데 아직 못 찾았을 뿐이라면, 50년 이상의 수학을 5년에 스피드런하는 AI가 그것을 찾아낼 수 있다",
-            "격자 기반 암호에 대해서도 오늘보다 강력한 알고리즘이 존재할 가능성을 배제할 수 없다",
-            "Lindell Yehuda의 반박은 다른 이들의 말, 즉 증거가 있다면 악용되기 전에 대응하도록 먼저 비밀로 유지될 것이라는 점을 다루지 못한다. 그의 답에는 진실이라면 먼저 공개적으로 알려질 것이라는 암묵적 가정이 깔려 있다(laurashin)."
-          ]
-        },
-        {
-          "stance": "con",
-          "label": "근거 없는 일반론이다",
-          "holders": [
-            {
-              "handle": "LindellYehuda",
-              "name": "Yehuda Lindell",
-              "watchlist": false,
-              "avatar": "https://pbs.twimg.com/profile_images/1138161007048777728/nYhev-uH_400x400.jpg"
-            },
-            {
-              "handle": "matthew_d_green",
-              "name": "Matthew Green",
-              "watchlist": false,
-              "avatar": "https://pbs.twimg.com/profile_images/1876672891107868672/MheNrACO_400x400.jpg"
-            }
-          ],
-          "points": [
-            "지금 타원곡선이 위협받는다는 증거가 전혀 없으며, 'AI가 수학을 하니 암호 난해성 가정을 깰 것'이라는 근거 없는 일반론을 넘어서는 것이 없다 (LindellYehuda)",
-            "해시 함수와 암호는 지금 찾아낸 최선의 공격보다 훨씬 많은 라운드를 돌리고 있어 대칭암호의 보안 마진이 크다 (matthew_d_green)"
-          ]
-        },
-        {
-          "stance": "neutral",
-          "label": "대칭암호 마진은 크지만 돌파 가능성은 남는다",
-          "holders": [
-            {
-              "handle": "dankrad",
-              "name": "Dankrad Feist",
-              "role": "EF 리서처, 데이터 가용성·확장성",
-              "avatar": "https://pbs.twimg.com/profile_images/1115816977061351424/HdvT_PLp_400x400.png"
-            }
-          ],
-          "points": [
-            "대칭암호의 보안 마진이 크다는 데는 동의하지만, EC를 깨는 기법이 대칭암호에 적용되지 않듯 역으로 EC와 무관한 대칭암호만의 돌파구가 따로 나올 가능성도 배제할 수 없다"
-          ]
-        }
-      ],
-      "timeline": [
-        {
-          "date": "2026-11-02",
-          "by": "LindellYehuda",
-          "stance": "con",
-          "quote": "하지만 지금 이것에 대한 증거가 없고, 타원곡선이 위협받는다는 증거는 더더욱 없다. 'AI가 수학을 하니 우리의 암호 난해성 가정을 깰 것'이라는 근거 없는 일반론을 넘어서는 것이 없다.",
-          "url": "https://x.com/LindellYehuda/status/2117248070006317384",
-          "digest": "2026-11-04",
-          "relation": "none",
-          "original": "@davidmanheim @VitalikButerin @sja1729 But there's no evidence of this at this time, and certainly no evidence of EC being under threat, beyond a general \"wow, AI is doing math so it must break our cryptography hardness assumptions\" without any basis.  2/2",
-          "translation": "@davidmanheim @VitalikButerin @sja1729 하지만 현재로서는 이에 대한 증거가 없으며, EC(타원곡선, elliptic curve)가 위협받고 있다는 증거도 전혀 없다. '와, AI가 수학을 하고 있으니 분명 우리 암호학의 난이도 가정(hardness assumption)을 깰 것'이라는 근거 없는 일반론 외에는 아무것도 없다. 2/2",
-          "author": "LindellYehuda"
-        },
-        {
-          "date": "2026-11-02",
-          "by": "laurashin",
-          "stance": "pro",
-          "quote": "Yehuda, 당신은 이 말을 계속하지만 다른 사람들이 말한 것, 즉 증거가 있다면 먼저 비밀로 유지될 것이라는 점을 다루지 못한다. 진실이라면 먼저 공개될 것이라는 암묵적 가정이 있다.",
-          "url": "https://x.com/laurashin/status/2117273279182381193",
-          "digest": "2026-11-04",
-          "replyTo": "LindellYehuda",
-          "relation": "reply",
-          "original": "Yehuda, I see you keep making this point, but I don't feel it addresses what everyone else has been saying -- that if there were evidence, it would be kept secret first so measures could be taken before it gets into the wrong hands. Your response has this implicit assumption that it would be broadcast publicly first if it were true",
-          "author": "laurashin",
-          "translation": "Yehuda, 당신이 이 점을 계속 반복하는 건 알겠지만, 다른 모든 사람이 해 온 말, 즉 증거가 있다면 그것이 나쁜 손에 들어가기 전에 대비할 수 있도록 먼저 비밀로 유지될 것이라는 말을 다루지 못한다고 생각합니다. 당신의 답에는 그것이 사실이라면 먼저 공개적으로 알려질 것이라는 암묵적 가정이 있습니다."
-        },
-        {
-          "date": "2026-11-02",
-          "by": "matthew_d_green",
-          "stance": "con",
-          "quote": "우리는 지금 모든 해시 함수와 암호를 찾아낸 최선의 공격보다 훨씬 많은 라운드로 돌리고 있기 때문이다. 그리고 키 의존적 라운드는 대칭 방식에 복잡성을 더한다.",
-          "url": "https://x.com/matthew_d_green/status/2117296515962343908",
-          "digest": "2026-11-04",
-          "replyTo": "dankrad",
-          "relation": "reply",
-          "original": "@dankrad @LindellYehuda @durumcrustulum Because we’re currently running all of our hash functions and ciphers many rounds beyond the best attacks we’ve been able to find. And adding key-dependent rounds really does add complexity to symmetric schemes. https://eprint.iacr.org/2019/1492.pdf",
-          "translation": "@dankrad @LindellYehuda @durumcrustulum 왜냐하면 우리는 현재 모든 해시 함수(hash function)와 암호(cipher)를 우리가 찾아낼 수 있었던 최선의 공격보다 훨씬 많은 라운드(round)로 돌리고 있기 때문이다. 그리고 키에 의존하는 라운드를 추가하는 것은 대칭 암호 체계(symmetric scheme)에 실제로 복잡성을 더해준다. https://eprint.iacr.org/2019/1492.pdf",
-          "author": "matthew_d_green"
-        },
-        {
-          "date": "2026-11-02",
-          "by": "dankrad",
-          "stance": "neutral",
-          "quote": "EC 돌파구가 대칭암호에 적용되지 않는 것은 분명하다. 하지만 (EC에 적용되지 않는) 대칭암호만의 돌파구도 있을 수 있다.",
-          "url": "https://x.com/dankrad/status/2117323548536754635",
-          "digest": "2026-11-04",
-          "replyTo": "nfinf5",
-          "relation": "reply",
-          "original": "@nfinf5 @matthew_d_green @LindellYehuda @durumcrustulum Obviously an EC breakthrough won't apply to symmetric crypto. But there could also be a symmetric crypto breakthrough (that won't apply to EC)",
-          "translation": "@nfinf5 @matthew_d_green @LindellYehuda @durumcrustulum 당연히 EC(타원곡선) 분야의 돌파구는 대칭 암호(symmetric crypto)에는 적용되지 않을 것이다. 하지만 대칭 암호 분야에서도 돌파구가 있을 수 있다(이는 EC에는 적용되지 않는다).",
-          "author": "dankrad"
-        },
-        {
-          "date": "2026-11-03",
-          "by": "VitalikButerin",
-          "stance": "pro",
-          "quote": "내 우려는 이렇게 표현하겠다. ECDLP나 페어링에 대한 이차체(quadratic sieve)에 상응하는 것, 그리고 격자를 깨는 오늘보다 강력한 알고리즘이 존재하는데 우리가 아직 찾지 못했을 뿐이고, 50년 이상의 수학을 5년에 스피드런하는 AI가 그것을 찾아낸다면?",
-          "url": "https://x.com/VitalikButerin/status/2117443537868562768",
-          "digest": "2026-11-04",
-          "replyTo": "davidmanheim",
-          "relation": "reply",
-          "original": "@davidmanheim @LindellYehuda @sja1729 I would describe my worry as: what if the equivalent of quadratic sieve for ECDLP or pairings (and similarly, more-powerful-than-today algorithms for breaking lattices) exist, and we've just not yet managed to find them - but AI speedrunning 50+ years of math in 5 years will.",
-          "translation": "@davidmanheim @LindellYehuda @sja1729 내 우려를 이렇게 설명하고 싶다. ECDLP(타원곡선 이산로그 문제)나 페어링(pairing)에 대해 이차 체(quadratic sieve)에 해당하는 것이 존재하고(마찬가지로 격자(lattice)를 깨는 데 오늘날보다 더 강력한 알고리즘이 존재하고), 우리가 아직 그것을 찾아내지 못했을 뿐이라면 어떨까. 그런데 AI가 50년 넘는 수학의 역사를 5년 만에 속주행(speedrun)해서 그것을 찾아낼 수도 있다는 것이다.",
-          "author": "VitalikButerin"
-        }
-      ],
-      "firstSeen": "2026-11-02",
-      "lastActivity": "2026-11-03",
-      "status": "cooling",
-      "rootUrl": "https://x.com/VitalikButerin/status/2117443537868562768",
-      "engagement": {
-        "likes": 22,
-        "retweets": 1,
-        "quotes": 0,
-        "replies": 14,
-        "views": 4024
-      }
-    },
-    {
       "id": "devcon-host-region-value",
       "title": "이더리움 콘퍼런스는 수익에 중요한 사용자가 있는 지역에 집중해야 하나?",
       "category": "거버넌스 · 커뮤니티",
@@ -3755,7 +4080,7 @@
       ],
       "firstSeen": "2026-10-31",
       "lastActivity": "2026-10-31",
-      "status": "cooling",
+      "status": "archived",
       "rootUrl": "https://x.com/WayofLono/status/2116585390404780057",
       "engagement": {
         "likes": 0,
@@ -3971,7 +4296,7 @@
       ],
       "firstSeen": "2026-10-30",
       "lastActivity": "2026-10-30",
-      "status": "cooling",
+      "status": "archived",
       "rootUrl": "https://x.com/ViktorBunin/status/2116169183692013948",
       "engagement": {
         "likes": 300,
@@ -4175,7 +4500,7 @@
       ],
       "firstSeen": "2026-10-30",
       "lastActivity": "2026-10-30",
-      "status": "cooling",
+      "status": "archived",
       "rootUrl": "https://x.com/decentrek/status/2115960332032299192",
       "engagement": {
         "likes": 393,
