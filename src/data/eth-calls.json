@@ -585,7 +585,8 @@
         "l1-repricing-breaks-deployed-contracts",
         "state-gas-repricing-growth",
         "create2-factory-eip7997-worth"
-      ]
+      ],
+      "telegramMessageId": 1764
     },
     {
       "id": "acdc-192",
