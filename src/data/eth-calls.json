@@ -1,6 +1,592 @@
 {
-  "updatedAt": "2026-11-27T00:50:09.497Z",
+  "updatedAt": "2026-12-01T01:17:39.888Z",
   "calls": [
+    {
+      "id": "acdt-105",
+      "series": "acdt",
+      "number": 105,
+      "date": "2026-11-30",
+      "title": "AllCoreDevs - Testing #105",
+      "forkcastUrl": "https://forkcast.org/calls/acdt/105/",
+      "videoUrl": "https://www.youtube.com/watch?v=F48qEhDjyUM",
+      "issueUrl": "https://github.com/ethereum/pm/issues/2320",
+      "kind": "full",
+      "durationMin": 92,
+      "headline": "EIP-8141 프레임\nPROOF 방식 채택",
+      "lead": "양자내성 서명을 담을 프레임 방식이 결정됐다",
+      "intro": "실행 계층(EL)과 합의 계층(CL) 코어 개발자들이 테스트 현황과 다음 포크 일정을 점검하는 올코어데브 콜이다.",
+      "summary": "보고타-데브넷-3에 적용할 프레임 트랜잭션 형식으로 프루프 프레임(PROOF frame)이 채택됐고 SETCODEFROM 업데이트와 함께 다음 주 데브넷 출시가 목표로 잡혔다.",
+      "whyItMatters": "프루프 프레임은 양자컴퓨터 시대의 서명 검증 방식을 결정하는 기반 설계로, 이더리움 서명 체계의 장기 호환성을 좌우한다. SETCODEFROM은 EOA를 스마트월렛으로 전환하는 핵심 경로여서 양자내성(post-quantum) 전환의 실질적 진입점이 된다.",
+      "decisions": [
+        {
+          "label": "다이스기 선셋",
+          "text": "다이스기(Daisugi) 데브넷-0을 선셋하기로 했다. EIP-8037과 글램스테르담 EIP들이 반영되지 않아 가스 가격 결정에 더 쓸모가 없기 때문이다.",
+          "original": "Daisugi devnet-0 to be sunset (lacks EIP-8037 and Glamsterdam EIPs)",
+          "eips": [],
+          "status": "확정",
+          "timestamp": "00:14:11"
+        },
+        {
+          "label": "프루프 프레임 채택",
+          "text": "보고타-데브넷-3의 프레임(Frames) 설계로 프루프 프레임(PR #12714)이 채택됐다. 양자내성 서명을 프레임 형태로 검증하는 방식으로, 서명 리스트 확장안보다 미래 스킴과의 호환성이 높다고 판단됐다.",
+          "original": "PROOF frame (EIPs PR #12714) selected as the frames design for bogota-devnet-3",
+          "eips": [],
+          "status": "확정",
+          "timestamp": "01:10:20"
+        },
+        {
+          "label": "SETCODEFROM 변경",
+          "text": "보고타-데브넷-3는 EIP-8298 SETCODEFROM의 호환성이 깨지는 업데이트를 반영한다(PR #12716). 코드 변경은 트랜잭션이나 프레임이 끝난 뒤에만 적용되고 DELEGATECALL·CALLCODE로는 호출할 수 없다.",
+          "original": "bogota-devnet-3 takes the breaking SETCODEFROM update (EIP-8298 per EIPs PR #12716): code change deferred to end of transaction or frame, no DELEGATECALL/CALLCODE",
+          "eips": [
+            8298
+          ],
+          "status": "확정",
+          "timestamp": "01:19:12"
+        },
+        {
+          "label": "TCREATE 보류",
+          "text": "TCREATE는 보고타-데브넷-4의 최우선 과제로 미뤄졌고 TCREATE와 SELFDESTRUCT 제거의 범위 결정은 ACDE(실행 계층 코어 개발자 콜)에 넘겨졌다.",
+          "original": "TCREATE deferred to the top of the list for bogota-devnet-4; ACDE to decide scope on TCREATE and SELFDESTRUCT removal",
+          "eips": [
+            8360
+          ],
+          "status": "보류",
+          "timestamp": "01:31:32"
+        }
+      ],
+      "targets": [
+        {
+          "key": "hoodi-fork",
+          "text": "후디(Hoodi) 글램스테르담 포크가 2026년 12월 15일 19:12 UTC로 확정됐다.",
+          "timestamp": "00:07:16"
+        },
+        {
+          "key": "setcodefrom-spec",
+          "text": "SETCODEFROM 명세를 이번 주 안에 확정하고, 다음 주 초 테스트 릴리스를 목표로 한다(제안).",
+          "timestamp": "01:23:05"
+        },
+        {
+          "key": "bogota-devnet-3",
+          "text": "보고타-데브넷-3는 프루프 프레임과 업데이트된 SETCODEFROM을 담아 다음 주 출시를 목표로 한다(명세 확정이 전제, 제안).",
+          "timestamp": "01:33:52"
+        }
+      ],
+      "actions": [
+        {
+          "owner": "전체 클라이언트 팀",
+          "text": "후디 블로그 포스트용 릴리스 버전 링크를 올코어데브 디스코드 스레드에 올릴 것",
+          "timestamp": "00:07:41"
+        },
+        {
+          "owner": "Felix (Geth)",
+          "text": "ETH R&D 네트워킹 채널에 스레드를 올리고 레포를 ethereum/network-specs로 옮길 것",
+          "timestamp": "00:33:07"
+        },
+        {
+          "owner": "전체 EL 클라이언트 팀",
+          "text": "EIP-8298 SETCODEFROM 명세(PR #12716)를 검토하고 엣지 케이스를 피드백할 것",
+          "timestamp": "01:14:46"
+        }
+      ],
+      "agenda": [
+        {
+          "timestamp": "00:06:03",
+          "heading": "글램스테르담 리캡과 후디 일정"
+        },
+        {
+          "timestamp": "00:10:45",
+          "heading": "헤고타 데브넷 개요와 다이스기 선셋",
+          "decision": true
+        },
+        {
+          "timestamp": "00:17:23",
+          "heading": "EIP-8365: 0x00 검증자 비허용"
+        },
+        {
+          "timestamp": "00:19:22",
+          "heading": "통합 EL/CL 네트워크 명세 레포지토리",
+          "discussion": true
+        },
+        {
+          "timestamp": "00:38:41",
+          "heading": "신규 계정으로의 ETH 전송 멤풀 규칙"
+        },
+        {
+          "timestamp": "00:44:01",
+          "heading": "프레임 설계: 프루프 프레임 대 클레임·서명 리스트",
+          "discussion": true,
+          "decision": true
+        },
+        {
+          "timestamp": "01:12:44",
+          "heading": "EIP-8298 SETCODEFROM 명세 변경",
+          "discussion": true,
+          "decision": true
+        },
+        {
+          "timestamp": "01:24:08",
+          "heading": "TCREATE와 SELFDESTRUCT 비활성화 범위",
+          "discussion": true
+        },
+        {
+          "timestamp": "01:31:32",
+          "heading": "보고타-데브넷-3 타임라인과 다음 단계",
+          "decision": true
+        },
+        {
+          "timestamp": "01:34:34",
+          "heading": "엔진 API 리오그 테스트 시뮬레이터와 명세 이슈"
+        }
+      ],
+      "topics": [
+        {
+          "title": "프레임 설계: 프루프 프레임 대 서명·클레임 리스트",
+          "intro": "양자내성 서명을 트랜잭션에 어떻게 담을지, 프루프 프레임과 서명·클레임 리스트 등 네 가지 설계안을 두고 EL 개발자들이 논쟁했다.",
+          "decision": "확정 01:10:20",
+          "positions": [
+            {
+              "speaker": "lightclient",
+              "text": "서명 리스트는 임의 데이터 타입 때문에 엣지 케이스가 많고 다른 EVM 체인들은 프리컴파일 기반 검증(프루프 프레임 방식)을 더 쉽게 채택한다. 프루프 프레임이 leanPCS 등 미래 스킴과 가장 호환성이 높다.",
+              "timestamp": "00:47:42",
+              "original": "I can give a quick argument for the proof frame. So, originally… I was a big proponent for the signature list. Even before we were talking about leanSPHINCS, there was discussions And proposals from Ivan Vitalik early on this year about how do we want to represent signatures, right? And at that time, we were, like, mostly thinking about the… the typical K1 maybe R1, signatures. And originally, frames had a pure frame, and it was supposed to do this, like, pure computation. And the idea with the pure frame was also that maybe in the future, it would be easy to start the computation in that pure frame, because it's not… Accessing any kind of… States. And… for, you know, various reasons, kind of went with the signature list. I think the signature list, in some ways, is simpler than this, like, pure computation frame. It's… basically… Allowed us also to have some kind of segregated witness set up. Where it felt easier to remove the signature. From the transaction body in the future when we want to do aggregation. And… You know, basically trying to address the fact that there are some signatures that the protocol kind of understands, and there are some types of signatures the protocol doesn't really understand. And I was mostly happy for that for quite a while, but then there were two points that really kind of… affected my, favoring of the signature list, and the first point is that Arbitrary data type in a signature list has always been kind of an ugly duckling among the types…",
+              "translation": "프루프 프레임(proof frame)에 대해 간단히 논거를 제시할 수 있습니다. 원래 저는 시그니처 리스트(signature list)를 강하게 지지하는 입장이었습니다. leanSPHINCS에 대해 논의하기 전부터도, 올해 초 Ivan과 Vitalik이 서명을 어떻게 표현할 것인지에 대한 논의와 제안을 했습니다. 그 당시에는 주로 전형적인 K1, 혹은 R1 서명을 염두에 두고 있었습니다. 그리고 원래 프레임에는 순수 프레임(pure frame)이 있었는데, 이는 순수 계산(pure computation)을 수행하도록 되어 있었습니다. 순수 프레임의 아이디어는 또한, 향후 그 순수 프레임 안에서 계산을 시작하기 쉬울 것이라는 점이었는데, 이는 어떤 종류의 상태(state)에도 접근하지 않기 때문입니다. 그런데 여러 이유로 결국 시그니처 리스트 쪽으로 가게 되었습니다. 저는 시그니처 리스트가 어떤 면에서는 이 순수 계산 프레임보다 더 단순하다고 생각합니다. 이는 기본적으로 일종의 분리된 위트니스(segregated witness) 구성을 가능하게 해주었습니다. 이렇게 하면 향후 집계(aggregation)를 하고자 할 때 트랜잭션 본문에서 서명을 제거하기가 더 쉬워질 것 같았습니다. 그리고 기본적으로, 프로토콜이 어느 정도 이해하는 서명 유형이 있고, 프로토콜이 잘 이해하지 못하는 유형의 서명도 있다는 사실을 다루려는 시도였습니다. 그리고 저는 한동안 그 점에 대해 꽤 만족했는데, 그러다가 시그니처 리스트를 선호하는 저의 입장에 실제로 영향을 준 두 가지 지점이 있었습니다. 첫 번째 지점은, 시그니처 리스트에서 임의 데이터 타입(arbitrary data type)이 항상 유형들 중에서 일종의 미운 오리 새끼였다는 점입니다…"
+            },
+            {
+              "speaker": "Toni Wahrstätter",
+              "text": "원래는 클레임 리스트를 약하게 선호했지만 서명 리스트에 실행 로직을 넣는 것은 구조적으로 잘못됐다는 lightclient의 주장에 동의한다.",
+              "timestamp": "00:52:47",
+              "original": "Yeah, I very much agree with, everything that Matt just said, so I don't have a strong opinion between proof frame versus signature list, or also claim list. Those are basically the same, in my opinion, like signature list, claim list, or dependency list. We had a bunch of names for that, for the same thing. I think it's important… that's… All of them support, like, all those future, verifier contracts we want to have, like leanPCS, leanSPHINCS, and so on. Like, we have already seen PRs with all of them implemented, so you can do it with the claims list, but also with the proof frame. So, in the end, it's actually just, like Matt said, a very stylistic choice. In my opinion. The signature list is a little bit more elegant, because Much of the contents that are in there. don't behave like things that we would put into a frame. Of course, there are fields like a gas limit, which you might expect to see. in a frame, But then other… other fields will never even touch the EVM. So it feels like a signature list would just… or a claim list would also do the job. So I'm weakly leaning towards doing the claim list. But, yeah, no strong opinion, I'm also happy with the proof frame. Because, essentially, both support the same. Yeah, yeah. I think that's a fair argument. You're particularly thinking of the leanPCS case there, right? Will you… will you… yeah, okay. Yeah, I think that's a fair argument, and actually, I think a very good one. I'm not sure if we would still need a special…",
+              "translation": "네, 방금 Matt가 말한 모든 내용에 매우 동의합니다. 그래서 프루프 프레임과 시그니처 리스트, 혹은 클레임 리스트(claim list) 사이에 강한 의견은 없습니다. 이들은 제 생각에는 기본적으로 동일합니다. 시그니처 리스트, 클레임 리스트, 디펜던시 리스트(dependency list), 같은 것에 대해 여러 이름이 있었습니다. 중요한 것은 이들 모두가 우리가 원하는 미래의 검증자 컨트랙트(verifier contract)들, 예를 들어 leanPCS, leanSPHINCS 등을 모두 지원한다는 점이라고 생각합니다. 실제로 이미 그것들 모두가 구현된 PR들을 봤으니, 클레임 리스트로도 할 수 있고, 프루프 프레임으로도 할 수 있습니다. 그래서 결국 이는 Matt가 말했듯이 실제로 단지 스타일의 선택일 뿐이라고 생각합니다. 제 의견으로는 시그니처 리스트가 조금 더 깔끔한데, 그 안에 들어가는 내용들 중 많은 부분이 프레임에 넣을 것처럼 동작하지 않기 때문입니다. 물론 가스 한도(gas limit)처럼 프레임에서 볼 것으로 예상되는 필드들도 있지만, 다른 필드들은 EVM에 전혀 닿지 않을 것입니다. 그래서 시그니처 리스트, 혹은 클레임 리스트도 그 역할을 할 수 있을 것 같습니다. 그래서 저는 클레임 리스트 쪽으로 약하게 기울어 있습니다. 하지만 강한 의견은 없고, 프루프 프레임도 좋습니다. 왜냐하면 본질적으로 둘 다 동일한 것을 지원하기 때문입니다. 네, 네, 타당한 논거라고 생각합니다. 특히 leanPCS 사례를 염두에 두고 말씀하신 거죠? 네, 알겠습니다. 네, 타당한 논거이고, 사실 매우 좋은 논거라고 생각합니다. 특별한 것이 여전히 필요할지는 잘 모르겠습니다…"
+            },
+            {
+              "speaker": "Iván | ethrex",
+              "text": "서명을 처음부터 분리(세그리게이트)해야 트랜잭션 표현과 인증 인터페이스가 안정적으로 유지되고 이후 집계(aggregation)로 가는 경로도 깨끗해진다.",
+              "timestamp": "00:58:29",
+              "original": "just…",
+              "translation": "그냥…"
+            },
+            {
+              "speaker": "Kevaundray Wedderburn",
+              "text": "강한 선호는 없고 결국 실행이 필요 없는 전제조건을 프레임에 넣을지 필드에 넣을지의 아키텍처 선택 문제라고 본다.",
+              "timestamp": "01:00:26",
+              "original": "Yeah, I think I agree with Toni and Matt as well, like, I don't have any strong opinions towards either. I think it's mostly just the architectural decision, like what I wrote in the chat. if something needs to be done, if it's like a transaction precondition that you don't need execution for, should we put it in a frame and then say that the frame has to be, like, the first one? Or do we put it in a field? And I guess in the future, we'll have the same for post conditions. Should we have, like, an assertion frame, or should we put it in a field as well? So I think it's mostly just an architectural decision, and everything, can work. Maybe one point, actually, the second-to-last row, Is it saying that the transaction has changes if we strip the proof, or… I didn't look at that part in detail.",
+              "translation": "네, 저도 Toni와 Matt의 의견에 동의합니다. 어느 쪽에도 강한 의견은 없습니다. 이는 대부분 아키텍처적인 결정이라고 생각하는데, 채팅에 적었듯이, 실행(execution)이 필요 없는 트랜잭션 전제조건(precondition) 같은 것을 처리해야 한다면, 그것을 프레임에 넣고 그 프레임이 반드시 첫 번째여야 한다고 할 것인지, 아니면 필드에 넣을 것인지의 문제입니다. 그리고 앞으로는 사후조건(post condition)에 대해서도 같은 문제가 있을 것이라 생각합니다. 어설션 프레임(assertion frame) 같은 것을 두어야 할지, 아니면 그것도 필드에 넣어야 할지. 그래서 이는 대부분 아키텍처적인 결정일 뿐이고, 어느 쪽으로든 작동할 수 있다고 생각합니다. 한 가지만 짚자면, 실제로 끝에서 두 번째 행인데, 프루프를 제거하면 트랜잭션에 변경이 생긴다는 것을 말하는 건가요? 그 부분은 자세히 보지 않았습니다."
+            },
+            {
+              "speaker": "soispoke",
+              "text": "관련 PR들이 며칠밖에 안 됐는데 지금 확정하는 게 맞는지 의문이지만 데브넷-3을 진행하려면 결정이 필요하다는 점은 인정한다.",
+              "timestamp": "01:04:59",
+              "original": "Yeah, just maybe a more general point is, like, at least to me, but, you know, I'm not, like, extremely close to all of this, but it feels like people are still sort of, like, experimenting with, like, new ideals that are maybe, like, you know, sort of a combination between signature lists and proof frames with, like, the claims list. As far as I know, like, those PRs are, like, a few days old. So, like, the first question is, like, do we need to settle on this, like, right now? Like, is that sort of, like, the best thing? And then, about the difference between the designs, I agree it's stylistic for me. you know, like, you need to add, like, some sort of, like, special rules to proof frames that make it look like more of a signature, like, it must come first, like… No state, I don't know. Like, there are, like, some properties of it that make it… feel, like, more like a signature than a frame, but, like, at this point, I agree, it's stylistic. And then, I guess there is another sort of, like, small… small detail to take into account is, like, the… there is a bit of a gas overhead. Maybe that's nothing, and we don't care, but, like, you know, just, like, the per… Frame… like, the fact that it's a frame sort of, like, adds a bit of gas. So, yeah. But generally, I feel like that's pretty early to sort of, like, go ahead and settle on one particular thing. I, like, maybe we need to do it just to move ahead and sort of, like, actually get confidence in one of the designs, but…",
+              "translation": "네, 조금 더 일반적인 지점을 말씀드리면, 적어도 저에게는, 그리고 저는 이 모든 것에 아주 깊이 관여하고 있지는 않지만, 사람들이 여전히 시그니처 리스트와 프루프 프레임 사이의 조합 같은, 클레임 리스트라는 새로운 아이디어를 실험하고 있는 것처럼 느껴집니다. 제가 알기로는 그 PR들은 생긴 지 며칠밖에 되지 않았습니다. 그래서 첫 번째 질문은, 지금 당장 이것을 확정해야 하는지입니다. 그것이 최선인지 말입니다. 그리고 설계 간의 차이에 대해서는, 저에게는 스타일의 문제라는 데 동의합니다. 프루프 프레임이 더 서명처럼 보이게 만드는 특별한 규칙들을 추가해야 하는데, 예를 들어 그것이 반드시 맨 앞에 와야 한다거나 상태가 없어야 한다거나, 잘 모르겠습니다. 그것을 프레임보다는 서명처럼 느껴지게 만드는 몇 가지 속성들이 있지만, 지금 시점에서는 이것이 스타일의 문제라는 데 동의합니다. 그리고 고려해야 할 또 다른 작은 세부사항은, 약간의 가스 오버헤드(gas overhead)가 있다는 점입니다. 어쩌면 그건 사소해서 신경 쓰지 않을 수도 있지만, 프레임 단위로, 프레임이라는 사실 자체가 약간의 가스를 추가한다는 점입니다. 그렇습니다. 하지만 일반적으로, 지금 하나의 특정한 것으로 확정하기에는 다소 이른 것 같습니다. 어쩌면 앞으로 나아가서 그 설계들 중 하나에 대해 실제로 확신을 얻기 위해 그렇게 해야 할 수도 있겠지만…"
+            }
+          ],
+          "quote": {
+            "text": "내게는 프루프 프레임이 최대한으로 미래 스킴과 호환되고, 서명 리스트는 그보다 약간 덜 호환된다.",
+            "original": "So to me, a proof frame is maximally feature compatible, the signature list is slightly less feature compatible.",
+            "speaker": "lightclient",
+            "timestamp": "00:47:42"
+          }
+        },
+        {
+          "title": "EIP-8298 SETCODEFROM 명세 변경",
+          "intro": "EOA를 스마트월렛으로 전환하는 SETCODEFROM의 세부 명세가 지난 주 크게 바뀌면서 더 많은 클라이언트 팀의 검토가 필요하다는 요청이 나왔다.",
+          "decision": "확정 01:19:12",
+          "positions": [
+            {
+              "speaker": "jochem-brouwer",
+              "text": "SETCODEFROM은 DELEGATECALL·CALLCODE로 호출할 수 없게 됐고 코드 변경은 트랜잭션이나 프레임이 끝난 뒤에만 적용되도록 바뀌었다. 더 많은 사람의 검토가 필요하다.",
+              "timestamp": "01:12:35",
+              "original": "Yes. I am. I will share my screen. I have, like, a very ugly presentation, so I already warned everyone. And what's also nice is that, the heating in my home broke down, so I'm, like, sitting in, like, a jam here, so that's very, very nice. Yes, it's this. Can you see my screen? Okay, cool. So, this will be quick, because we are iterating on this EIP, so it's SETCODEFROM EIP 8298. Let me directly… old. URLs, what I'm also going to… Oops. presentation, thes. So, just as a reminder, what is EIP8298? it does, well, three things. We can deploy code cheaply, because deploying new code using WIV 8037 is now very expensive, because you pay, 1530 bytes per every byte that you are deploying in the state. the… It also allows you to upgrade code. But of course, the more important thing is that we also… this is, like, the feature, how we migrate EOAs to smart wallets. So, if you do that, then it disables the ECDSA signing of this account. So, what have we… have we been working on last week? We have landed on, some main changes. The first thing is that, SETCODEFROM cannot be called via delegate call or call code, because this, if we would allow this. then this would allow, existing contracts to be directly created via SETCODEFROM. So then you can basically hijack, like, if you do something wrong, and you call into this SETCODEFROM. then suddenly your contract has upgraded, so I think that the app layer does not really like this, so we have removed this. I just got a message from Carlos…",
+              "translation": "네, 맞습니다. 화면을 공유하겠습니다. 발표자료가 매우 보기 안 좋아서 이미 모두에게 미리 알려드렸습니다. 또 좋은 점은 집의 난방이 고장 나서, 지금 꽉 막힌 상태로 앉아 있다는 점인데, 그것도 아주, 아주 좋습니다. 네, 이것입니다. 제 화면이 보이시나요? 좋습니다. 이 EIP에 대해서는 계속 반복 작업 중이기 때문에 빠르게 진행하겠습니다. SETCODEFROM, EIP 8298입니다. 바로… 오래된 것입니다. URL들, 저는 또한… 아, 발표자료가… 그래서 다시 짚어보면, EIP8298은 무엇일까요? 이는 사실 세 가지 일을 합니다. 코드를 저렴하게 배포할 수 있게 해주는데, EIP 8037을 사용해 새로운 코드를 배포하는 것은 이제 매우 비싸졌기 때문입니다. 상태(state)에 배포하는 바이트당 1530바이트만큼의 비용을 지불해야 합니다. 또한 코드 업그레이드도 가능하게 해줍니다. 하지만 물론 더 중요한 것은, 이것이 바로 EOA를 스마트 월렛(smart wallet)으로 마이그레이션하는 기능이라는 점입니다. 그렇게 하면 해당 계정의 ECDSA 서명이 비활성화됩니다. 그래서 지난주에 우리가 작업한 내용은 무엇일까요? 몇 가지 주요 변경사항을 확정했습니다. 첫 번째는, SETCODEFROM을 delegate call이나 call code를 통해 호출할 수 없다는 점입니다. 이를 허용한다면 기존 컨트랙트가 SETCODEFROM을 통해 직접 생성될 수 있게 됩니다. 그러면 기본적으로 하이재킹(hijack)이 가능해지는데, 예를 들어 무언가를 잘못해서 이 SETCODEFROM을 호출하게 되면, 갑자기 여러분의 컨트랙트가 업그레이드되어 버립니다. 그래서 앱 레이어(app layer)에서는 이것을 그다지 좋아하지 않을 것이라 생각해서 이를 제거했습니다. 방금 Carlos에게서 메시지를 받았습니다…"
+            },
+            {
+              "speaker": "Toni Wahrstätter",
+              "text": "이 EIP은 SnapSync와도 상호작용이 있으니 EIP 본문에 관련 문단이 필요하다고 지적했다.",
+              "timestamp": "01:17:50",
+              "original": "Yeah, this EIP has some interactions with SnapSync. Would be nice if we have, like, a paragraph in the EIP for that.",
+              "translation": "네, 이 EIP는 SnapSync와 몇 가지 상호작용이 있습니다. EIP에 그것에 대한 문단이 하나 있으면 좋을 것 같습니다."
+            },
+            {
+              "speaker": "CPerezz",
+              "text": "다음 데브넷에 새 버전의 SETCODEFROM을 넣을지 온도 체크를 요청했다. 현재 네더마인드와 ethrex만 구현한 상태다.",
+              "timestamp": "01:18:39",
+              "original": "Yeah, just wanted to mainly understand or get a temperature check on whether we want to add SETCODEFROM, on its new version on the next devnet, or we want to wait until we have, slightly more final specs. I think now only Nethermind and ethrex support it, so… Okay, final question then. Are there any plans from any of the other clients that don't support yet SETCODEFROM to actually start doing so, or… Because otherwise, it's just… Nethermind and ethrex so far, that are gonna be able to join this. on the EL side. Okay, I'll update my PR for Geth also, so that it follows the latest specs, and you can purchase if you want, Matt.",
+              "translation": "네, 주로 이해하고 싶었던 것은, 혹은 분위기를 확인하고 싶었던 것은, 다음 데브넷(devnet)에 SETCODEFROM의 새 버전을 추가하고 싶은지, 아니면 사양이 조금 더 최종화될 때까지 기다리고 싶은지입니다. 지금은 Nethermind와 ethrex만 이를 지원하는 것 같은데… 그럼 마지막 질문입니다. SETCODEFROM을 아직 지원하지 않는 다른 클라이언트들 중에서 실제로 지원을 시작할 계획이 있는 곳이 있나요? 그렇지 않으면 지금까지는 Nethermind와 ethrex만이 EL(실행 레이어) 측에서 이에 참여할 수 있게 됩니다. 알겠습니다. Geth용 제 PR도 최신 사양을 따르도록 업데이트하겠습니다. 원하시면 살펴보셔도 됩니다, Matt."
+            },
+            {
+              "speaker": "lightclient",
+              "text": "새 버전을 넣는 쪽으로 가도 괜찮다고 답했다.",
+              "timestamp": "01:19:05",
+              "original": "Maybe we can do the new version. I mean, when are we doing the next step now? Okay, sounds good. If we want to change the canonical signing hash on frames a bit. And make it more future compatible. That's something I know Etan was gonna work on this week. Dietrichs? Sounds good. I feel like we should decide if we want to do that. And if we want to do it, it should probably be in devnet 3. If not, then we should just finalize the proof and then do devnet 3. Exactly. I mean, my feeling is that it's going to take a little bit of time for people to continue digesting the proof frame, and… Sorting out the specifications, so in parallel, we can also Try to decide if we want to do tree hashing, and then if next week we… Are in agreement to do tree hashing, then we can just… also work on adding that to the devnet.",
+              "translation": "아마 새 버전을 진행할 수 있을 것 같습니다. 그런데 다음 단계는 언제 진행하나요? 네, 좋습니다. 프레임(frame)의 캐노니컬 서명 해시(canonical signing hash)를 조금 변경해서 더 미래 호환성(future compatible)이 있게 만들고 싶다면 말입니다. 이는 Etan이 이번 주에 작업할 것으로 알고 있습니다. Dietrichs? 좋습니다. 그것을 할지 여부를 결정해야 한다고 생각합니다. 그리고 그것을 하기로 한다면, 아마 데브넷 3(devnet 3)에 포함되어야 할 것입니다. 그렇지 않다면, 프루프를 그냥 최종 확정하고 데브넷 3을 진행해야 합니다. 맞습니다. 제 생각에는 사람들이 프루프 프레임을 계속 소화하고 사양을 정리하는 데 약간의 시간이 걸릴 것 같습니다. 그래서 병행해서, 트리 해싱(tree hashing)을 할지 여부도 결정해 볼 수 있을 것 같습니다. 그리고 다음 주에 트리 해싱을 하기로 합의한다면, 그것도 데브넷에 추가하는 작업을 할 수 있을 것입니다."
+            },
+            {
+              "speaker": "Stefan Starflinger",
+              "text": "새 버전 포함에 동의했다.",
+              "timestamp": "01:19:15",
+              "original": "Yeah, I also think new version should be fine. We got a decision now, I guess, on… what we're gonna do, as soon as we are, as Barnabas said, as soon as we have people that implemented the spec, then we can start the devnet.",
+              "translation": "네, 저도 새 버전이면 괜찮을 것 같습니다. 이제 무엇을 할지에 대한 결정이 나온 것 같습니다. Barnabas가 말했듯이, 사양을 구현한 사람들이 생기는 즉시 데브넷을 시작할 수 있습니다."
+            }
+          ],
+          "quote": {
+            "text": "가장 중요한 건, 이 EIP에 더 많은 사람의 검토가 필요하다는 점이다.",
+            "original": "The main thing with this is that we need more eyes on this EIP.",
+            "speaker": "jochem-brouwer",
+            "timestamp": "01:12:35"
+          }
+        },
+        {
+          "title": "TCREATE와 SELFDESTRUCT 비활성화 범위",
+          "intro": "SELFDESTRUCT 제거의 대체재인 TCREATE를 보고타-데브넷-3에 바로 넣을지, 범위 확장을 어디까지 허용할지를 두고 입장이 갈렸다.",
+          "decision": "보류 01:31:32",
+          "positions": [
+            {
+              "speaker": "Andrew Ashikhmin",
+              "text": "SELFDESTRUCT 비활성화는 이미 데브넷-2에 있으니, TCREATE 추가는 스코프 확장이 아니라 논리적인 일치성 수정일 뿐이다.",
+              "timestamp": "01:23:57",
+              "original": "Yeah, I'd love to create, to include TCREATE into Bogota devnet 3, because, it enables, self-destruct deactivation.",
+              "translation": "네, TCREATE를 보고타(Bogota) 데브넷 3에 포함시키고 싶습니다. 이는 셀프디스트럭트(self-destruct) 비활성화를 가능하게 해주기 때문입니다."
+            },
+            {
+              "speaker": "Kevaundray Wedderburn",
+              "text": "TCREATE를 추가하기 전에, 프레임 자체가 제대로 동작하는지부터 확인하는 게 우선이라고 제안했다.",
+              "timestamp": "01:25:16",
+              "original": "Maybe one comment, is it possible to just, make sure that the frames, just frames by itself is working? Before adding in… Sorry, TCREATE, and then potentially 8151, but I don't know where that… the status of that is.",
+              "translation": "한 가지만 말씀드리면, 프레임(frames) 자체만으로 먼저 제대로 작동하는지 확인할 수 있을까요? TCREATE, 그리고 어쩌면 8151을 추가하기 전에 말입니다. 다만 그것의 상태가 어떤지는 모르겠습니다."
+            },
+            {
+              "speaker": "Ansgar Dietrichs",
+              "text": "포크 스코프가 아직 불확실한 상황에서 EIP를 데브넷에 먼저 넣는 건 투기적 작업 위험이 있으니, ACDE가 먼저 TCREATE와 SELFDESTRUCT 제거의 스코프를 결정해야 한다.",
+              "timestamp": "01:26:00",
+              "original": "Yeah, I mean, so I raised it at the very beginning of ACD briefly in chat, I am a bit worried, just in the sense of if we are… we have so much remaining scope size uncertainty right now, in terms of Are we trying to make this really, like, the minimum viable frames fork, or are we still a bit more open to additional features? the devnet so far is mostly just this minimum frame shape, and now adding other EIPs before we have made the decision just risks… I mean, it's not the end of the world, right? Like, worst case, we just have to pull them back out, but it does mean that any effort we spend towards them right now is at least, like, speculative effort, because it might or might not end up being useful for the fork itself. And so I do think the threshold here should be much higher until these questions are settled. So, for example, I think one potential way of going about it could be to say, we specifically have a short list of EIPs, maybe that's just TCREATE itself, that we bring onto Thursday's ACDE with the specific ask of, hey, for the devnets, we really need to be able to understand is this going to be in or not? And we basically, like, when we try to make first decisions around scope size, on ACDE, we basically prioritize making a decision on these EIPs in particular, so that we potentially have it ready to then be able to do it on a devnet. But until that point, I personally am a bit worried about adding EIPs like that to devnets already.",
+              "translation": "네, ACD(All Core Devs) 시작 부분에서 채팅으로 간단히 언급했는데, 조금 우려되는 부분이 있습니다. 지금 우리가 남아 있는 범위 크기(scope size)에 대한 불확실성이 너무 많다는 점에서 그렇습니다. 즉, 우리가 정말로 최소 기능(minimum viable) 프레임 포크를 만들려고 하는 것인지, 아니면 추가 기능에 대해 여전히 조금 더 열려 있는 것인지 하는 점입니다. 지금까지 데브넷은 대부분 이 최소 프레임 형태일 뿐인데, 이 결정을 내리기 전에 다른 EIP들을 추가하는 것은 위험을 수반합니다. 세상이 끝나는 일은 아니겠지만, 최악의 경우 그것들을 다시 빼내야 할 수도 있고, 지금 그것들에 쏟는 어떤 노력이든 적어도 투기적인(speculative) 노력이라는 의미이기도 합니다. 왜냐하면 그것이 결국 포크 자체에 유용할지 아닐지 알 수 없기 때문입니다. 그래서 이러한 질문들이 해결되기 전까지는 여기서의 기준이 훨씬 더 높아야 한다고 생각합니다. 예를 들어, 한 가지 가능한 방법은, EIP들의 짧은 목록을 구체적으로 정해서, 어쩌면 TCREATE 자체만일 수도 있는데, 목요일 ACDE에 가져가서 구체적으로 요청하는 것입니다. 데브넷을 위해서, 이것이 포함될지 아닐지를 정말로 알아야 한다고 말입니다. 그리고 ACDE에서 범위 크기에 대한 첫 결정을 내리려고 할 때, 기본적으로 이 특정 EIP들에 대한 결정을 내리는 것을 우선시해서, 그것이 데브넷에 반영될 수 있도록 준비될 수 있게 하는 것입니다. 하지만 그 시점까지는, 개인적으로 그런 EIP들을 이미 데브넷에 추가하는 것이 조금 우려됩니다."
+            },
+            {
+              "speaker": "jochem-brouwer",
+              "text": "SELFDESTRUCT를 없애려면 TCREATE가 반드시 필요하고 SELFDESTRUCT를 없애면 SETCODEFROM과 프레임 명세에서 엣지 케이스를 뺄 수 있어 오히려 명세가 간단해진다.",
+              "timestamp": "01:27:58",
+              "original": "Yes, I can just repeat it, because, as I said, we cannot disable self-destruct without enabling TCREATE, because then we just disable features on the app layer, which we really cannot do. But the nice property of deactivating self-destruct is that we also do not have to specify EIPs anymore which use self-destruct. For instance, this means that we do not have to spec SETCODEFROM to use self-destruct, which is very nice. And I think, I'm not really sure, but I think the frames EIP currently does not have anything spec'd well, not much spec related to the self-destruct behavior. So I think this is actually a net gain, because now we have to not care… well, not care, we don't have to take into account the weird edge cases about self-destruct. So I think it is a net gain on the spec side, that we have to spec less.",
+              "translation": "네, 그냥 다시 말씀드릴 수 있는데, 말씀드렸듯이, TCREATE를 활성화하지 않고는 self-destruct를 비활성화할 수 없습니다. 그렇게 하면 앱 레이어(app layer)의 기능을 그냥 비활성화하게 되는데, 이는 정말로 할 수 없는 일입니다. 하지만 self-destruct를 비활성화하는 것의 좋은 특성은, 더 이상 self-destruct를 사용하는 EIP들을 명세할 필요가 없어진다는 점입니다. 예를 들어, SETCODEFROM이 self-destruct를 사용하도록 명세할 필요가 없어진다는 의미인데, 이는 매우 좋습니다. 그리고 확실하지는 않지만, 프레임 EIP는 현재 self-destruct 동작과 관련된 사양이 잘, 많이 명세되어 있지 않다고 생각합니다. 그래서 이는 실제로 순이익(net gain)이라고 생각합니다. 왜냐하면 이제 신경 쓸 필요가, 아니, 신경 쓸 필요가 없는 게 아니라, self-destruct에 대한 이상한 엣지 케이스(edge case)들을 고려할 필요가 없어지기 때문입니다. 그래서 사양을 더 적게 작성해도 되는 것은 사양 측면에서 순이익이라고 생각합니다."
+            },
+            {
+              "speaker": "Luis Pinto",
+              "text": "SELFDESTRUCT 비활성화에는 공감하지만 일부 컨트랙트가 SELFDESTRUCT로 ETH를 전송하던 용도를 대체할 PAY 옵코드는 어떻게 할지 물었다.",
+              "timestamp": "01:30:15",
+              "original": "Yeah, it's, I'm, sympathetic with disabling self-destruct, and I think we then need TCREATE to cover the features, that self-destruct enables. But I also want to ask, what about the PAY opcodes? Because there's some folks that, were using Self-Destruct to, to transfer, to do transfers, that way, and without that kind of feature. is missing. So… yeah.",
+              "translation": "네, self-destruct를 비활성화하는 것에 공감하며, 그렇다면 self-destruct가 가능하게 하는 기능들을 커버하기 위해 TCREATE가 필요하다고 생각합니다. 하지만 PAY 옵코드(opcode)는 어떨까요? self-destruct를 이용해서 전송(transfer)을 하던 사람들이 있었기 때문입니다. 그런 기능 없이는 뭔가 빠지게 됩니다. 그래서… 네."
+            }
+          ],
+          "quote": {
+            "text": "이 질문들이 정리되기 전까지는 기준을 훨씬 높게 잡아야 한다고 생각한다.",
+            "original": "I do think the threshold here should be much higher until these questions are settled.",
+            "speaker": "Ansgar Dietrichs",
+            "timestamp": "01:26:00"
+          }
+        },
+        {
+          "title": "통합 EL/CL 네트워크 명세 레포지토리",
+          "intro": "EL의 devp2p 명세와 CL의 네트워킹 명세를 하나의 레포로 합치자는 펠릭스의 제안을 두고 CL 쪽 검증 로직을 어디에 남길지에 대한 이견이 나왔다.",
+          "positions": [
+            {
+              "speaker": "Felix (Geth)",
+              "text": "devp2p 레포와 합의 계층 네트워킹 명세를 합치고 포크별이 아니라 버전 순서로 명세를 관리하는 새 레포를 제안했다. 상태 의존적 검증 함수는 컨센서스 명세에 남긴다.",
+              "timestamp": "00:19:22",
+              "original": "I can totally talk about it now. I was gonna present my screen, but right now I'm outside. Honestly, because I saw the agenda, and it's on as the last item, so I… yeah, I'm on the way to my guest, but at the moment, I cannot present it. Yeah, basically the repository. So the idea with this, I can also just talk about it. I have already presented this topic in the P2P Collaborators call before. And… Sold… Basically, the idea is really simple. We have this, new repository that I've been prototyping. It is kind of, sort of, a merge of the devp2p repository containing all of the EL specs, And also the… The, Consensus layer networking specifications. For the Consensus layer specifically, I made some… Heavier edits, because at the moment. the structure is a bit different. So, in Consensus specs, we have this document, p2p-interface.md, that specifies how exactly the… libp2p is configured, also the usage of gossipsub and, request response messages. And, this document is in the consensus, this document is versioned by the fork. And, this is… what you're showing now is not this document. This is, just a new document that basically talks about how we use libp2p, but if you can see it there, we have… in this repository, we have the different… bit different convention from how it is done in Consensus. So in Consensus, we have the specs versioned by the fork. Here, we have, version specs. And if you click here, for example, on Beacon Chain Networking, it takes you to the latest version.…",
+              "translation": "지금 바로 이야기할 수 있습니다. 화면을 공유하려 했는데, 지금 밖에 있어서요. 사실 안건을 보니 이게 마지막 항목으로 있어서, 지금 손님에게 가는 중이라 지금은 발표를 할 수 없습니다. 네, 기본적으로 저장소(repository)에 관한 것입니다. 이에 대한 아이디어는, 그냥 말로 설명할 수도 있습니다. 이 주제는 전에 P2P Collaborators 콜에서 이미 발표한 적이 있습니다. 그리고… 기본적으로 아이디어는 정말 간단합니다. 제가 프로토타이핑하고 있는 새로운 저장소가 있습니다. 이는 어느 정도, 모든 EL 사양을 담고 있는 devp2p 저장소와, 그리고 합의 레이어(Consensus layer) 네트워킹 사양을 병합한 것입니다. 합의 레이어 쪽은 특히 조금 더 큰 폭의 수정을 했는데, 현재 구조가 조금 다르기 때문입니다. 그래서 합의 사양(Consensus specs)에는 p2p-interface.md라는 문서가 있는데, 이는 libp2p가 정확히 어떻게 구성되는지, 그리고 gossipsub과 요청-응답(request response) 메시지의 사용법을 명시합니다. 그리고 이 문서는 합의 쪽에서, 포크(fork)별로 버전이 관리됩니다. 그런데 지금 보여드리고 있는 것은 이 문서가 아닙니다. 이는 기본적으로 libp2p를 어떻게 사용하는지에 대해 다루는 새로운 문서인데, 보시다시피 이 저장소에서는 합의에서 하던 방식과는 조금 다른 관례를 사용하고 있습니다. 합의에서는 사양이 포크별로 버전이 관리되는데, 여기서는 버전별 사양(version specs)을 둡니다. 그리고 예를 들어 여기 Beacon Chain Networking을 클릭하면 최신 버전으로 이동합니다…"
+            },
+            {
+              "speaker": "Barnabas",
+              "text": "CL 네트워킹의 일부를 컨센서스 명세 레포에 남기는 방식이 마음에 들지 않으며 CL 네트워킹도 새 레포로 옮기는 게 낫다고 말했다.",
+              "timestamp": "00:25:47",
+              "original": "Yeah, so you mentioned that you would leave some aspects of This pack in the consensus-specs repo? Could you clarify why? Or…",
+              "translation": "네, 그래서 이 팩(pack)의 일부 측면은 consensus-specs 저장소에 남겨 두겠다고 말씀하셨는데, 왜 그런지 설명해 주실 수 있나요?"
+            },
+            {
+              "speaker": "Potuz",
+              "text": "원래 EL의 P2P 스택은 체크 순서를 명시하지 않고 구현자에게 맡겨두는 느슨한 방식이었는데, 명세가 실행 가능해지면서 특정 순서와 체크가 강제되는 쪽으로 바뀌어버렸다고 지적했다.",
+              "timestamp": "00:29:59",
+              "original": "Oh, no, not at all, and I have no comment on Felix's proposal. I'm all for it, but I had a comment about this thing of, like, the EL having it been more lax on the P2P side. I feel this is somehow something that got sneaked in into the EL side. It wasn't like this. The P2P stack was explicitly not coded And it was only hints, and nothing was said about the order of, of the checks, the ordering of the checks, well, it needed to be written in somewhere. It didn't mean that we, at the implementation level, we should have done those checks in the same order, but then this changed once the execution… the spec became executable on the P2P side. And now, it seems that we are sort of, like, accepting that the checks needs to be in a particular ordering, and these particular checks needs to be there, which is something that I actually think it's better to keep lax and up to implementers.",
+              "translation": "아, 아닙니다, 전혀 아니고, Felix의 제안에 대해서는 할 말이 없습니다. 저는 전적으로 찬성합니다. 다만 EL(실행 레이어)이 P2P 쪽에서 더 느슨했다는 점에 대해 한마디 하고 싶었습니다. 이는 어쩌다 EL 쪽에 슬그머니 끼어든 것 같다는 느낌이 듭니다. 원래는 이렇지 않았습니다. P2P 스택은 명시적으로 코드화되지 않았고, 단지 힌트만 있었을 뿐, 검사(check)들의 순서에 대해서는 아무런 언급이 없었습니다. 검사의 순서는, 뭐, 어딘가에 적혀 있어야 했겠지만, 그것이 우리가 구현 단계에서 그 검사들을 같은 순서로 수행해야 한다는 의미는 아니었습니다. 그런데 P2P 쪽에서 사양이 실행 가능(executable)해지면서 이것이 바뀌었습니다. 그리고 지금은, 검사들이 특정한 순서로 되어 있어야 하고 이 특정 검사들이 반드시 있어야 한다는 것을 받아들이고 있는 것처럼 보입니다. 저는 사실 이는 느슨하게 두고 구현자(implementer)들에게 맡기는 것이 더 낫다고 생각합니다."
+            },
+            {
+              "speaker": "Dustin",
+              "text": "포크별로 어떤 명세가 적용되는지 쉽게 구분할 수 있는 지금의 특성이 유지돼야 한다고 우려했다.",
+              "timestamp": "00:33:23",
+              "original": "I, I have a, comment, I guess, on this. So… One of the… and I'll start with the headline, I guess, is that it would be good to make sure that whatever we end up with maintains, on the CL side, maintains the characteristic, the property that we have now, which is that because, in general, the… I don't know if there's an official term, I think of it as the gossip environment, so if we're an Elektra, then that means we have all the electra Messages and all that. fork stuff, but… and whether or not we're getting a Bellatrix block, but we're in the Electra, you know, CrossFit environment. Okay, so, if that… generally speaking, clients can choose, many clients, for example, functionally cannot operate pre-PECTRA. And right now, the CL specs are organized very nicely, so you can kind of trivially separate out. This is… all of this stuff from here earlier is pre-Pectra. It is not necessary if you are… if your client, which do, again, 6110, etc, etc, many clients don't bother running pre-Pectra anymore. You don't have to… this is… does not have to be handled anymore, whatever this is, and… and some of these… there are various changes, things that disappeared in Phase 0 or Altair, or whatever. That… so the… I would just want to make sure that what we end up with doesn't… I mean, if… because part of Felix's initial pitch was, hey, you know, you kind of… you switch the organization a bit, so that it doesn't highlight the fork so much. But if you stop highlighting the forks, this becomes…",
+              "translation": "이에 대해 저도 할 말이 있습니다. 하나는, 결론부터 말씀드리면, 우리가 최종적으로 어떤 결과물을 갖게 되든, CL(합의 레이어) 쪽에서 지금 우리가 가지고 있는 특성, 즉 속성을 유지하는 것이 좋겠다는 것입니다. 왜냐하면 일반적으로, 공식 용어가 있는지는 모르겠지만, 저는 이를 가십 환경(gossip environment)이라고 생각하는데, 우리가 Elektra에 있다면 그것은 모든 Electra 메시지와 그 포크 관련된 모든 것을 가지고 있다는 뜻입니다. 그런데 우리가 Bellatrix 블록을 받고 있든 아니든, 우리는 Electra, 즉 크로스핏(CrossFit) 환경에 있습니다. 그래서, 일반적으로 말하면, 클라이언트들은 선택할 수 있는데, 예를 들어 많은 클라이언트들이 기능적으로 pre-PECTRA를 작동시킬 수 없습니다. 그리고 지금 CL 사양은 매우 잘 정리되어 있어서, 거의 자명하게 분리해낼 수 있습니다. 여기 이전의 이 모든 내용은 pre-Pectra입니다. 여러분의 클라이언트가, 예를 들어 6110 등을 다시 수행한다면, 이는 필요하지 않습니다. 많은 클라이언트들은 더 이상 pre-Pectra를 실행하는 것에 신경 쓰지 않습니다. 더 이상 이것을, 그게 무엇이든, 처리할 필요가 없습니다. 그리고 이 중 일부는, Phase 0나 Altair 등에서 사라진 다양한 변경사항들이 있습니다. 그래서 저는 우리가 최종적으로 얻게 될 결과물이, 왜냐하면 Felix의 초기 제안의 일부는, 말하자면, 구성을 조금 바꿔서 포크를 그렇게 많이 강조하지 않도록 하자는 것이었기 때문입니다. 하지만 포크를 강조하지 않게 되면, 이는…"
+            },
+            {
+              "speaker": "Mikhail Kalinin",
+              "text": "그 CL 검증 함수들을 네트워킹 명세에 굳이 링크까지 할 필요가 있는지 물었다.",
+              "timestamp": "00:27:38",
+              "viaChat": true,
+              "original": "some of the CL networking is application specific, it's gonna be difficult to maintain it outside of the CL 00:27:28\tCsaba:\tReacted to \"some of the CL networking is application specific, it's gonna be difficult to maintain it outside of the CL\" with 👍 00:27:38\tMikhail Kalinin:\tdo we even need to link those CL validation functions in the networking-specs?",
+              "translation": "CL 네트워킹의 일부는 애플리케이션에 특화되어 있어서, 이를 CL 외부에서 유지보수하기는 어려울 것입니다. 00:27:28 Csaba: \"CL 네트워킹의 일부는 애플리케이션에 특화되어 있어서, 이를 CL 외부에서 유지보수하기는 어려울 것입니다\"에 좋아요 반응을 남겼습니다. 00:27:38 Mikhail Kalinin: 그 CL 검증 함수(validation function)들을 networking-specs에 링크할 필요가 있을까요?"
+            }
+          ],
+          "quote": {
+            "text": "앞으로 나올 프로토콜 버전의 명세를 미리 공개하고, 같은 레포에서 비교한 뒤 최종적으로 다음 공식 버전으로 합치는 수준까지 가고 싶다.",
+            "original": "We want to get to a point where we can publish specifications of a future protocol version, and then also compare these specs in the same repo, and ultimately merge them into what becomes the next official version.",
+            "speaker": "Felix (Geth)",
+            "timestamp": "00:19:22"
+          }
+        }
+      ],
+      "speakers": [
+        {
+          "label": "danceratopz",
+          "name": "danceratopz",
+          "org": "EF",
+          "role": "테스팅",
+          "handle": "danceratopz",
+          "avatar": "https://pbs.twimg.com/profile_images/1478357444132839427/sxWspbwH_400x400.jpg",
+          "share": 0.297
+        },
+        {
+          "label": "lightclient",
+          "name": "lightclient (Matt Garnett)",
+          "org": "EF",
+          "role": "geth",
+          "handle": "lightclients",
+          "avatar": "https://pbs.twimg.com/profile_images/1554130973935030274/wHWuxuTT_400x400.jpg",
+          "share": 0.137
+        },
+        {
+          "label": "Felix (Geth)",
+          "name": "Felix",
+          "share": 0.105
+        },
+        {
+          "label": "Guru",
+          "name": "Guru",
+          "share": 0.074
+        },
+        {
+          "label": "jochem-brouwer",
+          "name": "Jochem Brouwer",
+          "org": "EF",
+          "role": "EthereumJS · EIP-8037 공동 저자",
+          "share": 0.074
+        },
+        {
+          "label": "Toni Wahrstätter",
+          "name": "Toni Wahrstätter",
+          "org": "EF",
+          "role": "리서처",
+          "handle": "nero_eth",
+          "avatar": "https://pbs.twimg.com/profile_images/1858347774129094657/xUc7IS2K_400x400.jpg",
+          "share": 0.044
+        },
+        {
+          "label": "Stefan Starflinger",
+          "name": "Stefan Starflinger",
+          "org": "EF DevOps",
+          "share": 0.038
+        },
+        {
+          "label": "Barnabas",
+          "name": "Barnabas Busa",
+          "org": "EF DevOps",
+          "handle": "BarnabasBusa",
+          "avatar": "https://pbs.twimg.com/profile_images/534855342300352514/m-C5ReWq_400x400.jpeg",
+          "share": 0.027
+        },
+        {
+          "label": "Dustin",
+          "name": "Dustin Brody",
+          "org": "Nimbus",
+          "share": 0.025
+        },
+        {
+          "label": "Iván | ethrex",
+          "name": "Iván Litteri",
+          "org": "LambdaClass",
+          "role": "ethrex 테크 리드",
+          "handle": "ivanlitteri",
+          "avatar": "https://pbs.twimg.com/profile_images/1801577809728462848/UPASaIEt_400x400.jpg",
+          "share": 0.023
+        },
+        {
+          "label": "Maria Silva",
+          "name": "Maria Silva",
+          "role": "EIP-8037 제1저자",
+          "handle": "misilva73",
+          "avatar": "https://pbs.twimg.com/profile_images/1551690804594458624/elGlKFpy_400x400.jpg",
+          "share": 0.019
+        },
+        {
+          "label": "Kevaundray Wedderburn",
+          "name": "Kevaundray Wedderburn",
+          "org": "EF",
+          "role": "응용 리서치",
+          "handle": "kevaundray",
+          "avatar": "https://pbs.twimg.com/profile_images/1658523090467315712/a3xJ6ySn_400x400.jpg",
+          "share": 0.018
+        },
+        {
+          "label": "Etan (Nimbus)",
+          "name": "Etan",
+          "share": 0.015
+        },
+        {
+          "label": "soispoke",
+          "name": "soispoke",
+          "share": 0.015
+        },
+        {
+          "label": "Andrew Ashikhmin",
+          "name": "Andrew Ashikhmin",
+          "org": "Erigon",
+          "handle": "yperbasis",
+          "avatar": "https://abs.twimg.com/sticky/default_profile_images/default_profile_400x400.png",
+          "share": 0.015
+        },
+        {
+          "label": "Ansgar Dietrichs",
+          "name": "Ansgar Dietrichs",
+          "org": "EF",
+          "role": "리서처",
+          "handle": "adietrichs",
+          "avatar": "https://pbs.twimg.com/profile_images/1575685906786402304/P5UbjDt6_400x400.jpg",
+          "share": 0.011
+        },
+        {
+          "label": "Justin Florentine",
+          "name": "Justin Florentine",
+          "org": "Besu",
+          "share": 0.01
+        },
+        {
+          "label": "Dragan Rakita",
+          "name": "Dragan Rakita",
+          "org": "Tempo",
+          "role": "revm 저자",
+          "handle": "rakitadragan",
+          "avatar": "https://pbs.twimg.com/profile_images/1622380143799943169/2D-5fxsO_400x400.jpg",
+          "share": 0.01
+        },
+        {
+          "label": "Luis Pinto",
+          "name": "Luis Pinto",
+          "org": "Besu",
+          "share": 0.008
+        },
+        {
+          "label": "CPerezz",
+          "name": "Carlos Pérez (CPerezz)",
+          "org": "EF",
+          "role": "EIP-8037 공동 저자",
+          "handle": "CPerezz19",
+          "avatar": "https://pbs.twimg.com/profile_images/1254074532417200128/M2uQcW5K_400x400.jpg",
+          "share": 0.008
+        },
+        {
+          "label": "Potuz",
+          "name": "Potuz",
+          "org": "Offchain Labs",
+          "role": "Prysm",
+          "handle": "potuz_eth",
+          "avatar": "https://pbs.twimg.com/profile_images/1494001194427158539/bfrZyMsG_400x400.jpg",
+          "share": 0.007
+        },
+        {
+          "label": "Nico Flaig",
+          "name": "Nico Flaig",
+          "org": "ChainSafe",
+          "role": "Lodestar",
+          "handle": "nicoflaig",
+          "avatar": "https://pbs.twimg.com/profile_images/1618325595397447689/9kzomyhR_400x400.jpg",
+          "share": 0.005
+        },
+        {
+          "label": "Antonio Sanso",
+          "name": "Antonio Sanso",
+          "share": 0.005
+        },
+        {
+          "label": "Ben Edgington",
+          "name": "Ben Edgington",
+          "share": 0.004
+        },
+        {
+          "label": "frangio",
+          "name": "frangio",
+          "share": 0.004
+        },
+        {
+          "label": "Mikhail Kalinin",
+          "name": "Mikhail Kalinin",
+          "share": 0.001
+        }
+      ],
+      "chat": [
+        {
+          "speaker": "Nico Flaig",
+          "text": "제네시스 동기화는 가능하다. 다만 빌더가 온보딩되지 않았을 뿐이다.",
+          "timestamp": "00:08:54"
+        },
+        {
+          "speaker": "Kevaundray Wedderburn",
+          "text": "PQ EL 데브넷을 따로 두는 주된 이유는 현재 스킴에 대한 정보를 얻기 위해서다.",
+          "timestamp": "00:14:01"
+        },
+        {
+          "speaker": "jochem-brouwer",
+          "text": "트랜잭션 순서에 따라 어떤 tx가 가스 부족(OOG)이 되는지가 달라진다. 계좌 생성을 전제로 가스 한도를 낮추려면 순서 보장이 필요하다.",
+          "timestamp": "00:43:34"
+        }
+      ],
+      "glossary": [
+        {
+          "term": "SFI/CFI/PFI/DFI",
+          "def": "EIP의 포크 포함 단계: 포함 확정(SFI)·포함 검토(CFI)·포함 제안(PFI)·제외(DFI)"
+        },
+        {
+          "term": "프레임(Frames)",
+          "def": "EIP-8141에서 양자내성 서명·증명을 트랜잭션에 담는 구성 단위"
+        },
+        {
+          "term": "프루프 프레임(PROOF frame)",
+          "def": "서명 검증을 순수 실행 프레임 형태로 수행하는 설계안, 이번 콜에서 채택됨"
+        },
+        {
+          "term": "leanSPHINCS",
+          "def": "보고타 데브넷에서 시험 중인 양자내성 서명 스킴 후보"
+        },
+        {
+          "term": "SETCODEFROM",
+          "def": "EIP-8298, 저렴한 코드 배포와 EOA의 스마트월렛 전환을 가능하게 하는 옵코드"
+        },
+        {
+          "term": "TCREATE",
+          "def": "EIP-8360, SELFDESTRUCT 제거를 보완하기 위해 제안된 신규 생성 옵코드"
+        },
+        {
+          "term": "헤고타(Hegota)/보고타(Bogota) 데브넷",
+          "def": "양자내성 전환을 시험하는 다음 포크 관련 테스트 네트워크 시리즈"
+        },
+        {
+          "term": "ACDE",
+          "def": "실행 계층(EL) 코어 개발자 콜, 포크 스코프를 결정하는 자리"
+        }
+      ],
+      "eips": [
+        2780,
+        8037,
+        8298,
+        8360,
+        8365
+      ],
+      "relatedDebates": [
+        "smaller-frequent-forks-scope",
+        "glamsterdam-activate-now-or-cancel",
+        "where-to-document-invariants",
+        "l1-repricing-breaks-deployed-contracts",
+        "state-gas-repricing-growth",
+        "create2-factory-eip7997-worth"
+      ]
+    },
     {
       "id": "acdc-192",
       "series": "acdc",
@@ -21692,14 +22278,14 @@
   "status": {
     "currentFork": {
       "name": "글램스테르담",
-      "stage": "후디 테스트넷 확정, 메인넷 일정 미정",
-      "line": "후디 12월15일 19:12 UTC 확정 · 메인넷 미정(1월 거론)"
+      "stage": "후디 확정, 메인넷 준비 단계",
+      "line": "후디 12월15일 19:12UTC 확정 · 메인넷 2027년1월 목표(제안)"
     },
     "nextFork": {
       "name": "헤고타",
-      "stage": "스코프 확정 전, 옵션 논의 중",
-      "line": "SFI EIP-8015 · FOCIL 보류 · 전체 스코프 12월10일경 확정"
+      "stage": "스코프 확정 중",
+      "line": "데브넷3 프루프프레임 적용 · 스코프 12월10일 결정 예정"
     },
-    "basis": "acdc-192"
+    "basis": "acdt-105"
   }
 }

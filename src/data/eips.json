@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-30T14:49:16.521Z",
+  "updatedAt": "2026-12-01T01:33:58.881Z",
   "eips": [
     {
       "number": 1,
@@ -53264,7 +53264,7 @@
       "meta": {
         "title": "Hardfork Meta - Glamsterdam",
         "description": "EIPs included in the Glamsterdam Ethereum network upgrade",
-        "status": "Review",
+        "status": "Last Call",
         "type": "Meta",
         "created": "2024-09-26",
         "authors": [
@@ -80135,154 +80135,151 @@
     },
     {
       "number": 8288,
-      "titleKo": "인-멤풀 서명·증명 집계",
+      "titleKo": "멤풀 내 서명·증명 재귀 집계",
       "topic": "보안·프라이버시",
-      "summary": "EIP-8141 프레임에 새 모드를 더해 양자 내성 서명과 STARK 증명을 트랜잭션에 직접 싣는 대신 멤풀에서 재귀 STARK 하나로 묶어 블록 헤더에만 넣는 집계 방식입니다.",
-      "why": "지금 제안된 양자 내성 서명은 해시 기반이라 서명 하나가 약 2~3kB이고 검증에 15만~20만 가스가 듭니다. 영지식증명인 STARK는 더 심각해서 빠르게 생성하려면 512kB까지 커지고 검증 가스가 수백만에 달합니다. 이런 크기와 비용을 트랜잭션마다 그대로 블록에 싣는다면, STARK를 쓰는 프라이버시 프로토콜은 현실적으로 쓸 수 없고 포함 리스트 강제 기능인 FOCIL(EIP-7805)이나 프레임 트랜잭션(EIP-8141)과도 맞물릴 수 없습니다. 이 EIP는 블록에 서명·증명 원본을 직접 넣는 대신, 멤풀 단계에서 여러 서명과 증명을 재귀 STARK 하나로 묶어 그 증명 하나만 블록에 넣는 방식으로 이 문제를 풉니다.",
+      "summary": "양자컴퓨터에 안전한 서명과 STARK 증명을 트랜잭션마다 따로 검증하지 않고, 블록 하나당 재귀 STARK 하나로 묶어 증명하게 하는 EIP-8141용 새 프레임 모드입니다.",
+      "why": "양자컴퓨터에 안전한 해시 기반 서명은 한 번 검증하는 데 2~3KB의 데이터와 15만~20만 가스가 들고, 영지식증명인 STARK는 128KB에서 많으면 512KB까지 커져 검증에 수백만 가스가 필요합니다. 이 비용을 그대로 온체인에 올리면 프라이버시 프로토콜은 쓰기 힘든 수준이 되고, 트랜잭션을 조각내 처리하는 FOCIL(EIP-7805)이나 프레임 트랜잭션(EIP-8141)과도 맞지 않습니다. 이 EIP는 서명과 증명 자체를 블록에 담는 대신, 그것들이 유효하다는 사실 하나를 재귀 STARK 한 개로 압축해 담는 방식으로 이 문제를 풉니다.",
       "before": [
-        "해시 기반 양자 내성 서명은 약 2~3kB, 검증 가스 15만~20만",
-        "STARK 증명은 최대 512kB, 검증에 수백만 가스 필요",
-        "이 크기 때문에 STARK 기반 프라이버시 프로토콜은 비현실적",
-        "FOCIL·프레임 트랜잭션과 이 정도 크기의 증명은 호환 불가"
+        "양자내성 서명 검증에 건당 2~3KB, 15만~20만 가스가 든다",
+        "STARK 증명은 128KB~512KB로 커서 검증에 수백만 가스가 필요하다",
+        "프라이버시 프로토콜과 FOCIL·프레임 트랜잭션(EIP-8141)과 호환되기 어렵다"
       ],
       "after": [
-        "트랜잭션은 (scheme, data_hash, verification_key_hash) 의존성만 선언",
-        "실제 서명·증명 검증은 멤풀이 만든 재귀 STARK 하나가 대신 증명",
-        "블록 헤더에 재귀 STARK 하나(recursive_stark)만 들어감",
-        "멤풀 단계 오버헤드는 AGGREGATION_INTERVAL(1초)마다 약 256kB로 고정"
+        "트랜잭션은 (scheme, data_hash, verification_key_hash) 의존성만 선언하고 실제 서명·증명은 멤풀에서 오프체인으로 모인다",
+        "블록은 모든 의존성이 유효함을 증명하는 재귀 STARK 하나(dependency_proof)만 포함한다",
+        "멤풀 노드가 증명을 재귀적으로 합쳐 전달해 빌더로 가는 대역폭 부담이 AGGREGATION_INTERVAL(1000ms)마다 약 256KB로 고정된다"
       ],
       "impact": [
         {
-          "who": "양자 내성 서명·프라이버시 프로토콜 사용자",
-          "text": "서명·증명 원본을 블록에 싣지 않아 가스 비용이 크게 줄어듭니다"
-        },
-        {
           "who": "지갑·앱 개발자",
-          "text": "EIP-8141 프레임에 DEP_VERIFY_FRAME_MODE 프레임을 추가해 의존성을 선언해야 합니다"
+          "text": "EIP-8141 프레임 트랜잭션에 DEP_VERIFY_FRAME_MODE 프레임을 추가하고, 실제 서명·증명은 멤풀 래퍼로 따로 보내야 합니다."
         },
         {
-          "who": "클라이언트·빌더 팀",
-          "text": "블록 헤더 recursive_stark 검증과 Lean Ethereum 증명 툴링을 구현해야 합니다"
+          "who": "클라이언트·빌더",
+          "text": "블록 헤더에 dependency_proof_hash, block_deps_hash 두 필드가 늘고, Engine API로 dependencyProof를 주고받고 검증해야 합니다."
         },
         {
-          "who": "검증자(어텐스터)",
-          "text": "FOCIL 포함 리스트에서도 재귀 STARK로 의존성 유효성을 함께 확인해야 합니다"
+          "who": "멤풀 노드",
+          "text": "AGGREGATION_INTERVAL마다 유효한 트랜잭션들의 의존성을 모아 재귀 STARK로 다시 묶어 전파하는 역할을 맡습니다."
+        },
+        {
+          "who": "검증자(FOCIL)",
+          "text": "FOCIL 자체도 dependency_proof를 포함하게 되어, 어텐스터가 포함 리스트의 트랜잭션 의존성을 증명으로 확인합니다."
         }
       ],
       "example": {
-        "title": "서명이 블록에 들어가기까지",
+        "title": "서명이 블록에 포함되기까지",
         "steps": [
           {
             "label": "선언",
-            "title": "의존성 선언",
-            "body": "사용자는 트랜잭션에 DEP_VERIFY_FRAME_MODE 프레임을 넣어 (scheme, data_hash, verification_key_hash) 트리플을 선언합니다. 실제 서명·증명은 본문에 넣지 않습니다."
+            "title": "트랜잭션이 의존성만 선언",
+            "body": "사용자는 실제 양자내성 서명이나 STARK 대신 (scheme, data_hash, verification_key_hash) 삼중값만 담은 DEP_VERIFY_FRAME_MODE 프레임을 트랜잭션에 넣습니다."
           },
           {
-            "label": "멤풀",
-            "title": "래퍼로 묶기",
-            "body": "멤풀 노드는 AGGREGATION_INTERVAL(1초)마다 여러 트랜잭션의 의존성을 모아 래퍼 오브젝트로 묶고 직접 증명(mode 0) 또는 재귀 STARK(mode 1)를 붙입니다."
+            "label": "멤풀 집계",
+            "title": "멤풀 노드가 래퍼로 묶음",
+            "body": "멤풀 노드는 1000ms(AGGREGATION_INTERVAL)마다 유효한 트랜잭션들을 모아 직접 증명(mode 0) 또는 재귀 STARK(mode 1) 래퍼로 다시 내보냅니다."
           },
           {
-            "label": "재귀 집계",
-            "title": "증명을 다시 묶기",
-            "body": "다른 노드가 만든 래퍼를 받으면, 그 안의 증명들을 다시 재귀적으로 묶어 더 큰 재귀 STARK로 전파합니다."
-          },
-          {
-            "label": "빌더",
-            "title": "블록에 포함",
-            "body": "빌더는 포함할 트랜잭션을 정하고 그 트랜잭션들의 의존성만 남긴 최종 재귀 STARK를 블록 헤더 recursive_stark에 넣습니다."
+            "label": "빌더 집계",
+            "title": "빌더가 블록용 증명 생성",
+            "body": "빌더는 포함할 트랜잭션들의 의존성을 모으고 FOCIL·멤풀 래퍼의 증명을 재귀적으로 합쳐 블록 하나짜리 dependency_proof를 만듭니다."
           },
           {
             "label": "검증",
-            "title": "블록 검증",
-            "body": "다른 노드는 block_deps_hash가 트랜잭션 의존성과 맞는지, 재귀 STARK가 유효한지만 확인하면 됩니다. 개별 서명을 다시 검증하지 않습니다."
+            "title": "블록 헤더로 커밋",
+            "body": "블록 헤더의 block_deps_hash, dependency_proof_hash가 이 증명을 가리키고, 노드는 실행과 별도로 재귀 STARK 하나만 검증해 모든 서명·증명의 유효성을 확인합니다."
           }
         ]
       },
       "deep": [
         {
-          "title": "DEP_VERIFY_FRAME_MODE: 의존성 선언 프레임",
-          "body": "EIP-8141 프레임에 새 모드 DEP_VERIFY_FRAME_MODE(값 4)가 추가됩니다. 이 프레임은 EVM 코드로 실행되지 않고 data 필드에 96바이트씩 (scheme, data_hash, verification_key_hash) 트리플을 담습니다. scheme은 31바이트 0 패딩 뒤 1바이트로 LEANSPHINCS_SCHEME(0x10) 또는 LEANSTARK_SCHEME(0x11, get_deps_hash 미정의로 현재는 사용 불가)을 가리킵니다. 트리플 개수는 1개 이상 MAX_DEPENDENCIES_PER_FRAME(256)개 이하여야 하고 target은 None, value와 flags는 0, ATOMIC_BATCH_FLAG를 가진 프레임 뒤에 올 수 없습니다. limits.execution은 트리플마다 LEANSPHINCS_VERIFICATION_GAS(3000) 또는 LEANSTARK_VERIFICATION_GAS(30000)를 합산한 값과 정확히 같아야 하고 limits.state는 0입니다.",
+          "title": "새 프레임 모드: DEP_VERIFY_FRAME_MODE",
+          "body": "상수값은 4입니다. 페이로드는 96바이트 단위 삼중값의 연속으로, scheme(31바이트 0 패딩 뒤 1바이트, LEANSPHINCS_SCHEME=0x10 또는 LEANSTARK_SCHEME=0x11, LEANSTARK는 get_deps_hash가 정의되기 전까지 예약 상태), data_hash(32바이트), verification_key_hash(32바이트)로 구성됩니다. target은 반드시 None(해석되면 tx.sender), value는 0, flags는 0이어야 하고 EIP-8141 원자 배치에 속할 수 없습니다. limits.execution은 삼중값마다 LEANSPHINCS_VERIFICATION_GAS(3000) 또는 LEANSTARK_VERIFICATION_GAS(30000)를 합산한 값과 같아야 하고 limits.state는 0입니다. 프레임당 삼중값 수는 1개 이상 MAX_DEPENDENCIES_PER_FRAME(256)개 이하입니다.",
           "ref": "원문: Specification · New Frame Mode"
         },
         {
-          "title": "트랜잭션·블록의 의존성 목록 계산",
-          "body": "dependencies(tx)는 트랜잭션 안의 모든 DEP_VERIFY_FRAME_MODE 프레임에서 뽑은 트리플을 정렬·중복제거한 목록입니다. data_hash가 32바이트 0이면 이는 '이 트랜잭션 자신의 서명 해시(compute_sig_hash(tx))'를 가리키는 자리표시자로 치환됩니다. 트랜잭션은 자기 서명 해시를 프레임 data에 직접 넣을 수 없는데, 서명 해시 자체가 그 data를 포함해 계산되기 때문입니다. dependencies(block)은 블록 내 모든 트랜잭션의 의존성을 다시 정렬·중복제거한 목록입니다. 같은 의존성을 여러 번 선언해도 합법이지만 선언한 수만큼 가스가 과금되므로 낭비입니다.",
+          "title": "트랜잭션·블록 의존성 목록과 data_hash=0 규칙",
+          "body": "dependencies(tx)는 트랜잭션 안의 모든 DEP_VERIFY_FRAME_MODE 프레임의 삼중값을 모아 중복 제거하고 정렬한 목록이며, dependencies(block)은 블록 내 모든 트랜잭션의 의존성을 같은 방식으로 합친 목록입니다. data_hash가 32바이트 0이면 그 트랜잭션 자신의 서명 해시(compute_sig_hash(tx))를 뜻합니다. 서명 해시는 프레임의 data를 포함해 계산되므로 트랜잭션이 자기 서명 해시 값을 프레임에 직접 담을 수 없어 0으로 대체하는 규칙입니다.",
           "ref": "원문: Specification · Transaction Dependencies"
         },
         {
-          "title": "블록 헤더 recursive_stark 필드",
-          "body": "블록 헤더에 recursive_stark = [stark_proof, block_deps_hash]가 새로 추가됩니다. block_deps_hash는 get_deps_hash(dependencies(block))로, 블록 안 모든 트리플의 data_hash와 verification_key_hash를 이어붙여 DEPS_HASH(현재 BLAKE2s, BLAKE3로 교체 예정)로 해시한 값입니다. dependencies(block)이 비어 있으면 stark_proof도 비어 있어야 하고 그렇지 않으면 재귀 STARK가 block_deps_hash와 고정된 프로토콜 검증키 AGGREGATED_VK에 대해 검증에 성공해야 블록이 유효합니다. get_deps_hash는 현재 LEANSPHINCS_SCHEME 의존성 목록에만 정의되어 있습니다.",
+          "title": "블록 레벨 재귀 STARK와 헤더 필드",
+          "body": "헤더에 dependency_proof_hash(직렬화된 증명의 Keccak-256)와 block_deps_hash(get_deps_hash(dependencies(block)))가 추가됩니다. get_deps_hash는 각 삼중값의 data_hash와 verification_key_hash를 이어붙여 DEPS_HASH로 해시합니다. 증명 자체는 헤더나 블록 본문이 아니라 ExecutionPayload에 들어가며 길이는 MAX_DEPENDENCY_PROOF_BYTES(1MiB)를 넘을 수 없습니다. 블록 유효성 조건은 block_deps_hash 일치, 증명 길이 제한, dependency_proof_hash 일치, 의존성이 있으면 증명이 AGGREGATED_VK로 검증되어야 함, 그리고 트랜잭션들의 통상적 유효성까지 다섯 가지입니다.",
           "ref": "원문: Specification · Block Validity: Recursive STARK"
         },
         {
-          "title": "재귀 STARK 증명의 구조",
-          "body": "증명의 public input은 [deps_hash, AGGREGATED_VK]입니다. 회로는 먼저 각 직접 의존성에 대해 scheme별로 verify_leanSPHINCS 또는 verify_leanSTARK를 검증하고 다음으로 다른 재귀 증명들을 verify_leanSTARK로 검증해 그 안의 의존성(inner_deps)을 합칩니다. 마지막으로 discards 집합에 있는 항목을 제거하고 정렬·중복제거한 뒤, 그 결과의 get_deps_hash가 공개된 deps_hash와 일치하는지 확인합니다. 회로는 트랜잭션이나 블록의 구조를 전혀 모르고 트리플의 평평한 목록만 봅니다. 무제한 깊이 재귀를 위해 AGGREGATED_VK 자체가 증명의 입력으로 들어갑니다.",
+          "title": "재귀 STARK 회로 구조",
+          "body": "공개 입력은 [deps_hash, AGGREGATED_VK]이고, 비공개 입력은 deps, witnesses, recursive_proofs, recursive_deps_list, discards입니다. 회로는 각 직접 의존성을 leanSPHINCS 또는 leanSTARK 검증기로 확인하고, 하위 재귀 증명들의 deps_hash도 같은 AGGREGATED_VK로 검증해 그 의존성들을 합집합에 더합니다. 이후 discards에 해당하는 항목을 제거하고 중복을 없앤 뒤 최종 해시가 공개 입력 deps_hash와 같은지 확인합니다. leanSPHINCS·leanSTARK 검증기는 공개키나 검증키 전체가 아니라 그 해시를 입력으로 받고, 실제 키는 증인(witness)으로 함께 제공됩니다.",
           "ref": "원문: Specification · Recursive STARK Proof Structure"
         },
         {
-          "title": "멤풀 래퍼와 재귀 집계",
-          "body": "멤풀에서 트랜잭션들은 AGGREGATION_INTERVAL(1000ms)마다 한 번 래퍼 오브젝트로 방송됩니다. mode 0은 deps와 개별 proofs를 그대로 담고(직접 증명), mode 1은 하나의 recursive_stark로 모든 deps를 증명합니다. 멤풀 노드는 다른 노드의 래퍼를 받으면 증명을 검증하고 매 주기마다 자신이 아는 모든 유효한 트랜잭션의 의존성을 다시 하나의 mode 1 래퍼로 재귀 집계해 전파합니다. 증명 시간이 부족하면 자신의 이전 집계, 삭제 대상 제거, 새 트랜잭션이 많은 다른 노드의 집계, 우선순위 수수료가 높은 개별 트랜잭션 순으로 처리합니다.",
-          "ref": "원문: Specification · Mempool Wrapper Object / Recursive Mempool Aggregation"
+          "title": "Engine API 확장",
+          "body": "ExecutionPayload에 dependencyProof 필드가 추가됩니다. engine_newPayload는 블록 유효성 규칙에 따라 검증하고, 검증이 끝까지 실행되어 증명을 거부한 경우에만 INVALID를 반환하며 EL이 검증기를 돌릴 수 없는 경우에는 SYNCING이나 오류를 반환해야 합니다. engine_getPayload는 포함된 트랜잭션들의 의존성을 집계해 dependencyProof를 채웁니다. 합의 레이어는 이를 SSZ ByteList[MAX_DEPENDENCY_PROOF_BYTES]로 저장하며 장기 보관 시 hash_tree_root로 가지치기할 수 있습니다. EL은 최소 약한 주관성 기간 동안 증명을 보관해야 하고, getPayloadBodiesByHash/Range도 이를 반환합니다.",
+          "ref": "원문: Specification · Engine API"
         },
         {
-          "title": "FOCIL과의 호환",
-          "body": "FOCIL(EIP-7805) 구조체에도 recursive_stark 필드가 추가되어 [transactions, recursive_stark] 형태가 됩니다. 어텐스터는 포함 리스트의 트랜잭션들이 반드시 포함돼야 하는지 판단할 때 이 재귀 증명으로 의존성 유효성을 함께 검증합니다. 빌더는 P2P로 받은 FOCIL들과 멤풀 래퍼들에서 의존성과 증명을 추출하고 실제로 블록에 포함할 트랜잭션만 남긴 뒤 그 최종 집합에 대한 새 재귀 STARK를 만들어 블록 헤더의 recursive_stark에 넣습니다. 멤풀 노드의 재집계, FOCIL 생성자의 집계, 빌더의 집계는 모두 같은 작업입니다.",
+          "title": "멤풀 래퍼와 재귀 집계",
+          "body": "래퍼는 [transactions, mode, content] 형태이며 AGGREGATION_INTERVAL마다 한 번 방송됩니다. mode 0은 직접 증명 방식으로 deps와 개별 proofs를 담고, mode 1은 deps_hash를 공개 입력으로 하는 재귀 STARK 하나를 담습니다. 두 방식 모두 래퍼당 MAX_LEANSIG_DEPS_PER_WRAPPER, MAX_LEANSTARK_DEPS_PER_WRAPPER 한도를 지켜야 합니다. 증명 시간이 부족하면 노드는 자신의 이전 집계, 제거해야 할 항목 정리, 다른 노드의 집계(새 트랜잭션이 많은 순), 사용자 트랜잭션(우선순위 수수료 순) 순으로 처리를 우선합니다.",
+          "ref": "원문: Specification · Mempool Wrapper Object, Recursive Mempool Aggregation"
+        },
+        {
+          "title": "FOCIL(EIP-7805) 호환",
+          "body": "FOCIL 구조는 [transactions, deps_hash, dependency_proof]로 확장되어 자체적으로 의존성 증명을 지닙니다. 어텐스터는 이 증명을 검증해 포함 리스트 트랜잭션들의 의존성 유효성을 확인합니다. 빌더는 FOCIL과 멤풀 래퍼를 같은 방식으로 처리해 의존성과 증명을 추출하고, 포함할 트랜잭션을 정한 뒤 해당 의존성들을 합치고 제외된 트랜잭션의 의존성은 빼서 새 재귀 STARK를 만들어 블록 헤더 필드를 채웁니다.",
           "ref": "원문: Specification · FOCIL Compatibility"
         },
         {
-          "title": "가스 과금",
-          "body": "의존성 검증 프레임의 limits.execution은 LEANSPHINCS 트리플마다 3000, LEANSTARK 트리플마다 30000 가스를 합산한 값입니다. 이 가스는 실제 STARK 검증 비용이 아니라, 빌더와 멤풀만 부담하는 오프체인 검증 비용을 어림한 값이라 쌉니다. 추가로 트랜잭션은 recursive_stark_gas(tx) = LEANSTARK_VERIFICATION_GAS * 선언된 트리플 수(중복 포함)만큼을 intrinsic gas로 더 냅니다. 이 의존성들은 EVM 안에서 생성되는 게 아니라 트랜잭션 본문 단위이므로, 트랜잭션이 리버트되어도 가스는 그대로 전부 과금됩니다.",
-          "ref": "원문: Specification · Gas Accounting"
-        },
-        {
-          "title": "DoS 한도와 상태, 콜 논의",
-          "body": "DoS 방지를 위해 트랜잭션당 leanSPHINCS 의존성은 MAX_SIGS_PER_TX(16)개, leanSTARK 의존성은 MAX_STARKS_PER_TX(1)개로 제한되고 프레임당 트리플은 MAX_DEPENDENCIES_PER_FRAME(256)개, 래퍼당 의존성은 MAX_LEANSIG_DEPS_PER_WRAPPER·MAX_LEANSTARK_DEPS_PER_WRAPPER로 제한됩니다. 이 한도는 서명·증명을 그대로 calldata로 보냈을 때와 같은 수준으로 멤풀 부담을 맞추도록 ERC-7562의 멤풀 정책 틀을 참고해 정했습니다. 이 EIP는 status가 Draft이고 AGGREGATED_VK, DEPS_HASH 값은 TBD, 참조 구현도 TBD라 세부 수치는 바뀔 수 있습니다. 2026-09-16 AMA #15에서 논의되었으나 포크 포함 여부에 대한 결정은 아직 없습니다.",
-          "ref": "원문: Security Considerations · Denial of Service; 콜 기록: 09.16 AMA #15"
+          "title": "가스 회계, 멤풀 한도, 원문 상태",
+          "body": "의존성 검증 프레임의 limits.execution은 삼중값마다 LEANSPHINCS 3000 또는 LEANSTARK 30000 가스를 더한 값이며, 이는 빌더와 멤풀만 부담하는 오프체인 비용의 추정치입니다. 트랜잭션은 추가로 dependency_proof_gas(tx) = LEANSTARK_VERIFICATION_GAS * 의존성 삼중값 개수를 intrinsic gas와 calldata_floor_gas에 더해 내며, 트랜잭션이 되돌려져도 전액 부과됩니다. 트랜잭션당 leanSPHINCS 의존성은 MAX_SIGS_PER_TX(16)개, leanSTARK 의존성은 MAX_STARKS_PER_TX(1)개로 제한됩니다. 이 EIP는 status가 Draft로 아직 바뀔 수 있고, 09.16 AMA #15, 11.19 ACDE #249, 11.23 ACDT #104, 11.26 ACDC #192 콜에서 모두 논의되었지만 포크 포함 여부에 대한 결정은 아직 없습니다.",
+          "ref": "원문: Specification · Gas Accounting; Security Considerations · Denial of Service"
         }
       ],
       "glossary": [
         {
           "term": "STARK",
-          "def": "확장성 있고 투명한 지식 증명(Scalable Transparent ARgument of Knowledge). 어떤 계산을 올바르게 수행했음을 짧은 증명으로 보여주는 방식입니다."
+          "def": "데이터를 다시 공개하지 않고도 어떤 계산이 올바르게 수행됐음을 증명하는 영지식 증명 방식입니다."
         },
         {
-          "term": "재귀 증명(recursive proof)",
-          "def": "증명 안에 다른 증명의 검증 과정을 포함시켜, 여러 증명을 하나의 증명으로 압축하는 기법입니다."
+          "term": "재귀 STARK",
+          "def": "여러 개의 증명(또는 다른 재귀 증명)을 하나의 증명으로 묶어내는 STARK입니다."
         },
         {
           "term": "FOCIL",
-          "def": "포크 선택 강제 포함 리스트. 검증자가 특정 트랜잭션을 블록에 반드시 포함시키도록 강제하는 메커니즘입니다(EIP-7805)."
+          "def": "EIP-7805이 제안하는, 검증자가 강제로 포함시켜야 하는 트랜잭션 목록(포크초이스 강제 포함 리스트) 기능입니다."
         },
         {
-          "term": "leanSPHINCS",
-          "def": "Lean Ethereum에서 쓰는 해시 기반 양자 내성 서명 방식입니다."
+          "term": "프레임 트랜잭션",
+          "def": "EIP-8141이 정의하는, 하나의 트랜잭션 안에 여러 개의 독립된 실행 단위(프레임)를 담는 트랜잭션 형식입니다."
         },
         {
-          "term": "프레임(frame)",
-          "def": "EIP-8141이 정의하는 트랜잭션 내부의 세부 실행 단위입니다."
+          "term": "양자내성 서명",
+          "def": "미래의 양자컴퓨터로도 위조하기 어렵도록 설계된 전자서명 방식입니다."
         },
         {
-          "term": "양자 내성(post-quantum)",
-          "def": "양자컴퓨터로도 깨기 어려운 암호 방식을 말합니다."
+          "term": "멤풀 래퍼",
+          "def": "멤풀 노드가 여러 트랜잭션과 그 의존성 증명을 함께 묶어 전파하는 데 쓰는 포장 단위입니다."
         }
       ],
       "related": [
         {
           "number": 8141,
-          "note": "이 EIP가 새 프레임 모드로 확장하는 프레임 트랜잭션 표준"
-        },
-        {
-          "number": 2718,
-          "note": "프레임 트랜잭션이 따르는 트랜잭션 타입 포맷"
+          "note": "이 EIP가 추가하는 DEP_VERIFY_FRAME_MODE는 EIP-8141 프레임 트랜잭션의 한 프레임 모드로 동작합니다."
         },
         {
           "number": 7805,
-          "note": "FOCIL. 이 EIP가 호환성을 설계한 포함 리스트 메커니즘"
+          "note": "FOCIL(포크초이스 강제 포함 리스트)과의 호환을 위해 FOCIL 구조에 dependency_proof 필드를 추가합니다."
+        },
+        {
+          "number": 2718,
+          "note": "프레임 트랜잭션이 기반으로 하는 타입드 트랜잭션 포맷입니다."
+        },
+        {
+          "number": 7934,
+          "note": "블록 크기 제한이 RLP 블록 기준이라 dependency_proof는 이 제한에 포함되지 않고 MAX_DEPENDENCY_PROOF_BYTES로 별도 제한됩니다."
         },
         {
           "number": 7562,
-          "note": "멤풀 DoS 한도 설계 시 참고한 멤풀 정책 프레임워크"
+          "note": "멤풀 레벨 한도(MAX_SIGS_PER_TX 등) 설계가 이 ERC의 멤풀 정책 틀에서 영감을 받았습니다."
         }
       ],
       "meta": {
@@ -80302,9 +80299,9 @@
         ],
         "discussionsTo": "https://ethereum-magicians.org/t/eip-8288-frame-type-for-pq-sig-and-stark-aggregation/28723"
       },
-      "sourceHash": "79c0a49c5613eec3",
+      "sourceHash": "4dd6e8ebc8abd64e",
       "model": "sonnet",
-      "generatedAt": "2026-11-17T01:01:34.331Z"
+      "generatedAt": "2026-12-01T01:33:58.805Z"
     },
     {
       "number": 8289,
@@ -81186,158 +81183,151 @@
     },
     {
       "number": 8298,
-      "titleKo": "SETCODEFROM 코드 재사용 명령어",
+      "titleKo": "코드 재사용 명령어 SETCODEFROM",
       "topic": "EVM·실행",
-      "summary": "이미 배포된 컨트랙트의 코드 해시를 현재 계정에 복사하는 EVM 명령어 SETCODEFROM을 추가합니다. 같은 코드를 다시 배포하는 비용을 없애고 일반 계정이 ECDSA 키 없이 코드로만 움직이게 바꾸는 길도 엽니다.",
-      "why": "지금 이더리움에서 코드가 같은 컨트랙트를 여러 개 배포하면, 배포할 때마다 똑같은 코드를 다시 저장하는 값을 냅니다. 토큰 발행기처럼 같은 코드를 반복해서 찍어내는 경우 이 비용이 그대로 쌓입니다. 컨트랙트 배포 가격을 상태 증가에 맞춰 다시 매기는 EIP-8037 같은 제안이 들어오면 부담은 더 커집니다. 일반 계정(EOA)의 통제권도 문제입니다. 지금 EOA는 ECDSA 서명으로만 거래를 시작할 수 있고 EIP-7702로 코드를 위임해도 위임 표시만 붙을 뿐이어서 원래 키로 서명한 거래가 계속 유효합니다. 양자내성(PQ) 지갑처럼 다른 방식으로 계정을 지키려면 ECDSA 거래 권한을 끊을 길이 있어야 하는데, 지금은 그런 길이 없습니다. SETCODEFROM은 이 두 문제를 한 명령어로 풉니다. 계정별 저장 값을 먼저 쓰고 그 다음 이미 배포된 공용 코드를 자기 코드로 채택하는 방식입니다.",
+      "summary": "기존에 배포된 컨트랙트의 코드 해시를 현재 계정으로 복사하는 SETCODEFROM 명령어를 추가합니다. 중복 배포 비용을 줄이고, EOA가 ECDSA 서명 없이 양자내성 코드로 이주하는 경로도 엽니다.",
+      "why": "컨트랙트 배포 비용이 상태 증가량에 맞춰 재조정되는 추세(EIP-8037)에서는 똑같은 런타임 코드를 매번 새로 배포할 때마다 코드 저장 가스를 전부 내야 하는 문제가 커집니다. 템플릿 코드를 공유하는 팩토리나 클론 패턴에서는 이 비용이 누적됩니다. 또 EOA(개인 지갑 계정)는 ECDSA 키로만 통제되고, EIP-7702 위임은 '위임 지시자'를 남길 뿐 계정을 완전한 컨트랙트로 바꾸지 못해, 양자내성 지갑처럼 ECDSA에 기대지 않는 통제 방식으로 영구히 이주할 표준 경로가 없습니다. SETCODEFROM은 이미 존재하는 코드의 해시를 현재 계정에 연결해 이 두 문제를 모두 해결합니다.",
       "before": [
-        "같은 런타임 코드를 배포할 때마다 코드 저장(code deposit) 가스를 전부 다시 냅니다.",
-        "EOA는 ECDSA 서명 거래 권한을 영구히 끊을 방법이 없고 EIP-7702 위임 뒤에도 원래 키가 살아 있습니다.",
-        "블록 접근 목록(BAL)의 코드 변경 항목은 새 바이트코드 자체만 기록합니다.",
-        "계정 코드는 컨트랙트 생성 때 또는 EIP-7702 위임으로만 바뀝니다."
+        "똑같은 런타임 코드를 배포할 때마다 코드 저장 가스를 전부 지불해야 합니다.",
+        "EOA는 ECDSA 키 외의 방식으로 통제할 방법이 없고, EIP-7702 위임은 되돌릴 수 없는 위임 지시자만 남깁니다.",
+        "양자내성 지갑으로 이주해 ECDSA 서명 경로를 영구히 끊을 표준 방법이 없습니다."
       ],
       "after": [
-        "초기화 코드가 저장 값을 쓴 뒤 SETCODEFROM으로 공용 코드를 채택하면 코드 저장 가스를 내지 않습니다.",
-        "EOA가 일반 코드를 채택하면 ECDSA 거래가 EIP-3607에 따라 무효가 되고 EIP-7702 재위임도 막힙니다.",
-        "SETCODEFROM으로 바뀐 코드는 BAL에 바이트코드 대신 32바이트 코드 해시로 기록됩니다.",
-        "배포된 코드가 실행 중에 자기 계정의 코드 해시를 다른 계정의 것으로 바꿀 수 있습니다."
+        "initcode에서 계정별 상태를 초기화한 뒤 SETCODEFROM으로 기존 배포 코드를 가져오면 코드 저장 가스를 내지 않습니다.",
+        "계정이 일반 배포 코드를 갖게 되면 EIP-3607에 따라 ECDSA 서명 트랜잭션이 영구 무효화됩니다.",
+        "EOA가 양자내성 지갑 코드를 입양해 키가 아닌 코드로 통제되는 계정으로 전환할 수 있습니다."
       ],
       "impact": [
         {
-          "who": "지갑·앱 개발자",
-          "text": "클론 팩토리와 프록시 업그레이드를 코드 저장 비용 없이 구현할 수 있습니다. 대신 채택 경로를 신뢰된 권한으로 묶고 채택 직전에 소스의 코드 해시를 확인해야 합니다."
-        },
-        {
-          "who": "EOA 사용자",
-          "text": "지갑 코드를 채택하면 원래 키가 은퇴하고 되돌릴 수 없습니다. 이후 계정은 채택한 코드로만 움직이며 ETH나 토큰을 받을 때도 그 코드가 실행됩니다."
+          "who": "컨트랙트·지갑 개발자",
+          "text": "팩토리 패턴, 프록시 업그레이드, 계정 이주 로직을 SETCODEFROM 기반으로 다시 설계할 수 있습니다."
         },
         {
           "who": "클라이언트 팀",
-          "text": "새 opcode 구현과 함께 EIP-7928 BAL 인코딩 변경, 멤풀 축출 규칙, 실행 중인 코드와 계정 코드의 분리를 처리해야 합니다."
+          "text": "EIP-7928 BAL의 CodeChange 인코딩 확장, 트레이스·eth_call의 '생성된 코드' 판정 로직을 구현해야 합니다."
         },
         {
-          "who": "계정 추상화 인프라(ERC-4337·EIP-8141)",
-          "text": "검증 단계에서 SETCODEFROM 실행을 막고 이 명령어를 담은 컨트랙트를 변경 가능한 코드로 다뤄야 합니다."
+          "who": "퍼블릭 멤풀 운영 노드",
+          "text": "EOA가 코드를 입양하면 보류 중인 ECDSA 트랜잭션을 축출하고, EIP-8141 프레임 트랜잭션 검증 규칙을 추가해야 합니다."
+        },
+        {
+          "who": "지갑 사용자",
+          "text": "코드를 입양한 EOA는 되돌릴 수 없이 코드로만 통제되며, 초기화를 마치지 않으면 계정이 영구히 잠길 위험이 있습니다."
         }
       ],
       "example": {
-        "title": "초기화 코드 안에서 공용 ERC-20 코드를 채택하는 흐름",
+        "title": "계정이 양자내성 지갑 코드로 이주하는 과정",
         "steps": [
           {
-            "label": "1단계",
-            "title": "새 계정 생성 시작",
-            "body": "팩토리가 CREATE2로, 또는 to가 비어 있는 생성 거래가 새 컨트랙트 생성을 시작합니다. 초기화 코드(initcode)가 새 계정의 주소에서 실행됩니다."
+            "label": "1",
+            "title": "계정별 상태 저장",
+            "body": "이주용 코드가 SSTORE로 PQ(양자내성) 공개키, 복구 설정 등 계정 전용 상태를 먼저 기록합니다."
           },
           {
-            "label": "2단계",
-            "title": "계정별 값 저장",
-            "body": "초기화 코드가 SSTORE로 토큰 이름, 심볼, 소유자를 이 계정의 저장 슬롯에 씁니다. 콜백 재진입을 막기 위해 채택 전에 초기화를 모두 끝냅니다."
+            "label": "2",
+            "title": "SETCODEFROM 실행",
+            "body": "공유 지갑 템플릿 계정을 source로 지정해 SETCODEFROM을 호출합니다. 성공하면 1, 실패하면 0이 반환됩니다."
           },
           {
-            "label": "3단계",
-            "title": "공용 코드 채택",
-            "body": "SETCODEFROM(ERC20_TEMPLATE)을 실행합니다. 템플릿 계정의 codeHash가 새 계정의 codeHash로 복사되고 1이 돌아옵니다. 0이 돌아오면 REVERT로 전체를 되돌립니다."
+            "label": "3",
+            "title": "실패 시 되돌리기",
+            "body": "success가 0이면 REVERT로 앞선 상태 변경까지 모두 취소합니다."
           },
           {
-            "label": "4단계",
-            "title": "생성 마무리",
-            "body": "초기화 코드가 STOP으로 끝날 때 계정의 codeHash가 비어 있지 않으므로 반환 데이터는 빈 것으로 취급되고 코드 저장 가스는 청구되지 않습니다."
-          },
-          {
-            "label": "5단계",
-            "title": "이후 호출",
-            "body": "이후 이 계정을 호출하면 템플릿과 같은 ERC-20 코드가 실행됩니다. 템플릿이 나중에 자기 코드를 바꿔도 이 계정의 codeHash는 그대로입니다."
+            "label": "4",
+            "title": "이후 통제권 이전",
+            "body": "이후 이 계정은 입양한 코드로만 통제되고, ECDSA 서명 트랜잭션은 EIP-3607에 따라 영구 무효가 됩니다."
           }
         ]
       },
       "deep": [
         {
-          "title": "명령어 정의: 주소 하나를 받아 코드 해시를 복사합니다",
-          "body": "SETCODEFROM은 opcode 0xA7로 정의됩니다. 스택에서 항목 하나를 꺼내 하위 160비트를 source 주소로 해석하고 실행 뒤 success를 밀어 넣습니다. source가 유효하면 1, 아니면 0입니다. 입력은 원시 코드 해시가 아니라 주소이며 합의 상태에 살아 있는 계정의 source.codeHash를 읽어 옵니다. 바뀌는 쪽은 현재 실행 환경 계정입니다. ADDRESS가 돌려주는 주소이자 SSTORE가 저장소를 건드리는 바로 그 계정입니다. 실행 중인 코드가 EIP-7702 위임처럼 다른 계정에서 불러온 것이어도 코드 출처 계정이 아니라 실행 환경 계정의 코드 해시가 바뀝니다. 성공하면 이후 source가 어떻게 바뀌어도 현재 계정의 codeHash와 그 해시가 가리키는 바이트코드의 가용성에는 영향이 없어야 합니다. 상태 변경은 일반 EVM 되돌림 규칙을 따릅니다. 프레임이나 거래가 되돌려지면 코드 변경도 함께 되돌려집니다.",
-          "ref": "원문: Specification · Parameters, SETCODEFROM"
+          "title": "SETCODEFROM 명령어 정의",
+          "body": "opcode는 0xA7입니다. 스택에서 source 하나를 받아 그 하위 160비트를 주소로 해석합니다. source가 유효하면 현재 계정(ADDRESS가 반환하고 SSTORE가 영향을 주는 실행 환경 계정)의 codeHash를 source.codeHash로 바꾸고 1을 push합니다. 유효하지 않으면 상태를 바꾸지 않고 0을 push합니다. 원시 코드 해시가 아니라 주소를 입력으로 받아, 클라이언트마다 다를 수 있는 로컬 코드 데이터베이스가 아니라 현재 합의 상태에서 코드 해시를 확인합니다.",
+          "ref": "원문: Specification · SETCODEFROM"
         },
         {
-          "title": "유효한 소스 조건과 예외 중단",
-          "body": "source가 유효하려면 네 조건을 모두 만족해야 합니다. 상태에 존재하는 계정이고 source.codeHash가 EMPTYCODEHASH(0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470)가 아니며 source.code가 활성 포크에서 유효한 일반 배포 코드여야 합니다. 즉 EIP-3541이 예약하고 EIP-7702 위임 표시가 쓰는 0xEF로 시작하면 안 됩니다. 마지막으로 현재 거래에서 생성된 계정이 아니어야 합니다. 생성 여부는 EIP-6780이 SELFDESTRUCT로 삭제를 허용하는 경우와 정확히 같습니다. 이 제한은 source에만 걸리고 현재 계정은 자기 초기화 코드 안에서 생성되는 중이어도 됩니다. 정적 컨텍스트에서 실행되거나 현재 계정이 시스템 컨트랙트이면 예외 중단합니다. 시스템 컨트랙트는 블록 처리 중 프로토콜이 SYSTEM_ADDRESS(0xfffffffffffffffffffffffffffffffffffffffe)에서 호출하는 계정이며 로그만 읽히는 EIP-6110 예치 컨트랙트는 해당하지 않습니다. 두 중단은 SETCODEFROM_SOURCE_GAS 청구 전에 일어나 source에 접근하지 않습니다. 소스가 무효이면 0을 밀고 상태를 바꾸지 않습니다. 노드마다 로컬 코드 DB 내용이 다를 수 있어 입력은 주소로 받습니다. 존재 조건을 따로 둔 이유는 없는 계정의 codeHash를 0으로 표현하는 구현이 코드 없는 해시를 설치하는 일을 막기 위해서입니다. 현재 거래에서 생성된 소스는 거부합니다. 그 코드가 거래 끝 전에 삭제되거나 바뀔 수 있어 바이트코드가 블록 전 상태에도 BAL에도 남지 않을 수 있기 때문입니다. 그 대가로 템플릿은 배포한 거래 안에서는 채택할 수 없습니다.",
-          "ref": "원문: Specification · SETCODEFROM, Rationale"
+          "title": "유효한 source 조건과 halt 조건",
+          "body": "source가 유효하려면 네 조건을 모두 만족해야 합니다. 상태에 계정이 존재해야 하고, codeHash가 EMPTYCODEHASH가 아니어야 하며, 코드가 0xEF로 시작하지 않는 정상적인 배포 코드여야 하고(EIP-3541·EIP-7702 위임 지시자 제외), EIP-6780이 SELFDESTRUCT로 삭제할 수 있다고 보는 '현재 트랜잭션에서 생성된 계정'이 아니어야 합니다. 이 제한은 source에만 적용되며 현재 계정 자신은 같은 트랜잭션에서 생성됐어도 무방합니다. 한편 정적 컨텍스트(STATICCALL 내부)에서 실행되거나 현재 계정이 블록 처리 중 SYSTEM_ADDRESS가 호출하는 시스템 컨트랙트면 예외적으로 중단되며, 이 중단은 SETCODEFROM_SOURCE_GAS 과금 전에 일어나 source에 전혀 접근하지 않습니다.",
+          "ref": "원문: Specification · SETCODEFROM"
         },
         {
-          "title": "실행 중인 코드와 보이는 코드의 분리, 생성 중 채택",
-          "body": "배포된 코드 실행 중에 SETCODEFROM이 성공하면 현재 실행 컨텍스트 계정의 코드 해시가 바뀌지만 현재 프레임은 이미 불러온 코드를 계속 실행합니다. 그 프레임의 CODESIZE와 CODECOPY는 기존 코드를 가리키고 현재 계정에 대한 EXTCODESIZE, EXTCODEHASH, EXTCODECOPY는 새 코드 해시를 봅니다. 같은 거래 안에서 같은 계정을 다시 호출하면 새 코드가 실행됩니다. 초기화 코드 실행 중에도 허용됩니다. 생성 거래, CREATE, CREATE2 모두에서 생성 중인 계정이 현재 계정이 되고 갱신은 즉시 반영되며 생성 프레임은 기존 초기화 코드를 계속 실행합니다. 초기화 코드가 정상 종료되면 두 갈래로 나뉩니다. 계정의 codeHash가 EMPTYCODEHASH이면 반환 데이터를 검증하고 코드 저장 가스를 청구해 설치합니다. 아니면 반환 데이터를 빈 것으로 취급해 검증, 해시, 설치, 코드 저장 가스 청구를 모두 생략하고 채택된 codeHash를 그대로 둡니다. 이때 배포된 코드는 되돌려지지 않은 마지막 성공 SETCODEFROM의 코드이며 실행 추적이나 eth_call 결과도 그 코드를 보고합니다. 성공한 CREATE와 CREATE2는 EIP-211대로 호출자의 반환 데이터 버퍼를 비워 둡니다. 새 계정 리프를 추가하는 계정 생성 상태 가스는 그대로 들지만 채택한 코드에 대한 코드 저장 상태 가스와 실행 가스는 들지 않습니다. 생성 중 채택을 허용한 이유는 설치 규칙을 하나로 두기 위해서입니다. 생성은 초기화 코드가 반환한 바이트 또는 채택된 코드 해시 중 하나만 설치하며 초기화 코드 종료 시점의 codeHash가 어느 쪽인지 정합니다.",
-          "ref": "원문: Specification · Deployed Code Execution, Contract Creation, Rationale"
+          "title": "실행 중인 코드와 갱신된 코드의 분리",
+          "body": "SETCODEFROM이 배포된 코드 실행 중 성공하면 현재 프레임은 이미 불러온 코드를 계속 실행합니다. 같은 프레임의 CODESIZE·CODECOPY는 여전히 그 코드를 가리키지만, EXTCODESIZE·EXTCODEHASH·EXTCODECOPY와 같은 트랜잭션 내 이후의 호출들은 갱신된 코드 해시를 봅니다. initcode 실행 중에도 같은 규칙이 적용되어, 생성 프레임은 이미 불러온 initcode를 계속 실행하면서 외부에서 보이는 코드만 바뀝니다. 모든 상태 변경은 일반적인 되돌리기 규칙을 따라, 프레임이나 트랜잭션이 되돌려지면 코드 변경도 되돌려집니다.",
+          "ref": "원문: Specification · Deployed Code Execution, Contract Creation"
+        },
+        {
+          "title": "컨트랙트 생성 완료 시 코드 설치 분기",
+          "body": "initcode 실행이 끝났을 때, 생성된 계정의 codeHash가 여전히 EMPTYCODEHASH면 평소처럼 반환 데이터를 검증하고 code-deposit 가스를 과금한 뒤 코드로 설치합니다. 반면 SETCODEFROM으로 이미 코드를 입양했다면 반환 데이터는 빈 것으로 취급되어 검증·해시·설치·과금이 전혀 일어나지 않고, 입양된 코드 해시가 그대로 유지됩니다. 계정이 새로 생기는 경우의 일반적인 계정 생성 state-gas는 이와 무관하게 그대로 부과됩니다. 트레이스나 eth_call 결과가 보여주는 '생성된 코드'는 initcode가 끝날 때 유효했던, 되돌려지지 않은 마지막 SETCODEFROM의 코드입니다.",
+          "ref": "원문: Specification · Contract Creation"
         },
         {
           "title": "가스 비용",
-          "body": "가스 매개변수는 다섯 개입니다. SOURCE_ACCOUNT_ACCESS_COST는 source가 차가우면 COLD_ACCOUNT_ACCESS, 따뜻하면 WARM_ACCESS입니다. SETCODEFROM_SOURCE_GAS는 SOURCE_ACCOUNT_ACCESS_COST + WARM_ACCESS, SETCODEFROM_CURRENT_ACCESS_GAS는 WARM_ACCESS, SETCODEFROM_WRITE_GAS는 ACCOUNT_WRITE, SETCODEFROM_STATE_GAS는 0입니다. 실행 시도마다 먼저 SETCODEFROM_SOURCE_GAS를 청구합니다. 소스 계정 리프 로딩(SOURCE_ACCOUNT_ACCESS_COST)과 소스 코드 검증(WARM_ACCESS, 바이트코드를 들여다볼 때 필요한 코드 저장소 접근을 덮는 고정 비용)을 합친 값입니다. 이 청구가 끝나면 유효 여부와 관계없이 source가 EIP-2929의 accessed_addresses에 들어갑니다. 검증은 source 자신의 코드만 읽고 EIP-7702 위임을 따라가지 않으므로 위임 대상은 접근, 청구, 예열되지 않습니다. source가 유효하면 SETCODEFROM_CURRENT_ACCESS_GAS를 청구한 뒤 두 코드 해시를 비교하고 다르면 SETCODEFROM_WRITE_GAS를 청구하고 갱신합니다. 쓰기 비용은 EIP-8038의 ACCOUNT_WRITE를 따릅니다. 현재 EIP-8038 값(ACCOUNT_WRITE 9000, COLD_ACCOUNT_ACCESS 3000, WARM_ACCESS 100) 기준으로 무효 소스는 차가울 때 3100, 따뜻할 때 200이고 유효하지만 해시가 같으면 3200과 300, 실제로 갱신되면 12200과 9300입니다. 코드 저장 작업이 없으므로 비용은 소스 코드 크기와 무관하며 초기화 코드 안에서 실행해도 같습니다. 생성 자체의 계정 리프 추가 상태 가스는 별도로 들 수 있습니다.",
+          "body": "SETCODEFROM_SOURCE_GAS는 source가 콜드냐 웜이냐에 따라 COLD_ACCOUNT_ACCESS 또는 WARM_ACCESS에 WARM_ACCESS를 더한 값이며, 실행 시도마다 과금되고 source를 accessed_addresses에 포함시킵니다. source가 유효하면 현재 계정 접근을 위해 SETCODEFROM_CURRENT_ACCESS_GAS(WARM_ACCESS)를 추가 과금하고, 두 코드 해시가 다를 때만 SETCODEFROM_WRITE_GAS(ACCOUNT_WRITE)를 더 과금해 실제로 덮어씁니다. EIP-8038 기준 수치로는 무효 source가 콜드 3100·웜 200, 값이 같은 유효 source가 콜드 3200·웜 300, 코드가 실제로 바뀌면 콜드 12200·웜 9300 가스입니다. EIP-8037 아래에서 SETCODEFROM_STATE_GAS는 0이라 소스 코드 크기와 무관하게 비용이 고정됩니다.",
           "ref": "원문: Specification · Gas Costs"
         },
         {
-          "title": "ECDSA 거래 권한 종료와 공개 멤풀 규칙",
-          "body": "SETCODEFROM이 일반 배포 코드를 설치하면 계정은 그 코드로만 통제됩니다. EIP-7702 위임 표시가 있었다면 채택한 코드가 대체합니다. 코드가 비어 있지 않으므로 복구된 발신자가 그 계정인 ECDSA 거래는 EIP-3607에 따라 무효가 되고 EIP-7702 권한 처리는 빈 코드나 기존 위임 표시만 받아들이므로 재위임도 막힙니다. 아래 멤풀 규칙은 합의에 영향을 주지 않는 권고입니다. 채택 시점에 이미 대기 중인 ECDSA 거래도 무효가 되므로 노드는 새 블록을 처리할 때 이를 축출하고 새 거래를 거부해야 합니다. 은퇴하는 것은 키이고 계정이 아니어서 계정은 자기 코드가 승인하는 EIP-8141 프레임 거래의 발신자로 계속 거래하고 다른 거래가 호출할 때도 동작합니다. EOA는 EIP-7702 위임 코드를 실행해야만 코드를 채택할 수 있으므로 채택이 무효화하는 거래는 위임 코드가 이미 무효화할 수 있는 범위를 넘지 않고 위임된 EOA당 대기 거래 하나라는 EIP-7702 권고가 그대로 적용됩니다. ERC-7562 사용자 작업 검증은 SELFDESTRUCT처럼 SETCODEFROM을 막아야 합니다. EIP-8141 프레임 거래에서는 검증 접두 실행 중 SETCODEFROM을 금지합니다. 검증 접두에서 CALL*이나 EXTCODE*로 도달한 컨트랙트 코드에 SETCODEFROM 명령어가 있으면(PUSH 데이터 등 즉시값 제외) EIP-7702 위임 표시가 있는 계정처럼 변경 가능한 코드로 다룹니다. 대신 DELEGATECALL이나 CALLCODE가 있으면 위임 코드로 SETCODEFROM에 닿을 수 있으므로 그 코드 해시를 검증 의존성으로 추적하고 거기에 기대는 대기 거래 수를 제한합니다. 프록시 기반 계정을 계속 쓸 수 있게 하기 위한 조치입니다.",
-          "ref": "원문: Specification · ECDSA Transaction Origination, Public Mempool"
+          "title": "블록 수준 접근 목록(BAL) 확장",
+          "body": "EIP-7928의 CodeChange에 선택적인 세 번째 원소 new_code_hash가 추가됩니다. 일반적인 생성이나 EIP-7702 위임으로 생긴 코드 변경은 [block_access_index, new_code] 두 원소 그대로이고, SETCODEFROM으로 생긴 변경만 block_access_index, 빈 바이트열, new_code_hash로 이루어진 세 원소로 기록되어 바이트코드 자체가 아니라 해시만 담깁니다. 이 해시가 가리키는 바이트코드는 반드시 블록 이전 상태나 더 낮은 접근 인덱스의 code_changes 항목에 이미 있어야 합니다. SETCODEFROM_SOURCE_GAS가 과금된 순간부터 source는 다른 변경이 없어도 BAL에 포함되어야 합니다.",
+          "ref": "원문: Specification · Block-Level Access Lists"
         },
         {
-          "title": "블록 접근 목록(BAL) 인코딩 변경",
-          "body": "EIP-7928의 CodeChange에 선택적 꼬리 요소 new_code_hash를 추가합니다. 생성이나 EIP-7702로 설치된 코드는 기존처럼 [block_access_index, new_code] 두 요소로 적고 SETCODEFROM으로 채택된 코드는 [block_access_index, b\"\", new_code_hash] 세 요소로 적습니다. 거래 안에서 계정의 코드 해시가 바뀌었고 거래 끝 값이 SETCODEFROM으로 정해졌다면 반드시 세 요소 형식을 써야 하며 다른 방식으로 기록한 BAL은 무효입니다. new_code_hash 뒤의 바이트코드는 블록 전 상태 또는 블록 접근 인덱스가 더 낮은 code_changes 항목의 new_code에 있어야 하고 같거나 높은 인덱스를 참조하는 항목은 없습니다. SETCODEFROM_SOURCE_GAS가 청구된 순간부터 source는 유효 여부와 관계없이 BAL에 포함되어야 하며 다른 변경이 없으면 빈 변경 목록으로 들어갑니다. 청구에 실패하면 포함하지 않습니다. EIP-7928의 상태 접근 전 가스 검증에서 SETCODEFROM의 사전 상태 검증 비용은 SETCODEFROM_SOURCE_GAS입니다. 바이트코드 대신 해시를 기록하는 이유는 바이트코드가 이미 있기 때문입니다. 따뜻한 소스 기준 9300 가스로 최대 코드 크기까지 BAL에 넣을 수 있다면 바이트당 1 가스에도 못 미쳐 EIP-7928 bal_items 한도의 가정이 깨집니다. 해시를 별도 요소로 둔 이유는 32바이트 new_code 값이 32바이트 런타임 코드와 구별되지 않기 때문입니다. 항목 형식이 출처를 드러내고 크기가 고정되므로 EIP-8279 같은 바이트 하한 방식으로 계량할 수 있습니다.",
-          "ref": "원문: Specification · Block-Level Access Lists, Rationale, Security Considerations"
+          "title": "퍼블릭 멤풀과 ECDSA 트랜잭션 무효화 규칙",
+          "body": "이 규칙들은 합의에는 영향을 주지 않고 퍼블릭 멤풀 검증에만 적용됩니다. EOA 코드가 빈 상태이거나 EIP-7702 위임 지시자인 동안은 ECDSA 서명 트랜잭션이 유효하지만, 일반 코드를 입양하면 EIP-3607에 따라 보류 중인 트랜잭션까지 포함해 무효가 되므로 노드는 이를 축출해야 합니다. ERC-7562의 사용자 작업 검증은 SELFDESTRUCT처럼 SETCODEFROM도 검증 중 실행되는 것을 막아야 합니다. EIP-8141 프레임 트랜잭션의 경우 검증 접두사 구간에서 SETCODEFROM 실행 자체를 금지해야 하고, 그 구간에서 호출되는 컨트랙트 코드에 SETCODEFROM이 들어 있으면 EIP-7702 위임 지시자처럼 코드가 바뀔 수 있는 대상으로 취급해야 합니다.",
+          "ref": "원문: Specification · Public Mempool"
         },
         {
-          "title": "보안 고려 사항",
-          "body": "SETCODEFROM은 거래가 되돌려지지 않으면 계정 동작을 영구히 바꾸므로, 이 명령어를 노출하는 컨트랙트는 신뢰된 통제 경로로 접근을 제한해야 합니다. 유효한 소스는 자기 코드 해시를 바꿀 수 있고 채택이 승인된 시점과 실행 시점 사이에도 바뀔 수 있습니다. 서명이나 제안으로 미리 승인하는 채택은 소스 주소뿐 아니라 기대하는 코드 해시를 명시하고 채택 코드는 SETCODEFROM 직전에 외부 호출 없이 EXTCODEHASH(source)를 그 해시와 비교해야 합니다. EIP-6913과 달리 이 EIP는 위임 실행이 호출자의 계정 코드를 바꾸는 것을 허용합니다. 기존 프록시 업그레이드 패턴을 보존하기 위해서이며 지갑은 그런 모듈을 업그레이드 권한이 있는 코드로 취급하고 delegatecall 대상을 제한해야 합니다. SETCODEFROM에 닿을 수 있는 계정에 EIP-7702로 위임하면 그 계정이 앞으로 채택할 모든 코드를 신뢰하는 셈이며 이제 EOA도 여기에 들어갑니다. 일반 코드를 채택한 EOA는 되돌릴 수 없습니다. ECDSA 거래를 시작할 수 없고 7702 재위임도 안 되며 빈 코드로 되돌리는 명령어도 없습니다. ecRecover로 직접 서명을 검증하는 컨트랙트(permit 등)는 여전히 그 주소를 복구하므로 EIP-8151 같은 동반 변경이 필요하고 8151이 있으면 자기 주소에 대한 ecRecover 인증은 영구히 실패합니다. 초기화되지 않은 상태에만 의존하는 인증은 계정을 잠글 수 있으므로 초기화는 채택 거래 안에서 끝내야 하고 누구나 할 수 있는 초기화는 선점당할 수 있습니다. 채택 뒤에는 CALL로 들어오는 ETH나 수신 훅이 있는 토큰 전송도 채택한 코드를 실행합니다. EIP-8141이 없는 체인에서는 계정이 호출될 때만 동작하므로 ERC-4337 진입점 같은 중계 경로가 없는 코드는 발이 묶입니다. 초기화 코드가 끝나기 전 콜백으로 호출되면 이미 채택된 코드가 미완성 저장소 위에서 실행되므로 채택 전에 초기화를 끝내야 합니다.",
-          "ref": "원문: Security Considerations"
-        },
-        {
-          "title": "현재 상태와 포크 논의",
-          "body": "이 EIP는 2026-06-11에 만들어진 Draft 상태이고 Test Cases 절은 아직 비어 있습니다(TODO). 새 명령어를 추가하므로 하드포크가 필요하고 이미 배포된 컨트랙트 중 이 opcode를 쓰는 것은 동작이 바뀔 수 있습니다. EIP-7928만 구현한 클라이언트는 new_code_hash를 쓴 블록을 거부하고 반대도 같습니다. 0xEF로 시작하는 메인넷 컨트랙트 세 개는 소스에서 제외되지만 0xEF가 정의되지 않은 명령어라 실행 가능한 코드가 아니어서 실질적 손실은 없습니다. 코어 개발자 콜에서는 07.02 ACDE #240에서 헤고타(Hegota) 후보(PFI)로 접수했습니다. 09.16 AMA #15와 09.24 ACDE #246에서 논의했으나 결정은 없었습니다. 10.08 ACDE #247에서 EIP-8151(ecRecover 제한)과 한 쌍으로 묶어 검토 대상(CFI)으로 올렸습니다. 일반 계정이 ECDSA에 기대지 않고 양자내성으로 이주할 경로를 여는 조합이라는 이유였습니다. 10.22 ACDE #248에서 bogota-devnet-2 범위를 EIP-8253, EIP-4758, EIP-8298, EIP-8151 네 개로 확정하고 다음 주 Nethermind, Geth, ethrex 세 클라이언트로 출시한다고 했습니다. 헤고타 후보 EIP를 실제 네트워크에서 돌려보는 실험망입니다. Draft 상태이므로 opcode 값, 가스 수치, BAL 인코딩 같은 세부 내용은 아직 바뀔 수 있습니다.",
-          "ref": "원문: Preamble(status), Backwards Compatibility, Test Cases · 콜 기록"
+          "title": "진행 상태와 콜 논의",
+          "body": "이 EIP는 현재 status가 Draft로, 아직 명세가 바뀔 수 있습니다. 코어 개발자 콜에서는 2026-07-02 ACDE #240이 이를 헤고타(Hegota) 후보로 접수했고, 2026-10-08 ACDE #247에서 EIP-8151(ecRecover 제한)과 한 쌍으로 묶여 검토 대상에 올랐습니다. 2026-10-22 ACDE #248은 bogota-devnet-2 범위를 EIP-8253·EIP-4758·EIP-8298·EIP-8151 네 개로 확정해 Nethermind·Geth·ethrex 세 클라이언트로 출시했습니다. 이후 2026-11-30 ACDT #105는 bogota-devnet-3에 SETCODEFROM의 호환성이 깨지는 업데이트(PR #12716)를 반영하기로 확정했는데, 코드 변경이 트랜잭션이나 프레임이 끝난 뒤에만 적용되고 DELEGATECALL·CALLCODE로는 호출할 수 없도록 바뀝니다. 이는 위에서 설명한 같은 트랜잭션 내 즉시 반영 동작과 다른, 아직 원문 본문에 반영되지 않은 변경입니다.",
+          "ref": "원문: status Draft; 콜 기록 ACDE #240·#247·#248, ACDT #105"
         }
       ],
       "glossary": [
         {
-          "term": "코드 해시(codeHash)",
-          "def": "계정에 설치된 바이트코드를 가리키는 해시 값입니다. 계정은 코드 자체가 아니라 이 해시를 들고 있고, 해시가 실제 코드를 찾는 열쇠가 됩니다."
+          "term": "코드 해시(code hash)",
+          "def": "컨트랙트의 바이트코드를 가리키는 고정 길이 값으로, 계정 안에는 코드 전체가 아니라 이 해시만 저장됩니다."
         },
         {
-          "term": "EOA(외부 소유 계정)",
-          "def": "개인 키로 거래에 서명하는 일반 계정입니다. 코드가 비어 있거나 EIP-7702 위임 표시만 있습니다."
+          "term": "EOA",
+          "def": "ECDSA 개인키로 직접 통제되는, 컨트랙트 코드가 없는 일반 지갑 계정입니다."
         },
         {
-          "term": "EIP-7702 위임 표시",
-          "def": "EOA의 코드 자리에 0xEF로 시작하는 짧은 표시를 두어 다른 계정의 코드를 대신 실행하게 하는 장치입니다. 일반 배포 코드가 아니어서 원래 키의 ECDSA 거래는 계속 유효합니다."
+          "term": "위임 지시자(delegation indicator)",
+          "def": "EIP-7702에서 EOA가 다른 계정의 코드를 대신 실행하도록 표시하는 특수한 코드 값입니다."
         },
         {
-          "term": "초기화 코드(initcode)",
-          "def": "컨트랙트를 만들 때 한 번만 실행되는 코드입니다. 보통 그 반환값이 계정의 영구 코드로 설치됩니다."
+          "term": "양자내성(post-quantum)",
+          "def": "양자컴퓨터로도 깨기 어려운 서명·암호 방식으로, ECDSA를 대체할 차세대 지갑 보안 방식입니다."
         },
         {
-          "term": "블록 접근 목록(BAL)",
-          "def": "EIP-7928이 정의한 목록으로, 블록 안에서 접근하거나 바꾼 계정과 상태를 적어 둡니다. 병렬 실행이나 실행 없이 상태를 적용하는 노드가 참고합니다."
+          "term": "블록 수준 접근 목록(BAL)",
+          "def": "한 블록에서 어떤 계정의 어떤 상태가 바뀌었는지 미리 기록해 병렬 처리나 동기화를 돕는 목록입니다."
         },
         {
-          "term": "양자내성(PQ)",
-          "def": "양자 컴퓨터의 공격을 견디도록 설계된 암호 방식입니다. 이 EIP는 EOA가 ECDSA에서 이런 지갑 코드로 옮겨 갈 길을 엽니다."
+          "term": "콜드/웜 접근",
+          "def": "같은 트랜잭션에서 처음 접근하는 계정은 콜드로 더 비싼 가스를, 이미 접근한 계정은 웜으로 더 싼 가스를 냅니다."
         }
       ],
       "related": [
         {
           "number": 7702,
-          "note": "위임 실행에서 코드 출처 계정과 실행 환경 계정을 구분하는 기준이며, 채택 뒤에는 재위임이 막히는 대상입니다."
+          "note": "EOA에 위임 지시자를 남기는 기존 방식으로, SETCODEFROM은 이를 일반 코드로 교체해 되돌릴 수 없게 합니다."
         },
         {
           "number": 3607,
-          "note": "일반 코드가 있는 계정의 ECDSA 거래를 무효로 만드는 규칙입니다. 채택 뒤 키 은퇴의 근거입니다."
+          "note": "코드가 있는 계정의 ECDSA 서명 트랜잭션을 무효로 만드는 규정으로, 코드 입양 후 ECDSA 경로 차단의 근거입니다."
         },
         {
-          "number": 8151,
-          "note": "ecRecover가 일반 코드를 가진 주소를 돌려주지 않게 하는 동반 제안입니다. 콜에서 이 EIP와 한 쌍으로 묶였습니다."
+          "number": 6780,
+          "note": "같은 트랜잭션에서 생성된 계정만 SELFDESTRUCT로 삭제 가능하다는 규정을 source 유효성 판정 기준으로 재사용합니다."
         },
         {
           "number": 7928,
-          "note": "블록 접근 목록(BAL)입니다. 이 EIP가 CodeChange에 new_code_hash 요소를 추가합니다."
+          "note": "블록 수준 접근 목록(BAL)을 정의하며, 이 EIP가 CodeChange 형식에 new_code_hash를 추가합니다."
         },
         {
-          "number": 8037,
-          "note": "배포 비용을 상태 증가에 맞춰 다시 매기는 제안으로, 코드 재사용 동기의 배경입니다. 이 EIP의 SETCODEFROM_STATE_GAS는 0입니다."
+          "number": 8151,
+          "note": "ecRecover가 일반 배포 코드를 가진 계정을 복구 주소로 반환하지 않도록 막는 짝 EIP로, 콜 기록에서 함께 검토되었습니다."
         }
       ],
       "meta": {
@@ -81363,9 +81353,9 @@
         ],
         "discussionsTo": "https://ethereum-magicians.org/t/eip-8298-setcodefrom-code-reuse-instruction/28779"
       },
-      "sourceHash": "9c05ea1f17f5726b",
-      "model": "fable",
-      "generatedAt": "2026-11-02T10:58:08.022Z"
+      "sourceHash": "46d21ed91ca93739",
+      "model": "sonnet",
+      "generatedAt": "2026-12-01T01:30:05.248Z"
     },
     {
       "number": 8304,
@@ -83205,158 +83195,158 @@
     },
     {
       "number": 8360,
-      "titleKo": "TCREATE 옵코드",
+      "titleKo": "임시 컨트랙트용 TCREATE 옵코드",
       "topic": "EVM·실행",
-      "summary": "한 트랜잭션 안에서만 존재하는 임시 컨트랙트를 만드는 새 EVM 명령어 TCREATE를 추가합니다. 트랜잭션이 끝나면 코드와 논스는 버려지고 잔액만 남습니다.",
-      "why": "이더리움 앱 가운데는 컨트랙트 코드가 한 트랜잭션 뒤까지 남아 있을 필요가 없는 경우가 많습니다. 상태 채널(state channel) 컨트랙트, 한 번만 쓰는 계정 같은 것들입니다. 지금은 이런 용도에 CREATE나 CREATE2로 컨트랙트를 만들고 SELFDESTRUCT로 지우는 방식을 씁니다. 그런데 SELFDESTRUCT는 EIP-3529 이후 가스를 돌려주지 않고 칸쿤 업그레이드 뒤로는 같은 트랜잭션에서 만든 컨트랙트만 지울 수 있습니다. 앞으로 더 제한될 것으로도 예상됩니다. 그래서 만들고 바로 지우는 방식은 비용 면에서 이점이 없고 오래 믿고 쓸 수도 없습니다. 임시 컨트랙트 전용 명령어가 있으면 비용이 낮아지고 쓸모없는 코드가 상태에 쌓이는 것도 막을 수 있습니다. SELFDESTRUCT에서 단계적으로 벗어나는 길도 열립니다.",
+      "summary": "새 EVM 명령어 TCREATE를 추가합니다. TCREATE는 트랜잭션이 끝나면 코드와 논스가 자동으로 사라지는 임시 컨트랙트를 저렴하게 만듭니다.",
+      "why": "지금 한 트랜잭션에서만 쓰고 버릴 컨트랙트를 만들 때는 CREATE나 CREATE2로 배포한 뒤 SELFDESTRUCT로 지우는 방식을 씁니다. 그런데 SELFDESTRUCT는 EIP-3529 이후 가스 환급을 주지 않고 캔쿤 업그레이드부터는 같은 트랜잭션 안에서 만든 계정만 지울 수 있으며 앞으로도 의미가 더 제한될 예정입니다. 그 결과 배포 후 자기파괴 패턴은 더는 경제적으로 매력적이지 않고 장기적으로 믿고 쓸 수도 없습니다. 상태채널 컨트랙트, 일회용 계정처럼 한 트랜잭션만 쓰는 용도에 전용 명령어를 두면 더 싸게 만들 수 있고 불필요한 영구 상태가 쌓이는 것도 막을 수 있습니다.",
       "before": [
-        "임시 컨트랙트는 CREATE나 CREATE2로 만들고 SELFDESTRUCT로 지웁니다.",
-        "SELFDESTRUCT는 가스를 돌려주지 않아 비용 이점이 없습니다.",
-        "컨트랙트를 만들면 배포한 계정의 논스가 올라갑니다.",
-        "지우지 못한 임시 코드는 상태에 계속 남습니다."
+        "CREATE/CREATE2로 배포한 뒤 SELFDESTRUCT로 지우는 패턴을 씀",
+        "SELFDESTRUCT는 EIP-3529 이후 가스 환급이 없음",
+        "캔쿤 업그레이드 이후 같은 트랜잭션에서 만든 계정만 지울 수 있음",
+        "SELFDESTRUCT 의미가 앞으로 더 제한될 예정"
       ],
       "after": [
-        "TCREATE 한 번으로 트랜잭션 안에서만 쓰는 컨트랙트를 만듭니다.",
-        "계정 생성비와 코드 저장 상태 가스를 내지 않습니다. 비용은 일반 CALL 수준을 목표로 합니다.",
-        "배포한 계정의 논스는 바뀌지 않습니다.",
-        "트랜잭션이 끝나면 코드와 논스가 사라지고 잔액만 남습니다."
+        "TCREATE로 트랜잭션 종료 시 코드와 논스가 자동으로 사라지는 임시 계정을 만듦",
+        "계정 생성·코드배포 상태가스를 내지 않아 일반 호출과 비슷한 비용",
+        "잔액만 트랜잭션 종료 후 남고 비어 있으면 계정 자체도 삭제됨",
+        "SELFDESTRUCT 의존을 줄이는 점진적 이행 경로를 제공"
       ],
       "impact": [
         {
           "who": "지갑·앱 개발자",
-          "text": "상태 채널, 일회용 계정, CREATE3식 배포, 계정 추상화의 훅 실행을 SELFDESTRUCT 없이 더 낮은 비용으로 구현할 수 있습니다. 단 TCREATE 계정 안에서는 일반 상태 변수와 salt 있는 new가 멈추므로 transient 변수와 CREATE를 써야 합니다."
+          "text": "상태채널, 일회용 계정, CREATE3류 배포 패턴을 더 싼 비용으로 구현할 수 있습니다."
         },
         {
           "who": "클라이언트 팀",
-          "text": "새 옵코드와 트랜잭션 끝 확정 처리, TCREATE 계정 컨텍스트 판별, 상태 가스 리필, BAL 기록 규칙을 구현해야 합니다. 원문은 기존 컨트랙트 생성 로직을 거의 그대로 재사용할 수 있게 설계했다고 설명합니다."
+          "text": "새 옵코드, 상태가스 회계, BAL(블록 접근 목록) 처리 로직을 새로 구현해야 합니다."
         },
         {
-          "who": "사용자",
-          "text": "기존 컨트랙트 동작은 바뀌지 않습니다. 앱이 임시 컨트랙트를 더 싸게 쓸 수 있게 되는 간접 효과만 있습니다."
+          "who": "계정 추상화 생태계",
+          "text": "후크 기반 실행 로직을 캘데이터만으로 임시 배포할 수 있어 계정 추상화와 호환됩니다."
         },
         {
-          "who": "컨트랙트 감사자·보안팀",
-          "text": "TCREATE 주소에 소유자 권한이나 허용량, EIP-7702 위임을 주면 안 됩니다. 트랜잭션이 끝나도 다른 컨트랙트가 그 주소에 준 권한은 남고 다음에 같은 주소에 다른 코드가 올 수 있습니다."
+          "who": "네트워크 전체 상태 관리",
+          "text": "쓰고 버리는 컨트랙트가 영구 상태로 남지 않아 상태 비대화를 줄입니다."
         }
       ],
       "example": {
-        "title": "TCREATE로 임시 컨트랙트를 만들고 끝내는 과정",
+        "title": "TCREATE 계정의 한 트랜잭션 생애",
         "steps": [
           {
-            "label": "1단계",
-            "title": "TCREATE 실행",
-            "body": "배포 컨트랙트가 salt와 초기화 코드(initcode)를 넣어 TCREATE를 실행합니다. 주소는 0xfe 접두사, 배포자 주소, salt, initcode 해시로 정해집니다. 배포자 논스는 올라가지 않습니다."
+            "label": "1",
+            "title": "TCREATE 호출",
+            "body": "배포자 계정이 TCREATE를 실행하면 0xfe 프리픽스를 쓰는 주소가 계산됩니다. 배포자의 논스는 바뀌지 않습니다."
           },
           {
-            "label": "2단계",
-            "title": "충돌 검사",
-            "body": "그 주소에 논스나 코드가 이미 있으면 EIP-684 규칙대로 실패하고 0을 스택에 올립니다. 비어 있으면 논스를 1로 두고 initcode를 실행합니다."
+            "label": "2",
+            "title": "초기코드 실행",
+            "body": "대상 계정의 논스가 1로 설정되고 초기코드가 실행됩니다. 이 안에서 SLOAD/SSTORE는 예외적 halt를 일으킵니다."
           },
           {
-            "label": "3단계",
-            "title": "트랜잭션 안에서 동작",
-            "body": "배포된 코드가 호출을 받습니다. 이 계정 안에서는 SLOAD, SSTORE, CREATE2가 멈추고 TLOAD와 TSTORE, CREATE, TCREATE는 쓸 수 있습니다."
+            "label": "3",
+            "title": "코드 배포",
+            "body": "초기코드가 정상 반환되면 반환값이 계정의 코드가 되고 트랜잭션이 끝날 때까지 호출되거나 조회될 수 있습니다."
           },
           {
-            "label": "4단계",
-            "title": "잔액 이동과 상태 가스",
-            "body": "잔액이 0에서 처음 양수가 되면 STATE_BYTES_PER_NEW_ACCOUNT × CPSB 상태 가스를 냅니다. 같은 트랜잭션 안에서 다시 0이 되면 그만큼 돌려받습니다."
+            "label": "4",
+            "title": "트랜잭션 종료, 상태 정리",
+            "body": "코드와 논스는 상태에 기록되지 않고 버려집니다. 논스는 0, 코드는 없음으로 되돌아갑니다."
           },
           {
-            "label": "5단계",
-            "title": "트랜잭션 종료",
-            "body": "코드와 논스는 버려지고 상태에 쓰이지 않습니다. 잔액만 남습니다. 잔액까지 0이면 EIP-161에 따라 계정이 상태에서 사라집니다."
+            "label": "5",
+            "title": "잔액만 남거나 계정 삭제",
+            "body": "계정에 잔액이 남아 있으면 그 잔액만 보존되고 잔액이 0인 빈 계정은 EIP-161에 따라 상태에서 제거됩니다."
           }
         ]
       },
       "deep": [
         {
-          "title": "주소 계산과 배포자 논스",
-          "body": "TCREATE 주소는 keccak256(0xfe || deployer_address || salt || keccak256(init_code))[12:]입니다. deployer_address는 TCREATE를 실행하는 프레임의 ADDRESS 값입니다. CREATE2가 0xff를 쓰는 자리에 0xfe를 두어 두 주소 공간이 겹치지 않게 했습니다. 해시 입력 길이는 CREATE2와 같은 85바이트이고 RLP 첫 바이트 0xfe는 페이로드가 2^48바이트 이상인 리스트를 뜻하므로 23~31바이트 입력에 0xd6~0xde로 시작하는 CREATE 주소와도 겹치지 않습니다. initcode 해시를 넣는 이유는 CREATE2처럼 initcode를 메모리에서 받기 때문입니다. 해시가 없으면 배포 계정이 같은 주소에서 다른 코드를 실행할 수 있습니다. 이 주소는 트랜잭션 사이에 잔액을 유지하므로, 값을 보내는 쪽이 주소만 보고 어떤 코드가 실행될지 확인할 수 있어야 합니다. 배포자 계정의 논스는 주소 충돌, initcode의 REVERT, 예외 중단을 포함한 어떤 결과에서도 올라가지 않습니다. 영구 증가는 임시 배포마다 배포 계정을 바꾸고, 끝에 되돌리는 증가는 나중 트랜잭션의 CREATE와 주소 충돌을 만들기 때문입니다. EIP-2681의 논스 한도는 그대로 적용되어, 배포자 논스가 2^64-1이면 CREATE2처럼 0을 올리고 대상 주소에 접근하지 않습니다. EIP-7702로 위임된 EOA의 코드가 TCREATE를 실행해도 EOA 논스는 바뀌지 않아 대기 중인 트랜잭션을 무효화하지 않습니다.",
-          "ref": "원문: Specification · Semantics, Rationale · Address Prefix Selection, Initcode Hash in the Address, Temporary Nonce Semantics"
+          "title": "주소 계산과 0xfe 프리픽스",
+          "body": "TCREATE 주소는 keccak256(0xfe || deployer_address || salt || keccak256(init_code))[12:]로 계산합니다. CREATE2가 쓰는 0xff 프리픽스와 겹치지 않도록 0xfe를 골랐습니다. RLP 인코딩에서 첫 바이트가 0xfe면 최소 2^48바이트짜리 리스트로 해석되므로 CREATE가 쓰는 0xd6~0xde 프리픽스와도 충돌하지 않습니다. 프리이미지는 85바이트로 CREATE2와 길이가 같고 keccak256 한 블록(136바이트)에 들어갑니다.",
+          "ref": "원문: Specification · Semantics / Rationale · Address Prefix Selection"
         },
         {
-          "title": "TCREATE 계정의 범위와 트랜잭션 끝 처리",
-          "body": "TCREATE 계정은 현재 트랜잭션에서 TCREATE가 계산한 주소의 계정입니다. initcode 실행이 시작되는 시점부터 트랜잭션이 끝날 때까지 TCREATE 계정이고 생성이 실패하거나 그 TCREATE를 포함한 프레임이 되돌려지면 더는 TCREATE 계정이 아닙니다. 이 EIP의 규칙은 ADDRESS가 TCREATE 계정인 상태로 실행되는 코드에만 적용됩니다. 그 계정의 initcode와 런타임 코드, 그 계정이 DELEGATECALL이나 CALLCODE로 실행하는 코드가 여기에 들어갑니다. 그 계정이 호출하거나 CREATE로 만든 다른 계정의 코드, 다른 계정이 DELEGATECALL, CALLCODE, EIP-7702 위임으로 실행하는 이 계정의 코드는 들어가지 않습니다. 트랜잭션이 끝나면 모든 TCREATE 계정은 논스 0, 코드 없음으로 확정되고 잔액만 보존됩니다. SLOAD와 SSTORE가 멈추므로 저장소는 없습니다. 트랜잭션 전에도 이 주소는 논스 0, 코드 없음이어야 했으므로(아니면 EIP-684로 실패) 트랜잭션 전후 상태는 잔액만 다릅니다. 확정 과정이 상태에서 코드나 저장소를 지우는 일은 없고 잔액까지 0인 빈 계정만 EIP-161에 따라 제거됩니다. 이 EIP는 새 옵코드를 더할 뿐 기존 컨트랙트의 동작은 바꾸지 않습니다.",
-          "ref": "원문: Specification · TCREATE accounts, State transition handling, Backwards Compatibility"
+          "title": "트랜잭션 종료 시 상태 정리(finalization)",
+          "body": "트랜잭션이 끝나면 TCREATE 계정의 코드와 논스는 상태에 기록되지 않고 버려집니다. 논스는 0, 코드는 없음으로 되돌아가고 잔액만 보존됩니다. 생성이 성립하려면 트랜잭션 시작 시점에 이미 논스 0, 코드 없음이었어야 하므로(EIP-684), 정리 과정에서 실제로 state에서 지워지는 값은 없고 잔액이 0이면서 비어 있는 계정만 EIP-161에 따라 제거됩니다.",
+          "ref": "원문: State transition handling"
         },
         {
-          "title": "SLOAD·SSTORE·CREATE2는 멈추고 CREATE·TCREATE는 허용",
-          "body": "TCREATE 계정 컨텍스트에서 SLOAD와 SSTORE는 현재 프레임을 예외 중단시킵니다. 슬롯에 접근하지 않고 BAL 항목도 만들지 않습니다. EIP-1153의 TLOAD와 TSTORE는 그대로 쓸 수 있습니다. 지금 쓰이는 임시 컨트랙트(입금 포워더, 인텐트 실행기, CREATE3 프록시)는 저장소를 쓰지 않는다는 것이 근거입니다. CREATE는 허용되고 기존 의미를 따릅니다. 만들어진 컨트랙트는 TCREATE 계정이 아니며 트랜잭션 뒤에도 남습니다. TCREATE 계정의 논스는 initcode 시작 때 1이고 트랜잭션 끝에 0으로 돌아가므로, 같은 계정을 나중에 다시 만들면 같은 논스의 CREATE는 같은 주소를 냅니다. 그 주소에 논스나 코드가 있으면 EIP-684대로 실패하고 TCREATE 계정의 논스는 그래도 올라갑니다. 잔액만 있는 경우는 실패하지 않습니다. 영구 프록시와 SELFDESTRUCT 없이 CREATE3 성질을 얻는 방법입니다. CREATE2는 전송 금액, 논스, 호출 깊이와 무관하게 예외 중단합니다. 0을 올리지 않고 새 주소에 접근하지 않으며 BAL 항목도 없습니다. 새 기능을 더하지 않고 쓰이는 패턴도 없어 미래 호환성을 위해 막았다는 설명입니다. 대가로 Solidity의 new C{salt: s}()와 클론·CREATE3 라이브러리 코드가 이 컨텍스트에서 멈추고 컴파일러는 이를 미리 알 수 없습니다. TCREATE는 중첩이 허용되고 그렇게 만든 계정도 TCREATE 계정입니다.",
-          "ref": "원문: Specification · Opcode Behavior Changes, Rationale · SLOAD and SSTORE handling, CREATE, CREATE2, and TCREATE handling"
+          "title": "SLOAD/SSTORE 금지, TLOAD/TSTORE는 허용",
+          "body": "TCREATE 계정 컨텍스트에서 SLOAD와 SSTORE는 예외적 halt를 일으키고 스토리지 슬롯에 접근하지 않으며 BAL 항목도 만들지 않습니다. 대신 EIP-1153의 TLOAD/TSTORE(임시 스토리지)는 그대로 쓸 수 있습니다. 이전 초안은 SLOAD/SSTORE가 트랜잭션 끝에 버려지는 전용 스토리지에서 동작하도록 했으나, 이는 임시 스토리지와 공유 여부, 가스 스타이펜드 체크, BAL 기록 방식까지 클라이언트마다 다르게 구현될 수 있는 규칙 세 가지가 더 필요해 포기했습니다. 입금 포워더, 인텐트 실행기, CREATE3 프록시 등 실제 임시 컨트랙트는 스토리지를 쓰지 않는다는 점이 근거입니다.",
+          "ref": "원문: Opcode Behavior Changes · SLOAD and SSTORE handling / Rationale"
         },
         {
-          "title": "SELFDESTRUCT 처리",
-          "body": "TCREATE 계정 컨텍스트의 SELFDESTRUCT는 EIP-6780이 현재 트랜잭션에서 만들어지지 않은 계정에 정한 대로 동작합니다. 잔액 전부를 대상에게 보내고 현재 프레임을 멈춥니다. 계정은 삭제 대상으로 표시되지 않고 EIP-7928의 관점에서도 파괴된 것으로 취급하지 않습니다. 계정 제거는 이 EIP의 트랜잭션 끝 확정이 맡습니다. 잔액 변화는 이 EIP의 가스 규칙으로 계산하고 EIP-8037의 SELFDESTRUCT 리필 규칙은 적용하지 않습니다. 전송이 대상 계정을 새로 만들 때의 상태 가스와 EIP-7708의 전송 로그 등 나머지 규칙은 그대로입니다. TCREATE 계정이 CREATE로 만든 컨트랙트의 SELFDESTRUCT는 평소처럼 EIP-6780을 따릅니다. 규칙을 따로 두지 않으면 EIP-6780의 삭제, EIP-8037의 리필 없음, EIP-7928의 읽기 기록, 이 EIP의 잔액 리필이 겹치게 됩니다. 이렇게 정하면 SELFDESTRUCT로 끝나는 기존 임시 컨트랙트 코드가 그대로 돌아갑니다. 금지도 검토했지만 값을 보내는 호출은 대상 코드를 실행하고 대상이 되돌리면 실패하므로 같은 대체물이 아니라고 봤습니다. EIP-5920의 PAY라면 대체가 가능합니다.",
-          "ref": "원문: Specification · SELFDESTRUCT handling, Rationale · SELFDESTRUCT handling"
+          "title": "가스 회계: 상태가스 사전청구 없음, 잔액 변화만 과금",
+          "body": "TCREATE는 BASE_OPCODE_COST(100)와 CREATE2와 같은 실행가스(초기코드 실행, 점프데스트 분석, 메모리 확장 등)를 내지만 GAS_NEW_ACCOUNT나 EIP-8037의 코드배포 상태가스(CPSB×바이트)는 내지 않습니다. 단 코드 해시 계산비용(6×ceil(L/32))은 CREATE2처럼 그대로 냅니다. 대신 계정 잔액이 트랜잭션 시작 시점 0에서 처음 양수가 되면 STATE_BYTES_PER_NEW_ACCOUNT×CPSB를 과금하고 그 잔액이 다시 0으로 돌아가면 같은 금액을 환급합니다. 그 외 잔액 변동은 과금·환급이 없고 EIP-8038의 ACCOUNT_WRITE 등 접근 비용은 그대로 적용됩니다.",
+          "ref": "원문: Gas Accounting"
         },
         {
-          "title": "가스 계산",
-          "body": "TCREATE 실행마다 BASE_OPCODE_COST 100과 CREATE2에 보통 붙는 실행 가스(initcode 실행, jumpdest 분석, 메모리 확장, 복사 비용)를 냅니다. CREATE2의 계정 생성 비용인 GAS_NEW_ACCOUNT와 EIP-8037의 코드 저장 상태 가스(배포 코드 1바이트당 CPSB 1530)는 내지 않습니다. 코드 해시 비용 6 × ceil(L / 32)는 CREATE2와 같이 냅니다(L은 배포 코드 길이). 계정 접근 비용은 EIP-8038을 따르며 차가운 계정 접근은 COLD_ACCOUNT_ACCESS 3000, 따뜻한 접근은 WARM_ACCESS 100입니다. 잔액을 바꾸는 연산은 다른 계정과 같이 ACCOUNT_WRITE 9000을 연산마다 내고 환불은 없습니다. 상태 가스는 이 EIP가 따로 정합니다. 계정 생성 자체가 아니라 트랜잭션 끝까지 되돌릴 수 없는 상태 변화에만 매기고 같은 트랜잭션 안에서 되돌려지면 리필합니다. TCREATE 대상 계정의 잔액을 바꾸는 모든 연산(초기화 중 포함)에 적용됩니다. 원래 잔액 0에서 처음 양수가 되면 STATE_BYTES_PER_NEW_ACCOUNT × CPSB를 내고 원래 잔액이 0이었던 계정이 다시 0이 되면 같은 양을 리필합니다. 그 외의 잔액 변경은 상태 가스 조정이 없습니다. 선불 생성 비용이 없는 것은 클라이언트가 TCREATE 실행 시점에 이 계정의 코드와 논스가 상태에 쓰이지 않는다는 것을 알기 때문입니다.",
-          "ref": "원문: Specification · Parameters, Gas Accounting, Rationale · State creation gas is not upfront"
+          "title": "TCREATE 안에서 CREATE/CREATE2/TCREATE 쓰기(CREATE3 패턴)",
+          "body": "TCREATE 계정 컨텍스트 안에서 CREATE, CREATE2, TCREATE 모두 허용됩니다. CREATE로 만든 계정은 TCREATE 계정이 아닌 보통 계정이 되어 이 EIP의 정리 규칙이 적용되지 않습니다. TCREATE 계정의 논스는 초기코드 실행 시작 시 1이므로 첫 CREATE가 매번 같은 논스에서 실행되어 같은 주소를 유도합니다. 그 결과 영구 프록시나 SELFDESTRUCT 없이도 배포될 코드와 무관하게 고정된 주소를 쓰는 CREATE3 패턴이 됩니다. 다만 TCREATE 주소는 0xfe 프리픽스를 쓰므로 기존 CREATE3 배포자 주소와는 다릅니다.",
+          "ref": "원문: Rationale · CREATE, CREATE2, and TCREATE handling"
         },
         {
-          "title": "BAL(블록 접근 목록) 기록",
-          "body": "TCREATE 계정은 SLOAD와 SSTORE가 멈추므로 EIP-7928의 BAL에 저장소 항목이 없습니다. 트랜잭션 끝 확정은 BAL의 트랜잭션 후 값을 정하기 전에 적용해야 합니다. 그래서 TCREATE 계정은 그 트랜잭션에 nonce_changes나 code_changes 항목이 있을 수 없습니다. CREATE를 실행해 논스가 올라갔던 경우도 같습니다. 주소 자체는 EIP-7928이 CREATE2 대상 주소에 정한 규칙대로 BAL에 들어가고 잔액 변화는 EIP-7928에 따라 기록합니다. TCREATE 자체는 실행 계정에 nonce_changes 항목을 만들지 않습니다. TCREATE 계정 컨텍스트에서 CREATE로 만든 컨트랙트는 다른 배포 컨트랙트와 같이 기록합니다. 예외 중단하는 CREATE2는 어떤 BAL 항목도 더하지 않습니다.",
-          "ref": "원문: Specification · BAL handling"
+          "title": "SELFDESTRUCT는 계정을 지우지 않고 잔액만 옮김",
+          "body": "TCREATE 계정 컨텍스트에서 SELFDESTRUCT는 EIP-6780이 '이전 트랜잭션에서 만들어진 계정'에 적용하는 규칙처럼 동작합니다. 즉 잔액을 대상으로 옮기고 halt하지만 계정을 삭제 대상으로 표시하지 않습니다. 계정 삭제는 오직 이 EIP의 트랜잭션 종료 정리 규칙으로만 일어나므로, EIP-6780·EIP-8037·EIP-7928의 서로 겹치는 규칙 충돌을 피합니다. 기존에 SELFDESTRUCT로 끝나는 임시 컨트랙트 코드는 그대로 작동합니다.",
+          "ref": "원문: Opcode Behavior Changes · SELFDESTRUCT handling"
         },
         {
-          "title": "보안 고려사항",
-          "body": "TCREATE 주소는 deployer_address, salt, initcode 해시에만 의존하고 트랜잭션 뒤에는 잔액 외의 상태가 남지 않으므로, 같은 주소에 나중 트랜잭션에서 다시 배포할 수 있습니다. NUMBER나 ORIGIN처럼 실행 맥락에 의존하는 런타임 코드는 배포마다 다르게 동작할 수도 있습니다. TCREATE 계정의 CREATE는 만들어지는 트랜잭션마다 같은 주소 순서를 내는데, 이 주소들은 TCREATE initcode에는 묶이지만 CREATE에 넘기는 initcode에는 묶이지 않습니다. 임의 호출자를 위해 TCREATE를 실행하는 컨트랙트는 지금의 CREATE3 팩토리처럼 호출자 주소를 salt에 넣고 TCREATE 계정은 배포한 계정의 CREATE 요청만 받아야 합니다. 그렇지 않으면 누구든 다른 사용자가 기대하는 주소에 임의 코드를 배포할 수 있습니다. 트랜잭션 끝 확정은 다른 계정이 TCREATE 주소에 대해 가진 소유자, 허용량, 허용 목록 같은 상태를 지우지 않습니다. 배포 계정은 나중에 같은 salt와 initcode로 계정을 다시 만들어 그 권한을 다시 쓸 수 있고 initcode는 매번 다른 런타임 코드를 돌려줄 수도 있습니다. 따라서 TCREATE 주소에 지속되는 권한을 주면 안 되고 그 계정이 만든 컨트랙트는 권한 주소를 initcode 인자로 명시해 받아야 합니다. EIP-7702 위임을 TCREATE 주소로 두는 것도 같은 문제입니다. 트랜잭션 사이에 그 주소에는 코드가 없어 호출이 빈 코드로 성공하고 코드는 배포 계정이 같은 트랜잭션에서 계정을 만든 뒤에만 쓸 수 있습니다. 계정은 TCREATE 주소로 위임하지 않아야 합니다.",
+          "title": "보안 고려사항: 반복 배포와 권한 위임 주의",
+          "body": "TCREATE 주소는 배포자·솔트·초기코드 해시로만 정해지므로 같은 주소가 나중 트랜잭션에서 다시 유효한 배포 대상이 됩니다. 임의의 호출자가 초기코드를 좌우할 수 있다면 다른 사용자가 기대하는 주소에 다른 코드가 배포될 위험이 있어 솔트에 호출자 주소를 포함하고 배포 계정은 자신이 만든 요청만 받아야 합니다. TCREATE 계정이 CREATE/CREATE2로 만든 하위 컨트랙트는 정리 대상이 아니므로, 같은 생성 호출이 반복되면 EIP-684에 따라 충돌로 실패할 수 있습니다. TCREATE 주소에는 소유권·허용목록 같은 지속 권한을 주지 말고 EIP-7702 위임 대상으로도 쓰지 말아야 합니다.",
           "ref": "원문: Security Considerations"
         },
         {
-          "title": "상태와 포크 논의",
-          "body": "원문 상태는 Draft이고 2026-08-03에 만들어졌습니다. TCREATE 옵코드 번호는 TBD로 비어 있습니다. 명세, 가스 수치, 금지 옵코드 목록 모두 아직 바뀔 수 있습니다. 코어 개발자 콜에서는 이렇게 다뤄졌습니다. 08.13 ACDE #243에서는 챔피언이 콜에 없어 후보로 접수되지 않았습니다(DFI). 08.27 ACDE #244에서는 SELFDESTRUCT 환급을 대체할 해법의 자리표시자로 후보에 남았습니다(PFI). 글램스테르담이 일회용 컨트랙트의 가스 환급을 없애면서 생긴 EIP-8037 논쟁의 해법을 헤고타에서 찾겠다는 뜻입니다. 09.10 ACDE #245에서는 논의만 있었습니다. 09.24 ACDE #246에서는 셀프디스트럭트 폐기 논의와 함께 정하기로 하고 결정을 미뤘습니다(보류). 10.08 ACDE #247에서 EIP-8360과 EIP-4758(SELFDESTRUCT 비활성화)을 묶어 헤고타 검토 대상(CFI)에 올렸습니다. 10.12 ACDT #100에서도 논의만 있었고 결정은 없었습니다.",
-          "ref": "원문: Preamble(status, created) · 콜 기록 ACDE #243~#247, ACDT #100"
+          "title": "아직 Draft, 포크 포함 여부는 미정",
+          "body": "이 EIP는 현재 status: Draft입니다. 코어 개발자 콜에서는 글램스테르담이 일회용 컨트랙트의 가스 환급을 없애면서 생긴 문제를 고치는 수정으로 다뤄졌습니다. 2026-10-08 ACDE #247에서 EIP-4758(SELFDESTRUCT 비활성화)과 함께 Hegota 검토 대상으로 올라갔고 2026-11-30 ACDT #105에서는 TCREATE가 보고타-데브넷-4의 최우선 과제로 미뤄졌으며 TCREATE와 SELFDESTRUCT 제거의 범위 결정은 실행 계층 코어 개발자 콜(ACDE)로 넘겨졌습니다. 세부 내용이 아직 바뀔 수 있습니다.",
+          "ref": "콜 기록: 2026-10-08 ACDE #247, 2026-11-30 ACDT #105"
         }
       ],
       "glossary": [
         {
           "term": "옵코드(opcode)",
-          "def": "EVM이 한 번에 실행하는 명령어 하나입니다. CREATE, CALL, SLOAD 등이 있습니다."
+          "def": "EVM이 한 단계씩 실행하는 명령어 단위"
+        },
+        {
+          "term": "임시 컨트랙트(transient contract)",
+          "def": "트랜잭션이 끝나면 코드가 사라지는, 그 트랜잭션 안에서만 존재하는 컨트랙트"
         },
         {
           "term": "논스(nonce)",
-          "def": "계정이 보낸 트랜잭션 수와 만든 컨트랙트 수를 세는 값입니다. CREATE 주소 계산에 쓰입니다."
+          "def": "계정이 보낸 트랜잭션이나 만든 컨트랙트 수를 세는 값"
         },
         {
-          "term": "initcode(초기화 코드)",
-          "def": "컨트랙트를 만들 때 한 번 실행되어 실제로 배포될 런타임 코드를 돌려주는 코드입니다."
-        },
-        {
-          "term": "상태 가스(state gas)",
-          "def": "EIP-8037이 정한, 상태에 남는 데이터 바이트에 매기는 가스입니다. 그 상태가 같은 트랜잭션에서 사라지면 되돌려(refill) 받습니다."
+          "term": "상태가스(state gas)",
+          "def": "트랜잭션이 끝난 뒤에도 영구히 남는 상태 변화에 매기는 가스 비용"
         },
         {
           "term": "BAL(Block Access List)",
-          "def": "EIP-7928이 정한 블록 접근 목록입니다. 블록 안에서 어떤 계정과 저장소가 읽히고 바뀌었는지 기록합니다."
+          "def": "블록 안에서 어떤 계정과 저장 슬롯이 접근됐는지 기록한 목록"
         },
         {
-          "term": "CREATE3",
-          "def": "CREATE2로 만든 프록시가 CREATE로 목표 컨트랙트를 배포해, 배포될 코드와 무관하게 주소가 정해지도록 하는 배포 패턴입니다."
+          "term": "SELFDESTRUCT",
+          "def": "컨트랙트가 자신의 잔액을 다른 주소로 옮기는 옵코드, 예전에는 계정 자체를 지우기도 했음"
         }
       ],
       "related": [
         {
           "number": 1014,
-          "note": "CREATE2를 정한 EIP입니다. TCREATE는 주소 접두사, 논스, 가스 규칙만 바꾸고 나머지는 CREATE2를 따릅니다."
+          "note": "TCREATE가 주소 계산과 배포 절차를 거의 그대로 가져온 CREATE2 명세"
         },
         {
           "number": 6780,
-          "note": "SELFDESTRUCT가 같은 트랜잭션에서 만든 계정만 지우도록 제한한 EIP입니다. TCREATE 계정 안의 SELFDESTRUCT는 이 EIP의 잔액 이동 의미만 가집니다."
+          "note": "같은 트랜잭션에서 만든 계정만 지우도록 SELFDESTRUCT를 제한한 EIP, TCREATE 안의 SELFDESTRUCT 동작 기준"
         },
         {
           "number": 8037,
-          "note": "상태 가스(CPSB, STATE_BYTES_PER_NEW_ACCOUNT)와 리필 모델을 정한 EIP입니다. TCREATE는 이 모델을 임시 계정에 맞게 확장합니다."
+          "note": "TCREATE의 상태가스 회계(CPSB, 코드배포 가스)가 따르는 기준"
         },
         {
           "number": 8038,
-          "note": "계정 접근 비용(COLD_ACCOUNT_ACCESS, WARM_ACCESS, ACCOUNT_WRITE)을 정한 EIP입니다. TCREATE는 이 비용을 그대로 적용합니다."
+          "note": "TCREATE가 그대로 쓰는 계정 접근 비용(WARM_ACCESS, COLD_ACCOUNT_ACCESS, ACCOUNT_WRITE) 기준"
         },
         {
-          "number": 4758,
-          "note": "SELFDESTRUCT 비활성화 제안입니다. 10.08 ACDE #247에서 EIP-8360과 묶어 헤고타 CFI로 올라갔습니다."
+          "number": 1153,
+          "note": "TCREATE 계정 안에서 SLOAD/SSTORE 대신 쓸 수 있는 TLOAD/TSTORE 임시 스토리지"
         }
       ],
       "meta": {
@@ -83387,9 +83377,9 @@
         ],
         "discussionsTo": "https://ethereum-magicians.org/t/eip-8360-tcreate-opcode/29258"
       },
-      "sourceHash": "a9de2df039c4aee0",
-      "model": "fable",
-      "generatedAt": "2026-11-02T11:31:57.749Z"
+      "sourceHash": "ed8cb0ec30e2aa8e",
+      "model": "sonnet",
+      "generatedAt": "2026-12-01T01:25:31.084Z"
     },
     {
       "number": 8363,
