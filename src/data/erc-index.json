@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-01T14:00:24.279Z",
+  "updatedAt": "2026-12-02T14:00:25.264Z",
   "ercs": [
     {
       "number": 20,
@@ -5458,6 +5458,17 @@
       ]
     },
     {
+      "number": 8165,
+      "title": "Agentic Onchain Operations",
+      "status": "Draft",
+      "created": "2026-02-18",
+      "requires": [
+        165,
+        712,
+        1271
+      ]
+    },
+    {
       "number": 8167,
       "title": "Modular Dispatch Proxies",
       "status": "Final",
@@ -5542,6 +5553,20 @@
       ]
     },
     {
+      "number": 8214,
+      "title": "Buy Now Pay Later (BNPL)",
+      "status": "Draft",
+      "created": "2026-03-31",
+      "requires": [
+        20,
+        165,
+        712,
+        1271,
+        2612,
+        3009
+      ]
+    },
+    {
       "number": 8217,
       "title": "Agent NFT Identity Bindings",
       "status": "Draft",
@@ -5560,6 +5585,17 @@
         165,
         712,
         1271
+      ]
+    },
+    {
+      "number": 8234,
+      "title": "Referable NFTs Authorization",
+      "status": "Draft",
+      "created": "2026-04-16",
+      "requires": [
+        165,
+        191,
+        721
       ]
     },
     {
@@ -5592,6 +5628,16 @@
       "requires": []
     },
     {
+      "number": 8260,
+      "title": "Dive Log",
+      "status": "Draft",
+      "created": "2026-05-09",
+      "requires": [
+        165,
+        712
+      ]
+    },
+    {
       "number": 8262,
       "title": "Zero-Knowledge Compliance Oracle",
       "status": "Review",
@@ -5608,6 +5654,26 @@
       "requires": [
         165,
         1153
+      ]
+    },
+    {
+      "number": 8274,
+      "title": "AI Inference Proof Verification",
+      "status": "Draft",
+      "created": "2026-05-26",
+      "requires": [
+        165
+      ]
+    },
+    {
+      "number": 8281,
+      "title": "Observation Commitment Protocol",
+      "status": "Draft",
+      "created": "2026-06-03",
+      "requires": [
+        55,
+        155,
+        165
       ]
     },
     {
@@ -5628,10 +5694,55 @@
       "requires": []
     },
     {
+      "number": 8294,
+      "title": "Validation Network for ERC-8004",
+      "status": "Draft",
+      "created": "2026-04-13",
+      "requires": [
+        165,
+        712,
+        8004
+      ]
+    },
+    {
+      "number": 8299,
+      "title": "WYRIWE — Input Provenance for AI Inference",
+      "status": "Draft",
+      "created": "2026-05-28",
+      "requires": [
+        712,
+        8004
+      ]
+    },
+    {
+      "number": 8301,
+      "title": "AI Agent Execution",
+      "status": "Draft",
+      "created": "2026-06-15",
+      "requires": []
+    },
+    {
+      "number": 8309,
+      "title": "Gateway Mesh Sync Protocol for CCIP-Read",
+      "status": "Draft",
+      "created": "2026-06-13",
+      "requires": [
+        191,
+        3668
+      ]
+    },
+    {
       "number": 8316,
       "title": "Programmable Settlement Locks",
       "status": "Draft",
       "created": "2026-06-25",
+      "requires": []
+    },
+    {
+      "number": 8319,
+      "title": "Regulatory Compliance Protocol",
+      "status": "Draft",
+      "created": "2026-07-03",
       "requires": []
     },
     {
@@ -5643,6 +5754,18 @@
         165,
         712,
         1271
+      ]
+    },
+    {
+      "number": 8323,
+      "title": "Source-Token Agent Binding for ERC-8004",
+      "status": "Draft",
+      "created": "2026-07-08",
+      "requires": [
+        165,
+        721,
+        6551,
+        8004
       ]
     },
     {
@@ -5768,6 +5891,24 @@
       ]
     },
     {
+      "number": 8356,
+      "title": "Purpose-Bound Third-Party Data Consent",
+      "status": "Draft",
+      "created": "2026-07-30",
+      "requires": [
+        165,
+        712,
+        1271
+      ]
+    },
+    {
+      "number": 8373,
+      "title": "Post-Quantum Anchored Key-Binding",
+      "status": "Draft",
+      "created": "2026-08-05",
+      "requires": []
+    },
+    {
       "number": 8376,
       "title": "Token Launch Abuse Detection and Remediation",
       "status": "Review",
@@ -5787,6 +5928,17 @@
       "requires": [
         165,
         7726
+      ]
+    },
+    {
+      "number": 8382,
+      "title": "Private Referable NFTs",
+      "status": "Draft",
+      "created": "2026-08-17",
+      "requires": [
+        165,
+        721,
+        5521
       ]
     },
     {
@@ -5917,6 +6069,21 @@
       ]
     },
     {
+      "number": 8434,
+      "title": "Agent Identity (AID)",
+      "status": "Draft",
+      "created": "2026-09-30",
+      "requires": [
+        55,
+        155,
+        165,
+        712,
+        1271,
+        8004,
+        8419
+      ]
+    },
+    {
       "number": 8436,
       "title": "Agent Collective Decision Framework",
       "status": "Draft",
@@ -5949,6 +6116,13 @@
         5564,
         6538
       ]
+    },
+    {
+      "number": 8443,
+      "title": "Quantum Bridge Shield",
+      "status": "Draft",
+      "created": "2026-10-14",
+      "requires": []
     },
     {
       "number": 8444,
@@ -6011,6 +6185,125 @@
       ]
     },
     {
+      "number": 8454,
+      "title": "AIFi Unit Framework",
+      "status": "Draft",
+      "created": "2026-10-21",
+      "requires": [
+        165,
+        712,
+        1271
+      ]
+    },
+    {
+      "number": 8458,
+      "title": "Agent Income Statements",
+      "status": "Draft",
+      "created": "2026-10-20",
+      "requires": [
+        20,
+        165,
+        721,
+        8004
+      ]
+    },
+    {
+      "number": 8459,
+      "title": "Creator Fee Rights",
+      "status": "Draft",
+      "created": "2026-10-20",
+      "requires": [
+        20,
+        165
+      ]
+    },
+    {
+      "number": 8460,
+      "title": "Agent Credit Lines",
+      "status": "Draft",
+      "created": "2026-10-20",
+      "requires": [
+        20,
+        165,
+        721
+      ]
+    },
+    {
+      "number": 8461,
+      "title": "Agent Default Registry",
+      "status": "Draft",
+      "created": "2026-10-20",
+      "requires": [
+        165,
+        721
+      ]
+    },
+    {
+      "number": 8462,
+      "title": "Token Launch Declarations",
+      "status": "Draft",
+      "created": "2026-10-20",
+      "requires": [
+        165,
+        712,
+        721,
+        1271,
+        8004,
+        8376
+      ]
+    },
+    {
+      "number": 8463,
+      "title": "Pool Liquidity Locks",
+      "status": "Draft",
+      "created": "2026-10-20",
+      "requires": [
+        20,
+        165,
+        721
+      ]
+    },
+    {
+      "number": 8464,
+      "title": "Agent Repay-First Payees",
+      "status": "Draft",
+      "created": "2026-10-20",
+      "requires": [
+        20,
+        165,
+        721,
+        7254,
+        8183
+      ]
+    },
+    {
+      "number": 8465,
+      "title": "Credit-Matched Liquidity",
+      "status": "Draft",
+      "created": "2026-10-20",
+      "requires": [
+        20,
+        165,
+        721
+      ]
+    },
+    {
+      "number": 8466,
+      "title": "Agent Credit History",
+      "status": "Draft",
+      "created": "2026-10-20",
+      "requires": [
+        20,
+        55,
+        173,
+        712,
+        1271,
+        7930,
+        8004,
+        8092
+      ]
+    },
+    {
       "number": 8467,
       "title": "Agent Credit Backers",
       "status": "Draft",
@@ -6029,6 +6322,16 @@
       "status": "Draft",
       "created": "2026-10-25",
       "requires": [
+        165
+      ]
+    },
+    {
+      "number": 8469,
+      "title": "Sealed-Bid Award Mechanism for Task Tenders",
+      "status": "Draft",
+      "created": "2026-10-27",
+      "requires": [
+        20,
         165
       ]
     },
@@ -6079,6 +6382,19 @@
       ]
     },
     {
+      "number": 8480,
+      "title": "Sovereign Multi-Issuer Cross-Chain Transfer",
+      "status": "Draft",
+      "created": "2026-10-08",
+      "requires": [
+        2,
+        20,
+        155,
+        165,
+        712
+      ]
+    },
+    {
       "number": 8481,
       "title": "Agent Pre-Sign Risk Report",
       "status": "Draft",
@@ -6123,6 +6439,17 @@
       "requires": [
         165,
         6372
+      ]
+    },
+    {
+      "number": 8492,
+      "title": "Settlement Deductions for Task Escrows",
+      "status": "Draft",
+      "created": "2026-11-09",
+      "requires": [
+        20,
+        165,
+        7702
       ]
     },
     {
@@ -6216,6 +6543,62 @@
       "status": "Draft",
       "created": "2026-11-24",
       "requires": []
+    },
+    {
+      "number": 8519,
+      "title": "Post-Quantum Validator and Builder Keystore",
+      "status": "Draft",
+      "created": "2026-11-25",
+      "requires": [
+        2335,
+        8517
+      ]
+    },
+    {
+      "number": 8520,
+      "title": "ERC-721 Composition Extension",
+      "status": "Draft",
+      "created": "2026-11-26",
+      "requires": [
+        20,
+        165,
+        721,
+        1271,
+        6551,
+        7528,
+        8423
+      ]
+    },
+    {
+      "number": 8524,
+      "title": "Cryptographic Proof Attachment",
+      "status": "Draft",
+      "created": "2026-11-27",
+      "requires": [
+        165
+      ]
+    },
+    {
+      "number": 8525,
+      "title": "FHE Interaction Framework",
+      "status": "Draft",
+      "created": "2026-11-28",
+      "requires": [
+        165,
+        712,
+        1271
+      ]
+    },
+    {
+      "number": 8527,
+      "title": "Serial-Numbered ERC-20 Tokens",
+      "status": "Draft",
+      "created": "2026-11-16",
+      "requires": [
+        20,
+        165,
+        6093
+      ]
     }
   ]
 }
