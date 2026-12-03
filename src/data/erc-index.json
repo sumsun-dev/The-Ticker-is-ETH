@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-02T14:00:25.264Z",
+  "updatedAt": "2026-12-03T14:00:24.867Z",
   "ercs": [
     {
       "number": 20,
@@ -6086,7 +6086,7 @@
     {
       "number": 8436,
       "title": "Agent Collective Decision Framework",
-      "status": "Draft",
+      "status": "Review",
       "created": "2026-10-04",
       "requires": [
         165,
@@ -6202,6 +6202,7 @@
       "created": "2026-10-20",
       "requires": [
         20,
+        55,
         165,
         721,
         8004
@@ -6260,7 +6261,8 @@
       "requires": [
         20,
         165,
-        721
+        721,
+        8376
       ]
     },
     {
