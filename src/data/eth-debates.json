@@ -532,10 +532,10 @@
       "id": "glamsterdam-scaling-governance-trust",
       "title": "이더리움의 스케일링 가속은 거버넌스 신뢰와 불변성 정체성을 희생시키고 있는가?",
       "category": "거버넌스 · 커뮤니티",
-      "summary": "글램스테르담(Glamsterdam) 가스 한도(gas limit) 확대 결정을 계기로, kennyistyping과 PhiMarHal·hanni_abu는 1000배 스케일링(scaling) 추구가 거버넌스 신뢰와 불변 계약(immutable contract)이라는 정체성을 훼손한다고 우려했고, ryanberckmans는 이번 일이 탈중앙화를 희생한 것이 아니라 예외적 실수라고 선을 그었다. adietrichs는 비판이 타당하다고 인정하면서도 「가정(assumption)」과 「불변식(invariant)」을 구분해야 한다며 중립을 취했다.",
+      "summary": "글램스테르담(Glamsterdam)의 EIP-8037 가스 처리 변경으로 try/catch 안전장치가 깨진 일을 계기로, kennyistyping과 PhiMarHal·hanni_abu는 1000배 스케일링(scaling) 추구가 거버넌스 신뢰와 불변 계약(immutable contract)이라는 정체성을 훼손한다고 우려했고, ryanberckmans는 이번 일이 탈중앙화를 희생한 것이 아니라 예외적 실수라고 선을 그었다. adietrichs는 비판이 타당하다고 인정하면서도 「가정(assumption)」과 「불변식(invariant)」을 구분해야 한다며 중립을 취했다.",
       "keyPoints": [
         "스케일링 부족이 실제 이더리움 채택을 가로막는 요인인가?",
-        "이번 가스 한도 사태는 구조적으로 탈중앙화를 희생한 것인가, 일회적 실수인가?",
+        "이번 EIP-8037 가스 사태는 구조적으로 탈중앙화를 희생한 것인가, 일회적 실수인가?",
         "1000배 스케일링 비전이 불변 계약 지원 같은 이더리움의 정체성과 양립하는가?"
       ],
       "background": "글램스테르담은 가스 한도를 약 3.3배 올리는 등 L1 처리량을 크게 확대하는 하드포크(hard fork)로, 리프라이싱(repricing)이 일부 불변 계약의 가정을 뒤늦게 깨뜨린다는 점이 드러났으나 수정 없이 그대로 배포하기로 결정됐다. adietrichs는 EthLabs의 전무로 가스·UX 로드맵을 담당한다. 이 논쟁은 그 결정 이후 스케일링 속도와 거버넌스 신뢰 사이의 긴장을 다룬다.",
@@ -742,7 +742,7 @@
         "참여 문이 열려 있다는 것만으로 대표성이 확보되는가, 아니면 자기선택 편향이 작동하는가?",
         "이더리움 거버넌스는 더 빠르게 움직여야 하는가, 더 느리고 신중하게 움직여야 하는가?"
       ],
-      "background": "ACD(All Core Devs)는 이더리움 클라이언트 개발자들이 매주 공개 콜에서 하드포크 범위와 EIP를 논의하는 느슨한 합의(rough consensus) 절차다. binji_x는 EthLabs에서 이더리움·ETH 커뮤니케이션과 커뮤니티를 담당한다. 이 논쟁은 글램스테르담 가스 한도 사태 이후 ACD의 대표성과 의사결정 속도를 두고 벌어졌다.",
+      "background": "ACD(All Core Devs)는 이더리움 클라이언트 개발자들이 매주 공개 콜에서 하드포크 범위와 EIP를 논의하는 느슨한 합의(rough consensus) 절차다. binji_x는 EthLabs에서 이더리움·ETH 커뮤니케이션과 커뮤니티를 담당한다. 이 논쟁은 글램스테르담 EIP-8037 가스 사태 이후 ACD의 대표성과 의사결정 속도를 두고 벌어졌다.",
       "whyItMatters": "글램스테르담 사태로 ACD의 대표성 자체가 도마에 오르면서, 다음 포크 과정에서 의사결정 절차 개편 압력으로 번질 수 있다. binji_x가 진단에서 구체적 해법 제안으로 넘어가자고 제안한 만큼, 자기선택 편향을 보정할 실질적 절차 변경안이 나오는지를 지켜봐야 한다.",
       "keywords": [
         "ACD",

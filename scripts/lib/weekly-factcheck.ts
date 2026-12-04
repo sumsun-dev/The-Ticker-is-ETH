@@ -4,7 +4,7 @@
  * 모델 호출(ask)과 콜 원문 가져오기(fetchCallSource)는 주입받는다.
  */
 import { z } from 'zod';
-import { contextOf, lookup, MAX_SOURCE, type Ask, type CheckDigest, type InboxEntry } from './digest-factcheck';
+import { askJson, contextOf, lookup, MAX_SOURCE, type Ask, type CheckDigest, type InboxEntry } from './digest-factcheck';
 
 export type Kind = 'digest' | 'debate' | 'call';
 export type Grade = 'contradiction' | 'overreach';
@@ -183,13 +183,6 @@ const VerdictSchema = z.array(
   }),
 );
 
-function parseArray(text: string): unknown {
-  const s = text.indexOf('[');
-  const e = text.lastIndexOf(']');
-  if (s === -1 || e === -1) throw new Error('응답에 JSON 배열 없음');
-  return JSON.parse(text.slice(s, e + 1));
-}
-
 const prompt = (batch: Target[]): string => `당신은 사실 점검관입니다. 각 항목의 "서술"을 "원문"과 대조해 등급을 매기세요.
 - contradiction: 원문과 모순. 주인 오귀속(그 말을 한 사람이 아님), 입장·방향 반대, 수치·번호 틀림.
 - overreach: 원문보다 넓히거나 확정을 앞당김. 제안·논의를 결정·완료로 씀, 특정 조건의 수치를 일반화, 원문에 없는 기술명을 붙임.
@@ -209,7 +202,7 @@ export function weeklyFactcheck(targets: Target[], since: string, today: string,
   for (let i = 0; i < checkable.length; i += BATCH) {
     const batch = checkable.slice(i, i + BATCH);
     try {
-      const verdicts = VerdictSchema.parse(parseArray(ask(prompt(batch))));
+      const verdicts = askJson(ask, prompt(batch), '[', VerdictSchema);
       result.checked += batch.length;
       for (const v of verdicts) {
         const t = batch[v.n - 1];

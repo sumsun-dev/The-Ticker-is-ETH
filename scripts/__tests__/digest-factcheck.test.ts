@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { factcheckDigest, mechanicalIssues, type CheckDigest } from '../lib/digest-factcheck';
+import { z } from 'zod';
+import { askJson, factcheckDigest, mechanicalIssues, parseJson, type CheckDigest } from '../lib/digest-factcheck';
 
 const URL = 'https://x.com/wolovim/status/2121272123637330397';
 const inbox = [
@@ -143,5 +144,18 @@ describe('factcheckDigest', () => {
     expect(prompts[0]).toContain('@other: REPLY TEXT');
     expect(prompts[0].indexOf('MAIN TWEET')).toBeLessThan(prompts[0].indexOf('REPLY TEXT'));
     expect(prompts[0]).not.toContain('UNRELATED');
+  });
+});
+
+describe('parseJson / askJson (2026-11-28 position 4 오류 회귀)', () => {
+  it('JSON 앞에 "[1] …" 글이 붙어도 배열을 찾는다', () => {
+    expect(parseJson('[1] 확인했습니다.\n```json\n[{"n":1,"ok":true}]\n```', '[', z.array(z.object({ n: z.number(), ok: z.boolean() })))).toEqual([{ n: 1, ok: true }]);
+  });
+  it('JSON 뒤에 괄호 섞인 꼬리글이 있어도 찾는다', () => {
+    expect(parseJson('{"intro":"a"}\n(참고: [2]번은 그대로)', '{')).toEqual({ intro: 'a' });
+  });
+  it('형식이 깨지면 한 번 더 묻는다', () => {
+    const answers = ['죄송합니다', '[{"n":1}]'];
+    expect(askJson(() => answers.shift() as string, 'p', '[', z.array(z.object({ n: z.number() })))).toEqual([{ n: 1 }]);
   });
 });
