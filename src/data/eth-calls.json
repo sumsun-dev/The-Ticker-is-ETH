@@ -1,6 +1,610 @@
 {
-  "updatedAt": "2026-12-01T01:17:39.888Z",
+  "updatedAt": "2026-12-04T01:27:23.246Z",
   "calls": [
+    {
+      "id": "acde-250",
+      "series": "acde",
+      "number": 250,
+      "date": "2026-12-03",
+      "title": "AllCoreDevs - Execution #250",
+      "forkcastUrl": "https://forkcast.org/calls/acde/250/",
+      "videoUrl": "https://youtube.com/watch?v=HqMLFSy_Hms",
+      "issueUrl": "https://github.com/ethereum/pm/issues/2316",
+      "kind": "full",
+      "durationMin": 96,
+      "headline": "FOCIL 헤고타\nEL 6사 제외 합의",
+      "lead": "고전 암호 위협에 EL 6개 클라이언트가 FOCIL 제외에 합의했다",
+      "intro": "실행 계층(EL) 클라이언트 개발자들이 격주로 모이는 AllCoreDevs 콜이다.",
+      "summary": "프런티어 AI 랩발 고전 암호 공격 위협이 현실화하면서 FOCIL 챔피언들이 헤고타(Hegota) 헤드라이너 지원을 철회했고 EL 클라이언트 6개 전원이 제거에 동의했다. 공식 결정은 다음주 ACDC로 넘어갔고 최종 헤고타 범위는 2주 뒤 ACDE에서 확정하기로 했다.",
+      "whyItMatters": "타원곡선 암호에 대한 고전적 공격 가능성이 제기되면서 이더리움은 양자내성(post-quantum) 전환을 최우선 과제로 재편하고 있다. 사용자 지갑의 ecRecover 의존 자산, L2 트랜잭션 포맷, 개발 일정 전반이 이 전환의 속도와 범위에 영향을 받는다.",
+      "decisions": [
+        {
+          "label": "헤고타 메인넷 일정",
+          "text": "글램스테르담 메인넷 목표일을 2027년 1월 26일(에폭 505600)로 잠정 설정했다. 후디(Hoodi) 포크가 무사히 끝나야 확정된다.",
+          "original": "Glamsterdam mainnet target: January 26, 2027 (epoch 505600), contingent on clean Hoodi fork",
+          "eips": [],
+          "status": "일정",
+          "timestamp": "00:11:26"
+        },
+        {
+          "label": "FOCIL 헤고타 제외",
+          "text": "EL 클라이언트 6개 전원이 FOCIL을 헤고타에서 빼는 쪽을 선호한다고 밝혔다. 공식 결정은 다음주 ACDC(합의계층 콜)에서 내려진다.",
+          "original": "All 6 EL clients prefer removing FOCIL from Hegota; the formal decision is for ACDC next week",
+          "eips": [
+            7805
+          ],
+          "status": "DFI",
+          "timestamp": "00:35:46"
+        },
+        {
+          "label": "데브넷-3 범위 유지",
+          "text": "SETCODEFROM(EIP-8298)을 보고타 데브넷-3 범위에 그대로 남겼다. 오늘은 데브넷-3 범위에 다른 변경이 없었다.",
+          "original": "SETCODEFROM (EIP-8298) kept in bogota-devnet-3 scope; no changes to devnet-3 scope today",
+          "eips": [
+            8298
+          ],
+          "status": "확정",
+          "timestamp": "01:35:22"
+        },
+        {
+          "label": "헤고타 PFI 3건",
+          "text": "CALLSTATUS(EIP-8456), 레저보이어 조회 옵코드, STRICTCALL(EIP-1930)을 헤고타 후보로 접수했다. 글램스테르담 후기 피드백에서 나온 제안들이다.",
+          "original": "PFI for Hegota: EIP-8456 (CALLSTATUS), reservoir introspection opcode, EIP-1930 (STRICTCALL)",
+          "eips": [
+            8456,
+            1930
+          ],
+          "status": "PFI",
+          "fork": "Hegota",
+          "timestamp": "01:36:01"
+        },
+        {
+          "label": "헤고타 최종 범위 결정일",
+          "text": "헤고타 최종 범위는 2주 뒤인 12월 17일 ACDE에서 확정하기로 했다.",
+          "original": "Final Hegota scope to be decided at ACDE in two weeks (December 17)",
+          "eips": [],
+          "status": "일정",
+          "timestamp": "01:39:15"
+        }
+      ],
+      "targets": [
+        {
+          "key": "hoodi-fork",
+          "text": "후디(Hoodi) 포크는 2026년 12월 15일로 확정됐다.",
+          "timestamp": "00:10:18"
+        },
+        {
+          "key": "glamsterdam-mainnet",
+          "text": "글램스테르담 메인넷은 2027년 1월 26일(에폭 505600)로 잠정 설정됐다. 후디 성공이 조건이다.",
+          "timestamp": "00:11:26"
+        },
+        {
+          "key": "pq-el-breakout",
+          "text": "양자내성(PQ) EL 브레이크아웃 콜이 2026년 12월 8일(화) 2시간 동안 PQ CL 브레이크아웃과 같은 시간대에 열린다.",
+          "timestamp": "01:15:08"
+        }
+      ],
+      "actions": [
+        {
+          "owner": "CL 클라이언트 팀",
+          "text": "벤의 R&D 디스코드 글에 헤제(Heze, CL) 범위 의견을 화요일까지 올려 ACDC 전에 공유한다.",
+          "timestamp": "00:14:18"
+        },
+        {
+          "owner": "EF 암호팀(니코, 조지)",
+          "text": "leanSPHINCS 파라미터 동결에 대한 구체적인 답을 화요일 브레이크아웃 콜에 가져온다.",
+          "timestamp": "01:24:13"
+        },
+        {
+          "owner": "전체 EL 팀",
+          "text": "화요일까지 (1)비PQ 프레임 번들 EIP들의 운명 (2)SELFDESTRUCT/TCREATE (3)SETCODEFROM과 EIP-7851 비교를 준비해 온다.",
+          "timestamp": "01:41:18"
+        }
+      ],
+      "agenda": [
+        {
+          "timestamp": "00:09:01",
+          "heading": "새 ACDE 퍼실리테이터"
+        },
+        {
+          "timestamp": "00:09:54",
+          "heading": "글램스테르담: 후디 포크와 메인넷 일정",
+          "decision": true
+        },
+        {
+          "timestamp": "00:13:47",
+          "heading": "헤제 CL 재범위화"
+        },
+        {
+          "timestamp": "00:15:00",
+          "heading": "FOCIL 철회와 EL 클라이언트 합의",
+          "discussion": true
+        },
+        {
+          "timestamp": "00:24:21",
+          "heading": "헤고타 EL 범위와 일정",
+          "discussion": true,
+          "decision": true
+        },
+        {
+          "timestamp": "00:43:08",
+          "heading": "프레임 동반 EIP(키드 논스, 트랜잭션 어서션, 리센트 루트)"
+        },
+        {
+          "timestamp": "00:56:51",
+          "heading": "EIP-8151 ecRecover 제한",
+          "discussion": true
+        },
+        {
+          "timestamp": "01:04:26",
+          "heading": "프로세스: 브레이크아웃 일정과 콜 구조"
+        },
+        {
+          "timestamp": "01:16:45",
+          "heading": "leanSPHINCS 파라미터 동결"
+        },
+        {
+          "timestamp": "01:25:55",
+          "heading": "SELFDESTRUCT 제거와 TCREATE"
+        },
+        {
+          "timestamp": "01:27:07",
+          "heading": "SETCODEFROM 대 EIP-7851과 데브넷-3 범위",
+          "discussion": true,
+          "decision": true
+        }
+      ],
+      "topics": [
+        {
+          "title": "FOCIL 철회와 EL 클라이언트 합의",
+          "intro": "FOCIL 챔피언들이 고전 암호 위협을 이유로 헤고타 헤드라이너 지원을 철회했고 EL 클라이언트 전원이 이에 동의했다.",
+          "decision": "DFI 00:35:46",
+          "positions": [
+            {
+              "speaker": "soispoke",
+              "text": "FOCIL을 헤고타 헤드라이너 지원에서 철회한다고 밝혔다. NSA와 주요 미국 기업들의 공동성명, 프런티어 AI 랩발 고전 암호 공격 위협이 결정적이었다고 설명했다.",
+              "timestamp": "00:15:00",
+              "original": "Yeah, thanks. So, yeah, we have a bit of an announcement to make. Yeah, it's… sorry, it's not also, like, been prepared as much as I would have wanted to, just because things moved, like, very, very fast in the past, I guess, 12… hours, but I will try to keep it short. We have quite a lot to talk about, but basically the TLDR is that Today we have decided to withdraw our support for FOCIL as a headliner for Hegota. By we, I mean Jihoon and I. And of course, like, it's… it's support, it's… it's not, like, an ACD decision by any means, but, Yeah, as you can imagine, it was a pretty difficult decision to make. I still think, you know, the process is quite important, and I think, you know, with growing support for a headliner EIP that is already scheduled for a fork should be extremely, extremely high. But given the recent announcements. from, you know, the NSA and sort of, like, the joint statement for… from major U.S. companies, I'm pretty convinced we have reached it. My thinking until now was that, you know, until we have decided to enter in a more, like, sort of, like, explicit emergency mode. and we had this sort of, like, target of, like, pqai in 2028, there was still a very concrete path for… for FOCIL to be shipped, maybe without adding too much delays, to frames, or, like, sort of, like, a PQ-focused iFork… I-star fork. And in the past 3 weeks, I was really trying to spend a lot of time trying to follow and understand, sort of, like, the progress that was happening.…",
+              "translation": "네, 감사합니다. 그래서, 네, 저희가 발표할 것이 좀 있습니다. 죄송합니다, 이것도 제가 원했던 만큼 준비되지는 않았는데, 지난 12시간 동안 상황이 매우 매우 빠르게 움직였기 때문입니다만, 짧게 말씀드리겠습니다. 이야기할 것이 꽤 많지만, 핵심만 말씀드리면 오늘 저희는 Hegota의 헤드라이너(포크의 대표 EIP)로서 FOCIL에 대한 지지를 철회하기로 결정했습니다. 여기서 '저희'란 지훈과 저를 말합니다. 물론 이것은 지지일 뿐이고 어떤 식으로든 ACD(All Core Devs 콜)의 결정은 아닙니다만, 네, 짐작하시다시피 내리기 매우 어려운 결정이었습니다. 저는 여전히 프로세스가 꽤 중요하다고 생각하고, 이미 포크에 예정된 헤드라이너 EIP에 대한 지지가 커지고 있다면 그 기준은 매우, 매우 높아야 한다고 생각합니다. 하지만 최근 NSA의 발표와 미국 주요 기업들의 공동 성명 같은 것들을 고려하면, 저는 우리가 그 기준에 도달했다고 상당히 확신합니다. 지금까지 제 생각은, 저희가 좀 더 명시적인 긴급 모드로 전환하기로 결정하기 전까지는, 그리고 2028년 pqai라는 목표가 있었을 때는, FOCIL을 frames나 PQ(양자내성) 중심의 i포크, 즉 I-star 포크에 너무 큰 지연 없이 배포할 수 있는 매우 구체적인 경로가 여전히 있었다는 것이었습니다. 그리고 지난 3주 동안 저는 진행되고 있던 진전 상황을 따라가고 이해하는 데 정말 많은 시간을 쏟으려 했습니다..."
+            },
+            {
+              "speaker": "Justin Drake",
+              "text": "타원곡선에 대한 양자컴퓨터 없는 고전적 공격이 실재하는 것으로 보인다며 몇 시간 안에 EF 발표가 있을 것이라고 말했다.",
+              "timestamp": "00:20:36",
+              "original": "Yeah, happy to give a very quick update. Yeah, thank you, Thomas. In terms of, you know, the cryptographic situation, it does seem like we do have something real on our hands. We're looking at classical attack, so no quantum computer required on elliptic curves. We don't yet know exactly the details of the attack, but we may have more information in the next few hours, so… There's going to be an announcement from myself and from the Foundation and various other entities in the coming hours, so stay tuned. I do want to share, you know, a message of optimism here, even though the situation is far from ideal, I think we will get through this, and if we can, you know, dramatically lower the coordination overhead to ship pqai, then I think we do have an opportunity to move extremely fast over the coming months. But yeah, stay tuned, there will be an announcement, in… in a few hours, that, provides more of a ethereum Foundation take on the situation, and hopefully provides clarity.",
+              "translation": "네, 아주 짧게 업데이트를 드리겠습니다. 네, 고맙습니다, Thomas. 암호학적 상황에 관해서는, 저희가 실제로 심각한 문제를 겪고 있는 것으로 보입니다. 저희가 보고 있는 것은 고전적 공격으로, 타원곡선에 양자컴퓨터가 필요하지 않습니다. 아직 공격의 정확한 세부 사항은 모르지만, 앞으로 몇 시간 안에 더 많은 정보를 얻을 수도 있으니... 앞으로 몇 시간 내에 저와 재단, 그리고 여러 다른 기관들의 발표가 있을 예정이니 계속 지켜봐 주십시오. 상황이 결코 이상적이지는 않지만, 여기서 낙관적인 메시지를 전하고 싶습니다. 저는 저희가 이 상황을 극복할 것이라고 생각하고, pqai(양자내성 포크) 배포에 드는 조율 부담을 극적으로 줄일 수 있다면, 앞으로 몇 달 동안 매우 빠르게 움직일 기회가 있다고 생각합니다. 하지만 네, 계속 지켜봐 주십시오. 몇 시간 안에 이더리움 재단의 입장을 더 담아 상황을 설명하고 바라건대 명확성을 제공할 발표가 있을 것입니다."
+            },
+            {
+              "speaker": "Andrew Ashikhmin",
+              "text": "FOCIL 제거에는 찬성하지만 EL과 CL을 나눠 다루는 방식 자체가 두 계층에 걸친 FOCIL 같은 결정에는 맞지 않는다고 지적했다.",
+              "timestamp": "00:34:51",
+              "original": "I would like… I would like to comment. So, yes, I've told the Erigon position, but I'd like to push back that it is a EL decision. I'm fine with the process and with it being discussed, next week, but I think FOCIL is one of the examples that this… this division of Ethereum between… into EL and DL is just… stops making sense, because clearly FOCIL touches both Cl and the L parts, and when we go further and further in Ethereum's evolution, this distinction between EL and CL will look more and more artificial.",
+              "translation": "발언하고 싶습니다. 그래서 네, Erigon의 입장을 말씀드렸는데, 그것이 EL(실행 계층)의 결정이라는 데에는 반대하고 싶습니다. 다음 주에 논의되는 프로세스 자체에는 문제가 없지만, FOCIL은 이더리움을 EL과 CL(합의 계층)로 나누는 이 구분이 더 이상 의미가 없어지는 사례 중 하나라고 생각합니다. FOCIL은 분명히 CL과 EL 양쪽 모두에 영향을 미치기 때문이고, 이더리움의 발전이 점점 더 진행될수록 EL과 CL 사이의 이 구분은 점점 더 인위적으로 보일 것입니다."
+            },
+            {
+              "speaker": "Ben Adams",
+              "text": "대규모 EIP 제외에는 반대하지만 FOCIL만큼은 복잡성이 너무 높아 포함하기 어렵다는 데 동의했다.",
+              "timestamp": "00:33:35",
+              "original": "Yeah… nonwithstanding my pushback on removing… DFI lots of EIPs, FOCIL… I think the… I agree, the complexity is too high at this stage to… To include that. Sounds good.",
+              "translation": "네... DFI(포함 보류)로 많은 EIP를 처리하는 것에 반대했던 것과는 별개로, FOCIL에 대해서는 동의합니다. 이 단계에서 그것을 포함시키기에는 복잡성이 너무 높습니다. 좋습니다."
+            }
+          ],
+          "quote": {
+            "text": "프런티어 AI 랩발 고전 암호 공격이 더 구체적인 위협으로 다가왔고, 이는 더 이상 감당할 수 없는 리스크다.",
+            "original": "There are some more concrete threats and classical attacks to cryptography from the frontier AI labs, and it's a risk we can't afford to take anymore.",
+            "speaker": "soispoke",
+            "timestamp": "00:15:00"
+          }
+        },
+        {
+          "title": "헤고타 EL 범위와 일정",
+          "intro": "FOCIL 제외 이후 헤고타를 얼마나 최소화할지, 목표 시점을 1분기로 당길지 5~6월로 둘지를 두고 클라이언트들의 입장이 갈렸다.",
+          "positions": [
+            {
+              "speaker": "Kevaundray Wedderburn",
+              "text": "데브넷에 올라와 있다는 사실만으로는 포함 근거가 될 수 없다며 PQ에 꼭 필요한 것만 핵심으로 남겨야 한다고 주장했다.",
+              "timestamp": "00:27:47",
+              "original": "Yeah, thanks, Ansgar. I want to push back on the idea that some of the frames additions are already on the devnet, so that it sort of makes sense to have them in, versus having something that's minimal, that's only needed for PQ, and we ship an EL version. EL only fork, sorry. Like, them being on a devnet doesn't seem like the best rationale, so… Yeah, I mean, I think this… there is still a risk there, like, every EIP you add, you sort of… We sort of say it's potentially okay, but the interaction… between multiple EIPs, I think we're not super clear on. I would also push back on just including.",
+              "translation": "네, 고맙습니다, Ansgar. frames 추가 사항들 중 일부가 이미 devnet(개발망)에 올라가 있으니 그것들을 포함시키는 것이 타당하다는 생각에는 반대하고 싶습니다. PQ에만 필요한 최소한의 것만 두고 EL 전용 포크를 배포하는 것과 비교해서 말입니다. devnet에 올라가 있다는 것 자체가 최선의 근거가 되지는 않는 것 같습니다. 그러니... 네, 저는 여전히 위험이 있다고 생각합니다. EIP를 추가할 때마다 저희는 그것이 괜찮을 수도 있다고 말하지만, 여러 EIP 사이의 상호작용에 대해서는 저희가 아주 명확히 알지 못한다고 생각합니다. 그냥 포함시키는 것에도 반대하고 싶습니다."
+            },
+            {
+              "speaker": "Ben Adams",
+              "text": "FOCIL 제거에는 동의하지만 나머지를 대거 제외하는 건 과잉대응이라며 작고 고립된 EIP들은 빼도 출시 시점이 당겨지지 않는다고 반박했다.",
+              "timestamp": "00:28:31",
+              "original": "So, FOCIL… yeah, I have no… truck with removing it, because it is complicated in terms of all its interactions in it, that it's across the EL and CL. But I would question DFI-ing everything else. Because… is the expectation that this is gonna gain us some time, we're gonna ship the fork earlier? If not, it seems like an overcorrection. Cause there's a lot of small things that… aren't particularly… If you take them out, you're not… it's not gonna gain you any ship time. They're fairly isolated, the risk isn't high. You're breaking up, Mika.",
+              "translation": "그래서 FOCIL은, 네, 저는 그것을 제외하는 데 아무 이의가 없습니다. EL과 CL에 걸친 모든 상호작용 측면에서 복잡하기 때문입니다. 하지만 나머지 모든 것을 DFI로 처리하는 것에는 의문이 있습니다. 이것이 저희에게 시간을 벌어줄 것이라는, 포크를 더 일찍 배포할 수 있을 것이라는 기대인가요? 그렇지 않다면 과잉 교정으로 보입니다. 빼낸다고 해서 배포 시점을 앞당길 수 없는 작은 것들이 많기 때문입니다. 그것들은 상당히 격리되어 있고 위험도도 높지 않습니다. Mika, 음성이 끊기고 있습니다."
+            },
+            {
+              "speaker": "lightclient",
+              "text": "팀 차원의 논의는 아직 없었지만 개인적으로는 5~6월이 합리적인 목표로 보인다고 말했다.",
+              "timestamp": "00:50:04",
+              "original": "I don't think we've discussed it as a team. But I personally feel, with the information we have, that May, June is a pretty reasonable response time.",
+              "translation": "저희가 팀으로서 논의한 것은 아니지만, 개인적으로는 저희가 가진 정보로 볼 때 5월, 6월이 꽤 합리적인 대응 시점이라고 생각합니다."
+            },
+            {
+              "speaker": "Iván | ethrex",
+              "text": "1분기 출시도 괜찮으며 최소 구성이라면 프레임, SETCODEFROM, ecRecover 부분 제한 3가지만 필요하다고 말했다.",
+              "timestamp": "00:52:35",
+              "original": "I think Q… Q1 is fine, and if we want… if we want to go minimal, I think we just need 3 EIPs, which are frames, SETCODEFROM, and… the partially restriction of ecRecover, and I'm fine with that for Hegota also.",
+              "translation": "저는 1분기(Q1)도 괜찮다고 생각하고, 최소한으로 가고자 한다면 EIP 3개, 즉 frames, SETCODEFROM(계정 코드 설정 기능), 그리고 ecRecover(서명 복구 함수)의 부분적 제한만 있으면 된다고 생각합니다. 그리고 저는 Hegota에도 그것으로 괜찮습니다."
+            },
+            {
+              "speaker": "Fredrik",
+              "text": "겉보기에 고립된 EIP라도 테스트·명세·보안 검토라는 공유 자원을 똑같이 소모한다며 소규모 EIP 제외론에 힘을 보탰다.",
+              "timestamp": "00:57:38",
+              "original": "Yeah, I guess I wanna push back on this, idea of us saying, like, we have these small EIPs, we can include them, they can be worked on separately, they don't really have an impact on the overall type of work. I'm… I don't… Believe that that's really the case, because we have a finite amount of people working in testing, specification, security, and so forth, that are shared between a bunch of different tasks, so… Even if it might be the case that… I don't know, the client teams were to have, additional resources that they could put to work on this instead of working on the PQ stuff, because they feel confident in getting the PQ stuff shipped fast without these additional resources, then… There's a lot of side things that are taken into place, and each of these things, they just… Especially from a security side, I can say that this piles up quite a bit, even though they might seem unrelated to each other, it adds complexity when reviewing and, yeah, assessing the upgrade.",
+              "translation": "네, 저는 이 생각, 즉 저희에게 작은 EIP들이 있고 그것들을 포함시킬 수 있으며 별도로 작업할 수 있고 전체 작업 유형에 별다른 영향이 없다는 생각에 반대하고 싶습니다. 저는 그게 정말 그렇다고 믿지 않습니다. 왜냐하면 저희에게는 테스트, 명세, 보안 등에서 일하는 인력이 한정되어 있고, 그 인력은 여러 다른 작업들 사이에서 공유되기 때문입니다. 그러니... 클라이언트 팀들이 추가 자원을 가지고 있어서 PQ 작업 대신 이것에 투입할 수 있는 경우라 하더라도, 그들이 추가 자원 없이도 PQ 작업을 빠르게 배포할 자신이 있다고 느낀다면, 거기에는 많은 부수적인 것들이 작용하게 되고, 이 각각의 것들은, 특히 보안 측면에서 말씀드리면, 상당히 쌓이게 됩니다. 비록 서로 무관해 보일 수 있어도, 업그레이드를 검토하고 평가하는 데 복잡성을 더하게 됩니다."
+            }
+          ],
+          "quote": {
+            "text": "핵심은 그냥 PQ에 필요한 모든 것이어야 하고, 데브넷에 올라와 있다는 이유만으로 나머지를 넣는 건 강하게 비판받아야 한다.",
+            "original": "The core should just be everything that's needed for PQ, and everything else, even if it's implemented on the devnet, should actually strongly be criticized as to whether we should push it in.",
+            "speaker": "Kevaundray Wedderburn",
+            "timestamp": "00:27:47"
+          }
+        },
+        {
+          "title": "EIP-8151 ecRecover 제한",
+          "intro": "ecRecover를 비활성화하는 EIP-8151을 두고 자금 잠김 위험과 너무 이른 일정이라는 우려로 격론이 벌어졌다.",
+          "positions": [
+            {
+              "speaker": "CPerezz",
+              "text": "ecRecover를 비활성화하면 수천 ETH가 계약에 잠길 수 있다며 타원곡선이 완전히 깨졌다는 확신이 없는 한 8151을 어떤 포크에도 넣지 말아야 한다고 주장했다.",
+              "timestamp": "00:56:51",
+              "original": "Yeah, there's… just one thing, there's a lot of discussion on 8151, if… I think Marius already mentioned it on the chat, but I want to leave it clear. There's, like. thousands and thousands of ETH that will be locked in contracts if we disable ecRecover. And there's a bunch of, like. attack vectors, so to say that we are opening, if we make ecRecover, return zero, because people hard-coded gas prices and all these kinds of stuff. So, I would argue 8151 should be left out of any fork, unless we have certainty that elliptic curves are fully broken, and therefore it's better to lock it than just to allow even… Even tougher things.",
+              "translation": "네, 한 가지만 말씀드리겠습니다. 8151에 대한 논의가 많은데, Marius가 이미 채팅에서 언급했다고 생각하지만 분명히 하고 싶습니다. ecRecover를 비활성화하면 계약에 잠기게 될 ETH가 수천, 수천 개에 달합니다. 그리고 이와 관련해 여러 공격 벡터가 있습니다. 사람들이 가스 가격 등을 하드코딩해 놓았기 때문에, ecRecover가 0을 반환하도록 만들면 저희가 그런 것들을 열어주는 셈이 됩니다. 그러니 저는 타원곡선이 완전히 깨졌다는 확신이 있어서 그것을 막는 것이 더 가혹한 상황을 허용하는 것보다 나은 경우가 아니라면, 8151은 모든 포크에서 제외해야 한다고 주장하겠습니다."
+            },
+            {
+              "speaker": "Nico",
+              "text": "자금이 위험에 처할 수 있다는 사실 자체가 생태계에 강한 신호를 보내 마이그레이션을 서둘러야 할 근거라며 막판에 경고하는 방식이 더 위험하다고 반박했다.",
+              "timestamp": "00:58:59",
+              "original": "Yeah, I just wanted to push back a little bit on the reasoning behind, delaying 8151. does seem to indicate the orbit, if we have thousands of ETH Potentially at risk, It does seem to be the case that we should Be sending very strong signal to the ecosystem that this migration should happen. And the plan to, like, last-minute warn them? Seems to be super, super not scary. I see that from a risk management point of view. Are we just not going into bigger risk by doing this?",
+              "translation": "네, 8151을 지연시키는 근거에 대해 조금 반대하고 싶습니다. 수천 개의 ETH가 위험에 처할 수 있다는 것은, 오히려 저희가 생태계에 이 마이그레이션이 이루어져야 한다는 아주 강한 신호를 보내야 한다는 것을 시사하는 것 같습니다. 그리고 마지막 순간에 경고한다는 계획은 매우, 매우 위태로워 보입니다. 위험 관리 관점에서 저는 그렇게 봅니다. 저희가 이렇게 함으로써 오히려 더 큰 위험으로 가는 것이 아닙니까?"
+            },
+            {
+              "speaker": "Maria Silva",
+              "text": "3월 일정은 커뮤니티가 업그레이드하기에는 너무 임박한 시점이라고 니코의 주장에 반박했다.",
+              "timestamp": "00:59:38",
+              "original": "Maybe just clarify, from my understanding, no one is saying we should do it last minute, and that's exactly the point, is like, if the timeline is March, to me, this is a bit last minute. I don't think it's realistic to ask the community to Upgrade that fast.",
+              "translation": "그냥 명확히 하자면, 제가 이해하기로는 아무도 마지막 순간에 하자고 말하는 것이 아닙니다. 그리고 그것이 바로 핵심입니다. 일정이 3월이라면, 저에게는 이것도 조금 last minute처럼 느껴집니다. 커뮤니티에 그렇게 빠르게 업그레이드하라고 요구하는 것이 현실적이라고 생각하지 않습니다."
+            },
+            {
+              "speaker": "Mislav Javor",
+              "text": "전면 비활성화 대신, 사용자나 지갑이 각자의 리스크 선호에 따라 스스로 ecRecover를 끄는 옵트인 방식을 제안했다.",
+              "timestamp": "01:00:37",
+              "original": "But on a point there, could this not be, like, an opt-in thing where a user opts into, you know, disabling their own account, ecRecover, and, you know, there's a three-step thing where it's, you know, first you… you know, have a PQ account, which coexists with your ECDSA, and then, you know, should the time arise, you can buy your own sort of risk appetite. Because we… there are other very competent actors here, like wallets, big custody providers, etc. They might… decide on their own cadence that they want to disable ecRecover earlier after a comprehensive analysis than what, like, we want to do, or, like, what ACD wants to do. So my point here being just that It shouldn't be, like, a full-on thing disabled for everyone, forever, it's just, yeah, like, you get a prompt, like. and the wallets do the work of, like, thinking about, is this viable or not? I just think if we add this feature too late, you know, like. these integrations also have a delay. Once we add it, the wallet also has a timeline, how long it takes them to implement this functionality, then also, like. you know. certain things can be tested with smaller accounts, like, you put $100 into it, test how certain protocols behave, you could do, like, more analysis, but by having it, like, a fixed thing, I think it would be very healthy to do it together.",
+              "translation": "하지만 그 점에 대해서는, 이것이 사용자가 선택적으로 참여하는 것, 즉 사용자가 자신의 계정의 ecRecover를 비활성화하도록 선택하는 방식이 될 수 있지 않을까요? 그리고 3단계 방식으로, 먼저 ECDSA와 공존하는 PQ 계정을 갖게 되고, 그다음에 때가 되면 자신의 위험 선호도에 따라 선택할 수 있도록 하는 것입니다. 왜냐하면 저희 말고도 지갑, 대형 수탁 제공업체 등 매우 역량 있는 다른 주체들이 있기 때문입니다. 그들은 포괄적인 분석을 거친 뒤 저희나 ACD가 원하는 것보다 더 일찍 자체적인 주기로 ecRecover를 비활성화하기로 결정할 수도 있습니다. 그러니 제 요점은, 이것이 모든 사람에게 영원히 완전히 비활성화되는 것이어서는 안 된다는 것입니다. 그냥, 네, 프롬프트를 받고 지갑들이 그것이 타당한지 아닌지 고민하는 작업을 하게 되는 것입니다. 저는 그저 이 기능을 너무 늦게 추가하면 이런 통합 작업에도 지연이 생긴다고 생각합니다. 저희가 이것을 추가하고 나면 지갑 쪽도 이 기능을 구현하는 데 얼마나 시간이 걸리는지에 대한 일정이 생기고, 그다음에는, 음, 100달러를 넣어서 특정 프로토콜이 어떻게 동작하는지 테스트하는 등 더 작은 계정으로 특정한 것들을 테스트할 수 있고 더 많은 분석을 할 수 있습니다. 하지만 이것을 고정된 것으로 만들어 버리면, 함께 하는 것이 매우 건강한 방식이라고 생각합니다."
+            }
+          ],
+          "quote": {
+            "text": "지금 8151을 적용하면 사람들을 자신의 자금에서 영원히 가둬버리는 셈이고, 그렇게 잃는다면 그건 정당화된다.",
+            "original": "We will lock people out of their funds if we do 8151 now, and they are warranted to lose them if we do.",
+            "speaker": "CPerezz",
+            "timestamp": "01:00:05"
+          }
+        },
+        {
+          "title": "SETCODEFROM 대 EIP-7851과 데브넷-3 범위",
+          "intro": "SETCODEFROM(EIP-8298)의 숨은 복잡성이 드러나면서 더 단순한 대안인 EIP-7851과 비교 논의가 벌어졌고 결국 데브넷-3에는 그대로 남기기로 했다.",
+          "decision": "확정 01:35:22",
+          "positions": [
+            {
+              "speaker": "Toni Wahrstaetter",
+              "text": "SETCODEFROM을 들여다보니 처음 보기보다 복잡했다며 데브넷-3에서 빼는 것도 고려할 만하다고 말했다. ECDSA 비활성화라는 핵심만 분리해 먼저 선적하자고 제안했다.",
+              "timestamp": "01:27:09",
+              "original": "Yeah, I looked into SETCODEFROM a bit, and it felt a little bit like, like Stefan, like Stefan just introduced, it felt a little bit more complex than it, Looks at first glance. So, my feeling is. pushing back to what Stefan said, I would say we should even consider taking SETCODEFROM… out from devnet 3. My feeling is there is some uncertainty around it, and it might not be. super easy to, resolve, and since it's not, like, super PQ relevant, and frames itself is, like, the bare minimum. I would probably just, design devnet 3 around something… around a fork that we can actually achieve in, like, April or May. I think core devs should look into this a little bit more. What we need for PQ is we need to deactivate today's signing. Like, we need to deactivate ECDSA. And SETCODEFROM is one way to do so, but at the same time, SETCODEFROM introduces, this mechanism where you can now copy code from one account to your own account, and this comes with some complexity attached that is not necessarily needed for PQ. And I would then say we should maybe look into unbundling it, taking the very simple part from SETCODEFROM, which is basically deactivating the ECDSA, And maybe ship that on itself, and then we can still discuss, do we want a feature to copy code from one account to another?",
+              "translation": "네, SETCODEFROM을 좀 살펴봤는데, Stefan이 방금 소개한 것처럼, 처음 봤을 때보다 조금 더 복잡하게 느껴졌습니다. 그래서 제 느낌은, Stefan이 말한 것에 반대하는 셈이지만, SETCODEFROM을 devnet 3(3번째 개발망)에서 빼는 것까지 고려해봐야 한다는 것입니다. 제 느낌으로는 여기에 불확실성이 좀 있고, 해결하기가 그렇게 쉽지 않을 수도 있으며, PQ와 그렇게 크게 관련이 있는 것도 아니고 frames 자체가 최소한의 것인 만큼, 저는 devnet 3를 4월이나 5월 정도에 실제로 달성할 수 있는 포크를 중심으로 설계하는 것이 나을 것 같습니다. 코어 개발자들이 이것을 좀 더 들여다봐야 한다고 생각합니다. PQ를 위해 필요한 것은 오늘날의 서명 방식을 비활성화하는 것, 즉 ECDSA를 비활성화하는 것입니다. SETCODEFROM은 그렇게 하는 한 가지 방법이지만, 동시에 SETCODEFROM은 한 계정의 코드를 자신의 계정으로 복사할 수 있게 하는 메커니즘을 도입하는데, 이는 PQ에는 반드시 필요하지 않은 복잡성을 동반합니다. 그래서 저는 이것을 분리해서, SETCODEFROM에서 가장 단순한 부분, 즉 기본적으로 ECDSA를 비활성화하는 부분만 가져와서 그것만 따로 배포하고, 한 계정에서 다른 계정으로 코드를 복사하는 기능을 원하는지는 계속 논의하는 방향을 검토해야 한다고 말하고 싶습니다."
+            },
+            {
+              "speaker": "CPerezz",
+              "text": "스펙을 계속 다듬고 있어 토니가 제기한 우려 다수는 이미 해소됐거나 걱정할 거리가 아니라고 말했다. EIP-7851이 하는 일은 적어 조금 더 단순해 보이지만 코드 해시의 의미를 다시 바꾸는 숨은 복잡성이 있다고 지적했다.",
+              "timestamp": "01:30:11",
+              "original": "Yeah, so we've been discussing one hour ago or two with, Toni and Jochem, because we have been iterating on the spec, to have it ready for devnet 3. So, some of the concerns that Toni raised are actually already addressed or non-worrying, but it's clear for all of us that there might be things hidden that we haven't just figured out yet. When we looked at 7851, though, I think maybe it's slightly simpler, because it tries to do less stuff, but I think there's still… there's not, like, a degree of certainty that it doesn't have also any hidden stuff that we haven't pictured yet. Plus, it will change what code hash means again. So it will basically add the hash of the public key, or whatever it is, into the code hash next to the delegation marker. So it's one of these things that if we add it, then removing it or stripping it later, it's basically impossible, because all of these accounts already have this format. I'm not arguing for either one or the other, I'm just saying… wherever it's easier to not block devnet 3 and be able to test frames farther, let's just do that. And on the next EL breakout in ACD, we should be fairly close to take a decision, or take the decision already between 1 or… Or the other, and just try to work on that and make it, rock solid to…",
+              "translation": "네, 그래서 저희는 한두 시간 전에 Toni, Jochem과 이야기를 나눴습니다. devnet 3를 위해 준비하려고 명세를 계속 반복 작업하고 있었기 때문입니다. Toni가 제기한 우려 사항 중 일부는 사실 이미 해결됐거나 걱정할 필요가 없는 것들이지만, 저희 모두에게 분명한 것은 아직 저희가 파악하지 못한 숨겨진 것들이 있을 수 있다는 점입니다. 다만 7851을 봤을 때는, 하는 일이 적기 때문에 조금 더 단순할 수도 있다고 생각하지만, 그래도 저희가 아직 그리지 못한 숨겨진 것이 없다는 확실성은 없다고 생각합니다. 게다가 그것은 코드 해시가 의미하는 바를 다시 바꾸게 됩니다. 기본적으로 위임 마커 옆에 공개 키의 해시인지 뭔지를 코드 해시에 추가하게 되는 것입니다. 그러니 이것은, 한번 추가하면 나중에 제거하거나 벗겨내는 것이 거의 불가능한 그런 종류의 것 중 하나입니다. 모든 계정이 이미 이 형식을 갖게 되기 때문입니다. 저는 어느 쪽이든 주장하는 것이 아니라, 그저 devnet 3를 막지 않고 frames를 더 멀리까지 테스트할 수 있는 쪽이 더 쉬운 쪽이면 그쪽으로 그냥 하자는 것입니다. 그리고 다음 ACD의 EL 브레이크아웃에서는 결정을 내리는 데 상당히 가까워져야 하고, 이미 둘 중 하나로 결정을 내리고 그것을 작업해서 아주 견고하게 만들어야 합니다..."
+            },
+            {
+              "speaker": "Stefan Starflinger",
+              "text": "SETCODEFROM을 데브넷-3에 남겨두는 데 동의하며 그대로 두면 더 많은 사람이 들여다보게 될 것이라고 말했다.",
+              "timestamp": "01:32:22",
+              "original": "Yeah, I just wanted to agree with you, Ansgar, that it would be great to have more people engaged with it, and I think leaving it would get more people engaged with it, even if it's not the final or ideal design. Yeah.",
+              "translation": "네, Ansgar, 더 많은 사람들이 이것에 관여하게 되면 좋겠다는 데 동의하고 싶었습니다. 그리고 최종적이거나 이상적인 설계가 아니더라도, 이것을 남겨두면 더 많은 사람들이 관여하게 될 것이라고 생각합니다. 네."
+            },
+            {
+              "speaker": "Maria Silva",
+              "text": "유지하는 쪽이 더 많은 사람이 구멍이나 문제를 찾아보게 하는 최선의 방법이라며 동의했다.",
+              "timestamp": "01:32:44",
+              "original": "Yeah, I was just going to say what has been said before, yeah, I agree. I think keeping it is the best way to have more people looking into it, and I think this is what we need right now, is, like, people looking into it and… Trying to find holes or issues. And then have a more informed discussion on what is the right way forward.",
+              "translation": "네, 앞서 말씀하신 것과 같은 이야기를 하려던 것뿐입니다. 네, 동의합니다. 이것을 유지하는 것이 더 많은 사람들이 들여다보게 하는 최선의 방법이라고 생각하고, 지금 저희에게 필요한 것이 바로 이것, 즉 사람들이 들여다보면서 구멍이나 문제를 찾아내는 것이라고 생각합니다. 그런 다음에야 올바른 방향이 무엇인지에 대해 더 정보에 기반한 논의를 할 수 있습니다."
+            },
+            {
+              "speaker": "Marius Van Der Wijden (M)",
+              "text": "원칙적으로는 동의하지만 테스트가 충분한지 물으며 데브넷을 깨뜨릴 수준의 결함이 있는지 확인이 필요하다고 말했다.",
+              "timestamp": "01:33:12",
+              "original": "Yeah, in principle, I also agree. The only question I have is, like, how well is this already tested? Because if this, like, if there's, like, a trivial consensus issue that breaks the devnet, then, like. we will, like, there's no point in shipping it on the devnet, if that breaks our devnet, and we cannot test the other things. So, if there's, like… I don't know the status, but if there's, like, another testing suite from… from, then I think… supposed to be for them.",
+              "translation": "네, 원칙적으로는 저도 동의합니다. 다만 하나 궁금한 것은, 이것이 얼마나 테스트가 되어 있는가 하는 점입니다. 왜냐하면 만약, 그러니까, devnet을 깨뜨리는 자명한 합의 문제가 있다면, 그것을 devnet에 배포하는 것은 의미가 없습니다. 그것이 저희의 devnet을 깨뜨려서 다른 것들을 테스트할 수 없게 만든다면 말입니다. 그러니 만약, 저는 현재 상태를 모르지만, 만약 다른 테스트 스위트가 있다면, 그들을 위한 것이어야 한다고 생각합니다."
+            }
+          ],
+          "quote": {
+            "text": "처음 보기보다 훨씬 복잡하게 느껴졌다.",
+            "original": "It felt a little bit more complex than it looks at first glance.",
+            "speaker": "Toni Wahrstaetter",
+            "timestamp": "01:27:09"
+          }
+        }
+      ],
+      "speakers": [
+        {
+          "label": "Ansgar Dietrichs",
+          "name": "Ansgar Dietrichs",
+          "org": "EF",
+          "role": "리서처",
+          "handle": "adietrichs",
+          "avatar": "https://pbs.twimg.com/profile_images/1575685906786402304/P5UbjDt6_400x400.jpg",
+          "share": 0.402
+        },
+        {
+          "label": "Ben Adams",
+          "name": "Ben Adams",
+          "org": "Nethermind",
+          "handle": "ben_a_adams",
+          "avatar": "https://pbs.twimg.com/profile_images/1282411238602006529/l4lHaQHE_400x400.jpg",
+          "share": 0.061
+        },
+        {
+          "label": "lightclient",
+          "name": "lightclient (Matt Garnett)",
+          "org": "EF",
+          "role": "geth",
+          "handle": "lightclients",
+          "avatar": "https://pbs.twimg.com/profile_images/1554130973935030274/wHWuxuTT_400x400.jpg",
+          "share": 0.055
+        },
+        {
+          "label": "soispoke",
+          "name": "soispoke",
+          "share": 0.044
+        },
+        {
+          "label": "CPerezz",
+          "name": "Carlos Pérez (CPerezz)",
+          "org": "EF",
+          "role": "EIP-8037 공동 저자",
+          "handle": "CPerezz19",
+          "avatar": "https://pbs.twimg.com/profile_images/1254074532417200128/M2uQcW5K_400x400.jpg",
+          "share": 0.038
+        },
+        {
+          "label": "Nico",
+          "name": "Nico Flaig",
+          "org": "ChainSafe",
+          "role": "Lodestar",
+          "handle": "nicoflaig",
+          "avatar": "https://pbs.twimg.com/profile_images/1618325595397447689/9kzomyhR_400x400.jpg",
+          "share": 0.035
+        },
+        {
+          "label": "Marius Van Der Wijden (M)",
+          "name": "Marius van der Wijden",
+          "org": "EF",
+          "role": "geth",
+          "handle": "vdWijden",
+          "avatar": "https://pbs.twimg.com/profile_images/1334610351976026113/o0FQPHZX_400x400.jpg",
+          "share": 0.032
+        },
+        {
+          "label": "Kevaundray Wedderburn",
+          "name": "Kevaundray Wedderburn",
+          "org": "EF",
+          "role": "응용 리서치",
+          "handle": "kevaundray",
+          "avatar": "https://pbs.twimg.com/profile_images/1658523090467315712/a3xJ6ySn_400x400.jpg",
+          "share": 0.031
+        },
+        {
+          "label": "Andrew Ashikhmin",
+          "name": "Andrew Ashikhmin",
+          "org": "Erigon",
+          "handle": "yperbasis",
+          "avatar": "https://abs.twimg.com/sticky/default_profile_images/default_profile_400x400.png",
+          "share": 0.026
+        },
+        {
+          "label": "Iván | ethrex",
+          "name": "Iván Litteri",
+          "org": "LambdaClass",
+          "role": "ethrex 테크 리드",
+          "handle": "ivanlitteri",
+          "avatar": "https://pbs.twimg.com/profile_images/1801577809728462848/UPASaIEt_400x400.jpg",
+          "share": 0.021
+        },
+        {
+          "label": "Mislav Javor",
+          "name": "Mislav Javor",
+          "share": 0.021
+        },
+        {
+          "label": "Toni Wahrstaetter",
+          "name": "Toni Wahrstaetter",
+          "share": 0.021
+        },
+        {
+          "label": "George Kadianakis",
+          "name": "George Kadianakis",
+          "share": 0.018
+        },
+        {
+          "label": "Justin Florentine",
+          "name": "Justin Florentine",
+          "org": "Besu",
+          "share": 0.017
+        },
+        {
+          "label": "jochem-brouwer (bk)",
+          "name": "Jochem Brouwer",
+          "org": "EF",
+          "role": "EthereumJS · EIP-8037 공동 저자",
+          "share": 0.017
+        },
+        {
+          "label": "draganrakita",
+          "name": "Dragan Rakita",
+          "org": "Tempo",
+          "role": "revm 저자",
+          "handle": "rakitadragan",
+          "avatar": "https://pbs.twimg.com/profile_images/1622380143799943169/2D-5fxsO_400x400.jpg",
+          "share": 0.017
+        },
+        {
+          "label": "Felix (Geth)",
+          "name": "Felix",
+          "share": 0.017
+        },
+        {
+          "label": "Fredrik",
+          "name": "Fredrik",
+          "share": 0.014
+        },
+        {
+          "label": "Justin Drake",
+          "name": "Justin Drake",
+          "share": 0.014
+        },
+        {
+          "label": "Greg Colvin",
+          "name": "Greg Colvin",
+          "share": 0.014
+        },
+        {
+          "label": "Maria Silva",
+          "name": "Maria Silva",
+          "role": "EIP-8037 제1저자",
+          "handle": "misilva73",
+          "avatar": "https://pbs.twimg.com/profile_images/1551690804594458624/elGlKFpy_400x400.jpg",
+          "share": 0.014
+        },
+        {
+          "label": "Stefan Starflinger",
+          "name": "Stefan Starflinger",
+          "org": "EF DevOps",
+          "share": 0.014
+        },
+        {
+          "label": "Ben Edgington",
+          "name": "Ben Edgington",
+          "share": 0.011
+        },
+        {
+          "label": "Ryan McPeck",
+          "name": "Ryan McPeck",
+          "share": 0.009
+        },
+        {
+          "label": "Łukasz Rozmej",
+          "name": "Łukasz Rozmej",
+          "org": "Nethermind",
+          "role": "EIP-8037 공동 저자",
+          "share": 0.008
+        },
+        {
+          "label": "Potuz",
+          "name": "Potuz",
+          "org": "Offchain Labs",
+          "role": "Prysm",
+          "handle": "potuz_eth",
+          "avatar": "https://pbs.twimg.com/profile_images/1494001194427158539/bfrZyMsG_400x400.jpg",
+          "share": 0.008
+        },
+        {
+          "label": "Antonio Sanso",
+          "name": "Antonio Sanso",
+          "share": 0.006
+        },
+        {
+          "label": "Guru",
+          "name": "Guru",
+          "share": 0.005
+        },
+        {
+          "label": "Mario Vega",
+          "name": "Mario Vega",
+          "org": "EF",
+          "role": "테스팅, ACDT 진행",
+          "handle": "elbuenmayini",
+          "avatar": "https://pbs.twimg.com/profile_images/1616232824415342592/Wly-1ddA_400x400.jpg",
+          "share": 0.005
+        },
+        {
+          "label": "Trent Van Epps",
+          "name": "Trent Van Epps",
+          "org": "Protocol Guild",
+          "handle": "trent_vanepps",
+          "avatar": "https://pbs.twimg.com/profile_images/1695072606045515777/97BhkqE6_400x400.jpg",
+          "share": 0.003
+        }
+      ],
+      "chat": [
+        {
+          "speaker": "Fredrik",
+          "text": "EL과 CL을 하드포크에서 분리해, EL은 EIP-8141(프레임 트랜잭션)과 EIP-8298(SETCODEFROM)만, CL은 EIP-8365(신규 0x00 검증자 금지)와 EIP-8483(PQ 자료 등록)만 남기고 나머지는 전부 보류하는 최소 PQAI 포크를 제안했다.",
+          "timestamp": "00:27:02"
+        },
+        {
+          "speaker": "Potuz",
+          "text": "CL에서는 eth1 데이터 제거와 PQ 사전등록 처리만 헤고타에 싣고, 순수 CL 중심의 I 포크를 헤고타 직후 빠르게 뒤따르는 방식을 지금 합의하자고 제안했다.",
+          "timestamp": "00:26:07"
+        },
+        {
+          "speaker": "draganrakita",
+          "text": "계정이 삭제될 때 SELFDESTRUCT 환급 경로를 추가하자고 제안했다. EIP-8037이 불러온 비싼 create/selfdestruct 조합 문제를 해결하는 작은 변경이라고 설명했다.",
+          "timestamp": "00:27:42"
+        }
+      ],
+      "glossary": [
+        {
+          "term": "SFI",
+          "def": "포함 확정(Scheduled For Inclusion), 다음 포크에 포함이 확정된 상태"
+        },
+        {
+          "term": "CFI",
+          "def": "포함 검토(Considered For Inclusion), 포함 쪽으로 기울어 검토 중인 상태"
+        },
+        {
+          "term": "PFI",
+          "def": "포함 제안(Proposed For Inclusion), 포함 후보로 접수된 초기 상태"
+        },
+        {
+          "term": "DFI",
+          "def": "포함 제외(Declined For Inclusion), 해당 포크에서 빠지기로 한 상태"
+        },
+        {
+          "term": "헤고타(Hegota)",
+          "def": "글램스테르담 다음에 예정된 양자내성(post-quantum) 전환용 하드포크"
+        },
+        {
+          "term": "FOCIL",
+          "def": "블록 생성자가 특정 트랜잭션을 반드시 포함하도록 강제하는 제안, Fork Choice enforced Inclusion List"
+        },
+        {
+          "term": "프레임(Frames)",
+          "def": "EIP-8141이 도입하는 새 트랜잭션 포맷으로, 양자내성 서명 방식을 수용하기 위한 구조"
+        },
+        {
+          "term": "leanSPHINCS",
+          "def": "양자내성 서명 방식인 SPHINCS를 이더리움용으로 경량화한 버전"
+        }
+      ],
+      "eips": [
+        1930,
+        7805,
+        7851,
+        8151,
+        8298,
+        8456
+      ],
+      "relatedDebates": [
+        "eip-8151-ecrecover-restriction"
+      ]
+    },
     {
       "id": "acdt-105",
       "series": "acdt",
@@ -22279,14 +22883,14 @@
   "status": {
     "currentFork": {
       "name": "글램스테르담",
-      "stage": "후디 확정, 메인넷 준비 단계",
-      "line": "후디 12월15일 19:12UTC 확정 · 메인넷 2027년1월 목표(제안)"
+      "stage": "후디 테스트넷 단계",
+      "line": "후디 12월 15일 확정 · 메인넷 1월 26일 목표"
     },
     "nextFork": {
       "name": "헤고타",
       "stage": "스코프 확정 중",
-      "line": "데브넷3 프루프프레임 적용 · 스코프 12월10일 결정 예정"
+      "line": "FOCIL 제거 논의 · 최종 스코프 12월17일 결정"
     },
-    "basis": "acdt-105"
+    "basis": "acde-250"
   }
 }
