@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-06T00:47:06.296Z",
+  "updatedAt": "2026-12-06T14:11:48.783Z",
   "eips": [
     {
       "number": 1,
@@ -39690,148 +39690,158 @@
     },
     {
       "number": 6404,
-      "titleKo": "SSZ 트랜잭션",
-      "topic": "네트워크·노드",
-      "summary": "이더리움 트랜잭션의 직렬화 방식을 RLP에서 SSZ로 바꾸는 제안입니다. 기존 RLP 트랜잭션은 손실 없이 변환되고 블록 헤더의 트랜잭션 루트도 MPT에서 SSZ로 전환됩니다.",
-      "why": "지금 이더리움 트랜잭션은 RLP(Recursive-Length Prefix)라는 직렬화 방식으로 저장됩니다. 이 방식에서는 서명 해시(sig_hash)나 고유 식별자(tx_hash)를 구할 때 데이터를 한 줄로 이어 해시해야 해서 일부 정보만 필요해도 큰 호출 데이터까지 전부 읽어야 합니다. 블록 헤더의 트랜잭션 루트는 머클 패트리샤 트라이(MPT)로 만들어지는데, tx_hash에 대한 온체인 약속이 없어 포함 증명에도 전체 트랜잭션 데이터가 필요합니다. 합의 계층은 같은 트랜잭션을 SSZ로 다시 해시하기 때문에 실행 계층과 호환되지 않는 해시가 생깁니다. 접두 바이트가 없는 레거시 트랜잭션, 일관되지 않은 chain_id와 v/y_parity 의미 같은 예외 처리는 기술 부채로 계속 쌓입니다. 또 합의 계층이 트랜잭션을 불투명한 데이터로 다루면서도 블롭 검증은 해야 해서 엔진 API가 필요 이상으로 복잡합니다. 이 EIP는 RLP 트랜잭션을 손실 없이 SSZ로 변환해 두 계층의 트랜잭션 표현을 통일하면서 기존 RLP 타입의 처리도 계속 지원합니다.",
+      "titleKo": "SSZ 트랜잭션 전환",
+      "topic": "EVM·실행",
+      "summary": "RLP로 인코딩되던 이더리움 트랜잭션을 SSZ 방식으로 손실 없이 변환하고, 새로운 네이티브 SSZ 트랜잭션 타입(SSZ_TX_TYPE)도 함께 도입합니다.",
+      "why": "지금의 RLP 트랜잭션은 서명 해시(sig_hash)와 고유 식별자(tx_hash)를 선형 keccak256 해시로 계산하기 때문에, 일부 데이터만 필요해도 전체 트랜잭션 데이터가 있어야 합니다. 블록 헤더의 트랜잭션 루트(transactions_root)를 만드는 머클-패트리샤 트라이(MPT)도 직렬화 데이터에 접두사를 붙여 해시하므로 tx_hash에 대한 온체인 증명이 없고 포함 증명(inclusion proof)에도 전체 데이터가 필요합니다. 한편 컨센서스 레이어의 ExecutionPayload는 트랜잭션을 SSZ로 머클화하는데 이 해시는 tx_hash나 MPT 루트와 호환되지 않습니다. 레거시 트랜잭션에 타입 접두사가 없거나 chain_id와 v/y_parity 의미가 트랜잭션 타입마다 다른 등 과거 형식이 쌓아온 기술 부채도 있고 컨센서스 레이어가 RLP 데이터를 불투명하게 다루면서도 blob_kzg_commitments를 검증해야 해서 엔진 API가 필요 이상으로 복잡해집니다.",
       "before": [
-        "트랜잭션 해시를 구하려면 큰 호출 데이터를 포함한 전체 데이터를 선형으로 해시해야 합니다",
-        "블록 헤더의 트랜잭션 루트가 MPT 방식이라 포함 증명에 전체 트랜잭션 데이터가 필요합니다",
-        "합의 계층과 실행 계층이 같은 트랜잭션에 서로 호환되지 않는 해시를 씁니다",
-        "레거시 트랜잭션의 접두 바이트 부재 같은 예외 처리가 기술 부채로 쌓입니다"
+        "트랜잭션은 RLP로 직렬화되고 sig_hash/tx_hash는 전체 데이터에 대한 선형 keccak256 해시로 계산됩니다.",
+        "블록 헤더의 transactions_root는 MPT로 구성되어, 포함 증명에 전체 트랜잭션 데이터가 필요합니다.",
+        "컨센서스 레이어의 ExecutionPayload는 RLP 트랜잭션을 불투명한 바이트로 다루면서 blob_kzg_commitments 검증을 위해 실행 레이어에 질의해야 합니다.",
+        "레거시 트랜잭션의 타입 접두사 부재, chain_id/v 필드 불일치 등 과거 형식의 기술 부채가 쌓여 있습니다."
       ],
       "after": [
-        "트랜잭션이 SSZ 구조로 머클화되어 목적지나 금액 같은 부분 데이터만으로 증명할 수 있습니다",
-        "transactions_root가 사실상 tx_root 목록으로 구성되어 포함 증명이 가능해집니다",
-        "실행 블록과 합의 ExecutionPayload의 transactions_root가 일치합니다",
-        "RLP 트랜잭션은 손실 없이 변환되고 원래의 sig_hash와 tx_hash를 복원할 수 있습니다"
+        "기존 RLP 트랜잭션은 손실 없이 SSZ로 정규화되어 변환되고 원래 RLP 타입을 보존해 sig_hash/tx_hash를 그대로 복원할 수 있습니다.",
+        "transactions_root가 SSZ로 구성되어 tx_root 기반 포함 증명과 목적지·금액 같은 부분 데이터 증명이 가능해집니다.",
+        "ExecutionPayload의 transactions 필드가 구조화된 Transaction 타입을 사용해 실행 블록과 동일한 transactions_root를 가집니다.",
+        "SSZ_TX_TYPE(0x1f)이라는 네이티브 SSZ 트랜잭션 타입이 추가되어 EIP-6493 서명 체계로 서명됩니다."
       ],
       "impact": [
         {
-          "who": "클라이언트 팀",
-          "text": "실행과 합의 클라이언트 모두 새 Transaction 타입과 SSZ 직렬화를 구현해야 하고 엔진 API의 transactions 필드 의미가 바뀝니다."
-        },
-        {
           "who": "지갑·앱 개발자",
-          "text": "tx_hash 기반 기존 API는 그대로 쓸 수 있지만 MPT 방식 transactions_root에 의존하던 애플리케이션은 SSZ 루트로 이전해야 합니다."
+          "text": "트랜잭션의 type 필드와 tx_hash/tx_root 구분을 새로 처리해야 합니다."
         },
         {
-          "who": "L2",
-          "text": "L1 스마트 컨트랙트에서 L2 체인 데이터를 검증할 때 부분 데이터 증명으로 가스 비용이나 zk 증명 비용을 줄일 수 있습니다."
+          "who": "클라이언트 팀",
+          "text": "실행 레이어와 컨센서스 레이어 모두 transactions_root 계산을 MPT에서 SSZ로 바꿔야 합니다."
         },
         {
-          "who": "합의 클라이언트",
-          "text": "blob_kzg_commitments를 트랜잭션의 blob_versioned_hashes와 직접 대조해 잘못된 블록을 일찍 버릴 수 있고 실행 계층에 검증을 요청할 필요가 없어집니다."
+          "who": "L2·검증 서비스",
+          "text": "부분 데이터 포함 증명을 활용해 L1에서 L2 데이터를 검증할 때 가스비나 영지식 증명 비용을 줄일 수 있습니다."
+        },
+        {
+          "who": "컨센서스 클라이언트 개발자",
+          "text": "blob_kzg_commitments 검증을 위해 실행 레이어에 질의할 필요가 줄어 엔진 API가 단순해질 수 있습니다."
         }
       ],
       "example": {
-        "title": "RLP 트랜잭션이 SSZ로 처리되는 과정",
+        "title": "기존 RLP 트랜잭션이 SSZ로 변환되는 과정",
         "steps": [
           {
-            "label": "1",
-            "title": "제출",
-            "body": "사용자가 기존 방식대로 RLP 트랜잭션을 보냅니다. 레거시, 접근 목록, 수수료 시장, 블롭, 셋코드 타입 모두 해당합니다."
+            "label": "입력",
+            "title": "RLP 트랜잭션 수신",
+            "body": "레거시(0x00), 접근목록(0x01), 수수료시장(0x02) 등 기존 RLP 트랜잭션이 그대로 네트워크에 들어옵니다."
           },
           {
-            "label": "2",
-            "title": "변환",
-            "body": "클라이언트가 트랜잭션을 타입별 SSZ 페이로드로 손실 없이 변환합니다. 원래의 RLP TransactionType을 보존해 나중에 원래 표현과 sig_hash, tx_hash를 복원할 수 있습니다."
+            "label": "정규화",
+            "title": "필드를 SSZ 컨테이너로 매핑",
+            "body": "RLP 필드가 RlpLegacyBasicTransactionPayload 같은 ProgressiveContainer 구조로 옮겨지고 원래의 TransactionType이 그대로 보존됩니다."
           },
           {
-            "label": "3",
-            "title": "블록 포함",
-            "body": "변환된 트랜잭션들이 ProgressiveList[Transaction]에 담기고 그 hash_tree_root가 블록 헤더의 transactions_root가 됩니다."
+            "label": "루트 계산",
+            "title": "tx_root 산출",
+            "body": "변환된 Transaction을 hash_tree_root()로 해시해 새로운 식별자 tx_root를 만듭니다."
           },
           {
-            "label": "4",
-            "title": "증명",
-            "body": "각 트랜잭션의 tx_root가 루트에 직접 연결되므로 포함 증명이 가능하고 전체 호출 데이터 없이 목적지나 금액 같은 부분 데이터만으로도 증명할 수 있습니다."
+            "label": "복원",
+            "title": "원래 sig_hash/tx_hash 재현",
+            "body": "보존된 TransactionType과 필드 값으로 원래 RLP의 sig_hash와 tx_hash를 손실 없이 다시 계산할 수 있습니다."
+          },
+          {
+            "label": "블록 헤더",
+            "title": "transactions_root 교체",
+            "body": "블록 헤더의 transactions_root가 MPT 대신 SSZ ProgressiveList의 hash_tree_root로 바뀝니다."
           }
         ]
       },
       "deep": [
         {
-          "title": "정규화된 트랜잭션 표현",
-          "body": "기존 RLP 트랜잭션 타입을 SSZ ProgressiveContainer 기반 페이로드로 변환합니다. 리플레이 가능한 레거시, EIP-155 레거시, EIP-2930 접근 목록, EIP-1559 수수료 시장, EIP-4844 블롭, EIP-7702 셋코드 트랜잭션이 각각 Basic(일반 전송)과 Create(컨트랙트 생성) 변형으로 정의됩니다. 최종 TransactionPayload는 0x01부터 0x0a까지 10개 변형을 담는 CompatibleUnion이고 Transaction은 payload와 signature를 묶은 Container입니다. 원래 RLP TransactionType(0x00~0x04)을 type_ 필드로 보존해 원래 RLP 표현과 sig_hash, 역사적 tx_hash를 복원할 수 있습니다. validate_transaction은 type_ 값과 페이로드 클래스가 일치하는지 검사합니다.",
-          "ref": "원문: Specification · Normalized transactions, Transaction helpers"
+          "title": "정규화된 RLP 트랜잭션 표현",
+          "body": "레거시(0x00), 접근목록(0x01), 수수료시장(0x02), 블롭(0x03), 셋코드(0x04) 등 기존 RLP 트랜잭션 타입마다 RlpLegacyReplayableBasicTransactionPayload, RlpAccessListBasicTransactionPayload, RlpBasicTransactionPayload, RlpBlobTransactionPayload, RlpSetCodeTransactionPayload 같은 ProgressiveContainer 구조가 대응합니다. 원래의 RLP TransactionType 필드를 그대로 담아 두기 때문에 변환 후에도 원본 sig_hash와 tx_hash를 복원할 수 있습니다.",
+          "ref": "원문: Specification · Normalized transactions"
         },
         {
-          "title": "서명 표현과 EIP-7932 연동",
-          "body": "서명은 ExecutionSignature(ProgressiveByteList)로 표현하고 첫 바이트가 서명 알고리즘을 나타냅니다. secp256k1은 SECP256K1_ALGORITHM = uint8(0x00)으로 EIP-7932에서 정의됩니다. calculate_penalty, validate_signature, verify_signature, pubkey_to_address 함수를 EIP-7932에서 가져와 서명 가스 비용 계산(get_signature_gas_cost), 서명 검증(validate_execution_signature), 서명자 주소 복구(recover_execution_signer)에 씁니다. 기존 RLP 타입에서 변환된 트랜잭션은 expected_signature_algorithm이 SECP256K1_ALGORITHM으로 고정됩니다.",
+          "title": "네이티브 SSZ 트랜잭션과 SSZ_TX_TYPE",
+          "body": "RLP에서 변환되지 않은 새로운 트랜잭션은 TransactionType 필드 자체가 없는 BasicTransactionPayload, CreateTransactionPayload, BlobTransactionPayload, SetCodeTransactionPayload로 표현됩니다. 이들은 EIP-2718 타입 값 SSZ_TX_TYPE(0x1f)로 식별되고 서명은 DOMAIN_TX_SSZ 도메인을 사용하는 EIP-6493 서명 체계(compute_ssz_sig_hash)로 계산됩니다.",
+          "ref": "원문: Specification · Native transactions"
+        },
+        {
+          "title": "서명 표현과 ExecutionSignature",
+          "body": "서명은 알고리즘을 나타내는 1바이트가 앞에 붙는 ProgressiveByteList인 ExecutionSignature로 표현됩니다. secp256k1 서명은 SECP256K1_ALGORITHM(0x00)으로 표시되며 calculate_penalty, validate_signature, verify_signature, pubkey_to_address 함수는 EIP-7932에서 가져와 서명 검증과 서명자 주소 복원(recover_execution_signer)에 사용됩니다.",
           "ref": "원문: Specification · Signatures"
         },
         {
-          "title": "수수료와 권한 목록의 구조화",
-          "body": "수수료는 FeePerGas(uint256) 단위로 통합합니다. BasicFeesPerGas는 regular 하나, BlobFeesPerGas는 regular와 blob 두 필드를 가지며 블롭 트랜잭션의 max_fees_per_gas만 BlobFeesPerGas를 씁니다. EIP-7702 권한은 RlpSetCodeAuthorization(payload와 signature의 Container)으로 표현하고 페이로드는 magic 값 0x05와 함께 리플레이 가능한 변형(chain_id 없음)과 체인 고정 변형(chain_id 있음)을 CompatibleUnion으로 구분합니다. 검증 시 chain_id가 있으면 0이 아니어야 합니다.",
-          "ref": "원문: Specification · Gas fees, EIP-7702 set code transactions"
+          "title": "가스 수수료 구조 통합",
+          "body": "기존에 흩어져 있던 수수료 필드가 BasicFeesPerGas(regular)와 BlobFeesPerGas(regular, blob) 두 개의 ProgressiveContainer로 묶입니다. max_fees_per_gas와 max_priority_fees_per_gas 필드 모두 이 구조를 사용해 기본 수수료와 블롭 수수료를 일관되게 표현합니다.",
+          "ref": "원문: Specification · Gas fees"
         },
         {
-          "title": "블록 헤더와 합의 ExecutionPayload의 통일",
-          "body": "실행 블록 헤더의 txs-root를 MPT에서 SSZ로 전환합니다. 트랜잭션 목록을 ProgressiveList[Transaction]에 담고 그 hash_tree_root()가 transactions_root가 됩니다. 합의 ExecutionPayload의 transactions 목록도 더 이상 불투명한 바이트가 아니라 같은 Transaction 타입을 쓰므로, 실행 블록과 합의 페이로드의 transactions_root가 일치합니다. 엔진 API에서는 transactions 필드가 각 트랜잭션의 ssz.serialize(tx) 바이트 목록으로 바뀝니다. 합의 클라이언트는 blob_kzg_commitments를 트랜잭션의 blob_versioned_hashes와 직접 대조해 잘못된 블록을 일찍 버릴 수 있고 향후 엔진 API에서 blob_kzg_commitments 전달을 없애는 단순화도 가능합니다.",
-          "ref": "원문: Specification · Execution block header changes, Engine API, Consensus ExecutionPayload changes / Rationale · Consensus client improvements"
+          "title": "블록 헤더 및 ExecutionPayload 변경",
+          "body": "실행 블록 헤더의 txs-root가 MPT에서 ProgressiveList[Transaction]의 hash_tree_root()로 바뀝니다. 동시에 컨센서스 레이어 ExecutionPayload의 transactions 필드도 더는 불투명한 바이트가 아니라 ProgressiveList[Transaction] 타입을 사용해, 실행 블록과 실행 페이로드의 transactions_root가 동일한 값을 갖도록 맞춰집니다.",
+          "ref": "원문: Specification · Execution block header changes / Consensus ExecutionPayload changes"
         },
         {
-          "title": "새 식별자 tx_root와 기존 tx_hash",
-          "body": "각 트랜잭션에 tx_root = Hash32(tx.hash_tree_root())라는 식별자를 추가로 부여합니다. tx_root는 기존 tx_hash와 다른 값이지만 tx_hash 기반 기존 API는 계속 쓸 수 있습니다. 변환이 무손실이므로 SSZ 표현에서 원래 RLP의 sig_hash와 tx_hash를 복원할 수 있습니다. transactions_root가 사실상 tx_root 목록으로 구성되므로 트랜잭션 포함 증명이 가능해지고 전체 호출 데이터 없이 목적지와 금액 같은 부분 데이터도 증명할 수 있어 L1 컨트랙트에서 L2 체인 데이터를 검증할 때 가스 비용이나 zk 증명 비용을 줄일 수 있습니다.",
-          "ref": "원문: Specification · Unique transaction identifier / Rationale · Verifier improvements"
+          "title": "고유 식별자 tx_root",
+          "body": "각 트랜잭션에는 compute_tx_root(tx) = tx.hash_tree_root()로 계산되는 새로운 식별자 tx_root가 추가로 부여됩니다. 이는 기존 tx_hash와는 다른 값이며 기존 tx_hash 기반 API는 그대로 유지됩니다. 다만 네이티브 SSZ 트랜잭션의 경우 RPC상의 tx_hash 값이 tx_root 값과 같도록 정의됩니다.",
+          "ref": "원문: Specification · Unique transaction identifier"
         },
         {
-          "title": "하위 호환성과 주의점",
-          "body": "MPT 방식 transactions_root에 의존하는 애플리케이션은 SSZ transactions_root로 이전해야 합니다. tx_hash는 온체인 약속은 없지만 JSON-RPC와 이더리움 와이어 프로토콜에서 널리 쓰이며 무손실 변환 덕분에 계속 복원할 수 있습니다. RLP와 SSZ 트랜잭션은 인코딩이 서로 충돌할 수 있으므로 하나의 채널 안에서는 반드시 한 가지 형식만 써야 합니다. 새 설계는 새로운 수수료 타입, 새로운 서명 타입, CREATE2 같은 완전히 새로운 트랜잭션 기능으로 확장할 수 있게 만들어졌습니다.",
-          "ref": "원문: Backwards Compatibility / Rationale · Forward compatibility"
+          "title": "JSON-RPC 및 엔진 API 변화",
+          "body": "엔진 API에서 ExecutionPayload의 transactions 필드는 각 트랜잭션을 ssz.serialize(tx)로 직렬화한 바이트 배열로 바뀝니다. eth_getTransactionByHash 같은 JSON-RPC 엔드포인트에서는 네이티브 SSZ 트랜잭션의 type 필드로 SSZ_TX_TYPE을 표시해야 하며 type을 생략하면 기존 LegacyTransaction과 혼동될 수 있어 권장하지 않습니다.",
+          "ref": "원문: Specification · Engine API / JSON-RPC"
         },
         {
-          "title": "현재 상태",
-          "body": "이 EIP는 Draft 상태로 내용이 아직 바뀔 수 있습니다. EIP-155, 1559, 2718, 2930, 4844, 7495, 7702, 7916, 7932, 8016을 전제로 하며 포크 포함 여부에 대한 코어 개발자 콜 결정은 제공된 기록에 없습니다.",
-          "ref": "원문: Preamble (status: Draft, requires)"
+          "title": "상태와 향후 변경 가능성",
+          "body": "이 EIP는 현재 status가 Draft로, 명세의 세부 사항은 아직 바뀔 수 있습니다. 제공된 콜 기록에는 이 EIP의 포크 포함 여부에 관한 결정이 담겨 있지 않습니다.",
+          "ref": "원문: 메타데이터 · status"
         }
       ],
       "glossary": [
         {
-          "term": "RLP(Recursive-Length Prefix)",
-          "def": "이더리움이 초기부터 트랜잭션 등을 바이트로 바꿔 저장할 때 써 온 직렬화 방식입니다."
+          "term": "RLP",
+          "def": "Recursive-Length Prefix, 이더리움이 지금까지 트랜잭션을 직렬화할 때 써 온 바이트 인코딩 방식입니다."
         },
         {
-          "term": "SSZ(Simple Serialize)",
-          "def": "이더리움 합의 계층에서 쓰는 직렬화와 머클 해시 방식으로, 데이터 일부만으로도 증명을 만들 수 있습니다."
+          "term": "SSZ",
+          "def": "Simple Serialize, 컨센서스 레이어에서 쓰는 구조화된 직렬화 방식으로 병합 해시(머클화)에 적합합니다."
         },
         {
-          "term": "머클 패트리샤 트라이(MPT)",
-          "def": "현재 블록 헤더의 트랜잭션 루트를 만들 때 쓰는 트리 구조입니다."
+          "term": "MPT",
+          "def": "Merkle-Patricia Trie, 실행 블록 헤더가 트랜잭션 루트(transactions_root)를 구성하는 데 쓰던 트리 자료구조입니다."
         },
         {
-          "term": "포함 증명",
-          "def": "어떤 트랜잭션이 특정 블록에 들어 있다는 사실을 전체 데이터 없이 증명하는 방법입니다."
+          "term": "sig_hash",
+          "def": "트랜잭션에 서명할 때 서명 대상이 되는 해시값입니다."
         },
         {
-          "term": "엔진 API",
-          "def": "실행 클라이언트와 합의 클라이언트가 블록을 주고받을 때 쓰는 내부 인터페이스입니다."
+          "term": "tx_hash",
+          "def": "트랜잭션을 고유하게 식별하는 데 쓰이는 기존 해시값입니다."
         },
         {
-          "term": "tx_hash / tx_root",
-          "def": "tx_hash는 기존 RLP 기반 트랜잭션 식별자이고, tx_root는 이 EIP가 추가하는 SSZ 기반 식별자입니다."
+          "term": "tx_root",
+          "def": "이 EIP가 추가로 정의하는, 트랜잭션의 SSZ hash_tree_root 기반 식별자입니다."
         }
       ],
       "related": [
         {
           "number": 2718,
-          "note": "기존 타입 트랜잭션 체계로, 이 EIP가 변환 대상으로 삼는 RLP 트랜잭션 타입을 정의합니다."
-        },
-        {
-          "number": 7932,
-          "note": "서명 알고리즘 체계를 정의하며, 이 EIP의 서명 검증 함수들을 여기서 가져옵니다."
-        },
-        {
-          "number": 1559,
-          "note": "우선 수수료 트랜잭션 타입(0x02)이 SSZ 페이로드로 변환됩니다."
+          "note": "트랜잭션 타입 봉투(envelope)와 TransactionType 범위를 정의해, 이 EIP가 변환 대상으로 삼는 트랜잭션 타입의 기반이 됩니다."
         },
         {
           "number": 4844,
-          "note": "블롭 트랜잭션 타입(0x03)이 변환되며, 블롭 검증을 합의 클라이언트가 직접 할 수 있게 됩니다."
+          "note": "블롭 트랜잭션 구조가 RlpBlobTransactionPayload/BlobTransactionPayload로 그대로 이어집니다."
+        },
+        {
+          "number": 6493,
+          "note": "네이티브 SSZ 트랜잭션과 셋코드 승인(authorization)의 서명 해시 계산 방식(compute_ssz_sig_hash)을 제공합니다."
         },
         {
           "number": 7702,
-          "note": "셋코드 트랜잭션 타입(0x04)과 권한 목록이 SSZ 구조로 변환됩니다."
+          "note": "셋코드 트랜잭션의 승인목록 구조가 SSZ 컨테이너(SetCodeAuthorizationPayload 등)로 변환되어 이어집니다."
+        },
+        {
+          "number": 7932,
+          "note": "서명 알고리즘 검증·수수료 계산 함수(calculate_penalty, verify_signature, pubkey_to_address 등)를 이 EIP가 가져와 씁니다."
         }
       ],
       "meta": {
@@ -39852,6 +39862,7 @@
           2718,
           2930,
           4844,
+          6493,
           7495,
           7702,
           7916,
@@ -39860,9 +39871,9 @@
         ],
         "discussionsTo": "https://ethereum-magicians.org/t/eip-6404-ssz-transactions/12783"
       },
-      "sourceHash": "c23edc9304fb0686",
-      "model": "fable",
-      "generatedAt": "2026-11-15T14:44:52.856Z"
+      "sourceHash": "1a3f4c2d5c52cc2c",
+      "model": "sonnet",
+      "generatedAt": "2026-12-06T14:09:38.221Z"
     },
     {
       "number": 6465,
@@ -39997,146 +40008,148 @@
     },
     {
       "number": 6466,
-      "titleKo": "SSZ 영수증",
+      "titleKo": "트랜잭션 영수증 SSZ 전환",
       "topic": "확장성·데이터",
-      "summary": "거래 영수증을 RLP에서 SSZ 포맷으로 바꿔 영수증의 일부만 골라 증명할 수 있게 하고 보낸 사람 주소처럼 검증에 필요한데 빠져 있던 정보를 영수증에 직접 담습니다.",
-      "why": "지금 영수증은 RLP라는 방식으로 직렬화되어 머클 패트리샤 트라이(MPT)라는 자료구조에 통째로 해시됩니다. 이 구조에서는 영수증 안의 특정 부분, 예를 들어 로그 하나만 골라 효율적으로 증명할 수 없습니다. 그래서 L2 사기 증명(fraud proof)을 다루는 스마트 컨트랙트나 로그 데이터를 검증하는 앱은 영수증 전체를 가져와야 하고 이것이 큰 부담이 됩니다. 정보 부족도 문제입니다. JSON-RPC는 영수증을 조회하면 from, gasUsed, contractAddress 값을 돌려주지만 정작 체인에 기록된 영수증에는 이 값들을 검증할 정보가 들어 있지 않습니다. 이 EIP는 영수증을 머클 트리 형태로 해시되는 SSZ(Simple Serialize) 포맷으로 바꾸고 빠져 있던 정보를 영수증에 직접 담아 두 문제를 함께 풉니다.",
+      "summary": "트랜잭션 처리 결과를 담는 영수증(receipt)을 기존 RLP 방식에서 SSZ 방식으로 바꿔, 로그 등 일부 데이터만 떼어내 효율적으로 증명할 수 있게 합니다.",
+      "why": "지금 트랜잭션 영수증은 RLP로 직렬화돼 머클-패트리샤 트리(MPT)에 통째로 해시되어 들어갑니다. 이 때문에 로그 하나만 증명하려 해도 영수증 전체 데이터가 필요해 L2 부정증명(fraud proof)이나 로그를 확인하는 클라이언트 앱에 부담이 됩니다. 또한 JSON-RPC가 응답하는 from, gasUsed, contractAddress 같은 필드는 체인에 기록된 영수증 자체에는 들어 있지 않아 검증할 방법이 없습니다. EIP-6466은 영수증을 SSZ 컨테이너로 다시 정의해 이 두 문제를 함께 해결합니다.",
       "before": [
-        "영수증이 RLP로 통째로 해시되어 특정 로그 하나만 떼어 증명할 수 없습니다",
-        "from, gasUsed, contractAddress는 JSON-RPC가 계산해 줄 뿐 체인상 영수증으로는 검증할 수 없습니다",
-        "보낸 사람 주소를 확인하려면 비싼 ecrecover 서명 복원 연산이 필요합니다"
+        "영수증이 RLP로 직렬화되어 MPT에 통째로 저장됨",
+        "로그 하나만 증명하려 해도 영수증 전체 데이터가 필요함",
+        "from, gasUsed, contractAddress는 JSON-RPC로만 제공되고 영수증 자체에는 없어 검증 불가능",
+        "주소를 확인하려면 ecrecover 같은 연산이 필요함"
       ],
       "after": [
-        "영수증이 SSZ 머클 트리가 되어 필요한 부분만 머클 증명으로 검증합니다",
-        "from, contract_address, authorities가 영수증 자체에 들어가 바로 검증됩니다",
-        "logs_bloom, 누적 가스 사용량 같은 필드는 영수증에서 빠집니다"
+        "영수증이 SSZ 컨테이너(BasicReceipt·CreateReceipt·SetCodeReceipt)로 표현됨",
+        "각 필드가 고유한 머클 위치를 가져 로그 등 일부 필드만 증명 가능",
+        "from, contract_address, authorities가 영수증에 직접 포함되어 ecrecover 없이 검증 가능",
+        "logs_bloom, 중간 상태 root, cumulative_gas_used는 영수증에서 사라짐"
       ],
       "impact": [
         {
-          "who": "L2·스마트 컨트랙트 앱",
-          "text": "사기 증명이나 로그 검증에 영수증 전체 대신 필요한 부분만 증명으로 가져올 수 있습니다"
+          "who": "지갑·앱 개발자",
+          "text": "JSON-RPC 영수증 응답에 authorities 필드가 추가되고 새 영수증에서는 logsBloom이 더 이상 반환되지 않습니다."
+        },
+        {
+          "who": "L2·증명 개발자",
+          "text": "로그 등 영수증 일부만 효율적으로 머클 증명할 수 있어 부정증명에 필요한 데이터량이 줄어듭니다."
         },
         {
           "who": "클라이언트 팀",
-          "text": "영수증 포맷과 블록 헤더의 receipts_root 계산을 바꿔야 하지만 영수증을 서빙할 때 거래 데이터와 추가 인덱스에 접근할 필요가 없어집니다"
+          "text": "실행 클라이언트가 영수증을 만들 때 트랜잭션 원본이나 추가 인덱스에 접근할 필요가 없어집니다."
         },
         {
-          "who": "지갑·앱 개발자",
-          "text": "JSON-RPC에서 새 영수증의 logsBloom이 사라지고 authorities가 추가되며 logIndex의 의미가 개별 영수증 기준으로 바뀝니다"
-        },
-        {
-          "who": "검증 앱·라이트 클라이언트",
-          "text": "ecrecover 없이 영수증만으로 보낸 사람 주소 등을 검증할 수 있습니다"
+          "who": "검증자(밸리데이터)",
+          "text": "합의 계층 ExecutionPayload의 receipts_root 타입이 MPT 기반 Hash32에서 SSZ Root로 바뀝니다."
         }
       ],
       "example": {
-        "title": "로그 하나를 검증하는 과정",
+        "title": "로그 하나를 증명하는 과정",
         "steps": [
           {
-            "label": "1",
-            "title": "거래 실행과 영수증 생성",
-            "body": "거래가 실행되면 보낸 사람 주소(from), 사용 가스(gas_used), 로그(logs), 성공 여부(status)를 담은 SSZ 영수증이 만들어집니다."
+            "label": "기존 방식",
+            "title": "영수증 전체가 필요함",
+            "body": "RLP 영수증은 통째로 해시되어 MPT에 들어가므로, 로그 하나만 증명하려 해도 영수증 전체 데이터를 제공해야 합니다."
           },
           {
-            "label": "2",
-            "title": "블록 헤더에 커밋",
-            "body": "블록의 모든 영수증을 ProgressiveList[Receipt]에 담고 그 머클 루트(hash_tree_root)를 블록 헤더의 receipts_root로 기록합니다."
+            "label": "SSZ 방식",
+            "title": "로그 필드만 증명 가능",
+            "body": "SSZ 영수증은 logs 필드가 고유한 머클 위치를 가져 머클 증명으로 로그 부분만 떼어내 검증할 수 있습니다."
           },
           {
-            "label": "3",
-            "title": "앱이 특정 로그를 요청",
-            "body": "L2 사기 증명 컨트랙트나 검증 앱이 어떤 거래의 로그 하나만 확인하려 합니다. 지금은 이때 영수증 전체 데이터가 필요합니다."
-          },
-          {
-            "label": "4",
-            "title": "부분 증명으로 검증",
-            "body": "SSZ에서는 영수증이 머클 트리이므로, 해당 로그가 receipts_root에 포함되어 있다는 머클 증명만으로 검증이 끝납니다."
+            "label": "활용",
+            "title": "L2·앱의 부담 감소",
+            "body": "L2 부정증명이나 로그를 확인하는 앱이 영수증 전체 데이터 없이도 필요한 로그만 검증할 수 있게 됩니다."
           }
         ]
       },
       "deep": [
         {
-          "title": "세 가지 영수증 타입",
-          "body": "영수증은 CompatibleUnion으로 묶인 세 타입 중 하나입니다. 0x01 BasicReceipt는 일반 거래(RlpLegacyReplayableBasicTransaction, RlpLegacyBasicTransaction, RlpAccessListBasicTransaction, RlpBasicTransaction, RlpBlobTransaction)에 발행되며 from_, gas_used, logs, status 필드가 있습니다. 0x02 CreateReceipt는 컨트랙트 배포 계열 거래에 발행되며 여기에 contract_address가 추가됩니다. 0x03 SetCodeReceipt는 RlpSetCodeTransaction에 발행되며 authorities 필드가 추가됩니다. 각 타입은 ProgressiveContainer(active_fields=...)로 정의되어 공통 필드가 트리에서 같은 자리를 유지합니다.",
+          "title": "영수증 3종과 CompatibleUnion",
+          "body": "새 Receipt는 CompatibleUnion으로 묶인 세 타입 중 하나입니다. 0x01은 BasicReceipt, 0x02는 CreateReceipt, 0x03은 SetCodeReceipt입니다. 어떤 트랜잭션 타입이 어떤 영수증을 받는지는 EIP-6404가 정의하는 정규화된 트랜잭션 종류에 따라 결정됩니다.",
           "ref": "원문: Specification · Receipts"
         },
         {
-          "title": "영수증에 들어가는 필드와 빠지는 필드",
-          "body": "from은 거래를 보낸 주소, gas_used는 그 거래 하나가 쓴 가스, contract_address는 배포된 컨트랙트 주소로 CreateReceipt에만 있습니다. logs는 실행 중 발생한 로그, status는 EIP-658 거래 상태 코드입니다. authorities는 authorization list가 있는 거래에서 EIP-7702 authority 주소 목록이며 실패한 authorization은 전부 0인 주소로 표시합니다. 반대로 logs_bloom, 중간 상태 root(Homestead 방식), cumulative_gas_used(EIP-8116 이전 방식)는 SSZ 영수증에 들어가지 않습니다.",
-          "ref": "원문: Specification · Receipt construction"
-        },
-        {
-          "title": "로그의 SSZ 구조",
-          "body": "로그는 SSZ Container로 표현하며 address(ExecutionAddress), topics(List[Bytes32, MAX_TOPICS_PER_LOG]), data(ProgressiveByteList) 세 필드로 구성됩니다. MAX_TOPICS_PER_LOG는 4로, LOG0부터 LOG4까지의 명령어가 로그당 0~4개의 토픽을 허용하는 것과 맞춘 값입니다.",
+          "title": "Log 구조",
+          "body": "로그는 SSZ Container로 표현됩니다. address, topics(List[Bytes32, MAX_TOPICS_PER_LOG]), data(ProgressiveByteList) 세 필드를 가집니다. MAX_TOPICS_PER_LOG는 4로, LOG0부터 LOG4까지 opcode가 허용하는 최대 토픽 개수(0~4개)를 반영합니다.",
           "ref": "원문: Specification · Logs"
         },
         {
-          "title": "receipts_root가 MPT에서 SSZ로",
-          "body": "실행 블록 헤더의 receipts_root가 MPT 루트에서 SSZ 루트로 전환됩니다. 블록의 영수증들을 ProgressiveList[Receipt]에 담고 그 hash_tree_root()를 receipts_root로 씁니다. 합의 레이어에서도 ExecutionPayload와 ExecutionPayloadHeader의 receipts_root 타입이 MPT 기반 Hash32에서 SSZ Root로 바뀌고 payload_header.receipts_root는 payload.receipts_root를 그대로 씁니다.",
-          "ref": "원문: Specification · Execution block header changes / Consensus ExecutionPayload changes"
+          "title": "BasicReceipt",
+          "body": "가장 기본적인 트랜잭션(레거시, 억세스리스트, 블롭 트랜잭션 등)에 쓰이는 영수증입니다. ProgressiveContainer(active_fields=[1,1,0,1,1])로 정의되며 from_, gas_used, logs, status 필드를 가집니다. active_fields의 0은 CreateReceipt에만 있는 contract_address 자리가 비어 있음을 뜻합니다.",
+          "ref": "원문: Specification · Basic receipts"
         },
         {
-          "title": "JSON-RPC 변경",
-          "body": "영수증 객체에 authorities 배열이 추가됩니다. 각 항목은 20바이트 DATA 또는 null입니다. 새 영수증에서는 logsBloom을 더 이상 돌려주지 않고 이전 방식의 과거 영수증에는 계속 돌려줍니다. from, gasUsed, contractAddress는 이미 제공되던 그대로이며 BasicReceipt와 SetCodeReceipt는 contract_address 필드가 없으므로 contractAddress가 null이 됩니다. logIndex는 EIP-8116 정의에 따라 블록 전체가 아니라 개별 영수증 안에서의 로그 위치를 가리킵니다.",
-          "ref": "원문: Specification · JSON-RPC API"
+          "title": "CreateReceipt",
+          "body": "컨트랙트를 배포하는 트랜잭션에 쓰이는 영수증입니다. BasicReceipt와 같은 필드에 contract_address(새로 생성된 컨트랙트 주소)가 추가됩니다. active_fields=[1,1,1,1,1]로 다섯 필드가 모두 채워집니다.",
+          "ref": "원문: Specification · Create receipts"
         },
         {
-          "title": "설계 근거: 미래 호환성과 검증 효율",
-          "body": "모든 영수증이 같은 머클 트리 모양을 공유하고 각 필드에 고정된 generalized index(gindex)가 붙습니다. 그래서 앞으로 거래 기능이 추가되어 영수증 필드가 늘거나 빠져도 기존 검증자가 깨지지 않습니다. from, contract_address, authorities가 영수증에 직접 커밋되므로 비싼 ecrecover 없이 검증할 수 있고 나중에 새 서명 방식이 도입되어 주소 계산 방법이 바뀌어도 검증자는 영향을 받지 않습니다. 실행 클라이언트는 SSZ 기반 영수증을 서빙할 때 거래 데이터나 추가 인덱스에 접근할 필요가 없어집니다.",
-          "ref": "원문: Rationale"
+          "title": "SetCodeReceipt",
+          "body": "EIP-7702 set-code 트랜잭션에 쓰이는 영수증입니다. from_, gas_used, logs, status에 authorities(ProgressiveList[ExecutionAddress])가 더해집니다. authorities는 authorization list의 각 authority 주소를 담으며 승인에 실패한 항목은 전부 0인 주소로 표시됩니다.",
+          "ref": "원문: Specification · EIP-7702 set code receipts"
         },
         {
-          "title": "하위 호환성과 현재 상태",
-          "body": "블록 헤더의 기존 MPT receipts_root에 의존하던 앱은 SSZ receipts_root로 마이그레이션해야 합니다. RLP 영수증과 SSZ 영수증은 인코딩이 충돌할 수 있어 한 채널 안에서는 한 포맷만 써야 하며 네트워크에서 해시로 영수증을 요청할 때는 해당 receipts root가 담긴 블록 헤더를 참조해 어느 포크의 포맷인지 식별합니다. 이 EIP는 아직 Draft 상태라 명세가 앞으로 바뀔 수 있습니다.",
-          "ref": "원문: Backwards Compatibility"
+          "title": "제거되는 필드",
+          "body": "logs_bloom, Homestead 방식의 중간 상태 root, EIP-8116 이전의 cumulative_gas_used는 SSZ 영수증에 포함되지 않습니다. JSON-RPC의 logIndex는 블록 전체가 아니라 개별 영수증 안에서의 로그 위치를 가리키도록 EIP-8116 기준으로 바뀝니다.",
+          "ref": "원문: Receipt construction / JSON-RPC API"
+        },
+        {
+          "title": "블록 헤더와 합의 계층 변경",
+          "body": "실행 블록 헤더의 receipts-root는 MPT에서 SSZ로 전환되어 ProgressiveList[Receipt]의 hash_tree_root 값을 담습니다. 합의 계층 ExecutionPayload와 ExecutionPayloadHeader의 receipts_root 타입도 MPT 기반 Hash32에서 SSZ Root로 바뀝니다.",
+          "ref": "원문: Execution block header changes / Consensus ExecutionPayload changes"
+        },
+        {
+          "title": "호환성과 현재 상태",
+          "body": "기존 MPT receipts_root에 의존하던 애플리케이션은 마이그레이션이 필요합니다. RLP와 SSZ 영수증은 같은 채널에서 섞어 쓸 수 없고 해시로 영수증을 요청할 때는 해당하는 블록 헤더로 어느 포맷인지 먼저 확인해야 합니다. 이 EIP는 현재 Draft 상태로, 명세 세부 사항은 아직 바뀔 수 있습니다.",
+          "ref": "원문: Backwards Compatibility / 문서 헤더(status: Draft)"
         }
       ],
       "glossary": [
         {
-          "term": "SSZ(Simple Serialize)",
-          "def": "이더리움 합의 레이어에서 쓰는 직렬화 방식입니다. 데이터가 머클 트리로 해시되어 일부만 골라 증명하기 좋습니다."
+          "term": "SSZ",
+          "def": "이더리움 합의 계층에서 쓰는 직렬화 방식으로, 필드마다 독립적인 머클 증명을 만들 수 있습니다."
         },
         {
-          "term": "RLP(Recursive-Length Prefix)",
-          "def": "지금 실행 레이어에서 거래와 영수증을 직렬화하는 데 쓰는 방식입니다."
+          "term": "RLP",
+          "def": "기존 실행 계층에서 널리 쓰던 직렬화 방식으로, 전체 데이터를 하나로 묶어 해시합니다."
         },
         {
-          "term": "영수증(receipt)",
-          "def": "거래 실행 결과를 담는 기록입니다. 성공 여부, 가스 사용량, 로그 등이 들어갑니다."
+          "term": "MPT",
+          "def": "머클-패트리샤 트리. 기존에 영수증이나 상태를 저장하던 트리 구조입니다."
         },
         {
-          "term": "머클 패트리샤 트라이(MPT)",
-          "def": "지금 블록 헤더가 영수증 전체를 요약하는 데 쓰는 트리 구조입니다. 영수증 데이터를 통째로 해시하므로 부분 증명이 어렵습니다."
+          "term": "제너럴라이즈드 인덱스",
+          "def": "머클 트리에서 특정 필드가 위치한 자리를 가리키는 고유 번호로, 그 필드만 증명할 때 씁니다."
         },
         {
           "term": "ecrecover",
-          "def": "거래 서명에서 보낸 사람 주소를 복원하는 연산입니다. 비용이 비쌉니다."
+          "def": "서명 데이터로부터 서명한 주소를 복원하는 연산입니다."
         },
         {
-          "term": "사기 증명(fraud proof)",
-          "def": "L2가 잘못된 실행 결과를 올렸을 때 이를 반박하는 증명입니다. 영수증과 로그 데이터 검증이 필요합니다."
+          "term": "ProgressiveContainer",
+          "def": "필드를 나중에 추가하거나 비활성화해도 기존 증명 구조가 깨지지 않도록 설계된 SSZ 컨테이너 형식입니다."
         }
       ],
       "related": [
         {
-          "number": 6404,
-          "note": "영수증 타입이 이 EIP의 정규화 거래 타입과 짝을 이루며, GasAmount 정의도 여기서 가져옵니다"
+          "number": 658,
+          "note": "영수증의 status 필드가 따르는 트랜잭션 상태 코드 표준입니다."
         },
         {
           "number": 2718,
-          "note": "이 EIP가 SSZ로 이전하는 대상인 RLP 영수증 체계입니다"
+          "note": "영수증이 대응하는 타입드 트랜잭션 envelope 표준입니다."
         },
         {
-          "number": 658,
-          "note": "영수증의 status 필드가 이 EIP의 거래 상태 코드를 그대로 씁니다"
+          "number": 6404,
+          "note": "BasicTransaction 등 정규화된 트랜잭션 타입을 정의해, 어떤 영수증 타입을 쓸지 결정합니다."
         },
         {
           "number": 7702,
-          "note": "SetCodeReceipt의 authorities 필드가 이 EIP의 authority 주소 목록을 담습니다"
+          "note": "SetCodeReceipt와 authorities 필드의 근거가 되는 set-code 트랜잭션 표준입니다."
         },
         {
           "number": 8116,
-          "note": "logIndex의 개별 영수증 기준 해석과 cumulative_gas_used 제거의 근거가 되는 EIP입니다"
+          "note": "cumulative_gas_used 제거와 영수증 내부 logIndex 기준을 정의합니다."
         }
       ],
       "meta": {
@@ -40164,9 +40177,9 @@
         ],
         "discussionsTo": "https://ethereum-magicians.org/t/eip-6466-ssz-receipts/12884"
       },
-      "sourceHash": "0e616615e27ff863",
-      "model": "fable",
-      "generatedAt": "2026-11-15T14:39:28.424Z"
+      "sourceHash": "99c63f56b11ca91c",
+      "model": "sonnet",
+      "generatedAt": "2026-12-06T14:06:19.506Z"
     },
     {
       "number": 6475,
@@ -40303,137 +40316,128 @@
       "number": 6493,
       "titleKo": "SSZ 트랜잭션 서명 방식",
       "topic": "EVM·실행",
-      "summary": "RLP에서 변환한 것이 아닌, 처음부터 SSZ 형식으로 만든 네이티브 트랜잭션을 위한 서명 방식을 정의합니다. 머클 트리 기반 해시로 서명 대상을 계산합니다.",
-      "why": "이더리움 실행 계층의 트랜잭션은 지금까지 RLP(Recursive Length Prefix)라는 오래된 직렬화 방식으로 인코딩하고 그 전체 바이트를 keccak256으로 해시해 서명해 왔습니다. EIP-6404는 이런 RLP 트랜잭션을 SSZ(Simple Serialize) 형식으로 변환해 표현하는 방법을 도입했지만 서명 자체는 여전히 RLP 기준이라 변환 작업이 남습니다. 이 EIP는 처음부터 SSZ로 서명하는 네이티브 트랜잭션의 서명 방식을 정의해 변환 필요를 더 줄입니다. 원문에 따르면 이 방식은 해시 계산 부담을 줄이고 트랜잭션 식별자(tx_hash)에 대한 약속을 체인 위에서 확인할 수 있게 하며 SSZ ProgressiveContainer가 주는 전방 호환성, 즉 나중에 필드를 추가하기 쉬운 구조의 이점을 열어 줍니다.",
+      "summary": "SSZ(Simple Serialize) 형식으로 인코딩되는 새 트랜잭션의 서명 해시를 어떻게 계산하는지 정의합니다. 직렬화 바이트열 대신 hash_tree_root를 기반으로 서명 해시를 만듭니다.",
+      "why": "지금 이더리움 트랜잭션은 RLP로 인코딩되는데, 서명용 해시(sig_hash), RPC 조회용 고유 식별자(tx_hash), 블록 헤더의 트랜잭션 트리(MPT)용 해시, 컨센서스 ExecutionPayload 안 SSZ ByteList로서의 표현까지 트랜잭션을 여러 다른 방식으로 해시합니다. 이더리움은 향후 트랜잭션을 SSZ로 직렬화하는 방향(네이티브 SSZ 트랜잭션)을 검토하고 있는데, SSZ는 트리 구조 해시인 hash_tree_root를 표준으로 쓰므로 서명도 이 방식에 맞춰야 중복 해싱을 없애고 SSZ ProgressiveContainer가 주는 하위호환 확장성을 그대로 활용할 수 있습니다. 이 EIP는 그 서명 해시 계산 규칙을 정의합니다.",
       "before": [
-        "트랜잭션 서명은 RLP 직렬화 전체를 keccak256으로 해시한 값에 합니다",
-        "SSZ 표현을 쓰려면 RLP 트랜잭션에서 변환하는 과정이 필요합니다",
-        "트랜잭션 유형마다 RLP의 TransactionType 접두 바이트가 붙습니다"
+        "RLP 트랜잭션은 직렬화 바이트열을 해시해 서명 해시를 만듭니다",
+        "트랜잭션에는 서명용, RPC 식별자용, MPT용 등 여러 다른 해시 표현이 있습니다",
+        "SSZ 기반 트랜잭션에 쓸 표준 서명 방식이 없습니다"
       ],
       "after": [
-        "네이티브 SSZ 트랜잭션은 hash_tree_root 기반으로 서명 해시(sig_hash)를 계산합니다",
-        "도메인 타입(DomainType)을 섞어 서명 종류 간 해시 충돌을 막습니다",
-        "수수료 시장, 블롭, 코드 설정 트랜잭션에 대응하는 네이티브 SSZ 페이로드 타입이 생깁니다",
-        "JSON-RPC에서는 type 필드에 SSZ_TX_TYPE(0x1f)을 표시합니다"
+        "네이티브 SSZ 트랜잭션은 hash_tree_root를 기반으로 서명 해시(sig_hash)를 계산합니다",
+        "서명 해시에 도메인(domain) 정보를 섞어 다른 서명 종류와 충돌하지 않게 합니다",
+        "Keccak-256을 쓸 때는 0x81 프리픽스를 붙여 기존 RLP 해시와 구분합니다"
       ],
       "impact": [
         {
-          "who": "클라이언트 팀",
-          "text": "네이티브 SSZ 트랜잭션의 서명 검증, 새 페이로드 타입, JSON-RPC 표현을 구현해야 합니다."
+          "who": "사용자",
+          "text": "직접 체감하는 변화는 없고 트랜잭션 처리 방식이 내부적으로 더 일관되게 바뀝니다"
         },
         {
           "who": "지갑·앱 개발자",
-          "text": "서명 생성 방식이 keccak256 선형 해시에서 SHA256 머클 트리 기반 sig_hash로 달라지므로 서명 로직을 맞춰야 합니다."
+          "text": "SSZ 트랜잭션을 지원하려면 새 서명 해시 계산 규칙(sig_hash)을 구현해야 합니다"
         },
         {
-          "who": "사용자",
-          "text": "기존 RLP 트랜잭션은 그대로 유지되므로 당장 바뀌는 것은 없고 새 형식은 별도 타입으로 추가됩니다."
+          "who": "클라이언트 팀",
+          "text": "새 EIP-2718 봉투 타입과 서명 검증 로직을 추가해야 합니다"
+        },
+        {
+          "who": "검증자",
+          "text": "트랜잭션 서명 검증 로직이 어떤 해시 함수(H)를 쓰는지에 따라 분기됩니다"
         }
       ],
       "example": {
-        "title": "네이티브 SSZ 트랜잭션에 서명하는 과정",
+        "title": "서명 해시(sig_hash) 계산 순서",
         "steps": [
           {
             "label": "1",
-            "title": "페이로드 구성",
-            "body": "보내는 사람이 chain_id, nonce, 가스, 수신 주소 같은 필드를 담은 SSZ 트랜잭션 페이로드를 만듭니다."
+            "title": "객체 해시 만들기",
+            "body": "서명할 SSZ 객체의 hash_tree_root를 구해 object_root로 둡니다."
           },
           {
             "label": "2",
-            "title": "머클 루트 계산",
-            "body": "페이로드의 hash_tree_root를 계산해 객체 전체를 대표하는 루트 해시(object_root)를 얻습니다."
+            "title": "서명 데이터 구성",
+            "body": "object_root와 domain(서명 종류를 구분하는 32바이트 값)을 합쳐 SigningData 컨테이너를 만듭니다."
           },
           {
             "label": "3",
-            "title": "도메인 타입 혼합",
-            "body": "object_root와 DOMAIN_TX_SSZ(0x01000008)를 ExecutionSigningData 컨테이너에 넣고 다시 hash_tree_root를 계산해 sig_hash를 만듭니다."
+            "title": "해시 함수 선택",
+            "body": "SHA-256을 쓰면 프리픽스 없이, Keccak-256을 쓰면 맨 앞에 0x81(KECCAK256_SSZ_SIGNING_PREFIX)을 붙입니다."
           },
           {
             "label": "4",
-            "title": "서명",
-            "body": "이렇게 얻은 sig_hash에 서명합니다. 위임 권한의 경우 DOMAIN_AUTH_SSZ(0x02000008)를 써서 같은 방식으로 auth_hash를 만들어 서명합니다."
+            "title": "최종 서명 해시",
+            "body": "프리픽스(있다면)와 SigningData 직렬화 결과를 해시 함수 H로 해시해 sig_hash를 얻습니다."
           }
         ]
       },
       "deep": [
         {
-          "title": "서명 해시 계산: sig_hash와 auth_hash",
-          "body": "네이티브 SSZ 트랜잭션은 EIP-6404의 TransactionPayload를 기반으로 하고 EIP-6466 Receipt를 내보냅니다. RLP에서 변환된 트랜잭션과 구분하기 위해 네이티브 SSZ 트랜잭션의 페이로드에는 RLP TransactionType 필드가 없습니다. 서명 해시는 hash_tree_root 기반으로 계산합니다. 구체적으로 payload.hash_tree_root()를 object_root로, DOMAIN_TX_SSZ를 domain_type으로 하는 ExecutionSigningData 컨테이너의 hash_tree_root가 sig_hash입니다. 위임 권한(authorization)은 같은 구조에 DOMAIN_AUTH_SSZ를 써서 auth_hash를 만듭니다. DOMAIN_TX_SSZ는 DomainType('0x01000008'), DOMAIN_AUTH_SSZ는 DomainType('0x02000008')입니다. 도메인 타입을 섞는 이유는 서명 종류별로 기반 명세를 고유하게 식별하고 해시 충돌을 피하기 위해서입니다. 벤더가 정의한 네트워크가 커스텀 트랜잭션이나 권한 타입에 서명할 때는 반드시 다른 DomainType을 써야 합니다.",
+          "title": "서명 해시 계산 구조 (compute_signing_hash)",
+          "body": "SigningData는 object_root(Root)와 domain(Domain) 두 필드로 구성된 컨테이너입니다. 서명 대상 SSZ 객체의 hash_tree_root를 object_root에 넣고 domain과 함께 SigningData를 만들어 인코딩한 뒤 해시 함수 H로 해시하면 서명 해시가 나옵니다. SHA-256을 쓸 때는 프리픽스가 없고 Keccak-256을 쓸 때는 KECCAK256_SSZ_SIGNING_PREFIX(0x81)를 맨 앞에 붙입니다. 이 구조는 트랜잭션뿐 아니라 인증(authorization)의 auth_hash에도 동일하게 적용됩니다.",
           "ref": "원문: Specification · Transaction signature scheme"
         },
         {
-          "title": "네이티브 트랜잭션 페이로드 네 가지",
-          "body": "새 TransactionPayload 정의가 도입됩니다. BasicTransactionPayload와 CreateTransactionPayload는 EIP-1559 수수료 시장 트랜잭션의 기능을 공유합니다. BlobTransactionPayload는 EIP-4844 블롭 트랜잭션, SetCodeTransactionPayload는 EIP-7702 코드 설정 트랜잭션의 기능을 공유합니다. 모두 ProgressiveContainer로 정의되며 공통 필드는 chain_id(ChainId), nonce(uint64), max_fees_per_gas, gas(GasAmount), value(uint256), input_(ProgressiveByteList), access_list(ProgressiveList[AccessTuple]), max_priority_fees_per_gas입니다. Basic과 SetCode는 to(ExecutionAddress)가 있고 Create는 to가 없습니다. Blob은 max_fees_per_gas가 BlobFeesPerGas 타입이고 blob_versioned_hashes(ProgressiveList[VersionedHash])가 추가됩니다. SetCode는 authorization_list(ProgressiveList[SetCodeAuthorization])가 추가됩니다.",
-          "ref": "원문: Specification · Native transactions"
+          "title": "도메인(domain)으로 서명 종류 구분",
+          "body": "compute_ssz_sig_hash는 DomainType(Bytes4)을 받아 뒤에 28바이트의 0을 채워 32바이트 Domain을 만듭니다. 이 도메인 값은 서명이 어떤 명세, 어떤 종류의 트랜잭션·인증에 속하는지 식별하는 역할을 해서 서로 다른 서명 대상이 같은 해시를 내는 충돌을 막습니다. 원문은 벤더가 독자적인 트랜잭션·인증 타입에 서명할 때 반드시 다른 DomainType을 쓰도록 요구합니다.",
+          "ref": "원문: Specification · Transaction signature scheme"
         },
         {
-          "title": "네이티브 SSZ 권한 타입",
-          "body": "EIP-7702 방식의 코드 설정 권한에도 네이티브 SSZ 타입이 도입됩니다. ReplayableBasicAuthorizationPayload는 address(ExecutionAddress)와 nonce(uint64)만 담고 BasicAuthorizationPayload는 여기에 chain_id(ChainId)를 더합니다. SetCodeAuthorizationPayload는 CompatibleUnion으로 정의되어 기존 RLP 계열(0x01: RlpReplayableBasicAuthorizationPayload, 0x02: RlpBasicAuthorizationPayload)과 새 네이티브 계열(0x11: ReplayableBasicAuthorizationPayload, 0x12: BasicAuthorizationPayload)을 함께 수용합니다. SetCodeAuthorization 컨테이너는 이 payload와 signature(ExecutionSignature)로 구성됩니다.",
-          "ref": "원문: Specification · Native transactions"
+          "title": "Keccak-256 프리픽스가 필요한 이유",
+          "body": "기존 RLP 트랜잭션과 메시지는 전부 Keccak-256으로 해시됩니다. SSZ 서명 해시도 Keccak-256으로 계산하면서 구분자가 없다면 RLP 해시와 겹치는 네임스페이스 충돌이 생길 수 있습니다. 그래서 Keccak-256을 쓸 때만 맨 앞에 0x81(KECCAK256_SSZ_SIGNING_PREFIX)을 붙이고 어떤 RLP 트랜잭션·메시지도 이 바이트로 시작하지 않도록 강제합니다. 반대로 SHA-256은 RLP 쪽에서 쓰지 않는 완전히 다른 해시 계열이라 프리픽스가 필요 없습니다.",
+          "ref": "원문: Rationale · Why a prefix with Keccak-256 and none with SHA-256?"
         },
         {
-          "title": "TransactionPayload 유니온 확장",
-          "body": "EIP-6404의 헬퍼가 네이티브 SSZ 트랜잭션을 지원하도록 갱신됩니다. TransactionPayload는 CompatibleUnion으로, 기존 RLP 변환 계열인 0x01부터 0x0a까지(레거시, 액세스 리스트, 1559 계열, 블롭, 코드 설정의 각 변형)에 더해 네이티브 계열 0x11: BasicTransactionPayload, 0x12: CreateTransactionPayload, 0x13: BlobTransactionPayload, 0x14: SetCodeTransactionPayload가 추가됩니다.",
-          "ref": "원문: Specification · Transaction helpers"
+          "title": "SHA-256 선택 시 컨센서스 레이어와 호환",
+          "body": "Hasher.sha256을 쓰면 compute_signing_hash는 컨센서스 레이어의 compute_signing_root와 동일하게 동작합니다. SigningData가 32바이트 필드 두 개로만 구성돼 있어서 직렬화 결과의 SHA-256 해시가 곧 hash_tree_root와 같기 때문입니다. 원문은 이 성질 덕분에 향후 컨센서스 레이어가 Keccak-256 기반 서명으로 옮기더라도 같은 함수를 Hasher.keccak256으로 호출해 재사용할 수 있다고 설명합니다.",
+          "ref": "원문: Rationale · Why match the consensus compute_signing_root?"
         },
         {
-          "title": "JSON-RPC 표현과 고유 식별자",
-          "body": "eth_getTransactionByHash 같은 일부 JSON-RPC 엔드포인트는 type 필드에 EIP-2718 봉투 타입 접두를 표시합니다. 네이티브 SSZ 트랜잭션을 이런 엔드포인트에서 표현할 때는 SSZ_TX_TYPE, 즉 TransactionType(0x1f)을 type으로 표시해야 합니다(SHOULD). type을 생략하는 것은 권장되지 않는데(NOT RECOMMENDED), 일부 클라이언트 애플리케이션이 생략을 타입 없는 LegacyTransaction으로 혼동할 수 있기 때문입니다. 네이티브 SSZ 트랜잭션의 고유 RPC 식별자 tx_hash는 EIP-6404의 tx_root 값과 일치하도록 정의됩니다.",
-          "ref": "원문: Specification · JSON-RPC, Unique transaction identifier"
+          "title": "RLP 트랜잭션의 다중 해시 문제를 하나로",
+          "body": "원문 Rationale에 따르면 기존 RLP 트랜잭션은 서명용 해시(sig_hash), RPC 조회용 고유 식별자(tx_hash), 실행 블록 헤더의 transactions_root를 구성하는 MPT용 해시, 그리고 컨센서스 ExecutionPayload 안 SSZ ByteList로서의 표현까지 트랜잭션을 여러 다른 방식으로 해시합니다. 이 SSZ 서명 체계는 트랜잭션을 한 가지 표현(hash_tree_root 기반)으로만 해시하게 만들어 중복을 없애고 추후 트랜잭션 기능 확장의 기반이 됩니다.",
+          "ref": "원문: Rationale"
         },
         {
-          "title": "해시 충돌에 대한 보안 고려",
-          "body": "SSZ 서명은 RLP 트랜잭션 및 메시지 해시와 충돌해서는 안 됩니다(MUST NOT). RLP 메시지는 keccak256으로, 모든 SSZ 객체는 SHA256으로 해시됩니다. 두 알고리즘 모두 암호학적으로 안전하다고 평가되고 근본적으로 다른 접근에 기반하므로 두 알고리즘 간 해시 충돌 위험이 최소화됩니다. 또한 RLP 메시지는 직렬화 결과를 선형으로 해시하지만 SSZ 객체는 재귀적인 머클 트리로 해시하므로, 방식 자체가 달라 충돌 위험이 더 줄어듭니다. 하위 호환성 측면에서 새 서명 방식은 네이티브 SSZ 트랜잭션에만 쓰이고, 기존 RLP 트랜잭션과 다른 고유한 EIP-2718 봉투 타입 접두(SSZ_TX_TYPE)로 표현됩니다.",
-          "ref": "원문: Security Considerations, Backwards Compatibility"
+          "title": "EIP-8526에 대한 의존, EIP-7495와의 연결",
+          "body": "이 EIP는 서명 해시를 계산할 해시 함수 H의 정의를 EIP-8526에서 가져다 씁니다(requires: 8526). 또한 Motivation에서는 hash_tree_root 기반 서명이 SSZ ProgressiveContainer(EIP-7495)의 하위호환 확장성 이점을 그대로 활용할 수 있다고 밝힙니다. 이 EIP 자체는 서명 해시 계산 규칙만 정의하고 실제 해시 함수 선택이나 필드 확장성은 다른 EIP들에 의존합니다.",
+          "ref": "원문: requires, Motivation"
         },
         {
-          "title": "현재 상태: Draft",
-          "body": "이 EIP는 Draft 상태입니다. 명세의 타입 정의, 상수 값, 유니온 키 배치 등이 논의 과정에서 바뀔 수 있습니다. 특정 포크에 포함하기로 한 코어 개발자 콜 결정은 제공된 기록에 없습니다.",
-          "ref": "원문: status: Draft"
+          "title": "하위 호환성과 상태",
+          "body": "새 서명 방식은 네이티브 SSZ 트랜잭션에만 쓰이며 기존 RLP 트랜잭션과는 다른 EIP-2718 봉투 타입 프리픽스로 구분되어 공존합니다. 기존 RLP 트랜잭션의 서명 방식은 바뀌지 않습니다. 이 EIP는 현재 Draft 상태로, 아직 최종 확정되지 않았으며 세부 내용이 바뀔 수 있습니다.",
+          "ref": "원문: Backwards Compatibility, status: Draft"
         }
       ],
       "glossary": [
         {
-          "term": "SSZ(Simple Serialize)",
-          "def": "이더리움 합의 계층에서 쓰는 직렬화 방식입니다. 데이터를 머클 트리로 해시할 수 있어 일부만 증명하거나 검증하기 좋습니다."
-        },
-        {
-          "term": "RLP(Recursive Length Prefix)",
-          "def": "이더리움 실행 계층이 처음부터 써 온 직렬화 방식입니다. 기존 트랜잭션은 RLP로 인코딩한 뒤 keccak256으로 해시해 서명합니다."
+          "term": "SSZ (Simple Serialize)",
+          "def": "이더리움 컨센서스 레이어에서 쓰는 데이터 직렬화 방식으로, 트리 구조 해시(hash_tree_root)를 표준으로 계산합니다."
         },
         {
           "term": "hash_tree_root",
-          "def": "SSZ 객체를 머클 트리 방식으로 해시해 하나의 루트 값으로 요약하는 연산입니다. 이 EIP에서 서명 해시 계산의 기초가 됩니다."
+          "def": "SSZ로 인코딩된 객체를 머클 트리 형태로 해시한 루트 값."
         },
         {
-          "term": "도메인 타입(DomainType)",
-          "def": "서명 해시에 섞는 구분 값입니다. 어떤 용도의 서명인지 식별해 다른 종류의 서명과 해시가 겹치는 일을 막습니다."
+          "term": "RLP (Recursive Length Prefix)",
+          "def": "현재 이더리움 실행 레이어 트랜잭션이 쓰는 직렬화 방식."
         },
         {
-          "term": "봉투 타입(EIP-2718 envelope type)",
-          "def": "트랜잭션 종류를 구분하는 접두 바이트입니다. 네이티브 SSZ 트랜잭션은 0x1f를 씁니다."
+          "term": "도메인(Domain)",
+          "def": "서명 대상의 종류를 구분하기 위해 서명 해시 계산에 섞어 넣는 32바이트 값."
+        },
+        {
+          "term": "EIP-2718 봉투 타입",
+          "def": "트랜잭션 종류를 구분하는 첫 바이트(타입 프리픽스) 규격."
         }
       ],
       "related": [
         {
-          "number": 6404,
-          "note": "SSZ 트랜잭션 표현을 도입한 선행 EIP로, 이 EIP가 요구(requires)하며 TransactionPayload와 tx_root 정의를 가져옵니다"
-        },
-        {
-          "number": 6466,
-          "note": "이 EIP가 요구하는 SSZ Receipt 정의로, 네이티브 SSZ 트랜잭션이 내보내는 영수증 형식입니다"
+          "number": 8526,
+          "note": "서명 해시 계산에 쓰는 해시 함수 H의 정의를 제공, requires 관계"
         },
         {
           "number": 7495,
-          "note": "필드 추가가 쉬운 ProgressiveContainer를 정의하며, 네이티브 페이로드 타입들이 이 구조를 씁니다"
-        },
-        {
-          "number": 2718,
-          "note": "트랜잭션 봉투 타입 체계로, 네이티브 SSZ 트랜잭션은 고유 접두 SSZ_TX_TYPE(0x1f)로 구분됩니다"
-        },
-        {
-          "number": 7702,
-          "note": "코드 설정 트랜잭션의 기능을 SetCodeTransactionPayload가 공유하고, 권한에 네이티브 SSZ 타입이 도입됩니다"
+          "note": "SSZ ProgressiveContainer, 네이티브 SSZ 트랜잭션의 하위호환 확장성 근거로 Motivation에서 언급"
         }
       ],
       "meta": {
@@ -40450,14 +40454,13 @@
           "Vitalik Buterin"
         ],
         "requires": [
-          6404,
-          6466
+          8526
         ],
         "discussionsTo": "https://ethereum-magicians.org/t/eip-6493-ssz-transaction-signature-scheme/13050"
       },
-      "sourceHash": "9ed7d3122527dd03",
-      "model": "fable",
-      "generatedAt": "2026-11-15T14:29:59.682Z"
+      "sourceHash": "f23e499319c607d7",
+      "model": "sonnet",
+      "generatedAt": "2026-12-06T14:07:29.512Z"
     },
     {
       "number": 6690,
@@ -83577,152 +83580,157 @@
     {
       "number": 8317,
       "titleKo": "컨트랙트 스토리지 레이아웃 서술 형식",
-      "topic": "EVM·실행",
-      "summary": "컨트랙트의 상태 변수가 어느 스토리지 슬롯에 어떻게 저장되는지 기술하는 언어 중립 JSON 형식을 정의합니다. 지갑과 블록 탐색기가 원시 슬롯 변경을 변수 이름과 읽기 쉬운 문장으로 바꿔 보여 줄 수 있게 합니다.",
-      "why": "블록 탐색기, 디버거, 서명 전에 트랜잭션 결과를 미리 보여 주는 지갑 같은 도구는 원시 스토리지 슬롯 값만 보고는 어떤 변수가 바뀌었는지 알 수 없습니다. 지금은 공통으로 믿고 쓸 형식이 없어서 도구마다 자체 해석 방식을 만들어 씁니다. Solidity 컴파일러의 storageLayout 출력이 사실상 표준처럼 쓰이지만 문제가 있습니다. t_uint256 같은 타입 이름이 Solidity 내부 명명이라 다른 언어가 쓰기 어렵고 공식 문서에서도 실험적이며 바뀔 수 있다고 밝힙니다. 또 네임스페이스 스토리지(ERC-7201)나 다이아몬드 스토리지(ERC-8042)처럼 keccak256 해시로 계산한 슬롯에 구조체를 두는 방식은 컴파일러가 알지 못해 기술할 수 없습니다. 업그레이드 가능한 프록시나 EIP-7702 위임 컨트랙트처럼 레이아웃을 뽑아낼 컴파일러 출력 자체가 없는 경우도 많습니다. 이 형식은 그런 모든 경우를 하나의 예측 가능한 스키마로 담는 것을 목표로 합니다.",
+      "topic": "보안·프라이버시",
+      "summary": "EVM 컨트랙트의 상태 변수가 실제로 어느 스토리지 슬롯에 저장되는지를 특정 언어나 컴파일러에 묶이지 않는 표준 JSON 형식으로 설명합니다.",
+      "why": "지금은 블록 탐색기, 디버거, 트랜잭션 시뮬레이션이나 클리어 사이닝을 하는 지갑마다 스토리지 슬롯을 해석하는 방식이 제각각입니다. Solidity 컴파일러가 내놓는 storageLayout 출력이 사실상 표준처럼 쓰이지만, 이는 Solidity 내부 타입 이름(t_uint256 등)에 묶여 있어 다른 언어 컨트랙트에는 쓸 수 없고, 문서 스스로도 실험적이라 언제든 바뀔 수 있다고 밝히고 있습니다. 또한 ERC-7201 네임스페이스드 스토리지나 ERC-8042 다이아몬드 스토리지처럼 keccak256으로 베이스 슬롯을 계산하는 레이아웃은 컴파일러가 알지 못해 애초에 설명을 만들어내지 못합니다. 그 결과 지갑이 트랜잭션 시뮬레이션에서 (컨트랙트, 슬롯, 이전값, 새값) 같은 원시 정보만 보여주고, 사용자는 그것이 실제로 어떤 변수의 변화인지 알 수 없습니다.",
       "before": [
-        "도구마다 자체 스토리지 해석 방식을 만들어 씁니다",
-        "Solidity 전용이고 바뀔 수 있는 storageLayout 출력이 사실상 표준입니다",
-        "ERC-7201, ERC-8042 같은 대안 레이아웃과 수기 어셈블리는 기술할 방법이 없습니다",
-        "지갑은 시뮬레이션 결과를 원시 슬롯 번호와 16진수 값으로만 보여 줍니다"
+        "도구마다 자체적인 스토리지 레이아웃 해석 로직을 따로 구현합니다",
+        "Solidity의 storageLayout이 사실상 표준이지만 Solidity 전용이고 실험적(experimental) 상태라 언제든 바뀔 수 있습니다",
+        "ERC-7201, ERC-8042처럼 keccak256으로 베이스 슬롯을 계산하는 레이아웃은 컴파일러가 인식하지 못해 설명할 수 없습니다",
+        "지갑이 트랜잭션 시뮬레이션에서 원시 슬롯 변경만 보여주고 어떤 변수인지는 알려주지 못합니다"
       ],
       "after": [
-        "언어와 컴파일러에 중립적인 하나의 JSON 형식을 모든 도구가 공유합니다",
-        "네임스페이스, 다이아몬드, 수동 작성 레이아웃까지 같은 형식으로 담습니다",
-        "복잡한 슬롯 계산을 불투명한 상수가 아니라 검증 가능한 방식으로 선언합니다",
-        "지갑이 누구의 어떤 변수가 얼마에서 얼마로 바뀌는지 문장으로 보여 줄 수 있습니다"
+        "언어·컴파일러에 중립적인 공통 JSON 스키마로 스토리지 레이아웃을 설명합니다",
+        "네임스페이스드·다이아몬드 스토리지의 베이스 슬롯도 baseSlotDerivation으로 검증 가능하게 기술합니다",
+        "컴파일러가 만든 항목(compiler)과 사람이 직접 선언한 항목(manual)을 구분해 프록시, 다이아몬드, EIP-7702 델리게이트처럼 컴파일러 출력이 없는 경우도 표현합니다",
+        "ERC-7730 표시 어휘를 재사용한 display 주석으로 지갑이 사람이 읽을 수 있는 변경 문구를 보여줄 수 있습니다"
       ],
       "impact": [
         {
-          "who": "사용자",
-          "text": "서명 전에 트랜잭션이 바꾸는 저장 값을 변수 이름과 읽기 쉬운 문장으로 확인할 수 있습니다."
-        },
-        {
           "who": "지갑 개발자",
-          "text": "클리어 사이닝과 시뮬레이션 표시에 공통 스키마를 쓸 수 있습니다. 대신 지원하는 언어마다 슬롯 유도 공식을 구현해야 합니다."
+          "text": "클리어 사이닝과 트랜잭션 시뮬레이션에서 원시 슬롯 변경을 사람이 읽을 수 있는 변수 설명으로 보여줄 수 있습니다."
         },
         {
-          "who": "블록 탐색기·디버거·보안 도구",
-          "text": "커스텀 파서 대신 표준 서술자를 소비해 저장 변경을 해석할 수 있습니다."
+          "who": "블록 탐색기·디버거 운영자",
+          "text": "컴파일러에 의존하지 않는 공통 스키마로 어떤 언어로 작성된 컨트랙트든 스토리지 변경을 해석할 수 있습니다."
         },
         {
-          "who": "컴파일러·검증 서비스",
-          "text": "Solidity가 아닌 언어도 같은 형식으로 레이아웃 서술자를 낼 수 있고 소스 검증 서비스가 이를 함께 배포할 수 있습니다."
+          "who": "보안 툴링·소스 검증 서비스",
+          "text": "네임스페이스드·다이아몬드 스토리지 같은 비표준 레이아웃도 검증 가능한 형태로 받을 수 있습니다."
+        },
+        {
+          "who": "컨트랙트 개발자",
+          "text": "업그레이드 가능 프록시, EIP-7702 델리게이트처럼 컴파일러 출력이 없는 레이아웃도 manual 소스로 직접 기술할 수 있습니다."
         }
       ],
       "example": {
-        "title": "지갑이 스토리지 변경을 문장으로 바꾸는 과정",
+        "title": "지갑이 vaults[Alice].lockedAmount 변경을 해석하는 과정",
         "steps": [
           {
             "label": "1",
-            "title": "시뮬레이션",
-            "body": "지갑이 서명 전에 트랜잭션을 시뮬레이션해 (contract, slot, old_value, new_value) 튜플을 얻습니다. EIP-7906 트랜잭션 어서션도 같은 형태의 입력이 됩니다."
+            "title": "원시 슬롯 변경 수신",
+            "body": "트랜잭션 시뮬레이션 결과로 (컨트랙트, 슬롯 10, 이전값, 새값) 같은 원시 튜플을 받습니다."
           },
           {
             "label": "2",
-            "title": "레이아웃 조회",
-            "body": "해당 컨트랙트의 스토리지 레이아웃 파일을 열어 변경된 슬롯과 맞는 storage 엔트리를 찾습니다."
+            "title": "타입 조회",
+            "body": "storage 배열에서 slot이 \"10\"인 항목을 찾아 type이 mapping(address => VaultInfo)임을 확인합니다."
           },
           {
             "label": "3",
-            "title": "슬롯 역산",
-            "body": "매핑이나 배열 같은 복합 타입이면 encoding별 유도 공식을 거꾸로 적용해 어느 키, 어느 인덱스의 값이 바뀌었는지 알아냅니다."
+            "title": "베이스 슬롯 계산",
+            "body": "keccak256(abi.encode(key, baseSlot)) 공식에 Alice의 주소를 key로 넣어 실제 슬롯이 일치하는지 재계산합니다."
           },
           {
             "label": "4",
-            "title": "값 추출",
-            "body": "한 슬롯에 여러 변수가 패킹돼 있으면 각 엔트리의 offset과 타입의 numberOfBytes로 실제 바뀐 변수만 골라냅니다."
+            "title": "구조체 멤버 해석",
+            "body": "값 타입이 encoding: inplace_struct인 VaultInfo이므로 members의 lockedAmount 상대 slot 0을 baseSlot에 더합니다."
           },
           {
             "label": "5",
-            "title": "표시",
-            "body": "display 주석의 label, format, template을 적용해 \"Balance of Alice.eth increased from 10 to 20\" 같은 문장으로 사용자에게 보여 줍니다."
+            "title": "표시 문구 생성",
+            "body": "display.label과 template을 적용해 \"Vault belonging to Alice.eth\"와 \"Locked Amount increased from {oldValue} to {newValue}\" 문구를 만듭니다."
           }
         ]
       },
       "deep": [
         {
-          "title": "파일 구조: compiler, storage, types",
-          "body": "레이아웃 파일은 JSON 객체 하나이고 필수 멤버는 compiler, storage, types 세 개입니다. compiler 객체의 language 필드는 \"Solidity\", \"Vyper\", \"manual\"을 지원하며 Huff나 순수 Yul, 수기 어셈블리처럼 컴파일러가 레이아웃의 어떤 부분도 만들지 않은 경우에는 \"manual\"을 반드시 써야 합니다(MUST). 한 파일 안에서 컴파일러가 배정한 엔트리와 수동으로 정의한 엔트리를 섞을 수 있습니다(MAY). storage는 최상위 스토리지 엔트리의 순서 있는 배열이고 types는 타입 식별자를 타입 정의로 매핑하는 객체입니다. $schema와 $comment는 선택 필드입니다. 원문은 전체 JSON 스키마와 함께 일반 ERC-20, EIP-7702와 ERC-7201 혼합, ERC-8042 다이아몬드의 세 가지 예제 파일을 에셋으로 제공합니다.",
+          "title": "파일 구조와 compiler 객체",
+          "body": "최상위 필드는 $schema(선택), $comment(선택), compiler(필수), storage(필수, 최상위 storage entry 배열), types(필수, type identifier를 type definition에 매핑)입니다. compiler 객체의 language는 이 EIP가 지원하는 \"Solidity\", \"Vyper\", \"manual\" 중 하나이며, version과 settings는 선택입니다. 한 파일 안에서 compiler가 할당한 슬롯과 수동으로 정의한 슬롯을 함께 쓸 수 있고, Huff나 raw Yul, 수작업 어셈블리처럼 컴파일러가 레이아웃의 어떤 부분도 만들지 않았다면 language는 반드시 \"manual\"이어야 합니다.",
           "ref": "원문: Specification · File structure, Compiler object"
         },
         {
-          "title": "스토리지 엔트리와 타입 정의",
-          "body": "각 엔트리에는 label(소스 변수 이름), slot(10진수 문자열), offset(슬롯 안 바이트 오프셋, 슬롯 전체를 차지하면 0), type(types 객체를 참조하는 식별자)이 필수입니다. path가 없으면 소비자는 최상위 엔트리부터 구조체 멤버까지 label을 이어붙여 계산해야 합니다(MUST). source는 \"compiler\"(기본값) 또는 \"manual\"로, 슬롯과 오프셋이 검증 가능한 소스에서 컴파일러가 낸 것인지 작성자가 직접 선언한 것인지 구분합니다. 타입 정의의 encoding은 inplace, inplace_struct, mapping, dynamic_array, bytes 다섯 가지입니다. 모든 타입은 label과 numberOfBytes를 가지며 mapping은 key와 value를, dynamic_array는 value와 Solidity 출력과의 문자 그대로의 호환을 위한 별칭 base를, inplace_struct는 멤버 엔트리 배열 members를 추가로 가집니다.",
-          "ref": "원문: Specification · Storage entry, Type definition"
+          "title": "스토리지 엔트리 필드",
+          "body": "top-level storage 배열과 struct 타입의 members 배열의 각 원소는 storage entry입니다. label(소스 변수명), slot(슬롯을 나타내는 10진 문자열), offset(슬롯 내 바이트 오프셋, 전체 슬롯 이상을 차지하면 0), type(types 객체 참조)은 필수입니다. path는 생략 시 label을 top-level부터 struct member까지 이어 붙여 계산해야 하고, source는 \"compiler\"(기본값, 컴파일러가 검증 가능한 소스에서 생성)와 \"manual\"(작성자가 직접 선언) 중 하나이며, baseSlotDerivation과 display는 선택 필드입니다.",
+          "ref": "원문: Specification · Storage entry"
         },
         {
-          "title": "baseSlotDerivation: 기준 슬롯을 검증 가능하게",
-          "body": "순차 배정이 아닌 방식으로 기준 슬롯을 계산한 엔트리는 baseSlotDerivation 객체로 그 방식을 선언합니다. scheme은 현재 \"erc7201\", \"erc8042\", \"custom\" 세 가지입니다. erc7201이면 소비자가 slot == keccak256(keccak256(namespaceId) - 1) & ~0xff를, erc8042이면 slot == keccak256(namespaceId)를 독립적으로 재계산해 검증할 수 있습니다(MAY). custom은 아직 ERC로 표준화되지 않은 방식을 위한 것으로, formula 필드에 기계 검증이 안 되는 자유 텍스트 설명을 담고 slot은 수동 작성됩니다. 컴파일러가 순차 배정한 슬롯에는 baseSlotDerivation을 쓰면 안 됩니다(MUST NOT). Solidity의 layout at 문법으로 이동한 슬롯도 마찬가지인데, 두 경우 모두 컴파일러가 최종 절대 슬롯을 직접 내보내므로 별도 재유도가 의미 없기 때문입니다.",
+          "title": "타입 정의와 인코딩 종류",
+          "body": "types 객체의 각 값은 encoding(inplace, inplace_struct, inplace_array, mapping, dynamic_array, bytes 중 하나), label(소스 언어 상의 타입명, 예: \"uint256\"), numberOfBytes(차지하는 바이트 수의 10진 문자열)가 필수입니다. key는 mapping에서만, value는 mapping·inplace_array·dynamic_array에서만, members는 inplace_struct에서만 쓰이며 각각 매핑 키 타입, 값/원소 타입, struct 멤버들의 storage entry 배열을 가리킵니다.",
+          "ref": "원문: Specification · Type definition"
+        },
+        {
+          "title": "베이스 슬롯 파생(baseSlotDerivation)",
+          "body": "baseSlotDerivation의 scheme은 \"erc7201\", \"erc8042\", \"custom\" 중 하나입니다. erc7201은 namespaceId를 써서 keccak256(abi.encode(uint256(keccak256(bytes(namespaceId))) - 1)) & ~bytes32(uint256(0xff))로 slot을 재계산해 검증할 수 있고, erc8042는 keccak256(bytes(namespaceId))로 재계산합니다. custom은 아직 ERC로 표준화되지 않은 방식을 위한 것으로 formula 필드에 자유 서술되며 기계적으로 검증되지 않습니다. 순차적으로 컴파일러가 할당한 슬롯(Solidity의 layout at 구문으로 이동된 슬롯 포함)에는 baseSlotDerivation을 쓰지 않습니다.",
           "ref": "원문: Specification · Base Slot Derivation"
         },
         {
-          "title": "슬롯 유도 공식과 패킹 변수",
-          "body": "복합 타입의 자식 값은 엔트리의 slot을 기준 슬롯으로 삼아 encoding과 compiler.language에 따라 계산한 위치에 저장됩니다. Solidity는 mapping이 keccak256(abi.encode(key, baseSlot)), dynamic_array가 keccak256(baseSlot) + index * elementSlots이고 bytes는 31바이트 이하면 기준 슬롯에 인라인, 넘으면 keccak256(baseSlot)부터 순차 저장합니다. Vyper는 mapping이 0.3.0 이상에서 keccak256(abi.encode(key, baseSlot)), 그 미만에서는 key와 slot 순서가 뒤집힌 keccak256(abi.encode(baseSlot, key))이고 dynamic_array는 baseSlot + 1 + index * elementSlots, bytes는 해시 간접 없이 기준 슬롯부터 인라인입니다. elementSlots = ceil(elementSize / 32)이며 중첩 타입은 단계마다 재귀 적용합니다. 이 표가 이 ERC의 규범적 원천이고 새 언어 지원은 이 ERC의 개정으로만 추가됩니다(MUST). 패킹된 슬롯이 바뀌면 소비자는 slot이 일치하는 각 엔트리를 offset과 numberOfBytes로 검사해 바뀐 변수를 식별해야 하며(MUST) 값이 같은 변수는 표시에서 생략할 수 있습니다(MAY).",
-          "ref": "원문: Specification · Slot Derivation Formulas, Packed Variables"
+          "title": "패킹된 변수 처리",
+          "body": "Solidity와 Vyper는 작은 변수 여러 개를 하나의 32바이트 슬롯에 패킹할 수 있습니다. 패킹된 슬롯이 바뀌면 소비자는 slot이 일치하는 모든 entry를 검사해 각 entry의 type에 있는 offset과 numberOfBytes로 어떤 변수가 바뀌었는지 식별해야 합니다. 값 추출은 슬롯 내 byte offset부터 numberOfBytes 바이트를 읽는 방식이며, 지갑은 추출한 이전값과 새값이 동일한 변수는 표시에서 생략해도 됩니다.",
+          "ref": "원문: Specification · Packed Variables"
         },
         {
-          "title": "display 주석: ERC-7730 어휘로 사람이 읽게",
-          "body": "각 엔트리와 구조체 멤버는 선택적 display 객체를 둘 수 있고 어휘는 ERC-7730을 따릅니다. label은 {key[N]}과 {index[N]} 플레이스홀더를 지원하며 바깥쪽이 {key[0]}입니다. keyFormats 배열의 N번째 포매터가 N번째 키나 인덱스에 적용되고 format과 params는 ERC-7730 필드 포매터(tokenAmount, addressName, raw, date 등)와 같은 구조로 저장 값 자체에 적용됩니다. template은 평문 문자열이거나 조건부 항목 배열로, 배열이면 순서대로 평가해 조건이 맞는 첫 항목을 쓰고 조건 없는 항목은 맨 뒤 폴백으로 둡니다(SHOULD). 템플릿은 {label}, {oldValue}, {newValue} 플레이스홀더를 지원합니다. description은 정보 제공용일 뿐이며 추가적인 진위 보장 없이 보안 판단에 의존하면 안 됩니다(MUST NOT). 구조체 멤버가 바뀌면 부모 변수의 해석된 레이블과 멤버 레이블을 함께 표시합니다.",
-          "ref": "원문: Specification · Display Annotations, Labels and Placeholders, Key Formats, Templates and JSON Logic"
+          "title": "언어별 슬롯 파생 공식",
+          "body": "이 표는 이 EIP가 정의하는 파생 공식의 규범적 출처입니다. inplace_struct는 Solidity·Vyper 모두 baseSlot + member.slot입니다. inplace_array는 Solidity의 경우 elementBytes가 32 이하면 perSlot = floor(32 / elementBytes)로 패킹해 baseSlot + floor(index / perSlot)의 (index % perSlot) * elementBytes 오프셋에 저장되고, 그 외에는 baseSlot + index * elementSlots이며, Vyper는 원소를 절대 패킹하지 않아 항상 baseSlot + index * elementSlots입니다. mapping은 둘 다 keccak256(abi.encode(key, baseSlot))이지만 Vyper 0.3.0 미만은 순서가 반대인 keccak256(abi.encode(baseSlot, key))입니다. dynamic_array는 Solidity가 keccak256(baseSlot)을 새 baseSlot으로 쓰는 inplace_array 공식, Vyper는 baseSlot + 1 + index * elementSlots입니다. bytes는 Solidity가 31바이트 이하면 baseSlot에 inline, 그 이상이면 keccak256(baseSlot)에 데이터를 두고 길이는 baseSlot의 하위 바이트에 저장하는 반면, Vyper는 항상 baseSlot부터 ceil(length / 32) 슬롯에 순차적으로 inline 저장하고 keccak256 간접참조로 옮기지 않습니다. 이 표에 없는 compiler.language 값을 지원하려면 이 EIP 자체를 갱신해야 합니다.",
+          "ref": "원문: Specification · Slot Derivation Formulas"
         },
         {
-          "title": "JSON Logic 부분집합",
-          "body": "템플릿 조건은 JSON Logic 표현식이지만 이 ERC는 외부 JSON Logic 명세에 의존하지 않고 사용 가능한 부분집합을 직접 규범으로 정의합니다. 표현식은 연산자 하나를 키로 갖는 JSON 객체이고 컨텍스트 변수는 oldValue, newValue, key, index 네 가지입니다. var 연산자는 {\"var\": \"key.0\"}처럼 점 구분 경로로 컨텍스트 값을 읽습니다. 필수 지원 연산자는 ==, !=, >, >=, <, <=, !, and, or, var이며(MUST) 지갑은 그 밖의 JSON Logic 연산자나 기능이 있다고 가정하면 안 됩니다(MUST NOT). false, 0, 빈 문자열, 빈 배열, null은 거짓으로, 나머지는 참으로 평가합니다.",
-          "ref": "원문: Specification · JSON Logic"
+          "title": "표시 주석(Display Annotations)과 JSON Logic",
+          "body": "display 객체는 ERC-7730의 표시 어휘를 재사용합니다. label은 {key[N]}, {index[N]} 플레이스홀더를 지원하고 keyFormats로 각 키·인덱스 단계를 포맷할 수 있으며, format/params는 ERC-7730과 같은 tokenAmount, addressName, raw, date 등의 포매터입니다. description은 참고용일 뿐 추가적인 진위 보증 없이 보안 판단에 의존해서는 안 됩니다(MUST NOT). template은 문자열 하나거나, value와 선택적 condition을 가진 항목들의 배열로, 지갑은 순서대로 평가해 조건이 만족되는 첫 항목을 쓰고 condition이 없는 항목은 마지막에 두는 기본값(fallback) 역할을 합니다. 조건은 이 EIP가 그 자체로 정의하는 JSON Logic 부분집합이며 ==, !=, >, >=, <, <=, !, and, or, var 연산자와 oldValue, newValue, key, index 컨텍스트만 지원되고 외부 JSON Logic 명세에 의존하지 않습니다.",
+          "ref": "원문: Specification · Display Annotations, JSON Logic"
         },
         {
-          "title": "신뢰 모델, 범위 제외, 현재 상태",
-          "body": "레이아웃 파일 자체가 공격면이 될 수 있습니다. slot의 type이나 path를 거짓으로 기술한 파일은 실제 저장 변경에 대해 오해를 부르는 변수 이름이나 값을 보여 주게 만들 수 있습니다. 이 ERC는 레이아웃 파일의 신뢰와 배포 메커니즘을 정의하지 않으며 이 형식을 참조하는 ERC-7730 같은 표준이 보안 관련 표시에 쓰기 전에 파일의 진위를 어떻게 확립할지 정할 책임을 집니다. 한편 트랜지언트 스토리지는 트랜잭션이 끝나면 지워져 결과에 영향이 없으므로 범위 밖입니다. 이 문서의 상태는 Draft이므로 필드 구성과 세부 규칙은 아직 바뀔 수 있고 코어 개발자 콜의 포함 결정 같은 기록은 현재 없습니다.",
-          "ref": "원문: Security Considerations, Rationale, 문서 머리말(status: Draft)"
+          "title": "범위 제외와 신뢰 모델, 현재 상태",
+          "body": "transient storage는 트랜잭션이 끝나면 지워지고 트랜잭션 결과에 영향을 주지 않으므로 이 EIP의 범위 밖입니다(Rationale). 이 EIP는 레이아웃 파일 자체의 신뢰·배포 메커니즘을 정의하지 않으며, ERC-7730처럼 이를 참조하는 표준이 보안에 쓰기 전 파일의 진위를 어떻게 확인할지 책임지도록 합니다(Security Considerations). slot의 type이나 path를 잘못 기재한 레이아웃 파일은 실제 스토리지 변경에 대해 오해를 일으키는 변수명이나 값을 보여줄 위험이 있습니다. 현재 status는 Draft이므로 세부 내용이 바뀔 수 있습니다.",
+          "ref": "원문: Rationale · Transient storage is out of scope; Security Considerations"
         }
       ],
       "glossary": [
         {
-          "term": "스토리지 슬롯(storage slot)",
-          "def": "컨트랙트의 영구 저장소를 이루는 32바이트 단위 공간입니다. 변수 값은 결국 이 슬롯들에 저장됩니다."
+          "term": "스토리지 슬롯 (storage slot)",
+          "def": "EVM 컨트랙트가 상태 변수를 저장하는 32바이트 단위 공간입니다."
         },
         {
-          "term": "클리어 사이닝(clear signing)",
-          "def": "서명할 내용이 실제로 무엇을 바꾸는지 사람이 읽을 수 있는 형태로 보여 준 뒤 서명하게 하는 방식입니다."
+          "term": "클리어 사이닝 (clear signing)",
+          "def": "지갑이 서명 전 트랜잭션 내용을 사람이 이해할 수 있는 형태로 보여주는 것입니다."
         },
         {
-          "term": "네임스페이스 스토리지(namespaced storage)",
-          "def": "ERC-7201이 정의한 방식으로, 이름 문자열을 해시해 얻은 슬롯에 구조체를 배치해 변수 충돌을 피합니다."
+          "term": "네임스페이스드 스토리지 (namespaced storage, ERC-7201)",
+          "def": "문자열 식별자를 keccak256으로 해시해 충돌 없는 베이스 슬롯을 만드는 방식입니다."
         },
         {
-          "term": "다이아몬드 스토리지(diamond storage)",
-          "def": "ERC-8042가 정의한 방식으로, keccak256(네임스페이스 id) 위치에 구조체를 두는 레이아웃입니다."
+          "term": "다이아몬드 스토리지 (diamond storage, ERC-8042)",
+          "def": "여러 구현 컨트랙트가 공유하는 프록시에서 각 모듈의 상태를 분리 저장하는 방식입니다."
         },
         {
-          "term": "패킹(packing)",
-          "def": "32바이트보다 작은 변수 여러 개를 한 슬롯에 붙여 넣어 저장 공간을 아끼는 컴파일러 동작입니다."
+          "term": "패킹 (packing)",
+          "def": "여러 작은 변수를 하나의 32바이트 슬롯에 같이 담는 것입니다."
         },
         {
-          "term": "트랜잭션 시뮬레이션",
-          "def": "트랜잭션을 실제 전송 전에 가상으로 실행해 어떤 저장 값이 어떻게 바뀔지 미리 계산하는 것입니다."
+          "term": "JSON Logic",
+          "def": "조건을 JSON 객체로 표현하는 작은 표현식 언어입니다."
         }
       ],
       "related": [
         {
           "number": 7201,
-          "note": "네임스페이스 스토리지 표준입니다. 이 형식의 baseSlotDerivation이 scheme \"erc7201\"로 그 슬롯 계산을 검증 가능하게 기술합니다."
-        },
-        {
-          "number": 8042,
-          "note": "다이아몬드 스토리지 표준입니다. scheme \"erc8042\"로 keccak256(namespaceId) 슬롯 유도를 기술합니다."
+          "note": "네임스페이스드 스토리지의 베이스 슬롯 공식을 정의하며 baseSlotDerivation의 erc7201 scheme이 그대로 사용합니다."
         },
         {
           "number": 7730,
-          "note": "display 주석의 레이블, 포매터, 파라미터 어휘를 가져오는 클리어 사이닝 메타데이터 표준이며, 레이아웃 파일의 진위 확립도 참조 표준의 책임입니다."
+          "note": "지갑의 클리어 사이닝 표시 어휘(label, format, template 등)를 정의하며 이 EIP의 display 주석이 그 어휘를 재사용합니다."
         },
         {
-          "number": 7906,
-          "note": "트랜잭션 어서션에서 나오는 원시 슬롯 변경 튜플을 이 형식으로 해석하는 것이 주요 사용처 중 하나입니다."
+          "number": 8042,
+          "note": "다이아몬드 스토리지의 베이스 슬롯 공식 keccak256(namespaceId)을 정의하며 baseSlotDerivation의 erc8042 scheme이 이를 사용합니다."
         },
         {
           "number": 7702,
-          "note": "EIP-7702 위임 컨트랙트는 컴파일러 출력이 없는 대표 사례로, 수동 작성 엔트리가 필요한 이유로 언급됩니다."
+          "note": "컴파일러 출력이 없는 위임 컨트랙트 사례로 언급되며 source: manual 항목으로 레이아웃을 수동 기술할 수 있습니다."
+        },
+        {
+          "number": 7906,
+          "note": "트랜잭션 어서션에서 나온 원시 슬롯 변경을 의미 있는 변수 설명으로 변환하는 대상 사례로 언급됩니다."
         }
       ],
       "meta": {
@@ -83742,9 +83750,9 @@
         ],
         "discussionsTo": "https://ethereum-magicians.org/t/erc-8317-contract-storage-layout-descriptor-format/28864"
       },
-      "sourceHash": "ca3d7c0c5f3956aa",
-      "model": "fable",
-      "generatedAt": "2026-11-15T14:48:46.785Z"
+      "sourceHash": "2f44f2aaf37a52e0",
+      "model": "sonnet",
+      "generatedAt": "2026-12-06T14:11:48.706Z"
     },
     {
       "number": 8321,
