@@ -26,7 +26,7 @@ const DebateDetail: React.FC = () => {
     const [modal, setModal] = useState<ModalState | null>(null);
 
     useEffect(() => {
-        loadEthDebates().then(setDebates);
+        loadEthDebates().then(setDebates).catch(() => setDebates([]));
     }, []);
 
     const debate = debates?.find((d) => d.id === id) ?? null;

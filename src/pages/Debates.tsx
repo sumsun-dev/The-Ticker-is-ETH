@@ -35,6 +35,7 @@ const Debates: React.FC = () => {
     const { t } = useTranslation('debates');
     const [debates, setDebates] = useState<Debate[]>([]);
     const [isLoading, setIsLoading] = useState(true);
+    const [failed, setFailed] = useState(false);
     const [category, setCategory] = useState<string | null>(null);
 
     usePageMeta({ title: 'Ethereum Debates', description: t('description'), canonical: '/debates' });
@@ -42,6 +43,7 @@ const Debates: React.FC = () => {
     useEffect(() => {
         loadEthDebateList()
             .then(setDebates)
+            .catch(() => setFailed(true))
             .finally(() => setIsLoading(false));
     }, []);
 
@@ -104,7 +106,7 @@ const Debates: React.FC = () => {
                         ))}
                     </div>
                 ) : visible.length === 0 ? (
-                    <p className="text-theme-text-muted py-12">{t('empty')}</p>
+                    <p className="text-theme-text-muted py-12">{failed ? t('loadFailed') : t('empty')}</p>
                 ) : (
                     <ul className="border-t border-theme-border">
                         {visible.map((d) => (

@@ -35,8 +35,8 @@ const ErcDetail: React.FC = () => {
     const [debates, setDebates] = useState<Debate[]>([]);
 
     useEffect(() => {
-        loadErcs().then((f) => setRecords(f.ercs));
-        loadErcIndex().then((f) => setIndex(f.ercs));
+        loadErcs().then((f) => setRecords(f.ercs)).catch(() => setRecords([]));
+        loadErcIndex().then((f) => setIndex(f.ercs)).catch(() => undefined);
         loadEipList()
             .then((f) => setEipSet(new Set(f.eips.map((x) => x.number))))
             .catch(() => undefined);

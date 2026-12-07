@@ -86,8 +86,8 @@ const CallDetail: React.FC = () => {
     const [openQuotes, setOpenQuotes] = useState<Set<number>>(new Set());
 
     useEffect(() => {
-        loadEthCallsFull().then((file) => setCalls(file.calls));
-        loadEthDebateList().then(setDebates);
+        loadEthCallsFull().then((file) => setCalls(file.calls)).catch(() => setCalls([]));
+        loadEthDebateList().then(setDebates).catch(() => undefined);
         loadEipList()
             .then((f) => setExplained(new Set(f.eips.map((e) => e.number))))
             .catch(() => undefined);

@@ -25,6 +25,7 @@
     "m": "{{m}}m"
   },
   "empty": "No calls recorded yet.",
+  "loadFailed": "Couldn't load. Please refresh.",
   "notFound": "Call not found.",
   "backToList": "Call records",
   "detail": {
