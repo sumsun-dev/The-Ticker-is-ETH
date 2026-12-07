@@ -124,6 +124,11 @@ export function loadEthCalls(): Promise<CallsFile> {
     return lite;
 }
 
+/** 홈 카드용: 최신 정리된 콜 3건의 카드 필드만 (vite-json-slice.ts ?home). 이미 골라 둔 3건이라 latestFullCalls 를 다시 거쳐도 같다 */
+export function loadEthCallsHome(): Promise<CallsFile> {
+    return (IS_EN ? import('./eth-calls.json?home&en') : import('./eth-calls.json?home')).then(({ default: data }) => data as CallsFile);
+}
+
 export function loadEthCallsFull(): Promise<CallsFile> {
     full ??= (IS_EN ? import('./eth-calls.json?full&en') : import('./eth-calls.json')).then(({ default: data }) => data as CallsFile);
     return full;

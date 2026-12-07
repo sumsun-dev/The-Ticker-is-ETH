@@ -7,6 +7,8 @@ import type { Plugin } from 'vite'
  * 큰 JSON 을 빌드할 때 줄여서 내보낸다. 원본 파일은 그대로(자동 수집기가 계속 씀).
  * - `x.json?head=N`  : 배열 앞 N개 (홈의 최신 목록용)
  * - `eth-calls.json?lite` : 콜 기록에서 발언(topics[].positions·quote)·채팅을 뺀 판. 목록·EIP·포크 화면용, 상세는 원본
+ * - `eth-calls.json?home` : 홈 카드용. 정리된 주요 시리즈 최신 3건의 카드 필드만 (latestFullCalls 와 같은 기준)
+ * - `news-feed.json?feed` : 본문(content) 뺀 목록용. 상세는 원본
  * - `team-enrichment.json?avatars` : 기여자 이름만 (홈 아바타)
  * - `eth-debates.json?debates`·`eth-digests.json?digests` : 토론·뉴스 목록용 (상세는 원본)
  * - `eips.json?list`·`ercs.json?list` : 해설 본문을 빼고 목록·검색에 쓰는 필드만 (상세 화면은 원본)
@@ -21,6 +23,28 @@ export function sliceCalls(data: { calls: Array<Record<string, unknown> & { topi
       topics: c.topics.map((t) => ({ title: t.title, intro: t.intro, decision: t.decision, positions: [] })),
     })),
   }
+}
+
+// ponytail: MAIN_SERIES(src/utils/calls.ts)와 같은 값을 복제. 바꾸면 같이 고칠 것
+const HOME_SERIES = ['acde', 'acdc', 'acdt']
+const HOME_KEYS = ['id', 'series', 'number', 'date', 'title', 'headline', 'lead', 'summary', 'kind']
+
+export function sliceHome(data: { calls: Array<Record<string, unknown> & { topics: unknown[]; decisions: Array<Record<string, unknown>> }> }) {
+  const calls = data.calls
+    .filter((c) => c.kind === 'full' && HOME_SERIES.includes(c.series as string))
+    .sort((a, b) => (b.date as string).localeCompare(a.date as string))
+    .slice(0, 3)
+    .map((c) => ({
+      ...Object.fromEntries(HOME_KEYS.filter((k) => k in c).map((k) => [k, c[k]])),
+      decisions: c.decisions.map((d) => ({ label: d.label, status: d.status })),
+      topics: c.topics.map(() => ({})), // 개수만 쓴다
+    }))
+  return { updatedAt: (data as { updatedAt?: string }).updatedAt, calls }
+}
+
+// 콘텐츠 목록용: 주간 리포트 본문(content)·updated 제외 (상세는 원본)
+export function sliceFeed(data: { items: Array<Record<string, unknown>> }) {
+  return { ...data, items: data.items.map((r) => Object.fromEntries(Object.entries(r).filter(([k]) => k !== 'content' && k !== 'updated'))) }
 }
 
 const LIST_KEYS = ['number', 'titleKo', 'topic', 'summary', 'meta']
@@ -72,19 +96,19 @@ export default function jsonSlice(): Plugin {
     name: 'json-slice',
     enforce: 'pre',
     async resolveId(source, importer) {
-      const m = source.match(/^(.*\.json)\?((?:lite|list|avatars|debates|digests|full|head=\d+)(?:&en)?)$/)
+      const m = source.match(/^(.*\.json)\?((?:lite|home|feed|list|avatars|debates|digests|full|head=\d+)(?:&en)?)$/)
       if (!m) return null
       const r = await this.resolve(m[1], importer, { skipSelf: true })
       // id 에 `.json?` 이 남으면 Vite 기본 JSON 플러그인이 결과를 다시 JSON 으로 읽으려 한다
       return r && `${PREFIX}${r.id.split('?')[0]}#${m[2]}.js`
     },
     async load(id) {
-      const m = id.match(/^\0json-slice:(.*?\.json)[^#]*#(lite|list|avatars|debates|digests|full|head=\d+)(&en)?\.js/)
+      const m = id.match(/^\0json-slice:(.*?\.json)[^#]*#(lite|home|feed|list|avatars|debates|digests|full|head=\d+)(&en)?\.js/)
       if (!m) return null
       const [, file, q, en] = m
       this.addWatchFile(file)
       const data = JSON.parse(await readFile(file, 'utf8'))
-      const sliced = q === 'lite' ? sliceCalls(data) : q === 'list' ? sliceList(data) : q === 'avatars' ? sliceAvatars(data) : q === 'debates' ? sliceDebates(data) : q === 'digests' ? sliceDigests(data) : q === 'full' ? data : data.slice(0, Number(q.slice(5)))
+      const sliced = q === 'lite' ? sliceCalls(data) : q === 'home' ? sliceHome(data) : q === 'feed' ? sliceFeed(data) : q === 'list' ? sliceList(data) : q === 'avatars' ? sliceAvatars(data) : q === 'debates' ? sliceDebates(data) : q === 'digests' ? sliceDigests(data) : q === 'full' ? data : data.slice(0, Number(q.slice(5)))
       const out = en ? localize(sliced, await readDict(file, (f) => this.addWatchFile(f))) : sliced
       return `export default JSON.parse(${JSON.stringify(JSON.stringify(out))})`
     },
