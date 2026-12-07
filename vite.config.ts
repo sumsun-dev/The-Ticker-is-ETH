@@ -26,7 +26,6 @@ export default defineConfig(async () => {
       rollupOptions: {
         output: {
           manualChunks: {
-            three: ['three', '@react-three/fiber', '@react-three/drei'],
             'framer-motion': ['framer-motion'],
             i18n: ['i18next', 'react-i18next', 'i18next-browser-languagedetector'],
             markdown: ['react-markdown'],
