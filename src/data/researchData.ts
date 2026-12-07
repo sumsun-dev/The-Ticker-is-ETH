@@ -1,6 +1,5 @@
 import type { ResearchItem } from '../types/research';
 import type { NewsItem } from '../types/news';
-import { loadArticleContent } from '../utils/data-loader';
 
 export type ResearchIndexItem = Omit<ResearchItem, 'content'>;
 
@@ -57,7 +56,7 @@ export async function loadContentsIndex(): Promise<ResearchIndexItem[]> {
 
     contentsPromise = Promise.all([
         import('./research-index.json').then(({ default: data }) => data as ResearchIndexItem[]),
-        import('./news-feed.json').then(({ default: data }) => {
+        import('./news-feed.json?feed').then(({ default: data }) => {
             const feed = data as { items: NewsItem[] };
             return adaptNewsItems(feed.items);
         }),
@@ -73,5 +72,6 @@ export async function loadContentsIndex(): Promise<ResearchIndexItem[]> {
 }
 
 export async function loadResearchContent(id: string): Promise<string | undefined> {
-    return loadArticleContent(id);
+    // 글 본문 글롭(수백 개 lazy import 표)이 진입 청크에 끌려오지 않게 동적으로
+    return import('../utils/data-loader').then(m => m.loadArticleContent(id));
 }
