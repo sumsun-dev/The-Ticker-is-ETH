@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-04T01:18:04.728Z",
+  "updatedAt": "2026-12-07T01:19:03.727Z",
   "processedDigests": [
     "2026-08-24",
     "2026-08-25",
@@ -43,9 +43,412 @@
     "2026-11-25",
     "2026-11-28",
     "2026-12-01",
-    "2026-12-04"
+    "2026-12-04",
+    "2026-12-07"
   ],
   "debates": [
+    {
+      "id": "bitcoin-pq-upgrade-readiness",
+      "title": "비트코인은 양자내성 업그레이드에 충분히 준비되어 있는가?",
+      "category": "거버넌스 · 커뮤니티",
+      "summary": "laurashin은 비트코인이 양자내성(post-quantum, PQ) 전환에 가장 준비가 덜 된 축이고 사토시 코인 처리라는 고유 난제 탓에 논쟁적 하드포크(hard fork)가 불가피하다며 경고를 외면하는 유력 인사들을 비판했고, CorySwan은 이를 약세장 막판의 공포 몰이(FUD)로 보고 비트코인 개발자들이 수년간 PQ 작업을 해왔으며 지금도 코인을 안전하게 옮길 수 있다고 반박했다.",
+      "keyPoints": [
+        "비트코인 개발자들이 양자위협에 이미 충분히 대비해왔는가, 아니면 유력 인사들이 경고를 외면해왔는가?",
+        "사토시 코인 처리 문제가 비트코인을 다른 체인보다 어려운 하드포크로 몰아넣는가?",
+        "지금의 경고가 실질 위협 경고인가, 약세장 막판의 공포 몰이인가?"
+      ],
+      "background": "양자컴퓨터가 타원곡선 암호(elliptic curve cryptography, ECC)를 깨면 노출된 공개키의 자금이 위험해지므로 비트코인과 이더리움 모두 PQ 서명 체계 전환을 논의 중이다. Laura Shin이 거론한 Matt Corallo, Pieter Wuille, Jonas Nick 등은 1월 말까지 제안을 내기로 한 비트코인 코어 개발자들이다. 비트코인은 사토시가 채굴한 초기 코인처럼 소유자가 사라진 공개키 노출 자금의 처리 방법을 두고 사회적 합의가 필요해 전환이 특히 까다롭다. 2017년 블록 크기 전쟁(block size wars)은 비트코인 거버넌스의 대표적 분열 사례로 꼽힌다.",
+      "whyItMatters": "양자내성 서사가 이더리움에서 비트코인 거버넌스로 확산되면서, 사회적 합의가 느린 비트코인이 PQ 하드포크를 해낼 수 있을지가 쟁점이 되고 있다. 1월 말 코어 개발자들의 제안과 사토시 코인 처리 방향이 비트코인 PQ 전환의 첫 분기점이 될 것이다.",
+      "sources": [],
+      "keywords": [
+        "Bitcoin PQ",
+        "block size wars quantum",
+        "Satoshi coins quantum",
+        "PQAI"
+      ],
+      "positions": [
+        {
+          "stance": "con",
+          "label": "가장 준비가 덜 됐고 경고를 외면하고 있다",
+          "holders": [
+            {
+              "handle": "laurashin",
+              "name": "Laura Shin",
+              "role": "미디어 — Unchained 진행자, 심층 취재",
+              "watchlist": true,
+              "avatar": "https://pbs.twimg.com/profile_images/1539462748173746176/hxR80FYT_400x400.png"
+            }
+          ],
+          "points": [
+            "비트코인은 가장 준비가 덜 된 축일 뿐 아니라 사토시 코인을 어떻게 처리할지라는 고유한 난제가 있다.",
+            "이 사안은 논쟁적 하드포크의 모든 요소를 갖췄고 생태계는 훨씬 복잡하며 더 큰 플레이어들이 얽혀 있다.",
+            "Nic의 경고에 대한 반응과, 사토시로 지목된 인물들을 포함한 유력 인사들이 현실을 외면하는 모습이 매우 실망스럽다.",
+            "Matt Corallo, Pieter Wuille, Jonas Nick 등이 1월 말까지 견고한 제안을 내주기를 기대한다."
+          ]
+        },
+        {
+          "stance": "pro",
+          "label": "비트코인은 괜찮고 FUD일 뿐이다",
+          "holders": [
+            {
+              "handle": "CorySwan",
+              "name": "Cory Klippsten 🦢 Swan.com",
+              "watchlist": false,
+              "avatar": "https://pbs.twimg.com/profile_images/1981523680308940800/p6af9P0R_400x400.jpg"
+            }
+          ],
+          "points": [
+            "약세장 막판의 큰 FUD 사이클이자 청산 플러시였을 뿐이고 비트코인은 괜찮다.",
+            "개발자들은 이미 수년간 PQ 작업을 해왔다.",
+            "지금도 여러 방법으로 코인을 PQ 안전하게 옮길 수 있다."
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "date": "2026-12-05",
+          "by": "laurashin",
+          "stance": "con",
+          "quote": "다가올 비트코인 업그레이드 논쟁은 2017년 블록 크기 전쟁을 애들 장난처럼 보이게 만들 것이다. PQAI 과제는 커뮤니티와 업계가 무엇보다 실용주의자가 될 것을 요구하며, Nic의 경고에 사람들이 보인 반응은 매우 실망스러웠다.",
+          "url": "https://x.com/laurashin/status/2129221381279682966",
+          "digest": "2026-12-07",
+          "relation": "none",
+          "original": "The upcoming debates over how to upgrade Bitcoin will make the 2017 block size wars look like child’s play\n\nAt that time, the questions seemed existential, but looking back they were mostly ideological grandstanding\n\nBitcoiners have been idealists through and through from the start, but I think the PQAI challenge will require the community and industry to be pragmatists first and foremost\n\nI’m a fan of some of the religious hype men in Bitcoin and do think an optimistic and can-do attitude is necessary, but I will also be hoping that the ones who were all hype, no substance get washed out\n\nIt’s been beyond disappointing to see how people reacted to Nic’s warnings and how even in the last few days supposed luminaries of the Bitcoin space, including people “named” as Satoshi (lol) have been burying their heads in the sand\n\nGet it together, people. Satoshi created one of the greatest inventions in the history of the world and your refusal to look reality in the face has put this treasure at risk\n\nThere are a ton of good options on the table. I’m grateful for the leadership of Matt Corallo, Pieter Wuille, Jonas Nick and others to come up with solid proposals by end of Jan\n\nLet’s stop with the bickering and minimizing of the threat and just focus on coming up with the best possible solution\n\nAnd then let’s COME TOGETHER as a community and make Bitcoin PQAI secure\n\nLFG",
+          "author": "laurashin",
+          "translation": "다가오는 비트코인 업그레이드 방식을 둘러싼 논쟁은 2017년 블록 크기 전쟁을 애들 장난처럼 보이게 만들 것이다. 그때는 그 질문들이 존재론적인 것처럼 보였지만, 돌아보면 대부분 이념적 과시였다. 비트코이너들은 처음부터 끝까지 철저한 이상주의자들이었지만, 나는 PQAI 과제가 커뮤니티와 산업계에게 무엇보다 먼저 현실주의자가 되기를 요구할 것이라고 생각한다. 나는 비트코인 업계의 종교적인 선동가들 중 일부를 좋아하고, 낙관적이고 할 수 있다는 태도가 필요하다고 생각하지만, 동시에 허세만 있고 실체는 없었던 이들이 걸러져 나가기를 바란다. 사람들이 Nic의 경고에 보인 반응이, 그리고 최근 며칠 사이에도 비트코인 업계의 소위 거장들, 심지어 사토시로 \"지명된\" 사람들(ㅋㅋ)조차 모래에 머리를 파묻고 있는 모습이 더없이 실망스러웠다. 사람들, 정신 좀 차려라. 사토시는 세계 역사상 가장 위대한 발명품 중 하나를 창조했는데, 현실을 직시하길 거부하는 당신들의 태도가 이 보물을 위험에 빠뜨리고 있다. 테이블 위에는 좋은 선택지가 아주 많다. 1월 말까지 견실한 제안을 내놓기 위한 Matt Corallo, Pieter Wuille, Jonas Nick 등의 리더십에 감사한다. 이제 티격태격하며 위협을 과소평가하는 짓은 멈추고, 가능한 최선의 해법을 만드는 데에만 집중하자. 그런 다음 커뮤니티로서 하나가 되어 비트코인을 PQAI 측면에서 안전하게 만들자. 가자(LFG)."
+        },
+        {
+          "date": "2026-12-05",
+          "by": "CorySwan",
+          "stance": "pro",
+          "quote": "Laura, 미안하지만 이건 형편없는 견해다. 약세장 막판의 큰 FUD 사이클이자 청산 플러시였을 뿐이고 비트코인은 괜찮다. 개발자들은 이미 수년간 PQ 작업을 해왔고 지금도 여러 방법으로 코인을 PQ 안전하게 옮길 수 있다.",
+          "url": "https://x.com/CorySwan/status/2129339913489510511",
+          "digest": "2026-12-07",
+          "replyTo": "laurashin",
+          "relation": "reply",
+          "original": "Laura, this is a shit take, sorry to say.  It was a big FUD cycle near the end of a bear market, with a liquidation flush.\n\nBitcoin is fine.  Devs were already working on PQ for many years.  You can move your coins right now on multiple ways for PQ safety.\n\nSome actors tried to use Shock Doctrine tactics to jam coin confiscation into the conversation asap, which caused the final flush.\n\nYou know better than to fall for this crap!\n\nWe can talk about it late next week when I'm back from my alleged \"vacation\" 😂",
+          "author": "CorySwan",
+          "translation": "Laura, 이렇게 말해서 유감이지만 이건 형편없는 주장이다. 이건 베어마켓 말미에 청산(liquidation) 플러시를 동반한 거대한 공포 조장(FUD) 사이클이었을 뿐이다. 비트코인은 괜찮다. 개발자들은 이미 수년간 PQ(양자내성) 작업을 해왔다. 지금 당장도 여러 방법으로 코인을 옮겨서 PQ 안전성을 확보할 수 있다. 일부 세력이 '쇼크 도크린(Shock Doctrine)' 전술을 써서 코인 몰수 논의를 최대한 빨리 끼워 넣으려 했고, 그게 마지막 플러시를 일으켰다. 당신은 이런 헛소리에 넘어갈 사람이 아니라는 걸 잘 알지 않나! 내가 소위 '휴가'에서 돌아오는 다음 주 후반에 이 얘기를 나눠보자."
+        },
+        {
+          "date": "2026-12-05",
+          "by": "laurashin",
+          "stance": "con",
+          "quote": "Cory, 당신은 부정하고 있다. 비트코인은 가장 준비가 덜 된 축일 뿐 아니라 사토시 코인을 어떻게 처리할지라는 고유한 문제가 있다. 이것은 논쟁적 하드포크의 모든 요소를 갖췄고 생태계는 훨씬 복잡하며 더 큰 플레이어들이 얽혀 있다.",
+          "url": "https://x.com/laurashin/status/2129353050905002049",
+          "digest": "2026-12-07",
+          "replyTo": "CorySwan",
+          "relation": "reply",
+          "original": "Cory, you’re in denial. Bitcoin is not only one of the least prepared but it also has unique problems, the biggest of which is what to do with Satoshi’s coins. This has all the makings of a contentious hard fork, and the ecosystem is far more complex and has much bigger players who can easily sway the outcome than existed in 2017. Your bags are talking, not your rational mind",
+          "author": "laurashin",
+          "translation": "Cory, 당신은 부정(denial)에 빠져 있다. 비트코인은 가장 준비가 안 된 체인 중 하나일 뿐만 아니라 고유한 문제들도 안고 있는데, 그중 가장 큰 문제는 사토시의 코인을 어떻게 할 것인가이다. 이건 논쟁적인 하드포크(hard fork)가 될 모든 조건을 갖추고 있고, 이 생태계는 2017년에 존재했던 것보다 훨씬 더 복잡하며 결과를 쉽게 좌우할 수 있는 훨씬 더 큰 플레이어들을 품고 있다. 당신의 보유 자산(bags)이 말하고 있는 것이지, 당신의 이성적인 사고가 말하는 게 아니다."
+        },
+        {
+          "date": "2026-12-05",
+          "by": "SlevinKelvraBTC",
+          "stance": "pro",
+          "quote": "숏 포지션이라고 말하지 않으면서 숏 포지션이라고 말하는 격이다.",
+          "url": "https://x.com/SlevinKelvraBTC/status/2129341146673631633",
+          "digest": "2026-12-07",
+          "replyTo": "laurashin",
+          "relation": "reply",
+          "original": "@laurashin Tell me your short BTC without telling me your short BTC",
+          "author": "SlevinKelvraBTC",
+          "translation": "@laurashin 비트코인 숏 쳤다고 말하지 않으면서 비트코인 숏 쳤다는 걸 알려줘."
+        },
+        {
+          "date": "2026-12-05",
+          "by": "laurashin",
+          "stance": "con",
+          "quote": "제발, 나는 평생 무엇도 숏 친 적이 없다.",
+          "url": "https://x.com/laurashin/status/2129353435094851725",
+          "digest": "2026-12-07",
+          "replyTo": "SlevinKelvraBTC",
+          "relation": "reply",
+          "original": "@SlevinKelvraBTC Oh please, I’ve never shorted anything in my life 🙄",
+          "author": "laurashin",
+          "translation": "@SlevinKelvraBTC 제발 그러지 마라, 나는 평생 아무것도 숏 쳐본 적이 없다."
+        }
+      ],
+      "firstSeen": "2026-12-05",
+      "lastActivity": "2026-12-05",
+      "status": "active",
+      "rootUrl": "https://x.com/laurashin/status/2129221381279682966",
+      "engagement": {
+        "likes": 297,
+        "retweets": 15,
+        "quotes": 7,
+        "replies": 59,
+        "views": 37273
+      }
+    },
+    {
+      "id": "hegota-non-pqai-eip-handling",
+      "title": "Hegotá의 비PQAI EIP를 선별 철회해야 하나, 포크 전체를 동결하고 PQAI만 먼저 내야 하나?",
+      "category": "거버넌스 · 커뮤니티",
+      "summary": "PQAI(양자위협 대응) 우선순위를 Hegotá 포크에 어떻게 반영할지를 두고, corcoranwill은 PQAI 핵심 경로에 없는 Hegotá EIP의 챔피언들이 자진 철회(withdraw)해달라고 요청했고, go-ethereum의 peter_szilagyi는 한발 더 나가 Hegotá 전체를 동결하고 PQAI만 담은 포크를 먼저 내자고 제안했다.",
+      "keyPoints": [
+        "비PQAI EIP를 개별 챔피언의 자진 철회로 걷어낼 것인가, Hegotá 전체를 동결할 것인가?",
+        "Hegotá를 유지하며 범위만 줄일 것인가, PQAI 전용 선행 포크를 별도로 낼 것인가?",
+        "PQAI 전용 선행 포크가 Hegotá 이전에 테스트되고 완전히 준비될 수 있는가?"
+      ],
+      "background": "Hegotá는 EIP-8081에 정의된 이더리움 네트워크 업그레이드로, FOCIL(EIP-7805)과 프레임 트랜잭션(Frame Transaction, EIP-8141)이 Scheduled for Inclusion에 올라 있고 다수 EIP가 Considered·Proposed 단계에 있다. PQAI는 양자위협 대응을 최우선으로 삼자는 흐름으로, 거버넌스 콜 시간을 비PQ 작업에서 PQ로 돌리자는 요구가 커졌다. 이 논쟁은 비PQAI 범위를 어떻게 걷어낼지를 두고, 개별 EIP 철회라는 점진적 방식과 Hegotá 자체를 보류하고 PQAI 전용 포크를 앞세우는 방식으로 갈린다.",
+      "whyItMatters": "이 논쟁의 결과는 2027년 포크 일정과 Hegotá가 독립 포크로 살아남을지를 가른다. 코어 개발자 콜이 PQAI 전용 선행 포크로 재편되는지, 아니면 Hegotá 범위를 줄이는 선에서 그치는지를 지켜볼 지점이다.",
+      "sources": [
+        {
+          "title": "EIP-8081: Hardfork Meta - Hegotá",
+          "url": "https://eips.ethereum.org/EIPS/eip-8081"
+        }
+      ],
+      "keywords": [
+        "Hegota",
+        "PQAI",
+        "EIP-8081",
+        "pqai critical path"
+      ],
+      "positions": [
+        {
+          "stance": "other",
+          "label": "비PQAI EIP를 챔피언이 자진 철회하자",
+          "holders": [
+            {
+              "handle": "corcoranwill",
+              "name": "Will Corcoran",
+              "watchlist": false,
+              "avatar": "https://pbs.twimg.com/profile_images/1787109222322180096/-OHTVojA_400x400.jpg"
+            },
+            {
+              "handle": "ryanberckmans",
+              "name": "⟠",
+              "role": "논쟁·담론 — 이더리움 옹호 진영 논객",
+              "watchlist": true,
+              "avatar": "https://pbs.twimg.com/profile_images/1517698378259480577/OyjdGW3D_400x400.jpg"
+            }
+          ],
+          "points": [
+            "PQAI 핵심 경로에 없는 Hegotá EIP를 챔피언한다면 철회를 고려해달라.",
+            "비PQ 범위에 쓰는 거버넌스 콜 1분은 PQAI에서 빼앗은 1분이다."
+          ]
+        },
+        {
+          "stance": "other",
+          "label": "Hegotá 전체를 동결하고 PQAI만 먼저 내자",
+          "holders": [
+            {
+              "handle": "peter_szilagyi",
+              "name": "Péter Szilágyi",
+              "role": "Geth 리드, 실행 클라이언트·보안",
+              "watchlist": true,
+              "avatar": "https://pbs.twimg.com/profile_images/1115781490/gravatar_400x400.jpeg"
+            }
+          ],
+          "points": [
+            "Hegotá 앞에 순수하게 PQAI만 담고 나머지는 전부 무시하는 포크를 하나 추가하면 되지 않나. 논쟁할 일조차 아니다.",
+            "Hegotá는 냉동고에 넣고 PQAI가 끝날 때까지 무시하라."
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "date": "2026-12-05",
+          "by": "corcoranwill",
+          "stance": "other",
+          "quote": "PQAI 핵심 경로에 없는 Hegotá EIP를 챔피언한다면 철회를 고려해달라. 거버넌스 콜에 비PQ 범위로 쓰는 1분은 PQAI에서 빼앗은 1분이다.",
+          "url": "https://x.com/corcoranwill/status/2129199288521794002",
+          "digest": "2026-12-07",
+          "replyTo": "soispoke",
+          "relation": "quote",
+          "original": "If you champion a Hegotá EIP that isn't on the PQAI critical path, please consider withdrawing it.\n\nEvery minute of governance calls spent on non-PQ scope is a minute taken from PQAI. Full list 👇",
+          "author": "corcoranwill",
+          "translation": "만약 당신이 PQAI 크리티컬 패스(critical path)에 있지 않은 Hegotá EIP를 지지하고 있다면, 그것을 철회하는 것을 고려해 달라. 거버넌스 콜에서 PQ 범위가 아닌 논의에 쓰이는 1분 1분은 PQAI에서 빼앗아 가는 시간이다. 전체 목록은 아래와 같다."
+        },
+        {
+          "date": "2026-12-05",
+          "by": "ryanberckmans",
+          "stance": "other",
+          "quote": "현명한 판단이다.",
+          "url": "https://x.com/ryanberckmans/status/2129206366547968190",
+          "digest": "2026-12-07",
+          "replyTo": "corcoranwill",
+          "relation": "reply",
+          "original": "@corcoranwill Smart.",
+          "author": "ryanberckmans",
+          "translation": "@corcoranwill 현명하다."
+        },
+        {
+          "date": "2026-12-05",
+          "by": "peter_szilagyi",
+          "stance": "other",
+          "quote": "Hegotá 앞에 순수하게 PQAI만 담고 나머지는 전부 무시하는 포크를 하나 추가하면 되지 않나? 논쟁할 일조차 아닌 것 같다.",
+          "url": "https://x.com/peter_szilagyi/status/2129231540978921723",
+          "digest": "2026-12-07",
+          "replyTo": "corcoranwill",
+          "relation": "reply",
+          "original": "@corcoranwill @0xzero Why not just add a fork before hegota that’s purely the pqai, everything else ignored? Seems weird to even debate it.",
+          "author": "peter_szilagyi",
+          "translation": "@corcoranwill @0xzero Hegota 이전에 순수하게 PQAI만 담고 다른 모든 것은 무시하는 포크(fork)를 하나 추가하면 왜 안 되는가? 이걸 논쟁하는 것조차 이상하게 느껴진다."
+        },
+        {
+          "date": "2026-12-05",
+          "by": "mostamhd",
+          "stance": "other",
+          "quote": "그것이 Hegotá 이전에 테스트되고 완전히 준비될 수 있나?",
+          "url": "https://x.com/mostamhd/status/2129238367821074544",
+          "digest": "2026-12-07",
+          "replyTo": "peter_szilagyi",
+          "relation": "reply",
+          "original": "@peter_szilagyi @corcoranwill @0xzero Can it be tested and fully ready if before Hegota ?",
+          "author": "mostamhd",
+          "translation": "@peter_szilagyi @corcoranwill @0xzero 그게 Hegota 이전에 테스트되고 완전히 준비될 수 있는가?"
+        },
+        {
+          "date": "2026-12-05",
+          "by": "peter_szilagyi",
+          "stance": "other",
+          "quote": "Hegotá는 냉동고에 넣고 PQAI가 끝날 때까지 무시하라.",
+          "url": "https://x.com/peter_szilagyi/status/2129240317484228768",
+          "digest": "2026-12-07",
+          "replyTo": "mostamhd",
+          "relation": "reply",
+          "original": "@mostamhd @corcoranwill @0xzero Put hegota in the freezer and ignore it until pqai is done",
+          "author": "peter_szilagyi",
+          "translation": "@mostamhd @corcoranwill @0xzero Hegota는 냉동고에 넣어두고, PQAI가 끝날 때까지 무시해라."
+        }
+      ],
+      "firstSeen": "2026-12-05",
+      "lastActivity": "2026-12-05",
+      "status": "active",
+      "rootUrl": "https://x.com/corcoranwill/status/2129199288521794002",
+      "engagement": {
+        "likes": 158,
+        "retweets": 19,
+        "quotes": 3,
+        "replies": 7,
+        "views": 19121
+      }
+    },
+    {
+      "id": "quantum-cl-double-spend-attack",
+      "title": "양자공격자가 두 개의 파이널라이즈 헤드를 전파해 이더리움에서 이중지불할 수 있는가?",
+      "category": "프로토콜 설계",
+      "summary": "toghrulmaharram은 ECC를 깬 공격자가 서로 다른 두 파이널라이즈드(finalized) 헤드를 각기 다른 노드에 전파하면 네트워크 분할과 자금 탈취가 가능하다고 주장했고, EF 컨센서스 리서처 fradamt는 이더리움은 파이널라이즈된 블록과 충돌하는 블록을 임포트조차 하지 않으므로 키를 수분 단위로 빠르게 깰 수 없다면 이 공격은 불가능하다고 반박했으며, toghrulmaharram도 그 가정이 성립해야만 가능하다고 인정했다.",
+      "keyPoints": [
+        "정상적으로 파이널라이즈되는 이더리움에서 두 파이널라이즈 헤드를 전파하는 이중지불이 실제로 가능한가?",
+        "이 공격이 성립하려면 양자공격자가 키를 수분 단위로 빠르게 깨야 하는가?",
+        "키를 수개월에 걸쳐 몰래 축적해 대량 슬래싱(slashing)으로 비슬래시 지분의 67퍼센트를 확보하는 대안 경로는 유효한가?"
+      ],
+      "background": "이더리움 합의 계층(consensus layer, CL)은 검증자(validator) 서명과 파이널리티 규칙으로 블록을 확정한다. 양자컴퓨터가 검증자 키의 기반인 ECC를 깨면 공격자가 서명을 위조할 수 있어, PQ 전환 전 CL 공격 벡터가 논의 대상이다. 파이널리티 규칙상 노드는 이미 파이널라이즈한 블록과 충돌하는 블록을 받아들이지 않고 임포트조차 하지 않는다.",
+      "whyItMatters": "양자공격 시나리오가 공개적으로 제기되고 즉시 검증·반박되는 과정에서 PQ 논의의 건전성이 드러난다. 반박 이후 남은 대안 공격(장기 키 축적 후 대량 슬래싱)이 실제 위협으로 다뤄지는지가 CL의 PQ 전환 설계에서 지켜볼 지점이다.",
+      "sources": [],
+      "keywords": [
+        "consensus layer quantum attack",
+        "finalized head double spend",
+        "mass slashing 67%",
+        "fradamt"
+      ],
+      "positions": [
+        {
+          "stance": "pro",
+          "label": "특정 가정 아래 이중지불이 가능하다",
+          "holders": [
+            {
+              "handle": "toghrulmaharram",
+              "name": "Toghrul Maharramov 🇺🇦",
+              "role": "롤업·스케일링 기술 논객 (research partner @polychain)",
+              "watchlist": true,
+              "avatar": "https://pbs.twimg.com/profile_images/1560594557263380480/ihJOVitM_400x400.jpg"
+            }
+          ],
+          "points": [
+            "ECC를 깰 수 있는 공격자가 서로 다른 두 파이널라이즈드 헤드를 각기 다른 노드에 전파하면 네트워크 분할을 일으켜 자금을 탈취할 수 있다.",
+            "이는 키를 빠르게 깰 수 있다는 가정 아래에서만 성립하며, 그렇지 않으면 작동하지 않는다.",
+            "대안으로, 수개월에 걸쳐 개인키를 몰래 축적하면 검증자를 대량 슬래싱해 남은 비슬래시 지분의 67퍼센트를 깨진 키가 아니라 실제로 소유할 수 있다."
+          ]
+        },
+        {
+          "stance": "con",
+          "label": "정상 파이널라이즈 상황에선 불가능하다",
+          "holders": [
+            {
+              "handle": "fradamt",
+              "name": "Francesco",
+              "role": "EF 컨센서스 리서처",
+              "watchlist": true,
+              "avatar": "https://pbs.twimg.com/profile_images/1459852719783657484/8S8aKURW_400x400.jpg"
+            }
+          ],
+          "points": [
+            "네트워크가 정기적으로 파이널라이즈한다면, 적어도 이더리움에서는 이 공격이 불가능하다.",
+            "파이널라이즈된 블록과 충돌하는 것은 임포트조차 하지 않으므로 그런 블록을 보지도 못한다.",
+            "예외는 공격자가 키를 수분 단위로 매우 빠르게 깰 수 있는 경우뿐이다."
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "date": "2026-12-05",
+          "by": "toghrulmaharram",
+          "stance": "pro",
+          "quote": "ECC를 깰 수 있는 공격자가 서로 다른 두 파이널라이즈드 헤드를 서로 다른 노드에 전파하면, 네트워크 분할을 일으켜 공격자가 자금을 탈취할 수 있게 된다.",
+          "url": "https://x.com/toghrulmaharram/status/2129307385764487316",
+          "digest": "2026-12-07",
+          "replyTo": "_jhunsaker",
+          "relation": "reply",
+          "original": "Building a website (well, getting Claude to build it) covering the attack vectors on CL, will cover it there. Long story short: if an attacker who can break ECC, propagates two distinct finalized heads to different nodes, it will cause a network split and allow the attacker to double-spend.",
+          "author": "toghrulmaharram",
+          "translation": "웹사이트를 만들고 있는데(사실은 Claude에게 만들게 하는 것이지만), 합의 레이어(CL, consensus layer)에 대한 공격 벡터(attack vector)들을 다룰 것이고 거기서 자세히 설명하겠다. 짧게 요약하면: ECC(타원곡선암호)를 깰 수 있는 공격자가 서로 다른 노드들에게 서로 다른 두 개의 완결된(finalized) 헤드를 전파하면, 그것이 네트워크 분할(network split)을 일으키고 공격자가 이중 지불(double-spend)을 할 수 있게 만든다."
+        },
+        {
+          "date": "2026-12-05",
+          "by": "fradamt",
+          "stance": "con",
+          "quote": "네트워크가 정기적으로 파이널라이즈한다면 (적어도 이더리움에서는) 이것은 불가능하다. 공격자가 키를 매우 빠르게(수분 단위로) 깰 수 없는 한, 파이널라이즈된 블록과 충돌하는 것은 무시하고 그런 블록은 임포트조차 하지 않기 때문이다.",
+          "url": "https://x.com/fradamt/status/2129335260513001940",
+          "digest": "2026-12-07",
+          "replyTo": "toghrulmaharram",
+          "relation": "reply",
+          "original": "If the network finalizes regularly, this is not possible (in Ethereum at least), unless the attacker can break keys very fast (order of minutes), because you ignore anything that conflicts with your finalized block (you don't even import such blocks, so you never even see that they are finalized).",
+          "author": "fradamt",
+          "translation": "네트워크가 정기적으로 완결(finalize)된다면, 이건 (적어도 이더리움에서는) 불가능한데, 공격자가 키를 아주 빠르게(분 단위로) 깰 수 있는 경우가 아니라면 그렇다. 왜냐하면 당신은 당신의 완결된 블록과 충돌하는 어떤 것이든 무시하기 때문이다(그런 블록들은 임포트(import)조차 하지 않으므로, 그것들이 완결되었다는 사실조차 결코 보지 못한다)."
+        },
+        {
+          "date": "2026-12-05",
+          "by": "toghrulmaharram",
+          "stance": "neutral",
+          "quote": "그렇다, 이것은 키를 빠르게 깰 수 있다는 가정 아래에서다. 그렇지 않으면 이 공격은 작동하지 않는다.",
+          "url": "https://x.com/toghrulmaharram/status/2129335894666858658",
+          "digest": "2026-12-07",
+          "replyTo": "fradamt",
+          "relation": "reply",
+          "original": "@fradamt @_jhunsaker Yes, it's under the assumptions that the keys can broken fast. Otherwise, this attack doesn't work.",
+          "author": "toghrulmaharram",
+          "translation": "@fradamt @_jhunsaker 맞다, 이건 키를 빠르게 깰 수 있다는 가정 하에서의 이야기다. 그렇지 않다면 이 공격은 작동하지 않는다."
+        },
+        {
+          "date": "2026-12-05",
+          "by": "toghrulmaharram",
+          "stance": "pro",
+          "quote": "하지만 다른 방법이 있다. 몇 달에 걸쳐 개인키를 몰래 축적할 수 있다면 검증자를 대량 슬래싱해, 남은 비슬래시 지분의 67퍼센트를 깨진 키가 아니라 실제로 소유할 수 있다.",
+          "url": "https://x.com/toghrulmaharram/status/2129338158592700497",
+          "digest": "2026-12-07",
+          "relation": "none",
+          "original": "However, there's another way to do it. As long as you can secretly accumulate private keys for months. You can mass slash the validators, so that you own (actually own, not through a broken private key) 67% of the remaining non-slashed stake. Once you have the supermajority, you can secretly start building two parallel heads without propagating them. Once you have a sufficiently long head to finalize, you can split the network in two and propose two different finalized heads to different nodes. As far as I understand, in the current consensus spec, there's no recourse against it, meaning that you'll cause a network split and as a result - be able to double-spend.",
+          "author": "toghrulmaharram",
+          "translation": "하지만 이걸 할 수 있는 또 다른 방법이 있다. 몇 달 동안 비밀리에 개인키(private key)들을 축적할 수만 있다면 가능하다. 검증자(validator)들을 대량으로 슬래싱(slash)시켜서, 남아 있는 슬래싱되지 않은 스테이크(stake)의 67%를 (깨진 개인키를 통해서가 아니라 실제로) 소유하게 만들 수 있다. 수퍼머조리티(supermajority)를 확보하면, 전파하지 않은 채로 비밀리에 두 개의 병렬 헤드를 쌓아 올리기 시작할 수 있다. 완결(finalize)하기에 충분히 긴 헤드를 확보하면, 네트워크를 둘로 쪼개서 서로 다른 노드들에게 서로 다른 두 개의 완결된 헤드를 제안할 수 있다. 내가 이해하기로는 현재의 합의 스펙(consensus spec)에는 이에 대한 대응 수단이 없으며, 이는 결국 네트워크 분할을 일으키고 그 결과로 이중 지불을 할 수 있게 된다는 것을 의미한다."
+        }
+      ],
+      "firstSeen": "2026-12-05",
+      "lastActivity": "2026-12-05",
+      "status": "active",
+      "rootUrl": "https://x.com/fradamt/status/2129335260513001940",
+      "engagement": {
+        "likes": 3,
+        "retweets": 0,
+        "quotes": 0,
+        "replies": 2,
+        "views": 203
+      }
+    },
     {
       "id": "eip-8151-ecrecover-restriction",
       "title": "EIP-8151의 ecRecover 제한을 Hegota 3월 일정에 넣어야 하나?",
@@ -498,7 +901,7 @@
       ],
       "firstSeen": "2026-11-02",
       "lastActivity": "2026-11-29",
-      "status": "active",
+      "status": "cooling",
       "rootUrl": "https://x.com/mert/status/2126804919969779713",
       "engagement": {
         "likes": 1570,
@@ -602,7 +1005,7 @@
       ],
       "firstSeen": "2026-11-29",
       "lastActivity": "2026-11-29",
-      "status": "active",
+      "status": "cooling",
       "rootUrl": "https://x.com/adietrichs/status/2127042609537274272",
       "engagement": {
         "likes": 24,
@@ -3419,7 +3822,7 @@
       ],
       "firstSeen": "2026-11-06",
       "lastActivity": "2026-11-07",
-      "status": "cooling",
+      "status": "archived",
       "rootUrl": "https://x.com/CPerezz19/status/2118998759426154546",
       "engagement": {
         "likes": 1,
@@ -3547,7 +3950,7 @@
       ],
       "firstSeen": "2026-11-07",
       "lastActivity": "2026-11-07",
-      "status": "cooling",
+      "status": "archived",
       "rootUrl": "https://x.com/barnabemonnot/status/2118997007465324770",
       "engagement": {
         "likes": 90,
@@ -3667,7 +4070,7 @@
       ],
       "firstSeen": "2026-11-05",
       "lastActivity": "2026-11-06",
-      "status": "cooling",
+      "status": "archived",
       "rootUrl": "https://x.com/lex_node/status/2118533324046041123",
       "engagement": {
         "likes": 130,
