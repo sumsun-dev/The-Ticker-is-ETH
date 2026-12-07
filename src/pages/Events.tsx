@@ -26,7 +26,7 @@ const Events: React.FC = () => {
                 {/* Upcoming: 예정 행사가 없을 때는 채널 구독 안내 */}
                 <div className="mb-14 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-dashed border-theme-border bg-white/[0.02] px-6 py-5">
                     <div>
-                        <div className="text-xs uppercase tracking-widest text-theme-text-muted">Upcoming</div>
+                        <div className="text-xs uppercase tracking-widest text-theme-text-muted">{t('upcoming')}</div>
                         <b className="text-theme-text">{t('upcomingEmptyTitle')}</b>
                         <p className="mt-0.5 text-sm text-theme-text-muted">{t('upcomingEmptyBody')}</p>
                     </div>
