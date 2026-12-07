@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { loadEthCalls, type CallRecord } from '../../data/ethCallsData';
+import { loadEthCallsHome, type CallRecord } from '../../data/ethCallsData';
 import { STATUS_DOT, dotDate, latestFullCalls, seriesInfo } from '../../utils/calls';
 
 /** 홈: 최근 코어 개발자 콜 브리프 3건 (정리된 ACDE·ACDC·ACDT만). 카드는 /calls/:id 상세로 */
@@ -12,7 +12,7 @@ const CallsSection: React.FC = () => {
     const [calls, setCalls] = useState<CallRecord[]>([]);
 
     useEffect(() => {
-        loadEthCalls()
+        loadEthCallsHome()
             .then((file) => setCalls(latestFullCalls(file.calls, 3)))
             .catch(() => setCalls([]));
     }, []);

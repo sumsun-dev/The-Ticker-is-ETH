@@ -3,6 +3,14 @@ declare module '*.json?lite' {
   const data: unknown
   export default data
 }
+declare module '*.json?home' {
+  const data: unknown
+  export default data
+}
+declare module '*.json?feed' {
+  const data: unknown
+  export default data
+}
 declare module '*.json?list' {
   const data: unknown
   export default data
@@ -25,6 +33,10 @@ declare module '*.json?digests' {
 }
 // 영어판: 같은 조각에 영어 사전(src/data/en)을 입힌 것. full 은 줄이지 않은 원본
 declare module '*.json?lite&en' {
+  const data: unknown
+  export default data
+}
+declare module '*.json?home&en' {
   const data: unknown
   export default data
 }
