@@ -341,7 +341,7 @@ const enUrl = (koUrl: string) => `${SITE_URL}${EN_PREFIX}${koUrl.slice(SITE_URL.
 const toEnPath = (path: string) => (enPaths.has(path.split(/[?#]/)[0].replace(/(.)\/$/, '$1')) ? `${EN_PREFIX}${path === '/' ? '' : path}` : path);
 
 function buildShell(o: ShellOptions): string {
-    const fullTitle = o.title ? `${o.title} | ${SITE_NAME}` : SITE_NAME;
+    const fullTitle = o.title ? `${o.title} | ${SITE_NAME}` : EN ? `${SITE_NAME} | Korea's Ethereum research, news & community` : SITE_NAME;
     let html = template;
     html = html.replace(/<title>[\s\S]*?<\/title>/, () => `<title>${esc(fullTitle)}</title>`);
     html = setMeta(html, 'name', 'description', o.description);
