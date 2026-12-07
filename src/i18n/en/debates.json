@@ -28,6 +28,7 @@
   "engagement": "{{retweets}} reposts · {{quotes}} quotes · {{replies}} replies",
   "backToList": "Debate archive",
   "empty": "No debates yet.",
+  "loadFailed": "Couldn't load. Please refresh.",
   "notFound": "Debate not found.",
   "background": "Background",
   "whyItMatters": "Why it matters",

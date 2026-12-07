@@ -29,6 +29,7 @@ const News: React.FC = () => {
     const [searchParams, setSearchParams] = useSearchParams();
     const [digests, setDigests] = useState<EthDigest[]>([]);
     const [isLoading, setIsLoading] = useState(true);
+    const [failed, setFailed] = useState(false);
     const [activeSection, setActiveSection] = useState(0);
 
     const selectedDate = searchParams.get('date');
@@ -41,10 +42,10 @@ const News: React.FC = () => {
     });
 
     useEffect(() => {
-        loadEthDigestList().then((digestData) => {
-            setDigests(digestData);
-            setIsLoading(false);
-        });
+        loadEthDigestList()
+            .then(setDigests)
+            .catch(() => setFailed(true))
+            .finally(() => setIsLoading(false));
     }, []);
 
     const currentDigest = useMemo(
@@ -233,7 +234,7 @@ const News: React.FC = () => {
                 )}
 
                 {!isLoading && !currentDigest && (
-                    <p className="text-theme-text-muted py-12">{t('empty')}</p>
+                    <p className="text-theme-text-muted py-12">{failed ? t('loadFailed') : t('empty')}</p>
                 )}
 
                 {/* 아카이브 — 모바일 하단 그리드 (데스크톱은 사이드바) */}

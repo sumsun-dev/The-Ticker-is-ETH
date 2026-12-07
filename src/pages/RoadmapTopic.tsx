@@ -21,8 +21,16 @@ const RoadmapTopic: React.FC = () => {
     usePageMeta({ title: topic?.title ?? it?.name ?? T('로드맵', 'Roadmap'), description: topic?.summary ?? '', canonical: `/roadmap/${slug}` });
 
     useEffect(() => {
-        loadRoadmapExplainers().then((f) => setTopics(f.topics));
-        loadEipList().then((x) => setTitles(new Map(x.eips.map((e) => [e.number, e.titleKo]))));
+        let alive = true;
+        loadRoadmapExplainers()
+            .then((f) => alive && setTopics(f.topics))
+            .catch(() => alive && setTopics({}));
+        loadEipList()
+            .then((x) => alive && setTitles(new Map(x.eips.map((e) => [e.number, e.titleKo]))))
+            .catch(() => undefined);
+        return () => {
+            alive = false;
+        };
     }, [slug]);
 
     if (!it || topic === null) return <NotFound />;

@@ -6,5 +6,6 @@
   "sectionNav": "Digest sections",
   "toc": "In this issue",
   "empty": "No digest published yet.",
+  "loadFailed": "Couldn't load. Please refresh.",
   "viewOriginal": "View original"
 }

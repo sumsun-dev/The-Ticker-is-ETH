@@ -28,6 +28,7 @@
   "engagement": "리트윗 {{retweets}} · 인용 {{quotes}} · 답글 {{replies}}",
   "backToList": "논쟁 아카이브",
   "empty": "아직 정리된 논쟁이 없습니다.",
+  "loadFailed": "불러오지 못했어요. 새로고침해 주세요.",
   "notFound": "그런 논쟁을 찾을 수 없습니다.",
   "background": "배경",
   "whyItMatters": "왜 중요한가",

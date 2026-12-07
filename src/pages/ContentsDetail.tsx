@@ -41,7 +41,7 @@ const ContentsDetail: React.FC = () => {
     const isNewsItem = id?.startsWith('news-') ?? false;
 
     useEffect(() => {
-        loadContentsIndex().then(setContentsItems);
+        loadContentsIndex().then(setContentsItems).catch(() => undefined);
     }, []);
 
     const handleDelete = async () => {
@@ -133,17 +133,22 @@ const ContentsDetail: React.FC = () => {
 
     useEffect(() => {
         if (!id) return;
+        let alive = true;
+        setContent('');
+        setHtmlContent('');
 
         if (isNewsItem) {
             const newsId = id.replace('news-', '');
             import('../data/news-feed.json').then(({ default: data }) => {
                 const feed = data as NewsFeedData;
                 const item = feed.items.find(i => i.id === newsId);
-                if (item) {
+                if (alive && item) {
                     setHtmlContent(DOMPurify.sanitize(item.content, { ALLOWED_TAGS, ALLOWED_ATTR }));
                 }
-            });
-            return;
+            }).catch(() => undefined);
+            return () => {
+                alive = false;
+            };
         }
 
         const state = location.state as { publishedContent?: string } | null;
@@ -155,7 +160,10 @@ const ContentsDetail: React.FC = () => {
             setContent(sessionEntry._content as string);
             return;
         }
-        loadResearchContent(id).then(c => setContent(c ?? ''));
+        loadResearchContent(id).then(c => alive && setContent(c ?? '')).catch(() => undefined);
+        return () => {
+            alive = false;
+        };
     }, [id, location.state, sessionEntry, isNewsItem]);
 
     if (!post) {

@@ -12,7 +12,7 @@ const UpdatesSection: React.FC = () => {
 
     useEffect(() => {
         // 색인은 최신순. 홈은 앞 3개만 빌드 때 잘라 받는다 (vite-json-slice.ts)
-        import('../../data/research-index.json?head=3').then(({ default: data }) => setLatestUpdates(data as ResearchIndexItem[]));
+        import('../../data/research-index.json?head=3').then(({ default: data }) => setLatestUpdates(data as ResearchIndexItem[])).catch(() => undefined);
     }, []);
 
     return (

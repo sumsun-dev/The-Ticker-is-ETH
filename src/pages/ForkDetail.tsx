@@ -27,14 +27,21 @@ const ForkDetail: React.FC = () => {
     usePageMeta({ title: f ? T(`${f.name} 하드포크`, `${f.name} hard fork`) : T('하드포크', 'Hard Forks'), description: f?.summary ?? '', canonical: `/forks/${slug}` });
 
     useEffect(() => {
-        loadEipList().then((x) => setTitles(new Map(x.eips.map((e) => [e.number, e.titleKo]))));
-        loadEthCalls().then((x) => setCalls(x.calls));
+        loadEipList().then((x) => setTitles(new Map(x.eips.map((e) => [e.number, e.titleKo])))).catch(() => undefined);
+        loadEthCalls().then((x) => setCalls(x.calls)).catch(() => undefined);
     }, []);
     useEffect(() => {
-        loadRoadmapExplainers().then((x) => {
-            setImpact(x.forks[slug] ?? null);
-            setTopics(new Set(Object.keys(x.topics)));
-        });
+        let alive = true;
+        loadRoadmapExplainers()
+            .then((x) => {
+                if (!alive) return;
+                setImpact(x.forks[slug] ?? null);
+                setTopics(new Set(Object.keys(x.topics)));
+            })
+            .catch(() => undefined);
+        return () => {
+            alive = false;
+        };
     }, [slug]);
 
     const statuses = useMemo(() => (f && !f.date ? forkEipStatuses(calls, f) : []), [calls, f]);

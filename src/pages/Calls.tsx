@@ -18,6 +18,7 @@ const Calls: React.FC = () => {
     const [calls, setCalls] = useState<CallRecord[]>([]);
     const [status, setStatus] = useState<CallsStatus | undefined>();
     const [isLoading, setIsLoading] = useState(true);
+    const [failed, setFailed] = useState(false);
     const [series, setSeries] = useState<SeriesFilter>('all');
     const [fork, setFork] = useState<string | null>(null);
     const [eip, setEip] = useState('');
@@ -31,6 +32,7 @@ const Calls: React.FC = () => {
                 setCalls(file.calls.filter((c) => c.kind === 'full'));
                 setStatus(file.status);
             })
+            .catch(() => setFailed(true))
             .finally(() => setIsLoading(false));
     }, []);
 
@@ -129,7 +131,7 @@ const Calls: React.FC = () => {
                         ))}
                     </div>
                 ) : groups.length === 0 ? (
-                    <p className="text-theme-text-muted py-12">{t('empty')}</p>
+                    <p className="text-theme-text-muted py-12">{failed ? t('loadFailed') : t('empty')}</p>
                 ) : (
                     <div className="flex flex-col gap-8">
                         {groups.map(({ month, calls: list }) => (

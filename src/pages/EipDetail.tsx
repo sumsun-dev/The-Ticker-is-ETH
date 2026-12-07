@@ -25,9 +25,9 @@ const EipDetail: React.FC = () => {
     const [ercSets, setErcSets] = useState<{ ercs: Set<number>; ercIndex: Set<number> }>(() => ({ ercs: new Set(), ercIndex: new Set() }));
 
     useEffect(() => {
-        loadEips().then((f) => setRecords(f.eips));
-        loadEthCalls().then((f) => setCalls(f.calls));
-        loadEthDebateList().then(setDebates);
+        loadEips().then((f) => setRecords(f.eips)).catch(() => setRecords([]));
+        loadEthCalls().then((f) => setCalls(f.calls)).catch(() => undefined);
+        loadEthDebateList().then(setDebates).catch(() => undefined);
         Promise.all([loadErcList(), loadErcIndex()])
             .then(([r, i]) => setErcSets({ ercs: new Set(r.ercs.map((x) => x.number)), ercIndex: new Set(i.ercs.map((x) => x.number)) }))
             .catch(() => undefined);
