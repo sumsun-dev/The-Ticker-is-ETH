@@ -119,7 +119,7 @@ const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                             role="presentation"
                             className="h-7 md:h-8 w-auto"
                         />
-                        <span className="text-theme-text-secondary font-medium text-[10px] sm:text-xs md:text-sm">
+                        <span className="text-theme-text-secondary font-medium text-[11px] sm:text-xs md:text-sm">
                             Ethereum Collective Korea
                         </span>
                     </Link>
@@ -127,7 +127,7 @@ const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                     {/* Desktop Nav */}
                     <div className="hidden md:flex gap-8 items-center">
                         <div ref={desktopNavRef} className="flex gap-2 items-center">
-                            {navGroups.map((g) => {
+                            {navGroups.map((g, gi) => {
                                 const open = openGroup === g.key;
                                 const active = g.items.some((i) => isActive(i.path));
                                 return (
@@ -143,7 +143,7 @@ const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                                             <ChevronDown size={14} aria-hidden="true" className={`transition-transform ${open ? 'rotate-180' : ''}`} />
                                         </button>
                                         {open && (
-                                            <div id={`nav-${g.key}`} className="absolute left-1/2 -translate-x-1/2 top-full mt-3 w-[460px] grid grid-cols-2 gap-1 p-2 rounded-2xl border border-theme-border-secondary bg-theme-bg-secondary shadow-2xl">
+                                            <div id={`nav-${g.key}`} className={`absolute top-full mt-3 w-[460px] max-w-[calc(100vw-2rem)] grid ${gi === navGroups.length - 1 ? 'right-0' : 'left-1/2 -translate-x-1/2'} grid-cols-2 gap-1 p-2 rounded-2xl border border-theme-border-secondary bg-theme-bg-secondary shadow-2xl`}>
                                                 {g.items.map((i) => (
                                                     <Link
                                                         key={i.path}
