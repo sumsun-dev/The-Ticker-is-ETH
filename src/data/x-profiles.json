@@ -3441,5 +3441,19 @@
     "avatar": "https://pbs.twimg.com/profile_images/1354809977/NCO_400x400.png",
     "followers": 27,
     "bio": "Présent sur tweeter depuis 1972 ..."
+  },
+  "coryswan": {
+    "handle": "CorySwan",
+    "name": "Cory Klippsten 🦢 Swan.com",
+    "avatar": "https://pbs.twimg.com/profile_images/1981523680308940800/p6af9P0R_400x400.jpg",
+    "followers": 306871,
+    "bio": "CEO @Swan | Host of OUTSIDE MONEY | Investor in 60+ tech startups | Follow for Bitcoin, investing, markets, macro, and geopolitics | Truth, family and 🏀"
+  },
+  "corcoranwill": {
+    "handle": "corcoranwill",
+    "name": "Will Corcoran",
+    "avatar": "https://pbs.twimg.com/profile_images/1787109222322180096/-OHTVojA_400x400.jpg",
+    "followers": 5057,
+    "bio": "EF | Protocol cluster coordinator"
   }
 }
