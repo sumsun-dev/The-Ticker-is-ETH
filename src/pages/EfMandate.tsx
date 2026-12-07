@@ -95,7 +95,7 @@ const FullText: React.FC<{ numeral: string }> = ({ numeral }) => {
 
 const SectionHead: React.FC<{ id: string; title: string }> = ({ id, title }) => (
     <div className="mb-6 flex items-center gap-4">
-        <h2 id={id} className="whitespace-nowrap text-[22px] font-bold text-theme-text">
+        <h2 id={id} className="min-w-0 text-[22px] font-bold text-theme-text">
             {title}
         </h2>
         <div className="h-px flex-1 bg-white/10" />
@@ -126,7 +126,7 @@ const Bullets: React.FC<{ items: string[] }> = ({ items }) => (
 const ChapterBlock: React.FC<{ s: Section }> = ({ s }) => (
     <article id={`ch-${s.numeral.toLowerCase()}`} className="grid scroll-mt-24 gap-6 border-t border-theme-border-secondary py-12 md:grid-cols-[280px_minmax(0,1fr)] md:gap-10">
         <figure className="md:sticky md:top-24 md:self-start">
-            <img
+            <img decoding="async"
                 src={chapterImg(s.numeral)}
                 alt={T(`EF Mandate ${s.numeral}장 ${s.titleEn} 그림`, `Illustration for EF Mandate chapter ${s.numeral}, ${s.titleEn}`)}
                 loading="lazy"
@@ -240,7 +240,7 @@ const EfMandate: React.FC = () => {
                             href={`#ch-${s.numeral.toLowerCase()}`}
                             className="flex shrink-0 items-center gap-2 rounded-full border border-theme-border-secondary bg-brand-surface py-1 pl-1 pr-3.5 text-[13px] text-theme-text-secondary hover:border-brand-accent/50 hover:text-theme-text"
                         >
-                            <img src={chapterImg(s.numeral)} alt="" className="h-7 w-7 rounded-full object-cover" loading="lazy" />
+                            <img decoding="async" src={chapterImg(s.numeral)} alt="" className="h-7 w-7 rounded-full object-cover" loading="lazy" />
                             {s.numeral}. {s.titleKo}
                         </a>
                     ))}
@@ -311,7 +311,7 @@ const EfMandate: React.FC = () => {
                 </div>
 
                 <div className="relative mt-16 overflow-hidden rounded-3xl border border-white/10">
-                    <img src={`${IMG}/viii.webp`} alt="" aria-hidden loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-35" />
+                    <img decoding="async" src={`${IMG}/viii.webp`} alt="" aria-hidden loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-35" />
                     <div className="absolute inset-0 bg-gradient-to-r from-[#050816] via-[#050816]/80 to-transparent" />
                     <div className="relative p-8">
                         <b className="text-xl text-white">{T('원문 전체 읽기', 'Read the full original')}</b>

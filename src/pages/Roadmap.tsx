@@ -255,7 +255,7 @@ const Roadmap: React.FC = () => {
                                         </a>
                                     </div>
                                     <a href={`/images/roadmap/pillar-${p.key}.png`} target="_blank" rel="noopener noreferrer" className="block rounded-lg bg-white p-2 overflow-x-auto">
-                                        <img
+                                        <img decoding="async"
                                             src={`/images/roadmap/pillar-${p.key}.png`}
                                             alt={T(`The ${p.name} 로드맵 그림. 비탈릭 부테린이 그린 2023년판으로, 이 갈래의 목표와 단계별 항목을 화살표로 잇습니다.`, `The ${p.name} roadmap diagram, the 2023 version drawn by Vitalik Buterin, linking this track's goals and staged items with arrows.`)}
                                             loading="lazy"

@@ -63,7 +63,7 @@ const FlagParticle: React.FC<{ delay: number; duration: number; pathId: number }
             {/* Spherical Data Orb Wrapper */}
             <div className="relative w-full h-full flex items-center justify-center rounded-full overflow-hidden border border-theme-border bg-theme-surface backdrop-blur-sm shadow-[inset_0_0_15px_rgba(255,255,255,0.2)]">
                 <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent opacity-50" />
-                <img
+                <img loading="lazy" decoding="async"
                     src={krFlag}
                     alt="KR Flag"
                     className="w-[60%] h-auto object-contain relative z-10 opacity-90"
