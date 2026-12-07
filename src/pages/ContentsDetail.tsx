@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeRaw from 'rehype-raw';
+import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
 import DOMPurify from 'dompurify';
 import { loadContentsIndex, loadResearchContent, type ResearchIndexItem } from '../data/researchData';
 import { getAvatarFallbackUrl } from '../utils/members';
@@ -264,7 +265,7 @@ const ContentsDetail: React.FC = () => {
                             <div className="prose prose-invert prose-brand lg:prose-xl max-w-none">
                                 <ReactMarkdown
                                     remarkPlugins={[remarkGfm]}
-                                    rehypePlugins={[rehypeRaw]}
+                                    rehypePlugins={[rehypeRaw, [rehypeSanitize, defaultSchema]]}
                                     components={{
                                         img: ({ src, alt }) => (
                                             <img
