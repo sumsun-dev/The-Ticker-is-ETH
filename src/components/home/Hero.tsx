@@ -63,7 +63,7 @@ const Hero: React.FC = () => {
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 whileHover={{ y: -4, scale: 1.1 }}
-                                className="p-2.5 rounded-full bg-theme-surface border border-theme-border text-white/40 hover:text-theme-text hover:border-white/30 hover:bg-theme-surface-hover transition-all duration-300 group"
+                                className="p-2.5 rounded-full bg-theme-surface border border-theme-border text-theme-text-muted hover:text-theme-text hover:border-white/30 hover:bg-theme-surface-hover transition-all duration-300 group"
                                 title={sns.label}
                             >
                                 <sns.icon size={16} strokeWidth={1.5} />

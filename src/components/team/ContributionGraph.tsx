@@ -65,7 +65,7 @@ const ContributionGraph: React.FC<ContributionGraphProps> = ({ data }) => {
                 {monthLabels.map(({ weekIndex, label }) => (
                     <span
                         key={weekIndex}
-                        className="absolute text-[10px] text-theme-text-muted font-medium whitespace-nowrap"
+                        className="absolute text-[11px] text-theme-text-muted font-medium whitespace-nowrap"
                         style={{ left: weekIndex * COL_WIDTH, top: 0 }}
                     >
                         {label}
@@ -77,7 +77,7 @@ const ContributionGraph: React.FC<ContributionGraphProps> = ({ data }) => {
                 {/* Day labels */}
                 <div className="flex flex-col shrink-0 gap-[3px]" style={{ width: 36 }}>
                     {DAY_LABELS.map((label, i) => (
-                        <div key={i} className="text-[10px] text-theme-text-muted flex items-center justify-end pr-2" style={{ height: CELL_SIZE }}>
+                        <div key={i} className="text-[11px] text-theme-text-muted flex items-center justify-end pr-2" style={{ height: CELL_SIZE }}>
                             {label}
                         </div>
                     ))}

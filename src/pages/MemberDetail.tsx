@@ -213,15 +213,15 @@ const MemberDetail: React.FC = () => {
                         <div className="grid grid-cols-3 gap-3">
                             <div className="bg-theme-surface rounded-xl p-3 text-center">
                                 <div className="text-xl font-bold text-theme-text">{totalMessages}</div>
-                                <div className="text-[10px] text-theme-text-muted mt-1">{t('total')}</div>
+                                <div className="text-[11px] text-theme-text-muted mt-1">{t('total')}</div>
                             </div>
                             <div className="bg-theme-surface rounded-xl p-3 text-center">
                                 <div className="text-xl font-bold text-brand-accent">{last30}</div>
-                                <div className="text-[10px] text-theme-text-muted mt-1">{t('last30d')}</div>
+                                <div className="text-[11px] text-theme-text-muted mt-1">{t('last30d')}</div>
                             </div>
                             <div className="bg-theme-surface rounded-xl p-3 text-center">
                                 <div className="text-xl font-bold text-brand-primary">{last14}</div>
-                                <div className="text-[10px] text-theme-text-muted mt-1">{t('last14d')}</div>
+                                <div className="text-[11px] text-theme-text-muted mt-1">{t('last14d')}</div>
                             </div>
                         </div>
                     </motion.div>
@@ -277,12 +277,12 @@ const MemberDetail: React.FC = () => {
                                             <div className="flex items-center gap-3 mb-2">
                                                 <span className="text-[11px] text-theme-text-muted font-medium">{activity.date}</span>
                                                 {activity.views != null && activity.views > 0 && (
-                                                    <span className="flex items-center gap-1 text-[10px] text-theme-text-muted">
+                                                    <span className="flex items-center gap-1 text-[11px] text-theme-text-muted">
                                                         <Eye size={10} /> {activity.views.toLocaleString()}
                                                     </span>
                                                 )}
                                                 {activity.forwards != null && activity.forwards > 0 && (
-                                                    <span className="flex items-center gap-1 text-[10px] text-theme-text-muted">
+                                                    <span className="flex items-center gap-1 text-[11px] text-theme-text-muted">
                                                         <Share2 size={10} /> {activity.forwards}
                                                     </span>
                                                 )}
@@ -300,7 +300,7 @@ const MemberDetail: React.FC = () => {
                                                         href={activity.sourceUrl}
                                                         target="_blank"
                                                         rel="noopener noreferrer"
-                                                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white/5 text-[10px] text-theme-text-secondary hover:text-theme-text hover:bg-white/10 transition-colors"
+                                                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white/5 text-[11px] text-theme-text-secondary hover:text-theme-text hover:bg-white/10 transition-colors"
                                                     >
                                                         <ExternalLink size={9} />
                                                         {domain}

@@ -23,7 +23,7 @@ const FaceOff: React.FC<{ debate: Debate }> = ({ debate }) => {
             {stack(pro.holders)}
             {con && (
                 <>
-                    <span className="text-[10px] font-mono text-theme-text-muted tracking-wider">vs</span>
+                    <span className="text-[11px] font-mono text-theme-text-muted tracking-wider">vs</span>
                     {stack(con.holders)}
                 </>
             )}
