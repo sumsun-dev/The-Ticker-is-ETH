@@ -22,12 +22,12 @@ const InitiativesSection: React.FC = () => {
         {
             icon: (
                 <>
-                    <img
+                    <img loading="lazy" decoding="async"
                         src="/assets/ethereum-korea-logo-dark.png"
                         alt={t('initiatives.ethereumKoreaTitle')}
                         className="block dark:hidden h-10 w-auto max-w-full object-contain"
                     />
-                    <img
+                    <img loading="lazy" decoding="async"
                         src="/assets/ethereum-korea-logo-white.png"
                         alt={t('initiatives.ethereumKoreaTitle')}
                         className="hidden dark:block h-10 w-auto max-w-full object-contain"

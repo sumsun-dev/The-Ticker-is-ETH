@@ -47,7 +47,7 @@ const AvatarParticle: React.FC<{
         >
             <div className="relative group">
                 <div className="w-8 h-8 md:w-10 md:h-10 rounded-full overflow-hidden border border-theme-border bg-theme-bg shadow-2xl backdrop-blur-sm">
-                    <img
+                    <img loading="lazy" decoding="async"
                         src={avatarUrl}
                         alt={name}
                         className="w-full h-full object-cover transition-all duration-500 scale-110"
