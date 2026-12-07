@@ -128,6 +128,7 @@ const Roadmap: React.FC = () => {
                             <li className="flex items-center gap-1.5"><span className="font-bold text-amber-400" aria-hidden>?</span>{T('실현 여부 불확실', 'Uncertain')}</li>
                         </ul>
                     </div>
+                    <p className="md:hidden mb-2 text-xs text-theme-text-muted">{T('옆으로 밀어서 보기', 'Swipe to see more')}</p>
                     <div className="overflow-x-auto rounded-xl border border-theme-border">
                         <table className="w-full min-w-[1040px] table-fixed border-collapse text-sm">
                             <thead>
