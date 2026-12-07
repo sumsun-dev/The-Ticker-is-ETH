@@ -1363,6 +1363,25 @@ const rss =
 // 피드는 커뮤니티 글(한국어)이라 한국어판에서만 쓴다
 if (!EN) writeFileSync(join(DIST, 'feed.xml'), rss);
 
+// ── 404 shell: nginx 가 없는 주소에 404 상태로 내보낸다 (deploy/nginx-ethcollective.conf). 한국어 dist/404.html, 영어 dist/en/404.html ──
+{
+    const nf = buildShell({
+        title: EN ? 'Page not found' : '페이지를 찾을 수 없습니다',
+        description: EN ? 'The page you are looking for does not exist.' : '찾으시는 페이지가 없습니다.',
+        url: `${SITE_URL}/`,
+        image: DEFAULT_IMAGE,
+        type: 'website',
+        jsonLd: [],
+        bodyHtml: '',
+    })
+        .replace(/\s*<link rel="canonical"[^>]*>/, '')
+        .replace(/\s*<link rel="alternate" hreflang="[^"]*"[^>]*>/g, '')
+        .replace(/\s*<script type="application\/ld\+json">\[\]<\/script>/, '')
+        .replace('</head>', () => '    <meta name="robots" content="noindex" />\n  </head>');
+    mkdirSync(OUT, { recursive: true });
+    writeFileSync(join(OUT, '404.html'), nf);
+}
+
 // ── 1') sitemap 쓰기: 이번 실행이 shell 을 쓴 주소만 싣는다 (영어판은 번역된 것만) ──
 const sitemapEntries = allEntries.filter((e) => written.has(e.loc));
 const sitemapXml =
