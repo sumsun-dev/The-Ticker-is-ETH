@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Search, Users, ChevronDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { mockMembers, mockContributors } from '../data/mockData';
-import { sortMembers, getTotalContributions } from '../utils/members';
+import { sortMembers, getTotalContributions, parsePeriodStart } from '../utils/members';
 import usePageMeta from '../hooks/usePageMeta';
 import type { TeamMember } from '../types/team';
 import { T } from '../utils/lang';
@@ -48,10 +48,11 @@ const Team: React.FC = () => {
     const stats = useMemo(() => {
         const totalContributions = everyone.reduce((sum, m) => sum + getTotalContributions(m.contributions), 0);
         const earliest = everyone.reduce((min, m) => {
-            const start = new Date(m.period.split(' - ')[0].replace(/\./g, '-')).getTime();
+            const start = parsePeriodStart(m.period);
             return start < min ? start : min;
         }, Infinity);
-        return { memberCount: everyone.length, totalContributions, days: Math.floor((now - earliest) / 86400000) };
+        const days = Number.isFinite(earliest) ? Math.floor((now - earliest) / 86400000) : 0;
+        return { memberCount: everyone.length, totalContributions, days };
     }, [now]);
 
     const categories = useMemo(() => ['all', ...Array.from(new Set(contributors.map(c => c.category)))], []);
@@ -108,10 +109,10 @@ const Team: React.FC = () => {
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: 0.3 + i * 0.1 }}
-                        className="bg-theme-surface border border-theme-border rounded-2xl p-6 text-center backdrop-blur-sm"
+                        className="bg-theme-surface border border-theme-border rounded-2xl p-3 sm:p-6 text-center backdrop-blur-sm"
                     >
-                        <AnimatedNumber value={stat.value} className="text-3xl font-bold text-brand-accent" />
-                        <div className="text-sm text-theme-text-muted mt-1">{stat.label}</div>
+                        <AnimatedNumber value={stat.value} className="text-2xl sm:text-3xl font-bold text-brand-accent whitespace-nowrap" />
+                        <div className="text-[11px] sm:text-sm text-theme-text-muted mt-1 whitespace-nowrap">{stat.label}</div>
                     </motion.div>
                 ))}
             </motion.div>
