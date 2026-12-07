@@ -2,39 +2,59 @@ User-agent: *
 Allow: /
 
 # Disallow admin routes from being indexed
-Disallow: /admin/
-Disallow: /admin-login
+Disallow: /admin
+Disallow: /profile
 
 # AI / Answer engines (AEO/GEO) — 명시적 허용
 User-agent: GPTBot
 Allow: /
+Disallow: /admin
+Disallow: /profile
 
 User-agent: OAI-SearchBot
 Allow: /
+Disallow: /admin
+Disallow: /profile
 
 User-agent: ChatGPT-User
 Allow: /
+Disallow: /admin
+Disallow: /profile
 
 User-agent: ClaudeBot
 Allow: /
+Disallow: /admin
+Disallow: /profile
 
 User-agent: anthropic-ai
 Allow: /
+Disallow: /admin
+Disallow: /profile
 
 User-agent: Claude-Web
 Allow: /
+Disallow: /admin
+Disallow: /profile
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /admin
+Disallow: /profile
 
 User-agent: Perplexity-User
 Allow: /
+Disallow: /admin
+Disallow: /profile
 
 User-agent: Google-Extended
 Allow: /
+Disallow: /admin
+Disallow: /profile
 
 User-agent: CCBot
 Allow: /
+Disallow: /admin
+Disallow: /profile
 
 Sitemap: https://ethcollective.xyz/sitemap.xml
 Sitemap: https://ethcollective.xyz/sitemap-en.xml

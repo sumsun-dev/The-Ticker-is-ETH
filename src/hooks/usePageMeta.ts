@@ -17,6 +17,8 @@ interface PageMeta {
 }
 
 const SITE_NAME = 'ECK — Ethereum Collective Korea';
+/** 홈 제목. 영어판은 한국어 홈과 구분되게 (scripts/generate-seo.ts 와 같은 값) */
+const HOME_TITLE = IS_EN ? `${SITE_NAME} | Korea's Ethereum research, news & community` : SITE_NAME;
 export const SITE_URL = 'https://ethcollective.xyz';
 const DEFAULT_IMAGE = `${SITE_URL}/assets/eck-og.png`;
 
@@ -65,7 +67,7 @@ export default function usePageMeta({
     noindex,
 }: PageMeta) {
     useEffect(() => {
-        const fullTitle = title ? `${title} | ${SITE_NAME}` : SITE_NAME;
+        const fullTitle = title ? `${title} | ${SITE_NAME}` : HOME_TITLE;
         document.title = fullTitle;
 
         setMetaTag('property', 'og:title', fullTitle);
