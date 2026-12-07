@@ -38,7 +38,7 @@ const ContributionGraph: React.FC<ContributionGraphProps> = ({ data }) => {
     for (let w = 0; w < weeks; w++) {
         const entry = reversed[w * 7];
         if (!entry) continue;
-        const d = new Date(entry.date);
+        const d = new Date(`${entry.date}T00:00:00`);
         const m = d.getMonth();
         const y = d.getFullYear();
         const key = `${y}-${m}`;
@@ -93,7 +93,7 @@ const ContributionGraph: React.FC<ContributionGraphProps> = ({ data }) => {
                                 if (!entry) return <div key={`${weekIndex}-${dayIndex}`} style={{ width: CELL_SIZE, height: CELL_SIZE }} />;
 
                                 const count = entry.count;
-                                const dateStr = new Date(entry.date).toLocaleDateString('ko-KR', {
+                                const dateStr = new Date(`${entry.date}T00:00:00`).toLocaleDateString('ko-KR', {
                                     year: 'numeric', month: 'short', day: 'numeric',
                                 });
 
