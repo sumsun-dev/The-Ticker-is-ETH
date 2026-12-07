@@ -74,7 +74,7 @@ const TeamPreview: React.FC = () => {
                             </div>
                             {/* Tooltip */}
                             <div className="absolute -bottom-7 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
-                                <span className="text-[10px] text-theme-text-secondary bg-brand-dark/90 px-2 py-0.5 rounded">{member.name}</span>
+                                <span className="text-[11px] text-theme-text-secondary bg-brand-dark/90 px-2 py-0.5 rounded">{member.name}</span>
                             </div>
                         </motion.a>
                     ))}

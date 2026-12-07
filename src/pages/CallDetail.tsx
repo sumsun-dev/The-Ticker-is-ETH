@@ -19,7 +19,7 @@ interface ModalState {
 }
 
 const KICKER = 'text-[11px] font-mono uppercase tracking-widest text-theme-text-muted';
-const TAG = 'px-1.5 py-0.5 rounded border border-theme-border text-[10px] font-bold tracking-wider whitespace-nowrap';
+const TAG = 'px-1.5 py-0.5 rounded border border-theme-border text-[11px] font-bold tracking-wider whitespace-nowrap';
 const BTN = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-theme-border text-xs text-theme-text-secondary hover:border-brand-primary/60 hover:text-theme-text transition-colors whitespace-nowrap';
 /** 본문 섹션 사이 구분: 카드 대신 윗선과 여백 */
 const SECTION = 'flex flex-col gap-3 border-t border-theme-border pt-6';
