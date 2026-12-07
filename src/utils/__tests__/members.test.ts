@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { getAvatarFallbackUrl, getTotalContributions, sortMembers } from '../members'
+import { getAvatarFallbackUrl, getTotalContributions, sortMembers, parsePeriodStart } from '../members'
 import { createMockContribution, createMockMember } from '../../test/helpers/mocks'
 
 describe('getAvatarFallbackUrl', () => {
@@ -79,5 +79,21 @@ describe('sortMembers', () => {
     const original = [memberA, memberB]
     sortMembers(original, 'contributions')
     expect(original[0].id).toBe('a')
+  })
+})
+
+describe('parsePeriodStart', () => {
+  it('parses YYYY.MM and YYYY.M as local first of month', () => {
+    expect(parsePeriodStart('2024.05 - 현재')).toBe(new Date(2024, 4, 1).getTime())
+    expect(parsePeriodStart('2024.5')).toBe(new Date(2024, 4, 1).getTime())
+  })
+
+  it('returns Infinity for bad input and sorts it last', () => {
+    expect(parsePeriodStart('abc')).toBe(Infinity)
+    const sorted = sortMembers(
+      [createMockMember({ period: 'abc' }), createMockMember({ period: '2024.05' })],
+      'seniority',
+    )
+    expect(sorted[0].period).toBe('2024.05')
   })
 })
