@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-07T14:00:25.811Z",
+  "updatedAt": "2026-12-08T14:00:24.349Z",
   "ercs": [
     {
       "number": 20,
@@ -6517,6 +6517,16 @@
         712,
         1155,
         1271
+      ]
+    },
+    {
+      "number": 8507,
+      "title": "Agent Allowlist Framework",
+      "status": "Draft",
+      "created": "2026-11-20",
+      "requires": [
+        165,
+        721
       ]
     },
     {
