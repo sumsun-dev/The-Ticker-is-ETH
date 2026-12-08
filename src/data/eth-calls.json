@@ -1,6 +1,610 @@
 {
-  "updatedAt": "2026-12-04T01:27:23.246Z",
+  "updatedAt": "2026-12-08T00:53:45.470Z",
   "calls": [
+    {
+      "id": "acdt-106",
+      "series": "acdt",
+      "number": 106,
+      "date": "2026-12-07",
+      "title": "AllCoreDevs - Testing #106",
+      "forkcastUrl": "https://forkcast.org/calls/acdt/106/",
+      "videoUrl": "https://www.youtube.com/watch?v=NW_6KODyeqY",
+      "issueUrl": "https://github.com/ethereum/pm/issues/2328",
+      "kind": "full",
+      "durationMin": 101,
+      "headline": "PQ 최소 EIP만\n헤고타 데브넷 간다",
+      "lead": "헤고타를 PQ 필수 EIP로 좁혀 데브넷을 이번 주 띄운다",
+      "intro": "실행 계층(EL)과 합의 계층(CL) 클라이언트 개발자들이 격주로 모여 테스트 현황과 포크 범위를 조율하는 ACD 테스팅 콜이다.",
+      "summary": "이더리움 개발자들은 다음 포크 헤고타(Hegota)를 양자내성(PQ) 전환에 필수적인 EIP(프레임 8141, 마이그레이션 메커니즘 8298 또는 대안, ecRecover 변경 8151)로만 좁히기로 했다. CL과 EL이 함께하는 첫 조인트 데브넷도 이번 주 안에 띄우기로 했다.",
+      "whyItMatters": "양자컴퓨터로 기존 ECDSA 서명이 뚫릴 위험에 대비해 이더리움이 얼마나 빨리, 얼마나 작은 범위로 포크를 낼지가 이번 콜에서 가늠됐다. 범위가 좁아질수록 출시는 빨라지지만 EOA 지갑과 ecRecover를 쓰는 기존 컨트랙트 생태계는 짧은 시간 안에 마이그레이션 부담을 지게 된다.",
+      "decisions": [
+        {
+          "label": "PQ 미니멀 데브넷 범위",
+          "text": "다음 EL 데브넷을 PQ 필수 EIP(8141, 8298 또는 대안, 8151)와 CL 쪼각(8483, 0x00 자격증명 금지, 8015)으로만 한정하기로 했다. PQ와 무관한 기능은 모두 빼고 양자내성 전환에 필요한 최소 세트만 테스트한다.",
+          "original": "First joint devnet scoped to PQ-minimal EIPs: EL 8141, 8298 (or an alternative, still debated), 8151; CL pre-registration (8483), forbid 0x00 credentials, eth1 data removal (8015)",
+          "eips": [
+            8141,
+            8298,
+            8151,
+            8483,
+            8015
+          ],
+          "status": "확정",
+          "timestamp": "00:40:06"
+        },
+        {
+          "label": "헤고타 조인트 데브넷",
+          "text": "CL과 EL이 함께하는 첫 헤고타 조인트 데브넷을 이번 주(목표 금요일) 띄우기로 했다. 바나바스와 스테판이 통합 스펙을 작성해 EL과 CL을 한 데브넷에서 동시에 검증한다.",
+          "original": "First joint CL+EL Hegota devnet to launch this week (target Friday)",
+          "eips": [],
+          "status": "일정",
+          "timestamp": "00:38:36"
+        },
+        {
+          "label": "컨솔리데이션 처리량",
+          "text": "컨솔리데이션(validator 합병) 처리량 한도를 더 올리는 안건은 목요일 ACDC로 결정을 미뤘다. 검증자 수를 더 빨리 줄여 양자내성 합의계층 전환을 앞당기자는 제안인데, 클라이언트 팀들 의견을 더 들어본다.",
+          "original": "Consolidation churn increase decision deferred to ACDC Thursday",
+          "eips": [],
+          "status": "보류",
+          "timestamp": "01:00:54"
+        },
+        {
+          "label": "슬래싱 비활성화 보류",
+          "text": "슬래싱(slashing)을 소프트포크로 비활성화하는 안건도 목요일 ACDC로 넘겼다. Prysm은 이미 옵트인 플래그 PR을 올려둔 상태로, 키가 뚫렸을 때를 대비한 사전 조치 성격이다.",
+          "original": "Disable-slashing discussion deferred to ACDC Thursday; Prysm has an open PR adding an opt-in flag",
+          "eips": [],
+          "status": "보류",
+          "timestamp": "01:06:47"
+        },
+        {
+          "label": "FOCIL 제거 미확정",
+          "text": "FOCIL은 헤고타에서 아직 공식적으로 빠진 게 아니며, 목요일 전까지는 제거가 확정되지 않는다. 다만 클라이언트들은 당분간 FOCIL 작업을 하지 않기로 했다.",
+          "original": "FOCIL not formally removed from Hegota; clients won't work on it for now, removal not official until Thursday",
+          "eips": [
+            7805
+          ],
+          "status": "보류",
+          "timestamp": "00:40:48"
+        }
+      ],
+      "targets": [
+        {
+          "key": "pq-sig-spec-freeze",
+          "text": "2026년 12월 7일 종료 시점까지 PQ 서명 스펙 소프트프리즈, 확정 일정",
+          "timestamp": "00:14:00"
+        },
+        {
+          "key": "sphincs-solidity-verifier",
+          "text": "2026년 12월 9일(수)까지 SPHINCS 솔리디티 검증 컨트랙트 공개, 확정 일정",
+          "timestamp": "00:14:35"
+        },
+        {
+          "key": "hegota-devnet-0",
+          "text": "이번 주 금요일(2026년 12월 11일) CL+EL 조인트 헤고타 데브넷(hegota-devnet-0) 론칭, 목표 일정",
+          "timestamp": "00:38:11"
+        },
+        {
+          "key": "pq-el-breakout-1",
+          "text": "2026년 12월 8일 PQ-EL 브레이크아웃 #1 개최, SETCODEFROM 대안·8151 분석·트리해시 논의, 확정 일정",
+          "timestamp": "01:46:00"
+        }
+      ],
+      "actions": [
+        {
+          "owner": "Barnabas / Stefan Starflinger",
+          "text": "첫 CL+EL 조인트 헤고타 데브넷용 HackMD 스펙 발행 (이번 주 내)",
+          "timestamp": "00:38:49"
+        },
+        {
+          "owner": "marc / wolovim",
+          "text": "12월 8일 PQ-EL 브레이크아웃 콜에 지갑 개발자 초청 (채팅에서 제안, Mislav 동의)",
+          "timestamp": "01:26:49"
+        },
+        {
+          "owner": "EL 팀들",
+          "text": "내일 브레이크아웃 전까지 Etan의 EIP-8141 SSZ 트리해시 PR 검토",
+          "timestamp": "01:45:01"
+        }
+      ],
+      "agenda": [
+        {
+          "timestamp": "00:11:42",
+          "heading": "후디(Hoodi) 클라이언트 릴리스"
+        },
+        {
+          "timestamp": "00:14:00",
+          "heading": "포스트 양자 서명 스킴 현황"
+        },
+        {
+          "timestamp": "00:17:23",
+          "heading": "EIP-7709 헤고타에서 철회"
+        },
+        {
+          "timestamp": "00:19:10",
+          "heading": "헤고타에서 비PQ EIP 제거 / 포크 범위와 일정",
+          "discussion": true
+        },
+        {
+          "timestamp": "00:25:03",
+          "heading": "4337 경로와 지갑 마이그레이션 전략",
+          "discussion": true,
+          "decision": true
+        },
+        {
+          "timestamp": "00:42:00",
+          "heading": "추가 PQ 서명 스킴(SLH-DSA, ML-DSA)"
+        },
+        {
+          "timestamp": "00:57:03",
+          "heading": "컨솔리데이션 한도 증가",
+          "decision": true
+        },
+        {
+          "timestamp": "01:02:47",
+          "heading": "소프트포크를 통한 슬래싱 비활성화",
+          "decision": true
+        },
+        {
+          "timestamp": "01:08:04",
+          "heading": "EL 브레이크아웃: SETCODEFROM vs SETSELFDELEGATE vs Set-Key",
+          "discussion": true
+        },
+        {
+          "timestamp": "01:29:30",
+          "heading": "보고타-데브넷-3 / 헤고타-데브넷-0 스펙 정렬"
+        },
+        {
+          "timestamp": "01:32:30",
+          "heading": "EIP-8151 ecRecover 변경과 컨트랙트 영향",
+          "discussion": true
+        },
+        {
+          "timestamp": "01:40:44",
+          "heading": "EL 브레이크아웃: 남은 주제들(텔레메트리, 멤풀 테스트, EIP-8163, 트리해시 PR)"
+        }
+      ],
+      "topics": [
+        {
+          "title": "헤고타 범위와 일정",
+          "intro": "다음 포크 헤고타에 어떤 EIP를 넣을지, 언제 띄울지를 두고 PQ 필수 EIP만 남기자는 제안과 서로 다른 일정 전망이 부딪혔다.",
+          "decision": "확정 00:40:06",
+          "positions": [
+            {
+              "speaker": "Kevaundray Wedderburn",
+              "text": "PQ와 무관한 EIP는 모두 빼고 8141, 8298(논쟁 중), 8151 세 가지 필수 EIP에만 집중해야 한다. NSA 등 산업계가 1분기까지 PQ 전환을 말하는 상황에서 비PQ EIP는 아웃리치 부담만 늘린다.",
+              "timestamp": "00:19:09",
+              "original": "Yep, yeah, I mean, I think it's pretty straightforward, I think currently my thinking is that we should sort of be flexible enough to sort of realize what's happening in the world, and this notion of packing the fork with these additional, like, EIPs that are non-PQ, doesn't seem like the rational thing to do right now, especially while we have people like the NSA and other companies that are switching, or at least saying that they're gonna have… they're gonna be PQ-ready by Q1 next year. And even having the… like, some people say that it's okay to have the EIPs in and they're tested, but in my opinion, even if they're tested, some of it will require outreach, because you're gonna break contracts. Like, you can't just ship whatever you want, even if it's tested in the protocol. So I think we should just remove these EIPs from the devnet and focus on the PQ essential… the essential things we need for PQ, which is basically three EIPs right now. It's 8141, 8298, although that's being debated, quite heavily. I mean, it doesn't really matter. Whatever it is that allows us to switch from an EOA to a smart account. And then 8151, those are the three essential EIPs that I think need to be tested and need to get in for us to even think about shipping anything next year, Q1 slash H1. Right, but that's not a CL… I mean, I think of that as a CL thing. I don't know if we put that on the ELs, yeah. I don't know, maybe some mix, because you need the execution request. Yeah. Yeah, I agree.…",
+              "translation": "네, 맞습니다. 제 생각은 꽤 단순합니다. 지금 저는 우리가 세상에서 일어나는 일을 인식할 수 있을 만큼 충분히 유연해야 한다고 생각하고, 포크에 비PQ(양자내성이 아닌)인 추가 EIP들을 끼워 넣는다는 이 발상은 지금으로서는 합리적인 선택처럼 보이지 않습니다. 특히 NSA나 다른 기업들이 전환하고 있거나, 적어도 내년 1분기까지 양자내성(PQ, post-quantum) 준비를 마치겠다고 말하고 있는 상황에서는요. 그리고 일부 사람들은 EIP들을 넣어도 괜찮다, 테스트가 되어 있으니까 괜찮다고 말하지만, 제 생각에는 테스트가 되어 있더라도 일부는 아웃리치(outreach)가 필요할 것입니다. 왜냐하면 컨트랙트들을 깨뜨리게 될 것이기 때문입니다. 프로토콜 안에서 테스트가 되었다고 해서 아무거나 마음대로 배포할 수는 없습니다. 그래서 저는 이 EIP들을 데브넷(devnet)에서 제거하고, PQ에 필수적인 것들에 집중해야 한다고 생각합니다. 그것은 지금 기본적으로 세 개의 EIP입니다. 8141, 8298입니다. 다만 8298은 꽤 격렬하게 논의되고 있습니다. 어떤 형태든 상관없습니다. 외부 소유 계정(EOA)에서 스마트 계정(smart account)으로 전환할 수 있게 해주는 것이면 됩니다. 그리고 8151, 이 세 가지가 내년, 1분기 혹은 상반기(H1)에 무언가를 배포하는 것을 고려하기 위해 테스트되고 포함되어야 할 필수 EIP라고 생각합니다. 맞습니다, 하지만 그건 컨센서스 레이어(CL) 쪽이 아니라... 저는 그걸 CL 쪽 일이라고 생각합니다. 그걸 실행 레이어(EL)에도 올릴지는 모르겠습니다. 모르겠네요, 어쩌면 둘이 섞일 수도 있습니다. 실행 요청(execution request)이 필요하니까요. 네. 네, 동의합니다."
+            },
+            {
+              "speaker": "Potuz",
+              "text": "프리레지스트레이션 컨트랙트(EIP-8483)도 헤고타에 반드시 포함해야 한다. 3월을 목표로 하면 4월 메인넷 출시가 가능하다.",
+              "timestamp": "00:20:51",
+              "original": "We need the pre-registration contract EIP as well. That has to be in Hegota. It's only EL. There's nothing on the CL for that EIP. Well, yeah, for the CL, we're gonna have to, like… yeah, so there's a minor thing on the CL side.",
+              "translation": "프리레지스트레이션 컨트랙트(pre-registration contract) EIP도 필요합니다. 그것은 Hegota에 들어가야 합니다. 그건 EL뿐입니다. 그 EIP에 대해 CL 쪽에는 아무것도 없습니다. 음, 네, CL 쪽에서는 해야 할 것이... 네, 그래서 CL 쪽에 작은 것이 하나 있습니다."
+            },
+            {
+              "speaker": "Ansgar Dietrichs",
+              "text": "1분기 말 출시는 EIP 두세 개로 극히 작을 때만 가능하고, 그렇지 않으면 5~6월이 될 것이다.",
+              "timestamp": "00:22:02",
+              "original": "Yeah, I mean, I do agree with people that basically, like, the scoping is, of course, really tricky, and I guess this is our task for this week. I don't think we will make a final decision today on the exact scope, but I do think this is a really important decision, because that… determines whether we can even… even consider something crazy like rolling the fork out end of Q1, which would only really be feasible if it was, like, literally two, three tiny EIPs, or whether we are more talking about, like, a May-June fork. What I wanted to specifically highlight is just this, pre-registration, like, CL, pre-registration EIP. I think this is probably pretty high up on the top… at the top of the list in terms of things we need to de-risk, because if we really want to do them tiny. I think this is one of those EIPs that should only be in there if it doesn't… it does not end up creating complexity, like, because we have emerged… like, we have simpler alternatives that are just not as nice, and so we just need to find out very quickly whether there's, like, ELCL communication, everything, like, how much of a… of complexity is this? And so, yeah, I think we should have a cross-layered devnet for that as soon as we possibly can.",
+              "translation": "네, 저도 기본적으로 스코핑(scoping)이 당연히 정말 까다롭다는 데 동의합니다. 그리고 이게 이번 주 우리의 과제라고 생각합니다. 오늘 정확한 범위에 대해 최종 결정을 내릴 것 같지는 않지만, 이것은 정말 중요한 결정이라고 생각합니다. 왜냐하면 그것이 1분기 말에 포크를 롤아웃한다는 과감한 선택을 고려할 수 있는지 여부를 결정하기 때문입니다. 그것은 정말로 두세 개의 아주 작은 EIP일 경우에만 실현 가능할 것이고, 그렇지 않으면 5~6월 포크에 대한 이야기가 될 것입니다. 제가 특별히 강조하고 싶었던 것은 바로 이 프리레지스트레이션, CL 프리레지스트레이션 EIP입니다. 저는 이것이 아마 위험을 제거해야 할 것들 목록에서 꽤 상위에, 맨 위에 있다고 생각합니다. 왜냐하면 우리가 정말로 작게 가고 싶다면 말입니다. 저는 이것이 복잡성을 만들어내지 않는 경우에만 포함되어야 하는 EIP 중 하나라고 생각합니다. 왜냐하면 우리에게는 그렇게 좋지는 않지만 더 단순한 대안들이 나와 있기 때문입니다. 그래서 EL과 CL 간의 통신 등이 얼마나 복잡한지를 아주 빨리 알아내야 합니다. 그래서 네, 저는 그것을 위한 크로스 레이어 데브넷을 가능한 한 빨리 가져야 한다고 생각합니다."
+            },
+            {
+              "speaker": "Toni Wahrstaetter",
+              "text": "먼저 일정(예: 4월)을 합의하고 거기서 역산해 범위를 조정해야 한다.",
+              "timestamp": "00:21:33",
+              "original": "Yeah, I think both players have, like. a set of EIPs that would, be the minimal viable we can ship that are all, like, PQ necessary. And to me, it feels like we should finally agree on a timeline. Like, do we want to ship Hegota in April? Because then it's much easier to plan. backwards, and… Adjust the scope.",
+              "translation": "네, 저는 양쪽 모두 우리가 배포할 수 있는 최소 실행 가능한(minimal viable) EIP 세트를 가지고 있다고 생각합니다. 모두 PQ에 필요한 것들입니다. 그리고 저는 우리가 마침내 타임라인에 합의해야 한다고 느낍니다. 예를 들어 Hegota를 4월에 배포하기를 원하는가? 그러면 역산해서 계획하기가 훨씬 쉬워지고, 범위를 조정하기도 쉬워집니다."
+            },
+            {
+              "speaker": "Dragan Rakita",
+              "text": "산업 전체가 1분기 초에 PQ로 이동하는데 1분기 말을 목표로 하면 이미 뒤처지는 것이다.",
+              "timestamp": "00:31:58",
+              "original": "Yeah, I want to talk about timelines. I think whole industry, all the giants, basically moving to some kind of PQ. In the beginning of Q1, so us targeting the end of Q1 is… basically, we are going to lag. behind them. For the three EIPs, or few EIPs that we have, I think it's really realistically… possible to ship it in a few months from now, it's December. And to crunch that times a little bit higher. Or… Compress it. Yeah, I think, in general, the… us talking about deprecating or removing some EIPs or not, or following procedure is… for me, it's just a waste of time. I think we should be a lot more proactive in this day and age, or this, not… Because the situation is like that, this requires immediate steps. So, starting from scratch, defining, as Kev said, GPR EIPs that we need. Fixing them, and just, hey, we need to implement this, test this, and ship this.",
+              "translation": "네, 타임라인에 대해 이야기하고 싶습니다. 저는 업계 전체, 모든 거대 기업들이 기본적으로 어떤 형태든 PQ로 이동하고 있다고 생각합니다. 1분기 초에 말입니다. 그러니 우리가 1분기 말을 목표로 한다는 것은 기본적으로 그들보다 뒤처지게 된다는 뜻입니다. 우리가 가지고 있는 세 개, 혹은 몇 개의 EIP에 대해서, 저는 지금부터 몇 달 안에, 지금이 12월이니까, 현실적으로 배포가 가능하다고 생각합니다. 그리고 그 시간을 좀 더 압축해야 합니다. 네, 일반적으로 저는 일부 EIP를 폐기하거나 제거할지 말지, 절차를 따를지 말지에 대해 이야기하는 것이 저에게는 그냥 시간 낭비입니다. 저는 지금 이 시대에는 훨씬 더 선제적으로 움직여야 한다고 생각합니다. 왜냐하면 상황이 그러하기 때문에, 이것은 즉각적인 조치를 요구합니다. 그러니 처음부터 시작해서, Kev가 말한 것처럼 우리가 필요한 GPR EIP들을 정의하고, 그것들을 고쳐서, 자, 이것을 구현하고 테스트하고 배포해야 한다고 말하는 것입니다."
+            }
+          ],
+          "quote": {
+            "text": "이 EIP들을 데브넷에서 빼고 PQ에 필수적인 것, 지금 기준으로 딱 세 개의 EIP에만 집중해야 한다고 생각한다.",
+            "original": "I think we should just remove these EIPs from the devnet and focus on the PQ essential things we need for PQ, which is basically three EIPs right now.",
+            "speaker": "Kevaundray Wedderburn",
+            "timestamp": "00:19:09"
+          }
+        },
+        {
+          "title": "4337 경로와 지갑 마이그레이션",
+          "intro": "프레임(Frames)이 준비되기 전에 사용자를 양자내성 상태로 옮기는 임시 경로로 4337 기반 스마트계정을 쓰자는 제안이 나왔고 지갑팀들과의 연계 방안이 논의됐다.",
+          "positions": [
+            {
+              "speaker": "Fredrik",
+              "text": "leanSPHINCS가 배포되면 4337 기반 스마트계정으로 먼저 PQ 보안을 확보하고 이후 프레임으로 제자리 업그레이드할 수 있다. 다만 EOA 사용자는 주소를 새로 만들어야 한다.",
+              "timestamp": "00:25:03",
+              "original": "Yeah, sorry. So, I guess this kind of leaks into my, next point, but I do think we can… do it faster than April, potentially, I guess? the way I view Hegota is to make sure that we can get to a point where People can migrate to become… post-quantum, post-AI secure on their wallets, and There is a way to achieve this already, that's currently being worked on by some people, such as Derek and Yoav. I'm not sure if they're in the call now. But basically, this is, utilizing 4337, and this allows people to, Once leanSPHINCS is, basically finalized and deployed. then this would work. Obviously, it will take some auditing and stuff, but people can, at that point, be, They can migrate their accounts and be post-quantum secure. the, the downside of this is that… You need to migrate your, your accounts Because they need to go to a… a new account, which does not have a ECDSA signature on it. And, There is a path to do this, to allow to do this, but then… You need, I guess, 8298, you need, hmm… 8151, I believe. But you don't necessarily need frames in order to do that. And the path from 4337 to frames would also be in place already, so once Frames is ready to be shipped, you know, if that's in… I don't know, April or May or whatnot, then people can just upgrade, immediately. But there is a path where we can get… get them to be up, like, post-quantum and post-AI secure. Quite a lot sooner, and this is me… Assuming that these minor ERPs are, much faster to get done compared to frames,…",
+              "translation": "네, 죄송합니다. 이게 제 다음 요점과 좀 이어지는데, 저는 우리가 4월보다 더 빨리 할 수 있다고 생각합니다, 아마도요. 제가 Hegota를 바라보는 방식은, 사람들이 자신의 지갑에서 포스트 퀀텀(post-quantum), 포스트 AI(post-AI) 보안으로 마이그레이션할 수 있는 지점에 도달하는 것을 확실히 하는 것입니다. 이를 달성할 수 있는 방법이 이미 있고, 현재 Derek이나 Yoav 같은 몇몇 분들이 작업하고 있습니다. 지금 통화에 계신지는 모르겠습니다. 하지만 기본적으로 이것은 4337을 활용하는 것이고, leanSPHINCS가 기본적으로 확정되고 배포되면, 사람들이 이것을 할 수 있게 됩니다. 당연히 어느 정도의 감사(auditing) 작업이 필요하겠지만, 그 지점에서 사람들은 자신의 계정을 마이그레이션해서 포스트 퀀텀 보안을 갖출 수 있습니다. 여기서 단점은, 계정을 마이그레이션해야 한다는 것입니다. 왜냐하면 ECDSA 서명이 없는 새로운 계정으로 가야 하기 때문입니다. 그리고 이것을 할 수 있게 해주는 경로가 있지만, 그러려면 8298이 필요하고, 음... 8151도 필요할 것 같습니다. 하지만 그것을 하는 데 반드시 Frames가 필요하지는 않습니다. 그리고 4337에서 Frames로 가는 경로도 이미 마련되어 있을 것이므로, Frames가 배포될 준비가 되면, 그게 4월이든 5월이든 뭐든, 사람들은 즉시 업그레이드할 수 있습니다. 하지만 그들을 훨씬 더 빨리 포스트 퀀텀 및 포스트 AI 보안 상태로 만들 수 있는 경로가 존재합니다. 이것은 제가 이 소소한 EIP들이 Frames에 비해 훨씬 더 빨리 끝날 것이라고 가정하는 것입니다만..."
+            },
+            {
+              "speaker": "Mislav Javor | Ethlabs",
+              "text": "키 관리(키스토어)와 표준 계정 구현을 분리해 만들면 기존 스마트계정, 형식검증, 프레임 호환을 모두 만족시킬 수 있다.",
+              "timestamp": "00:28:11",
+              "original": "Hey, yeah, I just wanted to share on that front, I think… Oh, from the message that Matt shared in the chat, basically, it's, There is a way, I think, to achieve, like, a very nice and elegant, migration, for… for… these 4337 accounts towards Frames accounts, and we've been in conversations with a few wallets, and a few, large operators of safe accounts. So, the core idea here is that, some of the bigger operators are even now scrambling to set up safes with the bunker mode rotations on the safe multisigs. They do have questions and issues, and they would, I think, appreciate any type of guidance from the group here, but, you know, it's not as if, like, we're the relevant safe experts here, it's more like protocol people and all of that. But for the PQ account that is being proposed, 4337 PQ account. I would like to say that MetaMask already has smart accounts, Trust already has smart accounts, Ambire already has smart accounts, Privy already works with smart accounts, they don't have their own, but they're using Biconomy, or Kernel, or some other account, Alchemy. People are… there is a lot of, like. wallets that already have tooling built, like, this is peripheral tooling, not the account itself, like indexers, connectors, SDKs, APIs, all of that. they already assume, like, a smart account workflow. What I would suggest is that we split the effort into two things. One is the key management part, which we can get those actors to adopt. This would be a key store-style……",
+              "translation": "안녕하세요, 네, 그 부분에 대해 공유하고 싶었습니다. Matt이 채팅에 공유한 메시지를 보면, 기본적으로 이 4337 계정들을 Frames 계정으로 아주 멋지고 세련되게 마이그레이션할 수 있는 방법이 있다고 생각합니다. 그리고 저희는 몇몇 지갑, 그리고 Safe 계정의 몇몇 대형 운영자들과 대화를 나누고 있습니다. 여기서 핵심 아이디어는, 일부 대형 운영자들은 지금도 Safe 멀티시그(multisig)에 벙커 모드 로테이션(bunker mode rotation)을 설정하려고 분주하게 움직이고 있다는 것입니다. 그들은 질문과 문제가 있고, 여기 그룹으로부터 어떤 형태의 가이드라인이든 받으면 감사하게 생각할 것입니다. 하지만 우리가 여기서 관련 Safe 전문가인 것은 아니고, 오히려 프로토콜 쪽 사람들이고 그런 식입니다. 하지만 제안되고 있는 PQ 계정, 즉 4337 PQ 계정에 대해 말씀드리자면, MetaMask는 이미 스마트 계정을 가지고 있고, Trust도 이미 스마트 계정을 가지고 있고, Ambire도 이미 스마트 계정을 가지고 있고, Privy도 이미 스마트 계정과 함께 작동하고 있습니다. 자체 것은 없지만 Biconomy나 Kernel, 혹은 다른 계정인 Alchemy를 사용하고 있습니다. 이미 도구가 구축되어 있는 지갑들이 많습니다. 이것은 계정 자체가 아니라 부수적인 도구, 즉 인덱서(indexer), 커넥터(connector), SDK, API 등입니다. 그들은 이미 스마트 계정 워크플로우를 전제로 하고 있습니다. 제가 제안하고 싶은 것은 이 작업을 두 가지로 나누는 것입니다. 하나는 키 관리(key management) 부분으로, 이것은 그런 행위자들이 채택하도록 만들 수 있습니다. 이것은 키 스토어(key store) 방식이 될 것입니다..."
+            },
+            {
+              "speaker": "lightclient",
+              "text": "4337이 프레임과 직접 호환되지 않는다는 점을 분명히 알려야 한다. 그러지 않으면 사용자들이 곧 두 번째 마이그레이션을 겪게 된다.",
+              "timestamp": "00:26:34",
+              "viaChat": true,
+              "original": "Sure, but it will need a migration 00:27:08\tfelipe:\tReacted to \"I think the EL is ...\" with 👍",
+              "translation": "물론입니다, 하지만 마이그레이션이 필요할 것입니다. 00:27:08 felipe: \"I think the EL is ...\"에 좋다는 반응을 남김."
+            },
+            {
+              "speaker": "Maria Silva",
+              "text": "서명이 크게 뚫리면 번들러도 함께 취약해지는 것 아니냐며, 그러면 사용자가 4337로 트랜잭션을 보낼 수 없게 되는 것이 아닌지 물었다.",
+              "timestamp": "00:29:02",
+              "viaChat": true,
+              "original": "Question on 4337 route: If a big break on the current sig happens, bundlers would also be vulnerable, right? So, users would not really be able to submit transactions through them. Or am I missing something?",
+              "translation": "4337 경로에 대한 질문입니다. 현재 서명(sig) 방식에 큰 문제(break)가 생기면, 번들러(bundler)들도 취약해지는 것 아닌가요? 그렇다면 사용자들은 번들러를 통해 트랜잭션을 제출할 수 없게 되는 것 아닌가요? 아니면 제가 뭔가 놓치고 있는 건가요?"
+            },
+            {
+              "speaker": "Ansgar Dietrichs",
+              "text": "하드포크 전에는 기존 ECDSA 키를 철회할 수 없으므로 헤고타 전에 PQ를 원하는 EOA 사용자는 결국 주소를 바꿔야 한다.",
+              "timestamp": "00:31:26",
+              "viaChat": true,
+              "original": "is there a way to freeze at least the frame interface so we can create a canonical account implementation that supports both 4337 and will be able to use native frames without a second upgrade?",
+              "translation": "적어도 Frames 인터페이스를 동결(freeze)할 수 있는 방법이 있어서, 4337을 지원하면서도 두 번째 업그레이드 없이 네이티브 Frames를 사용할 수 있는 정규(canonical) 계정 구현을 만들 수 있을까요?"
+            }
+          ],
+          "quote": {
+            "text": "4337이 프레임과 직접 호환되지 않는다는 점을 분명히 알려야 한다, 그러면 곧 두 번째 마이그레이션이 필요해질 것이다.",
+            "original": "We should make it really clear that 4337 isn't directly compatible with frames, so they'll need a second migration soon after.",
+            "speaker": "lightclient",
+            "timestamp": "00:26:34"
+          }
+        },
+        {
+          "title": "EOA 전환 방식: SETCODEFROM vs SETSELFDELEGATE vs Set-Key",
+          "intro": "EOA를 양자내성으로 전환하는 방법으로 임의 코드를 덮어쓰는 SETCODEFROM, 7702식 위임, 최소한의 Set-Key 포인터 세 가지 안이 맞붙었다.",
+          "positions": [
+            {
+              "speaker": "Ben Adams",
+              "text": "SETCODEFROM을 한 번만 적용하고 그 뒤로 업그레이드는 못 하게 하는 쪽을 선호한다. 완벽을 좋음의 적으로 만들지 말아야 한다.",
+              "timestamp": "01:15:24",
+              "original": "I… I would… I would lean… to the SETCODEFROM the set once. It's not what I'd want. Because it's… you… you'll still end up in the situation where people are doing proxies as they could. However, you know, it's what people do now. Don't let the… what is it, the perfect be the enemy of the good. So, yeah. And it cuts down the surface area massively. So, the second option. Yeah, and it's… It's not… it's not ideal, but, you know, it's no worse than, You know, what we have now. You know, it's not… it's not making… It's like… Like, taking away FOCIL. isn't making the chain worse than it is. It's, like, in a status quo, so… If that makes sense.",
+              "translation": "저는... 저는 SETCODEFROM, 즉 한 번만 설정(set once)하는 방식 쪽으로 기울 것 같습니다. 이것이 제가 원하는 바는 아닙니다. 왜냐하면 결국 사람들이 할 수 있는 대로 프록시(proxy)를 사용하는 상황으로 끝나게 될 것이기 때문입니다. 하지만 어쨋든, 지금 사람들이 하고 있는 방식이기도 합니다. 완벽을 좋음의 적이 되게 하지 마세요. 그러니, 네. 그리고 이것은 공격 표면(surface area)을 대폭 줄여줍니다. 그래서 두 번째 옵션입니다. 네, 그리고 이것은... 이상적이지는 않지만, 지금 우리가 가진 것보다 더 나쁘지는 않습니다. 이것은 나쁘게 만드는 게 아닙니다... 이건 마치 FOCIL을 제거하는 것이 체인을 지금보다 더 나쁘게 만들지는 않는 것과 같습니다. 그냥 현상 유지(status quo) 상태인 것입니다. 그러니... 말이 되는지 모르겠습니다."
+            },
+            {
+              "speaker": "Mislav Javor | Ethlabs",
+              "text": "지갑들은 기존 7702 스택을 최대한 유지하길 원한다. Set-Key는 지갑 입장에서 처음부터 새로 만들어야 하는 커스텀 구현이라 채택이 늦어질 것이다.",
+              "timestamp": "01:16:48",
+              "original": "Yeah, I just wanted to say I get the appeal of this set key thing, just because it's, like, very simple, and we can sprint towards it. My concern here, primarily, is being that wallets do not want to do it. Reason being that, they would love to keep as much of their existing stack as possible, and just get a simple version of disabling the ECDSA key. Right? And I would say maybe there is some combination where set key is done for relayers, who then just don't have an ECDSA key anymore, and like a 7702 pointer with a disabled ecRecover is done for, for basically the users, but I would… this is why I'm sort of pointing down the 7702 path, because I think for wallets, the integration for this is gonna take months and months and months, and for 7702, I think they can sprint to it very quickly. That's my… that's my reasoning for preferring the… 7702 with EC disabled. Yeah, and I think not just wallet adoption, the good thing about 7702 is that there is, like, almost 2 years of developer tooling ready. So even the wallets that don't have it, and others, there… and even, for example, like, if you're using AI-assisted coding, Claude understands it, you know, and there are these. I mean, I guess it's all a variant of the same point, that it's a familiar stack that… People can hit the ground running, very quickly. So, that's the… I forget the name of the proposal. It's the… the proposal was… I think it was made by you at some previous, ACD, that we used the the 7702 variant 7851, I…",
+              "translation": "네, 저는 이 셋키(set key) 방식의 매력을 이해한다고 말하고 싶었습니다. 왜냐하면 매우 단순하고, 우리가 빠르게 달려갈 수 있기 때문입니다. 제 주된 우려는 지갑들이 이것을 하기를 원하지 않는다는 것입니다. 이유는, 그들은 기존 스택을 가능한 한 많이 유지하고 싶어하고, ECDSA 키를 비활성화하는 단순한 버전만 원하기 때문입니다. 그렇죠? 그래서 어쩌면 셋키는 릴레이어(relayer)들에게 적용해서 그들이 더 이상 ECDSA 키를 갖지 않게 하고, ecRecover가 비활성화된 7702 포인터는 기본적으로 사용자들에게 적용하는 식의 조합이 있을 수도 있다고 생각합니다. 하지만 저는... 이것이 제가 7702 경로를 가리키는 이유입니다. 왜냐하면 지갑 쪽에서는 이것의 통합에 몇 달, 몇 달, 몇 달이 걸릴 것이라고 생각하지만, 7702라면 그들이 매우 빠르게 달려갈 수 있다고 생각하기 때문입니다. 그것이 제가 EC가 비활성화된 7702를 선호하는 이유입니다. 그리고 지갑 채택뿐만 아니라, 7702의 좋은 점은 거의 2년치의 개발자 도구가 이미 준비되어 있다는 것입니다. 그래서 그것을 갖추지 못한 지갑들이나 다른 이들도, 예를 들어 AI 지원 코딩을 사용한다면 Claude도 그것을 이해하고 있고, 이런 것들이 있습니다. 결국 이것도 같은 맥락의 변형인데, 익숙한 스택이기 때문에 사람들이 매우 빠르게 바로 착수할 수 있다는 것입니다. 그래서... 제안의 이름을 잊어버렸습니다. 그것은... 그 제안은... 이전 어느 ACD에서 당신이 제안했던 것 같은데, 7702 변형인 7851을 사용했던..."
+            },
+            {
+              "speaker": "lightclient",
+              "text": "set-key와 set-self-delegate는 상호배타적이지 않다. EOA 전용 지갑에는 set-key, 기존 스마트계정 스택에는 set-self-delegate가 필요하며 둘 다 필요하다고 본다.",
+              "timestamp": "01:21:48",
+              "original": "I don't think we're talking about, like, these two being mutually exclusive. Like, in my mind, like, we need set self-delegates, because there is a whole stack of smart accounts that want their stack to kind of continue to look the way it does, just with the post-quantum safety. But then there's a lot of EOA accounts. and other wallets who maybe don't have that stack, and they want the most easy transition to post-quantum, and that's what we should provide. And set key is basically providing that. Like, what's the most minimal thing you can do if you're an EOA wallet only today, to get a PQ key and disable you know, origination with the ECDSA and EC Recover with the ECDSA. So, to me, like, I don't see a world where we don't do both. The question is… To me, these are two different… decisions, like, I think that a lot of people want to use the default account. And I think we should support, like, we need to support post-quantum in the default account somehow. And so I think set key is, like, a good way to do that. We could do something like set… like, there's lots of ways you can do it. You just have to have some representation in state that says, basically, the user wants to use the default account here. Here's their key. Are there keys in storage? Like, the way we do that, there's a lot of ways to do it. But then we also separately need to know how will people who are using you know, 7702 accounts today. who still have elliptic curves on their account, how are they going to…",
+              "translation": "저는 이 두 가지가 서로 배타적이라고 생각하지 않습니다. 제 생각에는 셋 셀프-델리게이트(set self-delegate)가 필요합니다. 왜냐하면 자신의 스택이 지금과 같은 모습을 그대로 유지하되 포스트 퀀텀 보안만 갖추기를 원하는 스마트 계정 스택 전체가 있기 때문입니다. 하지만 그런 스택이 없는 많은 EOA 계정과 다른 지갑들도 있고, 그들은 포스트 퀀텀으로 가장 쉽게 전환하기를 원합니다. 그리고 그것이 우리가 제공해야 할 것입니다. 셋키는 기본적으로 그것을 제공합니다. 즉, 오늘날 EOA 지갑만 가지고 있는 경우, PQ 키를 얻고 ECDSA로의 발신(origination)과 ECDSA를 이용한 ecRecover를 비활성화하기 위해 할 수 있는 가장 최소한의 일이 무엇인가입니다. 그러니 저에게는 우리가 둘 다 하지 않는 세상은 상상이 되지 않습니다. 문제는... 저에게 이것은 서로 다른 두 가지 결정입니다. 저는 많은 사람들이 기본 계정(default account)을 사용하고 싶어한다고 생각합니다. 그리고 우리는 기본 계정에서 어떤 방식으로든 포스트 퀀텀을 지원해야 한다고 생각합니다. 그래서 셋키가 그것을 할 수 있는 좋은 방법이라고 생각합니다. 셋... 같은 걸 할 수 있을 것입니다. 할 수 있는 방법은 많습니다. 그냥 상태(state) 안에 기본적으로 사용자가 여기서 기본 계정을 사용하고 싶어한다는 것을 나타내는 표현이 있어야 합니다. 여기 그들의 키가 있습니다. 스토리지에 키가 있는가? 그것을 하는 방법은 여러 가지가 있습니다. 하지만 그와 별도로 오늘날 7702 계정을 사용하고 있고 여전히 자신의 계정에 타원곡선(elliptic curve)을 가지고 있는 사람들이 어떻게 할 것인지도 알아야 합니다..."
+            },
+            {
+              "speaker": "CPerezz",
+              "text": "SETCODEFROM이 명백히 더 우월한 해법이지만 불확실성이 있다. 프레임을 지연시키지 않고 확정할 수 있다는 확신이 없다면 가장 덜 침습적인 대안을 택해야 한다.",
+              "timestamp": "01:23:41",
+              "original": "Just wanted to say that I think it's pretty clear that SetCodeFrom is just a superior solution. The only problem is it comes with unknowns that we don't sure… we are not sure if they are gonna bite us back or not, basically. And the other solutions are, like, things that will work, but are hacky, or they don't basically go where we should go. Like, we cannot ship… theoretically, an AA-enabling fork, and then keep everyone using EOAs, like, it's just ridiculous. So… the simple way to just solve this is, is there anyone that has the conviction that SETCODEFROM can be shipped, or can be finalized prior to frames, or not? If we… if we are… if anyone is sure about that, and we are never gonna delay frames, or never gonna delay the devnet. then it's obvious we should do SETCODEFROM. If we cannot do that, if we all foresee that we might find too many surprises, and That will bite us back. Then we should probably go for the easiest thing, that it's the least invasive, and… perpetuates the least amount of code and shit in the protocol, so that we can fix it up in the next fork. Like, that to me is the most obvious thing. So if frames will be complete, done, closed, all implementations ready in a month. and we cannot guarantee that for SETCODEFROM, then fax SETCODEFROM. That's okay. Yeah, I agree, I'm… I agree, I agree with that. I'm not saying I.",
+              "translation": "그냥 SetCodeFrom이 더 우월한 해결책이라는 것이 꽤 명확하다고 생각한다는 말씀을 드리고 싶었습니다. 유일한 문제는 이것이 우리가 확신하지 못하는 미지수들을 동반한다는 것입니다. 기본적으로 그것들이 나중에 우리를 물지 안 물지 확신할 수 없습니다. 그리고 다른 해결책들은 작동은 하겠지만 억지스럽거나(hacky), 기본적으로 우리가 가야 할 방향으로 가지 않습니다. 이론적으로 우리는 계정 추상화(AA)를 가능하게 하는 포크를 배포하면서 모든 사람이 여전히 EOA를 쓰게 둘 수는 없습니다. 그건 그냥 말이 안 됩니다. 그래서... 이것을 해결하는 간단한 방법은, SETCODEFROM이 Frames보다 먼저 배포되거나 확정될 수 있다는 확신을 가진 사람이 있는지 없는지입니다. 만약 우리가, 만약 누군가 그것에 대해 확신하고, 우리가 Frames를 결코 지연시키지 않고, 데브넷도 결코 지연시키지 않을 것이라면, 그러면 당연히 SETCODEFROM을 해야 합니다. 만약 그렇게 할 수 없다면, 만약 우리 모두가 너무 많은 깜짝 변수를 발견할 수도 있고 그것이 우리를 나중에 물 것이라고 예상한다면, 그러면 우리는 아마 가장 쉬운 것, 가장 침습적이지 않은 것, 그리고 프로토콜에 가장 적은 코드와 찌꺼기를 남겨서 다음 포크에서 고칠 수 있는 것으로 가야 합니다. 저에게는 그것이 가장 당연한 것입니다. 그러니 Frames가 한 달 안에 완전히, 다 끝나고, 마감되고, 모든 구현이 준비될 것이라면, 그리고 SETCODEFROM에 대해서는 그것을 보장할 수 없다면, SETCODEFROM은 접어두십시오. 그래도 괜찮습니다. 네, 동의합니다, 저는... 동의합니다, 그 부분에 동의합니다. 제가 말하는 건 아니고..."
+            },
+            {
+              "speaker": "Ansgar Dietrichs",
+              "text": "데브넷3의 선택이 최종본이어야 한다고 생각하지 말아야 한다. 이후 지갑과의 검증 라운드가 필요하다.",
+              "timestamp": "01:28:17",
+              "original": "Yeah, yeah, I just wanted to say, I mean, hey, again, breakout tomorrow. I do think… on this topic in particular, I would caution that our mindset should not necessarily be that devnet 3 needs to be the final version that we definitely ship. I mean, obviously, we should try our very hardest to get whatever we choose here for devnet3 is the thing that we end up rolling out, but this is the single most, I think, sensitive user-facing topic, and so… I think we will need to have a validation round afterwards with wallets and everything, so I think we just need to have the mindset of, on that topic in particular, we just have to… to be as flexible as we possibly can with the tight timelines that we are working on. Yeah, let's talk about it tomorrow.",
+              "translation": "네, 네, 그냥 말씀드리고 싶었습니다. 내일 다시 브레이크아웃(breakout) 세션이 있으니까요. 저는 특히 이 주제에 대해서는, 데브넷3가 반드시 우리가 배포할 최종 버전이어야 한다는 식의 마음가짐을 가질 필요는 없다고 조심스럽게 말씀드리고 싶습니다. 당연히 우리는 데브넷3를 위해 여기서 선택하는 것이 결국 우리가 롤아웃하게 될 것이 되도록 최선을 다해야 하지만, 이것은 제가 생각하기에 가장 사용자에게 민감한 주제이기 때문에, 그 이후에 지갑들과 모든 것에 대한 검증(validation) 라운드가 필요할 것이라고 생각합니다. 그래서 특히 그 주제에 대해서는, 우리가 작업하고 있는 타이트한 일정 속에서 가능한 한 유연한 태도를 가져야 한다는 마음가짐이 필요하다고 생각합니다. 네, 내일 이야기하도록 하죠."
+            }
+          ],
+          "quote": {
+            "text": "SetCodeFrom이 명백히 더 우월한 해법이라고 생각한다. 유일한 문제는 우리를 다시 물지도 모르는 불확실성이 딸려온다는 점이다.",
+            "original": "I think it's pretty clear that SetCodeFrom is just a superior solution. The only problem is it comes with unknowns that we don't know if they are gonna bite us back or not.",
+            "speaker": "CPerezz",
+            "timestamp": "01:23:41"
+          }
+        },
+        {
+          "title": "EIP-8151 ecRecover 변경이 컨트랙트에 미치는 영향",
+          "intro": "ecRecover 동작을 바꾸는 EIP-8151이 업그레이드 불가능한 컨트랙트의 자금을 잠글 수 있다는 분석이 나오며 가스 리프라이싱과 반환값 변경을 둘러싼 공방이 벌어졌다.",
+          "decision": "보류 01:38:28",
+          "positions": [
+            {
+              "speaker": "CPerezz",
+              "text": "8151로 ecRecover 가스값을 바꾸고 항상 0을 반환하게 하면 업그레이드 불가능한 컨트랙트의 자금을 드레인하거나 잠글 위험이 있다. DAI를 비롯해 상당한 ETH를 보유한 컨트랙트가 하드코딩된 가스값 때문에 깨진다.",
+              "timestamp": "01:32:41",
+              "original": "Yeah, so with Kev, we have been running an 8151 analysis over the entire state, and if we do 8151, and ECRECOVER changes the gas price. and return zero always. We will basically be allowing people to hack into a bunch of contracts and just drain them, because they are not correctly coded. And… we will lock an insane amount of ETH, because ecRecover prices are hard-coded. At least as the EIP is now. 8151 is not opt-in. It basically disables ecRecover entirely in the protocol. ecRecover changes how it works. It's just that. It returns zero, always. It doesn't matter what you do or not. Can you explain me how, for a contract, this will work? If you check… how do you apply. So, for all the contracts that relay on calling ecRecover, basically, What will happen? No, no, no, no, don't tell me use cases. Like, I have the use cases. I've run the analysis and the simulation, so… Okay, so… Okay. So, as well. Sir, are you done? Okay, so as far as we have now, there's, for example, DAI, if I recall correctly, and there's, on the critical side, there's a decent amount of ETH, on contracts that hardcode the gas price, or depend on the result of ecRecover, so basically, if it becomes zero automatically, then you can play tricks with them, and they are not upgradable, so it doesn't even matter if we ping them, they need to… withdraw all the funds, or transfer all the state, or whatever it is. And I'm just trying to say, 8151, It only matters if we want now to just remove ecRecover entirely…",
+              "translation": "네, 그래서 Kev와 함께 전체 상태(state)에 대해 8151 분석을 돌려봤습니다. 만약 우리가 8151을 하고, ecRecover가 가스 가격을 바꾸고 항상 0을 반환하게 되면, 우리는 기본적으로 사람들이 올바르게 코딩되지 않은 많은 컨트랙트들을 해킹해서 그냥 빼내가도록 허용하게 되는 것입니다. 그리고 우리는 엄청난 양의 ETH를 잠기게 할 것입니다. 왜냐하면 ecRecover 가격은 하드코딩되어 있기 때문입니다. 적어도 지금 EIP가 그런 상태로는요. 8151은 옵트인이 아닙니다. 기본적으로 프로토콜에서 ecRecover를 완전히 비활성화합니다. ecRecover가 작동하는 방식을 바꿉니다. 그냥 그렇습니다. 항상 0을 반환합니다. 당신이 뭘 하든 상관없습니다. 컨트랙트에서 이것이 어떻게 작동할지 설명해 주시겠습니까? 확인해보면... 어떻게 적용하는 겁니까. 그러니까, ecRecover 호출에 의존하는 모든 컨트랙트에 대해, 기본적으로 무슨 일이 일어날까요? 아니, 아니, 아니, 아니요, 사용 사례(use case)는 말하지 마세요. 사용 사례는 저도 압니다. 저는 이미 분석과 시뮬레이션을 돌려봤습니다. 그러니... 좋습니다, 그러면... 좋습니다. 그래서요. 다 말씀하셨나요? 좋습니다, 그래서 지금 우리가 가진 것으로는, 예를 들어 제가 기억하기로 DAI가 있고, 심각한 쪽으로는 가스 가격을 하드코딩하거나 ecRecover의 결과에 의존하는 컨트랙트들에 상당한 양의 ETH가 걸려 있습니다. 그러니 기본적으로 그것이 자동으로 0이 되면, 그것들을 가지고 장난을 칠 수 있게 되고, 그것들은 업그레이드가 불가능하기 때문에 우리가 그들에게 알려준다 해도 아무 의미가 없습니다. 그들은 모든 자금을 빼내거나, 모든 상태를 옮기거나, 뭐든 해야 합니다. 그리고 제가 말하고자 하는 것은, 8151은 우리가 지금 ecRecover를 완전히 제거하고자 할 때만 문제가 된다는 것입니다..."
+            },
+            {
+              "speaker": "Nico",
+              "text": "0 반환은 계정이 코드로 전환(옵트인)한 경우에만 일어나는 것이며, 일반 EOA는 영향이 없다.",
+              "timestamp": "01:33:22",
+              "original": "Only if you transfer your account. Yeah, it's opt-in. If you don't… if you don't let my client give you the answer, you will not get the answer. So let him give you the answer, and then you can reply, but please, guys, like, let's not…",
+              "translation": "계정을 이전하는 경우에만 그렇습니다. 네, 그것은 옵트인입니다. 만약 제 클라이언트가 답변하도록 허락하지 않으시면, 답을 얻지 못하실 것입니다. 그러니 그가 답변하게 하시고, 그 다음에 답변해 주시면 됩니다. 하지만 여러분, 제발, 우리 좀..."
+            },
+            {
+              "speaker": "lightclient",
+              "text": "가스값 변경이 진짜 문제이며 이는 모든 호출자에 영향을 준다. 0 대신 다른 값을 반환하도록 조정하는 것은 가능하다.",
+              "timestamp": "01:37:29",
+              "original": "Or in the hash or something. But the gas… the gas price is a problem. We need to figure that one out. That one I absolutely agree with. You can't duplicate the precompile. It's depending on accounts that already are relying on one specific precompile. You know, the whole issue is that we have to look into the state to see, is there code or not in the account, and that's what we're trying to charge for.",
+              "translation": "혹은 해시(hash)에 넣거나 뭐든. 하지만 가스 가격이 문제입니다. 그것은 우리가 풀어내야 합니다. 그 부분은 저도 전적으로 동의합니다. 프리컴파일(precompile)을 중복시킬 수는 없습니다. 이미 특정 프리컴파일 하나에 의존하고 있는 계정들에 의존하는 문제입니다. 전체 쟁점은 계정에 코드가 있는지 없는지를 확인하기 위해 상태(state)를 들여다봐야 한다는 것이고, 그것이 바로 우리가 과금하려는 대상입니다."
+            },
+            {
+              "speaker": "Mislav Javor | Ethlabs",
+              "text": "자기 주소를 명시적으로 옵트인하지 않은 사용자는 영향을 받지 않는다는 뜻인지 확인했다.",
+              "timestamp": "01:36:21",
+              "original": "It's 8151, and maybe just very quickly, I'm… I thought, like, the recovery gets broken only for the addresses which have… like, even if the contract has EC Recover within it. if I, as a user, didn't… Disable my address. Like, it's gonna work the same… weigh… For that contract for my account. I'm not breaking any pots there without myself explicitly Changing my recover thing. Okay, but this… so the problem is that it changes the gas price of EC Recover. No, but return zero only for people who have explicitly opted in for their address to return zero.",
+              "translation": "8151 얘기인데, 그리고 아주 짧게, 저는... 저는 리커버리(recovery)가 깨지는 것은 오직, 음, 컨트랙트 안에 ecRecover가 있다 하더라도, 사용자인 제가 제 주소를 비활성화하지 않았다면, 그 계정에 대해서는 그 컨트랙트에서도 똑같이 작동할 것이라고 생각했습니다. 저는 제 리커버 설정을 명시적으로 바꾸지 않는 한 그쪽에서 아무것도 깨뜨리지 않는 것입니다. 네, 하지만 이것이... 문제는 그것이 ecRecover의 가스 가격을 바꾼다는 것입니다. 아니요, 하지만 명시적으로 자신의 주소가 0을 반환하도록 옵트인한 사람들에게만 0을 반환합니다."
+            },
+            {
+              "speaker": "Stefan Starflinger",
+              "text": "일단 데브넷3에는 최소 PQ 세트에 8151을 포함해 두고 더 들여다보되, 실제로 포함시킬지는 내일 브레이크아웃에서 결정하자.",
+              "timestamp": "01:38:28",
+              "original": "Still, yeah. So I'd argue we just keep it as it is, minimize two PQ-relevant ones, and we can explore this further down the road, I would argue. And make a decision then. But I think for devnet 3, I think we're aligned, from what I saw, to keep the minimal PQ spec. And then we can ship that, in a devnet, and we can move on from there, for devnet 3. I mean, we can also wait, I guess, until tomorrow, but I would prefer, we've already been discussing it a long time, to, try to get a move on. But yeah, Ansgar, if you have… Commenter. I mean, I proposed a markdown document now, for Hegota devnet Zero. I can share the link to that, but for Bogota devnet 3, It feels like we're not coming to a consensus, what we want to have in it. And these are just the minimum… I would basically do what we have for Hegota devnet 0 here, I would do for just for the EL side, for Bogota devnet 3. Yeah, I guess we can come to consensus also tomorrow. On, on that. Okay, in the meantime… No, but I don't… Yep. I have already shared it here. Yeah. I can keep it very short, we can discuss maybe another time, but it's just a small proposal if clients wanted to look into it. It's just, if we wanted to, since the CL side, and, Kurtosis, we made some improvements, and we wanted to add, traces for frames. I think it might be pretty nice, and I have a proposal there in the comments, if clients could take a moment to look at it, and maybe give me some feedback if they want something like this or not. In the judge…",
+              "translation": "그래도, 네. 그래서 저는 그냥 지금 있는 그대로 유지하고, PQ 관련 두 개만 최소화해서 두고, 이것을 앞으로 더 탐구해볼 수 있다고 주장하고 싶습니다. 그리고 그때 결정을 내리면 됩니다. 하지만 데브넷3에 대해서는, 제가 본 바로는 최소한의 PQ 스펙을 유지하는 데 우리가 합의되어 있다고 생각합니다. 그러면 그것을 데브넷으로 배포하고, 거기서부터 나아갈 수 있습니다, 데브넷3에 대해서는요. 내일까지 기다릴 수도 있겠지만, 저는 이미 오랫동안 이것을 논의해왔으니 그냥 진행하는 쪽을 선호합니다. 하지만, Ansgar님, 혹시 의견이 있으시면... 저는 지금 Hegota 데브넷0을 위한 마크다운 문서를 제안했습니다. 그 링크를 공유할 수 있습니다. 하지만 Bogota 데브넷3에 대해서는, 거기에 무엇을 넣고 싶은지에 대해 우리가 합의에 도달하지 못하고 있는 것 같습니다. 그리고 이것들은 그냥 최소한인데... 저는 기본적으로 여기 Hegota 데브넷0에서 우리가 가진 것을, Bogota 데브넷3에서는 EL 쪽에 대해서만 똑같이 할 것입니다. 네, 그것에 대해서도 내일 합의에 이를 수 있을 것 같습니다. 알겠습니다, 그 사이에... 아니요, 저는... 네. 저는 이미 여기에 그것을 공유했습니다. 네. 아주 짧게 말씀드리고, 다음에 더 논의할 수도 있지만, 이것은 클라이언트들이 살펴보고 싶다면 그냥 작은 제안입니다. 그냥, 만약 우리가 원한다면, CL 쪽과 Kurtosis에서 몇 가지 개선을 했고, Frames를 위한 트레이스(trace)를 추가하고 싶었습니다. 꽤 괜찮을 것 같다고 생각하고, 댓글에 제안을 올려두었으니, 클라이언트들이 잠시 시간을 내어 살펴보고, 이런 것을 원하는지 아닌지 피드백을 주시면 좋겠습니다. 그 판단에서는..."
+            }
+          ],
+          "quote": {
+            "text": "제대로 코딩되지 않은 수많은 컨트랙트를 해킹해 자금을 빼낼 수 있게 되는 셈이고, ecRecover 가격이 하드코딩돼 있어 엄청난 양의 ETH가 잠기게 될 것이다.",
+            "original": "We will basically be allowing people to hack into a bunch of contracts and just drain them, because they are not correctly coded, and we will lock an insane amount of ETH, because ecRecover prices are hard-coded.",
+            "speaker": "CPerezz",
+            "timestamp": "01:32:41"
+          }
+        }
+      ],
+      "speakers": [
+        {
+          "label": "Justin Traglia",
+          "name": "Justin Traglia",
+          "org": "EF",
+          "role": "보안",
+          "handle": "JustinTraglia",
+          "avatar": "https://pbs.twimg.com/profile_images/1648459994256543744/fn_SnKW5_400x400.jpg",
+          "share": 0.121
+        },
+        {
+          "label": "Toni Wahrstaetter",
+          "name": "Toni Wahrstaetter",
+          "share": 0.111
+        },
+        {
+          "label": "lightclient",
+          "name": "lightclient (Matt Garnett)",
+          "org": "EF",
+          "role": "geth",
+          "handle": "lightclients",
+          "avatar": "https://pbs.twimg.com/profile_images/1554130973935030274/wHWuxuTT_400x400.jpg",
+          "share": 0.102
+        },
+        {
+          "label": "Kevaundray Wedderburn",
+          "name": "Kevaundray Wedderburn",
+          "org": "EF",
+          "role": "응용 리서치",
+          "handle": "kevaundray",
+          "avatar": "https://pbs.twimg.com/profile_images/1658523090467315712/a3xJ6ySn_400x400.jpg",
+          "share": 0.065
+        },
+        {
+          "label": "Mislav Javor | Ethlabs",
+          "name": "Mislav Javor",
+          "org": "Ethlabs",
+          "share": 0.064
+        },
+        {
+          "label": "Ben Adams",
+          "name": "Ben Adams",
+          "org": "Nethermind",
+          "handle": "ben_a_adams",
+          "avatar": "https://pbs.twimg.com/profile_images/1282411238602006529/l4lHaQHE_400x400.jpg",
+          "share": 0.059
+        },
+        {
+          "label": "Fredrik",
+          "name": "Fredrik",
+          "share": 0.054
+        },
+        {
+          "label": "Mario Vega",
+          "name": "Mario Vega",
+          "org": "EF",
+          "role": "테스팅, ACDT 진행",
+          "handle": "elbuenmayini",
+          "avatar": "https://pbs.twimg.com/profile_images/1616232824415342592/Wly-1ddA_400x400.jpg",
+          "share": 0.054
+        },
+        {
+          "label": "Dragan Rakita",
+          "name": "Dragan Rakita",
+          "org": "Tempo",
+          "role": "revm 저자",
+          "handle": "rakitadragan",
+          "avatar": "https://pbs.twimg.com/profile_images/1622380143799943169/2D-5fxsO_400x400.jpg",
+          "share": 0.052
+        },
+        {
+          "label": "Stefan Starflinger",
+          "name": "Stefan Starflinger",
+          "org": "EF DevOps",
+          "share": 0.051
+        },
+        {
+          "label": "Ansgar Dietrichs",
+          "name": "Ansgar Dietrichs",
+          "org": "EF",
+          "role": "리서처",
+          "handle": "adietrichs",
+          "avatar": "https://pbs.twimg.com/profile_images/1575685906786402304/P5UbjDt6_400x400.jpg",
+          "share": 0.043
+        },
+        {
+          "label": "Potuz",
+          "name": "Potuz",
+          "org": "Offchain Labs",
+          "role": "Prysm",
+          "handle": "potuz_eth",
+          "avatar": "https://pbs.twimg.com/profile_images/1494001194427158539/bfrZyMsG_400x400.jpg",
+          "share": 0.042
+        },
+        {
+          "label": "CPerezz",
+          "name": "Carlos Pérez (CPerezz)",
+          "org": "EF",
+          "role": "EIP-8037 공동 저자",
+          "handle": "CPerezz19",
+          "avatar": "https://pbs.twimg.com/profile_images/1254074532417200128/M2uQcW5K_400x400.jpg",
+          "share": 0.041
+        },
+        {
+          "label": "Nico",
+          "name": "Nico Flaig",
+          "org": "ChainSafe",
+          "role": "Lodestar",
+          "handle": "nicoflaig",
+          "avatar": "https://pbs.twimg.com/profile_images/1618325595397447689/9kzomyhR_400x400.jpg",
+          "share": 0.031
+        },
+        {
+          "label": "Barnabas",
+          "name": "Barnabas Busa",
+          "org": "EF DevOps",
+          "handle": "BarnabasBusa",
+          "avatar": "https://pbs.twimg.com/profile_images/534855342300352514/m-C5ReWq_400x400.jpeg",
+          "share": 0.023
+        },
+        {
+          "label": "Francesco D'Amato",
+          "name": "Francesco D'Amato",
+          "org": "EF",
+          "role": "리서처",
+          "handle": "fradamt",
+          "avatar": "https://pbs.twimg.com/profile_images/1459852719783657484/8S8aKURW_400x400.jpg",
+          "share": 0.022
+        },
+        {
+          "label": "Ben Edgington",
+          "name": "Ben Edgington",
+          "share": 0.016
+        },
+        {
+          "label": "Etan (Nimbus)",
+          "name": "Etan",
+          "share": 0.016
+        },
+        {
+          "label": "Piotr",
+          "name": "Piotr",
+          "share": 0.009
+        },
+        {
+          "label": "Ignacio",
+          "name": "Ignacio",
+          "share": 0.005
+        },
+        {
+          "label": "Dustin",
+          "name": "Dustin Brody",
+          "org": "Nimbus",
+          "share": 0.005
+        },
+        {
+          "label": "Pablo | Lambda",
+          "name": "Pablo",
+          "org": "Lambda",
+          "share": 0.004
+        },
+        {
+          "label": "Justin Florentine",
+          "name": "Justin Florentine",
+          "org": "Besu",
+          "share": 0.004
+        },
+        {
+          "label": "Maria Silva",
+          "name": "Maria Silva",
+          "role": "EIP-8037 제1저자",
+          "handle": "misilva73",
+          "avatar": "https://pbs.twimg.com/profile_images/1551690804594458624/elGlKFpy_400x400.jpg",
+          "share": 0
+        }
+      ],
+      "chat": [
+        {
+          "speaker": "Ben Edgington",
+          "text": "CL 쪽에는 거의 남은 게 없다. EL 업그레이드를 지연시킬 만한 게 있을 것 같지 않다.",
+          "timestamp": "00:22:59"
+        },
+        {
+          "speaker": "Mario Vega",
+          "text": "8151이 가장 큰 문제다.",
+          "timestamp": "00:24:40"
+        },
+        {
+          "speaker": "Ansgar Dietrichs",
+          "text": "프레드릭에 이어 고려할 형태: ECDSA를 옵트인으로 비활성화해 제자리 업그레이드가 가능하도록 하고, 4337과 미래 프레임 트랜잭션을 모두 지원하는 표준 계정을 만들자. 사람들이 7702로 제자리 업그레이드해 ECDSA를 철회하면, 이후 프레임이 나왔을 때 이 계정들은 이미 프레임과 호환된다.",
+          "timestamp": "00:28:23"
+        }
+      ],
+      "glossary": [
+        {
+          "term": "PQ(post-quantum)",
+          "def": "양자컴퓨터로도 깨지지 않는 암호체계로 전환하는 작업, 양자내성"
+        },
+        {
+          "term": "SFI / CFI / PFI / DFI",
+          "def": "포크 포함 단계 표기. SFI 포함 확정, CFI 포함 검토, PFI 포함 제안(후보 유지), DFI 후보에서 제외"
+        },
+        {
+          "term": "헤고타(Hegota)",
+          "def": "글램스테르담 다음에 논의되는, 양자내성 대응이 핵심인 다음 포크"
+        },
+        {
+          "term": "프레임(Frames)",
+          "def": "EIP-8141이 제안하는 새로운 트랜잭션 포맷으로, 서명 스킴 추상화와 계정 전환을 지원하는 구조"
+        },
+        {
+          "term": "ecRecover",
+          "def": "ECDSA 서명으로부터 서명자 주소를 복구하는 이더리움 프리컴파일"
+        },
+        {
+          "term": "SETCODEFROM",
+          "def": "계정에 임의의 코드를 복제해 넣어 EOA를 전환시키는 마이그레이션 메커니즘 제안"
+        },
+        {
+          "term": "소프트프리즈(soft freeze)",
+          "def": "세부 수치는 조금 바뀔 수 있어도 전체 틀은 거의 확정하는 단계"
+        },
+        {
+          "term": "컨솔리데이션(consolidation)",
+          "def": "여러 검증자(validator)를 하나로 합쳐 검증자 수를 줄이는 절차"
+        }
+      ],
+      "eips": [
+        7709,
+        7805,
+        8015,
+        8141,
+        8151,
+        8163,
+        8298,
+        8483
+      ],
+      "relatedDebates": [
+        "eip-8151-ecrecover-restriction",
+        "eip7702-binance-hack-blame",
+        "tornado-cash-anonset-obsolete",
+        "aa-validation-programmable-vs-bounded",
+        "gas-params-privacy-leak",
+        "tx-format-ship-first-vs-permissionless"
+      ],
+      "telegramMessageId": 1772
+    },
     {
       "id": "acde-250",
       "series": "acde",
@@ -22884,14 +23488,14 @@
   "status": {
     "currentFork": {
       "name": "글램스테르담",
-      "stage": "후디 테스트넷 단계",
-      "line": "후디 12월 15일 확정 · 메인넷 1월 26일 목표"
+      "stage": "후디 테스트넷 확정, 메인넷 목표 설정",
+      "line": "후디 12월15일 확정 · 메인넷 1월26일(에폭505600) 목표"
     },
     "nextFork": {
       "name": "헤고타",
-      "stage": "스코프 확정 중",
-      "line": "FOCIL 제거 논의 · 최종 스코프 12월17일 결정"
+      "stage": "스코프 정하는 중",
+      "line": "조인트 데브넷 12월11일 · 최종 스코프 12월17일 확정"
     },
-    "basis": "acde-250"
+    "basis": "acdt-106"
   }
 }
