@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-07T01:19:03.727Z",
+  "updatedAt": "2026-12-10T01:17:41.861Z",
   "processedDigests": [
     "2026-08-24",
     "2026-08-25",
@@ -44,32 +44,33 @@
     "2026-11-28",
     "2026-12-01",
     "2026-12-04",
-    "2026-12-07"
+    "2026-12-07",
+    "2026-12-10"
   ],
   "debates": [
     {
       "id": "bitcoin-pq-upgrade-readiness",
       "title": "비트코인은 양자내성 업그레이드에 충분히 준비되어 있는가?",
       "category": "거버넌스 · 커뮤니티",
-      "summary": "laurashin은 비트코인이 양자내성(post-quantum, PQ) 전환에 가장 준비가 덜 된 축이고 사토시 코인 처리라는 고유 난제 탓에 논쟁적 하드포크(hard fork)가 불가피하다며 경고를 외면하는 유력 인사들을 비판했고, CorySwan은 이를 약세장 막판의 공포 몰이(FUD)로 보고 비트코인 개발자들이 수년간 PQ 작업을 해왔으며 지금도 코인을 안전하게 옮길 수 있다고 반박했다.",
+      "summary": "비트코인이 양자내성(post-quantum, PQ) 전환에 충분히 준비돼 있는지를 두고, laurashin은 가장 준비가 덜 됐고 경고를 외면한다고 비판했고 CorySwan은 FUD라고 반박해왔다. 이번 스레드에서 Justin_Bons는 솔라나가 내년 3월, 이더리움이 1분기까지 PQ 주소 전환을 마치는데 비트코인 코어는 그때 초안만 내놓는다며 실력주의가 죽은 거버넌스의 결과라고 비판했고, TheDesertLynx는 통제자가 없다던 비트코인에 실은 통제 주체가 있음이 드러났다고 거들었다.",
       "keyPoints": [
-        "비트코인 개발자들이 양자위협에 이미 충분히 대비해왔는가, 아니면 유력 인사들이 경고를 외면해왔는가?",
-        "사토시 코인 처리 문제가 비트코인을 다른 체인보다 어려운 하드포크로 몰아넣는가?",
-        "지금의 경고가 실질 위협 경고인가, 약세장 막판의 공포 몰이인가?"
+        "비트코인은 다른 주요 체인에 비해 PQ 전환 준비가 뒤처져 있는가?",
+        "비트코인 코어의 느린 대응은 거버넌스 구조의 문제인가?",
+        "노출된 사토시 시대 코인 처리는 논쟁적 하드포크(hard fork) 없이 가능한가?"
       ],
-      "background": "양자컴퓨터가 타원곡선 암호(elliptic curve cryptography, ECC)를 깨면 노출된 공개키의 자금이 위험해지므로 비트코인과 이더리움 모두 PQ 서명 체계 전환을 논의 중이다. Laura Shin이 거론한 Matt Corallo, Pieter Wuille, Jonas Nick 등은 1월 말까지 제안을 내기로 한 비트코인 코어 개발자들이다. 비트코인은 사토시가 채굴한 초기 코인처럼 소유자가 사라진 공개키 노출 자금의 처리 방법을 두고 사회적 합의가 필요해 전환이 특히 까다롭다. 2017년 블록 크기 전쟁(block size wars)은 비트코인 거버넌스의 대표적 분열 사례로 꼽힌다.",
-      "whyItMatters": "양자내성 서사가 이더리움에서 비트코인 거버넌스로 확산되면서, 사회적 합의가 느린 비트코인이 PQ 하드포크를 해낼 수 있을지가 쟁점이 되고 있다. 1월 말 코어 개발자들의 제안과 사토시 코인 처리 방향이 비트코인 PQ 전환의 첫 분기점이 될 것이다.",
+      "background": "비트코인은 서명에 타원곡선 암호(ECDSA)를 쓰고 공개키가 노출된 초기 코인이 많아 양자공격에 특히 취약한 것으로 여겨진다. 양자내성 전환은 노출 코인 처리와 논쟁적 하드포크라는 고유 난제가 있다. 이 논쟁은 솔라나와 이더리움 등 다른 체인이 2027년 1분기 전후 PQ 주소 전환을 예고한 가운데 비트코인 코어의 대응 속도를 비교하며 다시 불거졌다.",
+      "whyItMatters": "PQ 전환 속도가 체인 간 거버넌스 역량을 가르는 비교 잣대로 쓰이기 시작했다. 비트코인 코어가 2027년 1분기까지 초안 수준에 머문다면 다른 체인 대비 거버넌스 경직성이 부각될 수 있어, 각 체인의 PQ 로드맵 이행 여부를 지켜볼 지점이다.",
       "sources": [],
       "keywords": [
-        "Bitcoin PQ",
-        "block size wars quantum",
-        "Satoshi coins quantum",
-        "PQAI"
+        "Bitcoin post-quantum",
+        "BTC governance quantum",
+        "quantum resistant Q1 2027",
+        "Justin Bons"
       ],
       "positions": [
         {
           "stance": "con",
-          "label": "가장 준비가 덜 됐고 경고를 외면하고 있다",
+          "label": "가장 준비가 덜 됐고 거버넌스가 이를 가로막는다",
           "holders": [
             {
               "handle": "laurashin",
@@ -77,13 +78,24 @@
               "role": "미디어 — Unchained 진행자, 심층 취재",
               "watchlist": true,
               "avatar": "https://pbs.twimg.com/profile_images/1539462748173746176/hxR80FYT_400x400.png"
+            },
+            {
+              "handle": "Justin_Bons",
+              "name": "Justin Bons",
+              "role": "Cyber Capital 창립자·크립토 리서처·투자자",
+              "avatar": "https://pbs.twimg.com/profile_images/2072140561616719872/puZrhMSk_400x400.jpg"
+            },
+            {
+              "handle": "TheDesertLynx",
+              "name": "Joel Valenzuela",
+              "avatar": "https://pbs.twimg.com/profile_images/2118864106635575296/0p9t94cB_400x400.jpg"
             }
           ],
           "points": [
-            "비트코인은 가장 준비가 덜 된 축일 뿐 아니라 사토시 코인을 어떻게 처리할지라는 고유한 난제가 있다.",
-            "이 사안은 논쟁적 하드포크의 모든 요소를 갖췄고 생태계는 훨씬 복잡하며 더 큰 플레이어들이 얽혀 있다.",
-            "Nic의 경고에 대한 반응과, 사토시로 지목된 인물들을 포함한 유력 인사들이 현실을 외면하는 모습이 매우 실망스럽다.",
-            "Matt Corallo, Pieter Wuille, Jonas Nick 등이 1월 말까지 견고한 제안을 내주기를 기대한다."
+            "비트코인은 PQ 전환에 가장 준비가 덜 됐고 사토시 코인 처리 탓에 논쟁적 하드포크가 불가피하다.",
+            "솔라나는 내년 3월, 이더리움도 1분기까지 PQ 내성 주소를 준비하는데 비트코인 코어는 그때 초안만 내놓겠다고 약속했다.",
+            "진짜 위협은 양자나 AI가 아니라 나쁜 거버넌스이며, 이번 일이 비트코인 거버넌스의 실체를 더 많은 사람에게 드러낸다.",
+            "아무도 통제하지 않고 바꿀 수 없다던 비트코인에 실은 운영 주체가 있음이 드러나고 있다."
           ]
         },
         {
@@ -98,9 +110,8 @@
             }
           ],
           "points": [
-            "약세장 막판의 큰 FUD 사이클이자 청산 플러시였을 뿐이고 비트코인은 괜찮다.",
-            "개발자들은 이미 수년간 PQ 작업을 해왔다.",
-            "지금도 여러 방법으로 코인을 PQ 안전하게 옮길 수 있다."
+            "비트코인 개발자들은 수년간 PQ 작업을 해왔고 지금도 코인을 안전하게 옮길 수 있다.",
+            "지금의 경고는 약세장 막판의 공포 몰이(FUD)일 뿐이다."
           ]
         }
       ],
@@ -168,10 +179,61 @@
           "original": "@SlevinKelvraBTC Oh please, I’ve never shorted anything in my life 🙄",
           "author": "laurashin",
           "translation": "@SlevinKelvraBTC 제발 그러지 마라, 나는 평생 아무것도 숏 쳐본 적이 없다."
+        },
+        {
+          "date": "2026-12-08",
+          "by": "Justin_Bons",
+          "stance": "con",
+          "quote": "양자와 AI가 크립토를 죽이지 않는다. 패닉은 과장됐지만 진짜 킬러는 나쁜 거버넌스다. 비트코인이 무너지는 걸 보게 될 것이다.",
+          "url": "https://x.com/Justin_Bons/status/2130441245629595973",
+          "digest": "2026-12-10",
+          "relation": "none",
+          "original": "Crypto will not be killed by quantum &amp; AI!\n\nThe panic is overblown, not because serious research is not needed, but because it is getting done\n\nNormal users &amp; investors should not worry, as it will blow over like the Y2K bug\n\nThe real killer is bad governance: Watch BTC crumble!",
+          "author": "Justin_Bons",
+          "translation": "암호화폐는 양자컴퓨팅과 AI에 의해 죽지 않을 것이다! 지금의 패닉은 과장된 것인데, 그 이유는 심각한 연구가 필요 없어서가 아니라 실제로 연구가 진행되고 있기 때문이다. 일반 사용자와 투자자는 걱정할 필요가 없는데, 이는 Y2K 버그처럼 그냥 지나갈 것이기 때문이다. 진짜 죽음을 가져올 요인은 잘못된 거버넌스(governance)다. BTC가 무너지는 것을 지켜보라!"
+        },
+        {
+          "date": "2026-12-09",
+          "by": "Justin_Bons",
+          "stance": "con",
+          "quote": "솔라나는 내년 3월까지 PQ 내성 주소로 전환하고 이더리움도 1분기까지 준비되는데, 코어는 그때 초안만 내놓겠다고 약속했다. 차이가 이보다 극명할 수 없다. 실력주의가 죽으면 이렇게 된다.",
+          "url": "https://x.com/Justin_Bons/status/2130460785633861871",
+          "digest": "2026-12-10",
+          "replyTo": "IoTcryptochain",
+          "relation": "reply",
+          "original": "@IoTcryptochain Solana's transitioning to PQAI ressistant addresses by March next year\n\nEven Ethereum will have this ready by Q1 next year!\n\nWhile Core has only promissed to release a draft by that time!\n\nThe difference could not be more stark, that is what happens when meritocracy dies...",
+          "author": "Justin_Bons",
+          "translation": "@IoTcryptochain 솔라나(Solana)는 내년 3월까지 PQAI(양자내성) 저항성 주소로 전환할 예정이다. 심지어 이더리움도 내년 1분기까지 이를 준비해 둘 것이다! 반면 코어(Core)는 그때까지 초안(draft)을 내놓겠다고 약속했을 뿐이다! 이 차이는 더 극명할 수 없을 정도인데, 이것이 바로 능력주의(meritocracy)가 죽었을 때 벌어지는 일이다..."
+        },
+        {
+          "date": "2026-12-09",
+          "by": "Justin_Bons",
+          "stance": "con",
+          "quote": "최첨단 체인들은 대체로 괜찮겠지만 나머지는 정말 힘든 시기가 될 수 있다. 거버넌스 시험으로는 이보다 나은 걸 떠올리기 어렵고, 최소한 비트코인 거버넌스의 진실을 더 많은 사람에게 드러낸다.",
+          "url": "https://x.com/Justin_Bons/status/2130458591781916968",
+          "digest": "2026-12-10",
+          "replyTo": "TheDesertLynx",
+          "relation": "reply",
+          "original": "@TheDesertLynx It will be mostly fine for chains on the cutting edge of crypto\n\nFor everyone else, it might be a very bad time indeed\n\nAs a test of governance, I might not have been able to think of a better one\n\nAt the very least, it exposes the truth behind BTC governance to more people now!",
+          "author": "Justin_Bons",
+          "translation": "@TheDesertLynx 암호화폐 최전선에 있는 체인들에게는 대체로 괜찮을 것이다. 그 외의 모두에게는 정말로 매우 나쁜 시기가 될 수도 있다. 거버넌스에 대한 시험으로서, 나는 이보다 더 나은 것을 생각해낼 수 없었을 것이다. 적어도 이번 일은 BTC 거버넌스 뒤에 숨겨진 진실을 더 많은 사람들에게 드러내 준다!"
+        },
+        {
+          "date": "2026-12-09",
+          "by": "TheDesertLynx",
+          "stance": "con",
+          "quote": "비트코인의 거버넌스가 의외로 실재함이 드러나고 있다. 누가 운영하는지 보이고 바꿀 수 있다. 아무도 통제하지 않고 바꿀 수 없다던 바로 그 체인이 말이다.",
+          "url": "https://x.com/TheDesertLynx/status/2130459075750339033",
+          "digest": "2026-12-10",
+          "replyTo": "Justin_Bons",
+          "relation": "reply",
+          "original": "@Justin_Bons Bitcoin's governance is being exposed as surprisingly existent: we see who runs it and can change things.\n\nThe chain they said no one was in control over and no one could change!",
+          "author": "TheDesertLynx",
+          "translation": "@Justin_Bons 비트코인의 거버넌스는 놀랍도록 실재한다는 사실이 드러나고 있다. 누가 그것을 운영하고 무언가를 바꿀 수 있는지가 보인다. 아무도 통제하지 않고 아무도 바꿀 수 없다고 했던 바로 그 체인에서 말이다!"
         }
       ],
       "firstSeen": "2026-12-05",
-      "lastActivity": "2026-12-05",
+      "lastActivity": "2026-12-09",
       "status": "active",
       "rootUrl": "https://x.com/laurashin/status/2129221381279682966",
       "engagement": {
@@ -181,6 +243,245 @@
         "replies": 59,
         "views": 37273
       }
+    },
+    {
+      "id": "ethereum-business-leadership-strength",
+      "title": "이더리움의 비즈니스·고투마켓(go-to-market) 리더십은 약한가, 아니면 성숙해지는 중인가?",
+      "category": "거버넌스 · 커뮤니티",
+      "summary": "Fiskantes는 이더리움 리더십이 암호학에서는 최정상이지만 비즈니스 측면에서는 약하며 이것이 ETH 저성과의 한 원인이라고 보았고, ryanberckmans는 고투마켓 조직들이 늘고 있으니 그 판단을 갱신할 때라고 반박했다.",
+      "keyPoints": [
+        "이더리움의 비즈니스·시장 진입 역량 부족이 ETH 가격 저성과의 원인인가?",
+        "생태계 조직(eth_systems, Etherealize 등)이 늘어나는 것은 성숙의 신호인가, 기관이 길을 잃는 혼란인가?"
+      ],
+      "background": "이더리움은 프로토콜 연구와 암호학은 EF와 Vitalik을 중심으로 강하지만, 외부 기관을 상대로 ETH를 파는 고투마켓 조직은 최근에야 늘기 시작했다. eth_systems, Ethereum Institute, Etherealize, 그리고 Optimism·zkSync·Arbitrum 같은 L2 팀들이 새 롤업과 기관 자금을 유치하는 역할을 맡고 있다. 이 논쟁은 ETH의 장기 저성과 원인 진단과 맞물려 있다.",
+      "whyItMatters": "생태계 조직이 많아지는 것을 성숙으로 볼지 혼란으로 볼지에 따라 기관 자금을 어느 창구로 끌어올지를 두고 전략이 갈린다. 기관 입장에서 명확한 단일 창구가 없다는 Fiskantes의 지적이 실제 자금 유입에 마찰을 일으키는지 지켜볼 지점이다.",
+      "sources": [],
+      "keywords": [
+        "Ethereum go-to-market",
+        "Etherealize",
+        "ETH underperformance",
+        "Fiskantes"
+      ],
+      "positions": [
+        {
+          "stance": "con",
+          "label": "비즈니스 쪽 리더십이 약하다",
+          "holders": [
+            {
+              "handle": "Fiskantes",
+              "name": "fiskantes ⭐️🩸",
+              "avatar": "https://pbs.twimg.com/profile_images/2128235618350080000/Lk2quM8__400x400.jpg"
+            }
+          ],
+          "points": [
+            "이더리움 리더십은 암호학에서는 최정상이지만 비즈니스 측면에서는 매우 약하다.",
+            "이 약점이 수년간 ETH 저성과의 한 원인이었다.",
+            "기관 외부인 입장에서는 수많은 조직 중 무엇이 어디에 적합한지 가늠하려다 완전히 길을 잃을 것 같다."
+          ]
+        },
+        {
+          "stance": "pro",
+          "label": "조직이 늘고 있으니 판단을 갱신할 때다",
+          "holders": [
+            {
+              "handle": "ryanberckmans",
+              "name": "⟠",
+              "role": "이더리움 커뮤니티 멤버·ETH 투자자",
+              "avatar": "https://pbs.twimg.com/profile_images/1517698378259480577/OyjdGW3D_400x400.jpg"
+            }
+          ],
+          "points": [
+            "eth_systems, Ethereum Institute, Etherealize, Optimism, zkSync, Arbitrum 같은 현대적 고투마켓 조직이 성장 중이라 과거 판단을 갱신할 때다.",
+            "셀 수 없이 많은 주방에 요리사가 너무 많은 것이야말로 전세계적 보편성(global ubiquity)의 모습이다.",
+            "2018년부터 생태계 전반을 지켜본 결과 가격을 빼면 지금이 거의 모든 면에서 역대 가장 좋다."
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "date": "2026-12-08",
+          "by": "Fiskantes",
+          "stance": "con",
+          "quote": "이더리움 리더십은 비즈니스 측면에서는 매우 약하고, 부분적으로 이 때문에 ETH가 수년간 저성과를 냈다. 반면 암호학에서는 Vitalik을 필두로 소통까지 최정상이다.",
+          "url": "https://x.com/Fiskantes/status/2130343328759660558",
+          "digest": "2026-12-10",
+          "replyTo": "binji_x",
+          "relation": "quote",
+          "original": "Ethereum's leadership is really weak when it comes to business side of things, and we have seen ETH underperform for years partially for this reason\n\nBut when it comes to cryptography its elite, not just on the background, but communication too...starting with @VitalikButerin\n\nIn this environment ETH as an asset has a unique opportunity to outperform as a PQ SoV of choice if the leadership leans into it's strengths",
+          "author": "Fiskantes",
+          "translation": "이더리움의 리더십은 비즈니스 측면에서는 정말 약한데, 우리는 이 때문에 부분적으로 ETH가 수년간 저조한 성과를 보이는 것을 봐왔다. 하지만 암호학(cryptography)에 관해서는 이더리움은 최상급이며, 이는 배경 기술에서만이 아니라 커뮤니케이션 측면에서도 그러한데, 그 시작은 @VitalikButerin이다. 이런 환경에서 자산으로서의 ETH는 리더십이 자신의 강점을 적극 활용한다면 선택받는 양자내성(PQ) 가치저장수단(SoV)으로서 뛰어난 성과를 낼 독특한 기회를 가지고 있다."
+        },
+        {
+          "date": "2026-12-08",
+          "by": "ryanberckmans",
+          "stance": "pro",
+          "quote": "역사적으로는 맞지만, eth_systems·Ethereum Institute·Etherealize·Optimism·zkSync·Arbitrum 같은 현대적 고투마켓 조직이 성장 중이니 기존 판단을 갱신할 때다.",
+          "url": "https://x.com/ryanberckmans/status/2130367358438941085",
+          "digest": "2026-12-10",
+          "replyTo": "Fiskantes",
+          "relation": "reply",
+          "original": "@Fiskantes @VitalikButerin True historically, however with modern go-to-market groups ramping up, such as @eth_systems @ethereuminsti  @Etherealize_io @Optimism @zksync @arbitrum (the L2s working on attracing new rollups which have a big L1 footprint), might be time to update priors",
+          "author": "ryanberckmans",
+          "translation": "@Fiskantes @VitalikButerin 역사적으로는 맞는 말이지만, @eth_systems, @ethereuminsti, @Etherealize_io, @Optimism, @zksync, @arbitrum 같은 현대적인 시장 진출(go-to-market) 그룹들이 힘을 키워가고 있는 상황에서는(이들 L2는 L1에 큰 영향력을 남기는 새로운 롤업(rollup)을 유치하는 작업을 하고 있다), 기존의 전제(prior)를 업데이트할 때가 되었을지도 모른다."
+        },
+        {
+          "date": "2026-12-08",
+          "by": "Fiskantes",
+          "stance": "con",
+          "quote": "요리사가 너무 많으면 그만큼 신뢰가 가지 않는다. 기관 외부인으로서 이 중 무엇이 어디에 가장 적합한지 가늠하려다 완전히 길을 잃을 것 같다.",
+          "url": "https://x.com/Fiskantes/status/2130367683111862421",
+          "digest": "2026-12-10",
+          "replyTo": "ryanberckmans",
+          "relation": "reply",
+          "original": "@ryanberckmans @VitalikButerin @eth_systems @ethereuminsti @Etherealize_io @Optimism @zksync @arbitrum Idk, having so many cooks in the kitchen doesn't inspire that much confidence...as an insti outsider I would be utterly lost trying to navigate which one of these entities is best for what",
+          "author": "Fiskantes",
+          "translation": "@ryanberckmans @VitalikButerin @eth_systems @ethereuminsti @Etherealize_io @Optimism @zksync @arbitrum 글쎄, 주방에 요리사가 너무 많으면 그다지 신뢰감을 주지 못한다...기관 쪽 외부인으로서 나라면 이 여러 주체들 중 어느 것이 무엇에 가장 적합한지 파악하려다 완전히 길을 잃을 것 같다."
+        },
+        {
+          "date": "2026-12-08",
+          "by": "ryanberckmans",
+          "stance": "pro",
+          "quote": "셀 수 없이 많은 주방에 요리사가 너무 많은 것이야말로 전세계적 보편성의 모습이다.",
+          "url": "https://x.com/ryanberckmans/status/2130368467853578296",
+          "digest": "2026-12-10",
+          "replyTo": "Fiskantes",
+          "relation": "reply",
+          "original": "@Fiskantes @VitalikButerin @eth_systems @ethereuminsti @Etherealize_io @Optimism @zksync @arbitrum having too many cooks in too many kitchens to count is what global ubiquity looks like :)",
+          "author": "ryanberckmans",
+          "translation": "@Fiskantes @VitalikButerin @eth_systems @ethereuminsti @Etherealize_io @Optimism @zksync @arbitrum 셀 수 없이 많은 주방에 셀 수 없이 많은 요리사가 있다는 것, 그것이 바로 전 세계적인 보편화(global ubiquity)가 어떤 모습인지 보여주는 것이다."
+        },
+        {
+          "date": "2026-12-08",
+          "by": "ryanberckmans",
+          "stance": "pro",
+          "quote": "2018년부터 생태계 전반을 꾸준히 지켜봤는데, 가격을 빼면 지금이 거의 모든 면에서 역대 가장 좋다. 가격은 따라올 것이다.",
+          "url": "https://x.com/ryanberckmans/status/2130378923515249149",
+          "digest": "2026-12-10",
+          "replyTo": "Fiskantes",
+          "relation": "reply",
+          "original": "@Fiskantes @VitalikButerin @eth_systems @ethereuminsti @Etherealize_io @Optimism @zksync @arbitrum fwiw having been glued to the full spectrum ethereum ecosystem on a steady drip since 2018, i think things are overall going better now than they ever have in pretty much every way. except price, and it'll catch up",
+          "author": "ryanberckmans",
+          "translation": "@Fiskantes @VitalikButerin @eth_systems @ethereuminsti @Etherealize_io @Optimism @zksync @arbitrum 참고로 2018년부터 꾸준히 이더리움 생태계 전반을 계속 지켜봐 온 사람으로서 말하자면, 나는 지금 상황이 거의 모든 면에서 지금까지 중 가장 잘 돌아가고 있다고 생각한다. 가격만 빼고 말이다. 그리고 가격도 곧 따라잡을 것이다."
+        }
+      ],
+      "firstSeen": "2026-12-08",
+      "lastActivity": "2026-12-08",
+      "status": "active",
+      "rootUrl": "https://x.com/Fiskantes/status/2130343328759660558",
+      "engagement": {
+        "likes": 260,
+        "retweets": 15,
+        "quotes": 3,
+        "replies": 12,
+        "views": 15607
+      }
+    },
+    {
+      "id": "quantum-narrative-priced-in",
+      "title": "양자내성 내러티브는 아직 가격에 반영되지 않아 이더리움이 선점할 기회인가?",
+      "category": "토큰화 · 기관",
+      "summary": "Fiskantes는 양자내성(post-quantum, PQ) 내러티브가 아직 가격에 완전히 반영되지 않았고 이더리움이 이를 선점해 기관의 기본 안전 선택지가 될 기회라고 주장했고, CatfishFishy는 생각보다 많이 반영돼 있고 수십 개 팀이 모두 2027년 1분기에 양자내성을 내놓을 예정이라 지속적인 매수세로 이어지지는 않을 것이라 반박했다.",
+      "keyPoints": [
+        "양자내성 내러티브는 아직 가격에 반영되지 않아 거래 기회로 남아 있는가?",
+        "이더리움이 양자내성 '안전한 선택지' 지위를 선점할 수 있는가?",
+        "수십 개 팀이 비슷한 시기에 양자내성을 내놓으면 지속적인 프리미엄이 유지될 수 있는가?"
+      ],
+      "background": "2026년 말 양자·AI 위협론이 커지며 일부 체인이 양자내성(PQ) 전환 진척을 내세워 재평가받았다. Fiskantes는 ALGO·STRK가 주말 동안 이 내러티브만으로 30% 넘게 리프라이싱됐다고 언급했다. 다수 주요 프로토콜이 2027년 1분기 양자내성 목표를 공유하고 있어, 이 내러티브가 개별 자산의 지속적 프리미엄으로 이어질지가 쟁점이다.",
+      "whyItMatters": "양자내성이 아직 가격에 안 반영된 서사인지, 이미 공통 기대로 녹아든 서사인지에 따라 ETH를 포함한 자산의 단기 트레이딩 포지셔닝이 갈린다. 수십 개 팀이 동시에 전환하면 선점 프리미엄이 분산될 수 있다는 점을 지켜볼 만하다.",
+      "sources": [],
+      "keywords": [
+        "quantum narrative priced in",
+        "quantum resistant Q1 2027",
+        "ZRO quantum",
+        "ETH safe choice"
+      ],
+      "positions": [
+        {
+          "stance": "pro",
+          "label": "아직 반영되지 않았고 ETH가 선점할 기회다",
+          "holders": [
+            {
+              "handle": "Fiskantes",
+              "name": "fiskantes ⭐️🩸",
+              "avatar": "https://pbs.twimg.com/profile_images/2128235618350080000/Lk2quM8__400x400.jpg"
+            }
+          ],
+          "points": [
+            "가치 있는 논제는 아직 가격에 반영되지 않은 무언가를 찾는 데서 나오며, 이미 반영됐다면 그 논제는 의미가 없다.",
+            "가장 유동성 높은 L1(BTC 제외)이자 PQC 소통을 선도하는 이더리움이 기관의 기본 '안전한 선택지'가 될 수 있다.",
+            "ALGO·STRK 같은 죽은 체인조차 이 내러티브만으로 주말에 30% 넘게 리프라이싱된 것처럼 당장은 양자안전 서사가 성과를 가른다."
+          ]
+        },
+        {
+          "stance": "con",
+          "label": "생각보다 이미 많이 반영됐고 지속 매수세는 없다",
+          "holders": [
+            {
+              "handle": "CatfishFishy",
+              "name": "Fishy Catfish",
+              "avatar": "https://pbs.twimg.com/profile_images/1478146349199761412/Z4lMdk4n_400x400.jpg"
+            }
+          ],
+          "points": [
+            "완전히 반영된 것은 아니지만 당신이 바라는 것보다는 훨씬 많이 반영돼 있다.",
+            "평판 있는 주요 프로토콜 대부분이 2027년 1분기 양자내성 목표로 하고 있어 수십 개 팀이 동시에 출시한다.",
+            "따라서 양자내성 달성에서 오는 장기적·지속적 매수세는 없고 대체로 자본 순환·수렴에 그칠 것이다."
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "date": "2026-12-08",
+          "by": "Fiskantes",
+          "stance": "pro",
+          "quote": "논제의 핵심은 아직 가격에 반영되지 않은 무언가를 찾는 것이다. 네 말대로 이미 반영됐다면 그 논제는 의미가 없다. 앞으로 벌어질 일을 지켜보며 서로 반대로 거래하며 같이 알아보자.",
+          "url": "https://x.com/Fiskantes/status/2130378931979104514",
+          "digest": "2026-12-10",
+          "replyTo": "CatfishFishy",
+          "relation": "reply",
+          "original": "@CatfishFishy @VitalikButerin I mean the gro of any thesis is coming up with something thats not priced in yet. If its priced in as you said then the thesis is moot. I guess we can figure it out together by watching what happens next (and trading against each other)",
+          "author": "Fiskantes",
+          "translation": "@CatfishFishy @VitalikButerin 내가 말하고자 하는 것은, 어떤 테제(thesis)든 그 요지는 아직 가격에 반영되지 않은 무언가를 찾아내는 것이라는 점이다. 당신이 말한 것처럼 이미 가격에 반영되어 있다면 그 테제는 의미가 없다. 우리가 앞으로 무슨 일이 일어나는지 지켜보면서(그리고 서로 반대 방향으로 거래하면서) 함께 알아갈 수 있을 것 같다."
+        },
+        {
+          "date": "2026-12-08",
+          "by": "Fiskantes",
+          "stance": "pro",
+          "quote": "장기적으로는 네 말이 맞겠지만 앞으로 몇 달은 양자안전 내러티브가 중요하고 이를 선점하는 쪽이 아웃퍼폼할 수 있다. ALGO·STRK 같은 죽은 체인조차 이 내러티브만으로 주말에 30% 넘게 리프라이싱된 걸 이미 봤다.",
+          "url": "https://x.com/Fiskantes/status/2130374995771863163",
+          "digest": "2026-12-10",
+          "replyTo": "CatfishFishy",
+          "relation": "reply",
+          "original": "Thats probably true on the long time horizon, in the next few months imo quantum safe as a narrative matters and whoever dominates it can outperform\n\nWe could already see that it matters on dead chains like ALGO and STRK which repriced 30%+ over the weekend purely based on this narrative",
+          "author": "Fiskantes",
+          "translation": "그것은 장기적인 시간 지평에서는 아마 맞는 말일 것이다. 하지만 향후 몇 달간은 내 생각에 양자안전(quantum safe)이라는 내러티브(narrative)가 중요하며, 이를 장악하는 쪽이 더 뛰어난 성과를 낼 수 있다. 우리는 이것이 중요하다는 것을 ALGO와 STRK 같은 죽은 체인들에서 이미 볼 수 있었는데, 이들은 순전히 이 내러티브에만 기반해 주말 동안 30% 이상 재평가(repriced)되었다."
+        },
+        {
+          "date": "2026-12-08",
+          "by": "Fiskantes",
+          "stance": "pro",
+          "quote": "이더리움은 BTC를 제외하면 가장 유동성 높은 L1이고, PQC는 구현뿐 아니라 소통에서도 앞서 있어 잘만 실행하면 기관의 기본 '안전한 선택지'가 될 수 있다.",
+          "url": "https://x.com/Fiskantes/status/2130373008527352218",
+          "digest": "2026-12-10",
+          "replyTo": "CatfishFishy",
+          "relation": "reply",
+          "original": "1. Its the most liquid L1 (apart from BTC) so whoever wants to move billion dollars into something thats quantum safe will get much better execution in ETH\n\n2. Ethereum leadership imo leads in PQC communication not just implementation and this narrative matters, if executed well ETH could become the default \"safe choice for instis\" aka \"Nobody got fired by using Oracle\" === \"nobody got fired by buying ETH\"\n\nAnyway its just a thesis, I view it as an opportunity for ETH to dominate the narrative, not as a fact",
+          "author": "Fiskantes",
+          "translation": "1. ETH는 (BTC를 제외하면) 가장 유동성이 높은 L1이기 때문에, 수십억 달러를 양자안전한 무언가로 옮기고자 하는 누구든 ETH에서 훨씬 더 나은 체결(execution)을 얻게 될 것이다. 2. 내 생각에 이더리움 리더십은 구현(implementation)뿐만 아니라 양자내성암호(PQC) 커뮤니케이션에서도 앞서 있으며, 이 내러티브는 중요하다. 잘 실행된다면 ETH는 기관(instis)들의 기본적인 '안전한 선택'이 될 수 있는데, 이는 마치 '오라클(Oracle)을 써서 해고당한 사람은 없다'는 말이 '오라클 대신 ETH를 사서 해고당한 사람은 없다'는 말과 같아지는 것이다. 어쨌든 이것은 그저 하나의 테제(thesis)일 뿐이며, 나는 이를 사실이 아니라 ETH가 이 내러티브를 장악할 수 있는 기회로 바라본다."
+        },
+        {
+          "date": "2026-12-08",
+          "by": "CatfishFishy",
+          "stance": "con",
+          "quote": "완전히 반영된 건 아니지만 네가 바라는 것보다는 훨씬 많이 반영돼 있다. 평판 있는 주요 프로토콜은 다 2027년 1분기 양자내성 목표를 갖고 있어 수십 팀이 동시에 출시하니, 양자내성에서 오는 지속적 매수세는 없을 것이다.",
+          "url": "https://x.com/CatfishFishy/status/2130385830568980780",
+          "digest": "2026-12-10",
+          "relation": "none"
+        }
+      ],
+      "firstSeen": "2026-12-08",
+      "lastActivity": "2026-12-08",
+      "status": "active"
     },
     {
       "id": "hegota-non-pqai-eip-handling",
@@ -531,7 +832,7 @@
       ],
       "firstSeen": "2026-12-03",
       "lastActivity": "2026-12-03",
-      "status": "active"
+      "status": "cooling"
     },
     {
       "id": "ai-elliptic-curve-break-threat",
@@ -3050,7 +3351,7 @@
       ],
       "firstSeen": "2026-11-08",
       "lastActivity": "2026-11-09",
-      "status": "cooling",
+      "status": "archived",
       "rootUrl": "https://x.com/tulipking/status/2119510063651991865",
       "engagement": {
         "likes": 243,
@@ -3261,7 +3562,7 @@
       ],
       "firstSeen": "2026-11-08",
       "lastActivity": "2026-11-09",
-      "status": "cooling",
+      "status": "archived",
       "rootUrl": "https://x.com/lex_node/status/2119433190700093852",
       "engagement": {
         "likes": 60,
@@ -3473,7 +3774,7 @@
       ],
       "firstSeen": "2026-11-07",
       "lastActivity": "2026-11-08",
-      "status": "cooling",
+      "status": "archived",
       "rootUrl": "https://x.com/ryanberckmans/status/2119491856136339734",
       "engagement": {
         "likes": 0,
@@ -3640,7 +3941,7 @@
       ],
       "firstSeen": "2026-11-07",
       "lastActivity": "2026-11-08",
-      "status": "cooling"
+      "status": "archived"
     },
     {
       "id": "state-tree-migration-method",
