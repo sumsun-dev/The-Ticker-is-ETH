@@ -374,7 +374,8 @@
         "quotes": 3,
         "replies": 12,
         "views": 15607
-      }
+      },
+      "publish": false
     },
     {
       "id": "quantum-narrative-priced-in",
@@ -481,7 +482,8 @@
       ],
       "firstSeen": "2026-12-08",
       "lastActivity": "2026-12-08",
-      "status": "active"
+      "status": "active",
+      "publish": false
     },
     {
       "id": "hegota-non-pqai-eip-handling",
