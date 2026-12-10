@@ -1,6 +1,263 @@
 {
   "digests": [
     {
+      "date": "2026-12-10",
+      "title": "EF는 전쟁모드를 선언했고 코어 개발자들은 전환 속도를 두고 갈렸다",
+      "shortTitle": "PQ 전환 속도 논쟁",
+      "subTitle": "전쟁모드 선언 속 전환 속도를 둘러싼 이견",
+      "intro": "12월 8일 이더리움재단이 양자 위협 대응을 전쟁모드로 선언하며 2027년 1분기 메인넷에 포스트퀀텀 전용 하드포크 Hegotá를 올리겠다고 못박았다. 같은 날 열린 두 건의 코어 개발자 브레이크아웃 콜에서는 그 각오가 구체적 설계로 내려오면서 균열이 드러났다. PQ-CL 콜에서는 FastPath라는 단축 경로를 두고 전환 속도와 검증자 다양성 중 무엇을 우선할지 이견이 갈렸고 PQ-EL 콜에서는 SETSELFDELEGATE 채택과 ecRecover 완화안이 빠르게 정리되는 대신 TCREATE나 SELFDESTRUCT 리펀드 같은 비핵심 기능은 계속 뒤로 밀렸다. 트위터에서는 이 속도전이 비트코인과의 거버넌스 비교로까지 번졌고 EF의 BN254 안전성 경고 이후 토네이도캐시에서 실제 자금이 빠져나가는 등 루머가 구체적 피해로 이어지는 패턴도 다시 확인됐다.",
+      "sections": [
+        {
+          "heading": "이번 호 인사이트",
+          "items": [
+            {
+              "title": "EF는 PQAI 대응을 전쟁모드로 선언했지만 코어 개발자들은 전환 속도를 두고 갈렸다",
+              "summary": "이더리움재단은 12월 8일 양자 위협 대응을 Cryptographic War Mode로 명명하고 2027년 1분기 메인넷에서 PQAI 전용 하드포크 Hegotá를 1차 방어선으로 추진한다고 밝혔다. 같은 날 열린 PQ-CL Breakout #8 콜에서는 Francesco가 제안한 FastPath(leanVM과 고도화 네트워킹을 생략하고 상위 지분 검증인만 어테스트시키는 단축안)를 두고 Barnabé Monnot은 leanVM에 전환을 묶지 말고 최소 한 분기 당기자는 입장을, Ben은 검증인 집합을 과도하게 줄이면 지킬 가치가 없는 이더리움이 된다며 신중론을 냈고 danny는 위협이 실재하고 가속 중이라며 더 급진적인 일정을 주장했다. 즉 대외적으로는 통일된 위기 대응 메시지를 내보내면서도, 내부적으로는 얼마나 빨리 무엇을 포기할지를 둘러싼 이견이 아직 정리되지 않았다. 결정 시점은 12월 15일 PQCL 콜 또는 12월 22일 비정기 ACDC로 넘어갔다.",
+              "why": "전환 속도와 검증자 다양성 유지라는 두 목표가 충돌할 경우 어느 쪽을 우선할지가 Hegotá 이후 이더리움 보안모델의 방향을 가른다.",
+              "url": "https://x.com/ethereumfndn/status/2130342309174837580",
+              "source": "@ethereumfndn",
+              "date": "2026-12-08"
+            },
+            {
+              "title": "포스트퀀텀 전환 비용은 서명 크기보다 대역폭과 포크초이스 구조에서 더 크게 드러난다",
+              "summary": "PQ-CL Breakout #8에서 Mark는 8개 커미티 구성 기준 노드 캡 상태에서 약 200ms 지연을 보고했고 더 부담스러운 16커미티 구성 테스트는 아직 남았다. 같은 날 Celestia의 musalbas는 Ed25519에서 ML-DSA-65로 전환하면 초당 1만 트랜잭션 기준 서명 데이터만으로 대역폭이 0.64MB/s에서 애그리게이션 전 33MB/s로 뛴다고 밝혔다. Potuz는 더 근본적인 문제로 포크초이스를 짚었다. 애그리게이션이 빠지면 1MB 블록이 수용 가능한 어테스테이션은 16,000 검증인 1개뿐인데 포크 치유에는 3~4개가 필요해, 5,000 검증인 이상 규모에서는 깊은 P2P 구조 변경 없이는 어렵다고 본다. 서명 알고리즘 교체 자체보다 그로 인한 네트워크와 합의 레이어 재설계 부담이 Hegotá 일정의 실질 제약으로 떠오르고 있다.",
+              "why": "대역폭과 포크초이스 한계가 해소되지 않으면 PQ 전환 일정은 암호학적 완성도보다 네트워크 엔지니어링 속도가 좌우한다.",
+              "url": "https://x.com/musalbas/status/2130297080442769501",
+              "source": "@musalbas",
+              "date": "2026-12-08"
+            },
+            {
+              "title": "Hegotá는 포스트퀀텀 기능만 남기고 다른 제안은 계속 뒤로 미루는 포크로 좁혀지고 있다",
+              "summary": "PQ-EL Breakout #1에서 코어 개발자들은 EIP-8298(SETCODEFROM) 대신 unknown unknowns가 적다는 이유로 EIP-7851(SETSELFDELEGATE)을 Hegotá 후보 경로로 채택했고 SELFDESTRUCT 리펀드 복원과 TCREATE는 devnet 0에서 제외해 devnet 1에서 다시 검토하기로 했다. 지난 12월 7일 다이제스트에서 다룬 Hegotá 비PQAI EIP를 철회할지 동결할지 논쟁의 연장선에서, 이번 콜은 실제로 비PQ 기능들을 하나씩 뒤로 미루는 구체적 결정으로 이어졌다. 동시에 EIP-8151(ecRecover 제한)의 파급력이 예상보다 넓어 비업그레이드형 멀티시그 약 1,000개의 자금이 잠길 수 있다는 분석이 나오면서 Toni의 완화안(transient storage에 PQ 인증 해시 기록)이 24시간 내 반대가 없으면 devnet 0에 반영되는 조건으로 통과했다.",
+              "why": "Hegotá 스코프가 좁아질수록 포크 일정은 지켜지기 쉬워지지만 뒤로 밀린 기능들의 적체가 다음 포크의 부담으로 쌓인다.",
+              "url": "https://forkcast.org/calls/pqel/001/",
+              "source": "Forkcast",
+              "date": "2026-12-08"
+            }
+          ]
+        },
+        {
+          "heading": "코어 개발자 콜",
+          "items": [
+            {
+              "title": "PQ-CL Breakout #8, 2026년 12월 8일",
+              "summary": "오늘 가동한 pq-devnet-2에서 초기 결석 슬롯 문제는 해결됐으나 일부 orphan block 원인은 미규명 상태다. Mark는 8개 커미티 기준 노드 캡 상태 약 200ms 지연을 보고했고 가장 부담되는 16커미티 구성은 다음 테스트로 남았다. Francesco가 제안한 FastPath(leanVM과 고도화 네트워킹 생략, 상위 지분 검증인만 어테스트)를 두고 Barnabé는 조기 전환을, Justin은 PQ Gasper를 기본값으로 유지하며 FastPath를 별도 데브넷에서 병행 검토하자는 절충안을, Ben은 타임라인이 명시된 선택권을 커뮤니티에 주자는 입장을 냈다. Potuz는 포크초이스 관점에서 FastPath를 지지하지만 소규모 CSM(Community Staking Module, 커뮤니티 스테이킹 모듈) 오퍼레이터 퇴출 같은 스테이킹 지형 변화를 최대 위험으로 지목했다. 결정 시점은 12월 15일 PQCL 또는 12월 22일 비정기 ACDC로 넘어갔다.",
+              "why": "FastPath 채택 여부가 PQ 전환 일정뿐 아니라 검증자 집중도와 포크초이스 안전성까지 함께 결정한다.",
+              "url": "https://forkcast.org/calls/pqcl/008/",
+              "source": "Forkcast",
+              "date": "2026-12-08"
+            },
+            {
+              "title": "PQ-EL Breakout #1, 2026년 12월 8일",
+              "summary": "Hegotá 스코프를 12월 17일 ACDE(All Core Devs Execution 콜) #251까지 확정하기 위한 첫 EL 전용 브레이크아웃이 열렸다. EIP-8298 대신 EIP-7851(SETSELFDELEGATE)을 채택해 EOA 마이그레이션은 단순화하고 키 관리와 업그레이드성은 월렛으로 넘기기로 했으며 SELFDESTRUCT 리펀드 복원과 TCREATE는 devnet 0에서 제외했다. EIP-8151(ecRecover 제한)은 비업그레이드형 멀티시그 약 1,000개의 자금이 잠길 수 있다는 분석이 나와 Toni의 완화안이 24시간 내 반대가 없으면 devnet 0에 반영되는 조건으로 통과했다. Frames(EIP-8141)는 Etan이 제안한 Keccak 기반 트리해시 대신 표준 SHA-256 SSZ로 전환된 PR이 후보로 떠올랐고 Besu는 회의적이나 Nethermind와 ethrex는 찬성했다.",
+              "why": "EL 레벨 세부 설계가 devnet 0 반영 여부로 빠르게 수렴하면서 Hegotá의 실제 범위가 구체화되고 있다.",
+              "url": "https://forkcast.org/calls/pqel/001/",
+              "source": "Forkcast",
+              "date": "2026-12-08"
+            },
+            {
+              "title": "PQ-CL Breakout #9, 2026년 12월 11일 예정",
+              "summary": "다음 PQ-CL 브레이크아웃이 12월 11일 14시(UTC)에 120분 일정으로 공지됐다. 세부 안건은 아직 공개되지 않았으나, FastPath와 PQ Gasper 중 어느 쪽으로 갈지 결정 시점과 맞물려 있다.",
+              "why": "PQ Gasper와 FastPath 선택의 가늠자가 될 수 있는 콜이다.",
+              "url": "https://ethereum-magicians.org/t/pq-cl-breakout-9-december-11-2026/30694",
+              "source": "Ethereum Magicians",
+              "date": "2026-12-09"
+            }
+          ]
+        },
+        {
+          "heading": "프로토콜 업데이트",
+          "items": [
+            {
+              "title": "Hegotá에 담길 포스트퀀텀 기능 3종이 공개됐다",
+              "summary": "nero_eth는 Hegotá에 leanSPHINCS를 지원하는 Frame 트랜잭션, EOA가 ECDSA와 ecrecover를 은퇴시키고 컨트랙트로 전환하는 경로, 포크 전에도 가능한 검증인 키 사전등록이 담길 것이라고 설명했다. keyed nonces(EIP-8250)는 나머지 네이티브 프라이버시 패키지 없이는 단독 도입 근거가 약해 Hegotá에 포함되지 않을 가능성이 높지만 Frame 트랜잭션 포맷은 향후 변경 없이 이를 수용할 수 있게 설계된다고 밝혔다.",
+              "why": "Hegotá가 당장 담는 기능과 이후 패키지로 미루는 기능의 경계가 이번 스레드로 처음 구체적으로 그려졌다.",
+              "url": "https://x.com/nero_eth/status/2130203096710000654",
+              "source": "@nero_eth",
+              "date": "2026-12-08"
+            }
+          ]
+        },
+        {
+          "heading": "포럼 제안",
+          "items": [
+            {
+              "title": "EIP-8291, 포스트퀀텀 프라이버시 풀 제안",
+              "summary": "PLabs와 Cyimon이 해시 기반 키, STARK 증명, 해시 커밋먼트, 격자 기반 공유키 생성을 결합한 포스트퀀텀 shielded pool을 제안했다. EIP-8288(PQ 서명과 STARK를 지원하는 프레임 타입)을 전제로 하며 양자 공격이 기존 믹서의 익명집합을 크게 줄일 수 있다는 최근 분석의 연장선에 있다.",
+              "why": "양자 내성 프라이버시 풀이 현실화되면 Hegotá 이후 프라이버시 인프라 설계의 기준점이 될 수 있다.",
+              "url": "https://ethereum-magicians.org/t/eip-8291-post-quantum-privacy-pool-for-ethereum/30705",
+              "source": "Ethereum Magicians",
+              "date": "2026-12-09"
+            },
+            {
+              "title": "ERC-8553, 해시 체인 기반 원타임 서명 키 표준 제안",
+              "summary": "alextitonis가 해시 기반 원타임 서명 포맷과 키 체인 규칙, 온체인 계정의 포스트퀀텀 인가를 위한 검증자 인터페이스를 정의하는 ERC를 올렸다. ML-DSA와 Falcon 프리컴파일 제안이 아직 드래프트 단계로 어떤 포크에도 스케줄되지 않은 상황에서, 그보다 먼저 포스트퀀텀 인가 체계가 필요하다는 문제의식에서 나왔다.",
+              "why": "프리컴파일 표준화가 늦어지는 틈을 해시 기반 원타임 키로 메우려는 시도로, Hegotá 전환기의 임시 다리 역할을 할 수 있다.",
+              "url": "https://ethereum-magicians.org/t/erc-8553-chained-winternitz-one-time-keys/30693",
+              "source": "Ethereum Magicians",
+              "date": "2026-12-08"
+            },
+            {
+              "title": "EIP-8550, 서명 포맷 공통 권고안 제안",
+              "summary": "SirSpudlington이 EIP-7932에서 파생된 초안을 올렸다. 새 서명 알고리즘을 도입하지 않고 기존 서명들의 공통 표현 규칙만 정리하는 순수 권고안이다.",
+              "why": "서명 스킴이 여러 개로 늘어나는 PQ 전환기에 클라이언트 간 포맷 혼선을 줄이는 기반 작업이다.",
+              "url": "https://ethereum-magicians.org/t/eip-8550-common-signature-representations/30689",
+              "source": "Ethereum Magicians",
+              "date": "2026-12-08"
+            },
+            {
+              "title": "ERC 초안, 오프체인 AI 판정을 검증하는 공유 인터페이스 제안",
+              "summary": "abdelhamidbakhta가 브리지 출금 심사, ERC-7579 스마트 계정 실행 게이팅, ERC-8004 검증 모듈 등에서 쓰이는 오프체인 ML 판정을 검증할 공유 컨트랙트 인터페이스를 제안했다. 지금은 팀마다 오프체인 서명자를 신뢰하거나 1회성 코드를 짜고 있는데, 특정 증명 시스템에 종속되지 않는 작은 검증 경계를 표준화하는 것이 목표다.",
+              "why": "온체인 자동화에 AI 판정이 끼어드는 사례가 늘면서 그 신뢰 경계를 어떻게 표준화할지가 다음 과제로 떠오른다.",
+              "url": "https://ethereum-magicians.org/t/erc-tbd-verifiable-inference-and-action-gating/30687",
+              "source": "Ethereum Magicians",
+              "date": "2026-12-08"
+            },
+            {
+              "title": "ethresear.ch, 가역 회로 난독화 실험 2편 공개",
+              "summary": "CruzMolina가 폭 기반 가역 회로 난독화 실험 2편을 발표했다. ancilla-only Cayley expander 기반 믹싱에 활성 캐리어 셰어 디퓨전과 제로 오버헤드 규칙을 더하면 deg≥4 타깃 복구율을 모든 윈도우 크기에서 0/33으로 낮출 수 있었으나, 정적 구조 패스가 twin-refresh 패턴을 찾아내 93.9에서 97.0퍼센트 복구에 성공하는 등 로컬 대수적 보안과 구조적 보안이 서로 독립적이라는 점이 확인됐다.",
+              "why": "암호 프리미티브 자체가 안전해도 구조적 패턴이 노출되면 난독화가 무력화될 수 있다는 점을 보여주는 기초 연구다.",
+              "url": "https://ethresear.ch/t/empirical-tests-of-width-based-reversible-circuit-obfuscation-part-2-from-ancilla-only-cayley-expanders-to-structural-share-collapse/26380",
+              "source": "ethresear.ch",
+              "date": "2026-12-09"
+            }
+          ]
+        },
+        {
+          "heading": "트위터 논쟁",
+          "items": [
+            {
+              "title": "FastPath 조기 도입과 PQ Gasper 유지를 둘러싼 코어 개발자 이견",
+              "summary": "Francesco가 leanVM과 고도화 네트워킹을 생략하고 상위 지분 검증인만 어테스트시키는 FastPath를 제안하자, Barnabé Monnot은 지금까지 빠른 PQ 전환을 막던 장애물이 하나씩 사라졌다며 leanVM에 전환을 묶지 말자고 주장했다. Justin은 PQ Gasper를 기본값으로 유지하면서 FastPath를 별도 스펙 브랜치로 약 1주간 검토하자는 절충안을 냈고 Ben은 검증인 집합을 과도하게 줄이면 지킬 가치가 없는 이더리움이 된다며 커뮤니티에 타임라인이 명시된 선택권을 주자고 반박했다. danny는 위협이 실재하고 가속 중이라는 전제 아래 더 급진적인 일정을 주장했다. Potuz는 포크초이스 관점에서 FastPath를 지지하지만 정작 가장 큰 위험은 소규모 CSM 오퍼레이터 퇴출 같은 스테이킹 지형 변화라고 짚었다.",
+              "why": "전환 속도와 검증자 다양성 중 무엇을 우선할지가 Hegotá 이후 이더리움 보안모델의 방향을 결정한다.",
+              "url": "https://forkcast.org/calls/pqcl/008/",
+              "source": "Forkcast",
+              "date": "2026-12-08"
+            },
+            {
+              "title": "양자 AI 위협을 Y2K에 비유할 수 있는지를 둘러싼 설전",
+              "summary": "Justin_Bons는 양자와 AI가 크립토를 죽이지 않는다, 패닉이 과장됐다, 진짜 위험은 나쁜 거버넌스이며 비트코인이 무너지는 모습을 보게 될 것이라 주장했다. mattman은 그러면 PQ 알고리즘이 아예 필요 없다는 뜻이냐고 반문했고 KaspaMobile은 Y2K 버그는 지능을 가질 수 없었다며 PQAI를 Y2K에 비유할 수 없다고 반박했다. Justin_Bons는 재반박하며 Solana는 내년 3월까지 PQ 내성 주소로 전환하고 이더리움도 내년 1분기까지 준비되는데 비트코인 코어는 그때까지 초안만 내놓겠다 했다며 실력주의가 죽으면 이렇게 된다고 비트코인 코어 개발 거버넌스를 비판했다.",
+              "why": "PQ 전환 속도 차이가 체인 간 거버넌스 역량을 가르는 지표로 쓰이기 시작했다는 점에서, 이더리움의 Hegotá 일정 준수 여부가 곧 비교 잣대가 된다.",
+              "url": "https://x.com/Justin_Bons/status/2130441245629595973",
+              "source": "@Justin_Bons",
+              "date": "2026-12-08"
+            },
+            {
+              "title": "이더리움 비즈니스 리더십 역량을 둘러싼 Fiskantes와 ryanberckmans의 논쟁",
+              "summary": "Fiskantes는 이더리움 리더십은 비즈니스 쪽에서는 약하다, 암호학에서는 최정상이지만 비즈니스 쪽 과소평가가 ETH 저성과의 한 원인이라 주장했다. ryanberckmans는 eth_systems, Ethereum Institute, Etherealize, Optimism, zkSync, Arbitrum 등 고투마켓 그룹이 늘어나고 있으니 그 판단을 업데이트할 때라고 반박했다. Fiskantes는 요리사가 너무 많으면 기관 입장에서는 오히려 어느 쪽을 봐야 할지 길을 잃는다고 재반박했고 ryanberckmans는 이를 전세계적 보편성의 모습이라 평가하며 가격을 뺀 모든 면에서 지금이 역대 가장 좋은 상황이라고 마무리했다.",
+              "why": "생태계 조직이 늘어나는 것을 성숙으로 볼지 혼란으로 볼지에 대한 시각차가, 기관 자금 유입 통로를 어떻게 정리할지의 과제와 직결된다.",
+              "url": "https://x.com/Fiskantes/status/2130343328759660558",
+              "source": "@Fiskantes",
+              "date": "2026-12-08"
+            }
+          ]
+        },
+        {
+          "heading": "주요 발언",
+          "items": [
+            {
+              "title": "terencechain, 포스트퀀텀 전환을 맨해튼 열쇠 교체에 비유",
+              "summary": "terencechain은 머지 때는 비행 중에 엔진을 바꿨다면, 지금은 하나의 열쇠가 모든 문을 여는 상황이 되기 전에 맨해튼 전체의 열쇠를 바꾸는 작업이라며 머지 이후 이더리움에서 일하기 가장 흥미로운 시기라고 밝혔다.",
+              "why": "PQ 전환의 난이도와 긴급성을 머지에 비견될 규모의 작업으로 규정한 핵심 개발자의 평가다.",
+              "url": "https://x.com/terencechain/status/2130534064746897520",
+              "source": "@terencechain",
+              "date": "2026-12-09"
+            },
+            {
+              "title": "barnabemonnot, 이더리움 생태계가 PQAI 전환 준비가 됐다고 선언",
+              "summary": "barnabemonnot은 자신의 계정으로 이더리움 생태계가 PQAI(양자내성) 전환에 나설 준비가 되어 있다고 짧게 밝혔다.",
+              "why": "EF의 War Mode 선언과 맞물려, 생태계 핵심 인사가 PQAI 전환에 공개적으로 동조를 표하며 전환 분위기가 확산되고 있음을 보여준다.",
+              "url": "https://x.com/barnabemonnot/status/2130287312051261741",
+              "source": "@barnabemonnot",
+              "date": "2026-12-08"
+            },
+            {
+              "title": "비탈릭 부테린, ZK-SNARK가 FHE의 부분집합이라는 설명을 반박",
+              "summary": "ZK-SNARK가 FHE(완전동형암호)의 부분집합이냐는 질문에 비탈릭 부테린은 FHE만으로는 어떤 계산이 실행됐는지에 대한 보장을 주지 않고 데이터 프라이버시만 보호한다며 그런 보장이 필요하면 검증 가능한 FHE, 즉 FHE 위에 올린 ZK-STARK에 가까운 것이 필요하다고 설명했다. 이어 FHE를 충분히 효율화하면 MPC(다자간 연산)를 포괄할 수 있고 PIR(비공개 정보 검색)은 가장 강력한 등급보다는 약하지만 그에 준하는 지위를 받을 만하다고 암호 프리미티브 간 위계를 정리했다.",
+              "why": "이더리움 프라이버시와 확장성 설계에서 어떤 프리미티브를 우선 투자할지에 대한 핵심 인물의 정리된 시각이다.",
+              "url": "https://x.com/VitalikButerin/status/2130260605387100487",
+              "source": "@VitalikButerin",
+              "date": "2026-12-08"
+            },
+            {
+              "title": "nero_eth, 네이티브 프라이버시 패키지 출시는 내년 2~3분기로 전망",
+              "summary": "keyed nonces가 Hegotá에 포함될지 묻는 질문에 nero_eth는 포함되지 않을 가능성이 높다, 나머지 네이티브 프라이버시 패키지 없이는 단독 도입 근거가 약하다, 다만 프레임 트랜잭션 포맷은 향후 변경 없이 이를 수용하도록 설계된다고 답했고 패키지 전체 출시는 빨라야 내년 2~3분기라고 밝혔다.",
+              "why": "Hegotá는 프라이버시 기능의 중간 다리일 뿐이라는 점을 개발자가 직접 확인했다.",
+              "url": "https://x.com/nero_eth/status/2130296246816374878",
+              "source": "@nero_eth",
+              "date": "2026-12-08"
+            }
+          ]
+        },
+        {
+          "heading": "생태계 · 보안",
+          "items": [
+            {
+              "title": "EF의 BN254 안전성 경고 이후 토네이도캐시에서 약 4200만 달러 이탈",
+              "summary": "Anthropic과 OpenAI가 발견했다고 보도된 암호 취약점이 타원곡선암호와 관련 있다는 보도가 나온 가운데, NSA가 두 랩에 세부사항 비공개를 요청했으나 법적 강제력은 불확실하다고 한 미 당국자가 전했다. 별도로 이더리움재단이 영지식증명 프리컴파일에 쓰이는 BN254 곡선을 안전하지 않다고 선언한 이후 토네이도캐시에서 약 4200만 달러가 빠져나갔다.",
+              "why": "암호해독 루머는 추상적 공포에 머물지 않고 특정 프로토콜에서 구체적 자금 이탈을 낳은 사례로, PQAI 전환이 늦어질수록 비슷한 패턴이 반복될 수 있다.",
+              "url": "https://x.com/laurashin/status/2130264376196120882",
+              "source": "@laurashin",
+              "date": "2026-12-08"
+            },
+            {
+              "title": "Aave와 Uniswap 등 27개 기업, 결제체인 Tempo의 포스트퀀텀 전환 그룹에 합류",
+              "summary": "Stripe, Coinbase, Aave, Uniswap 등 27개 기업이 결제용 블록체인 Tempo의 생태계를 포스트퀀텀 보안으로 옮기기 위한 새 그룹에 합류했다. Tempo 공동창업자 gakonst는 Tempo 계정은 코드 10줄만 추가하면 PQ로 업그레이드할 수 있다고 밝혔다.",
+              "why": "이더리움 기반 주요 디파이 프로토콜들이 이더리움 L1 포크 일정과 별개로 자체 PQ 전환 실험에 나서고 있다는 신호다.",
+              "url": "https://x.com/laurashin/status/2130313503185789435",
+              "source": "@laurashin",
+              "date": "2026-12-08"
+            }
+          ]
+        },
+        {
+          "heading": "시장 브리핑",
+          "items": [
+            {
+              "title": "ICE Futures US, 12월 21일부터 크립토 선물 마진으로 USDC 수납 허용",
+              "summary": "ICE Futures U.S.가 CFTC에 제출한 문서에 따라 12월 21일부터 옵트인한 브로커의 크립토 선물 마진으로 Circle의 USDC를 받아들이기로 했다. USDC는 주말과 휴일에도 결제되기 때문에 은행 영업시간 밖에서도 실시간에 가까운 마진콜 대응이 가능해진다.",
+              "why": "이더리움 기반 스테이블코인이 전통 선물시장의 담보 자산으로 제도적으로 편입되는 사례다.",
+              "url": "https://x.com/laurashin/status/2130268150763545086",
+              "source": "@laurashin",
+              "date": "2026-12-08"
+            }
+          ]
+        },
+        {
+          "heading": "그 밖의 소식",
+          "items": [
+            {
+              "title": "0xfredrik, PQAI 해설 블로그 2편 Cryptographic War Mode 공개",
+              "summary": "EF가 메인넷에서 포스트퀀텀 전환을 완료하기 전까지는 전쟁모드 상태라는 내용의 해설 블로그 2번째 글이 공개됐다.",
+              "why": "지난 12월 7일 다이제스트에서 다룬 해설 시리즈의 후속편으로, 일반 독자용 PQAI 설명 자료가 계속 보강되고 있다.",
+              "url": "https://x.com/0xfredrik/status/2130328685236691409",
+              "source": "@0xfredrik",
+              "date": "2026-12-08"
+            },
+            {
+              "title": "EF 교육팀, PQAI 전환 관련 질문 수집 시작",
+              "summary": "EF 교육팀의 jchaskin22가 PQAI 전환에 대해 독자들이 궁금한 질문을 모아 교육 콘텐츠를 만들겠다고 밝혔다.",
+              "why": "전환 작업과 별개로 일반 사용자 대상 커뮤니케이션 체계도 함께 갖춰지고 있다.",
+              "url": "https://x.com/jchaskin22/status/2130469690854326774",
+              "source": "@jchaskin22",
+              "date": "2026-12-09"
+            },
+            {
+              "title": "주요 프로토콜의 포스트퀀텀 마이그레이션 진행도를 추적하는 사이트 공개",
+              "summary": "toghrulmaharram이 여러 주요 블록체인 프로토콜의 포스트퀀텀 마이그레이션 진행 상황을 한눈에 볼 수 있는 웹사이트를 공개했다.",
+              "why": "체인 간 PQ 전환 속도를 비교하는 기준 자료가 생겼다.",
+              "url": "https://x.com/toghrulmaharram/status/2130444685722456401",
+              "source": "@toghrulmaharram",
+              "date": "2026-12-08"
+            }
+          ]
+        }
+      ],
+      "coverImage": "/assets/digests/2026-12-10.png?v=9d370308",
+      "coverWebp": "/assets/digests/2026-12-10.webp?v=9d370308",
+      "telegramMessageId": 1775
+    },
+    {
       "date": "2026-12-07",
       "title": "PQAI 전환이 검증자 통합과 PQ 데브넷 가동으로 실행 단계에 들어섰다",
       "shortTitle": "PQ 전환 실행 단계 진입",
@@ -8450,274 +8707,6 @@
       "coverImage": "/assets/digests/2026-09-12.png?v=aabd5157",
       "coverWebp": "/assets/digests/2026-09-12.webp?v=aabd5157",
       "telegramMessageId": 1574
-    },
-    {
-      "date": "2026-09-09",
-      "title": "62개 EIP에 등급을 매긴 EF의 한목소리, 헤고타의 축은 프라이버시와 양자내성으로 정해지고 있다",
-      "shortTitle": "헤고타 티어리스트 공표",
-      "subTitle": "양자내성 2029년, 프라이버시가 로드맵 중심으로",
-      "intro": "이번 호의 중심은 EF Protocol 클러스터가 처음으로 낸 '한목소리'다. 9개 팀 약 60명이 헤고타(Hegotá) 후보 62개 EIP 전부에 등급을 매긴 통합 티어리스트와 함께, 2029년 12월까지 양자내성 L1이라는 시한이 공표됐다. 스코핑의 1순위는 프라이버시 번들이고, 같은 기간 가스 파라미터의 프라이버시 누출 논쟁, '이더리움의 최대 경쟁자는 지캐시' 설전, EF의 풀스택 프라이버시 예고가 겹치며 프라이버시가 로드맵의 중심 의제로 올라섰다. 퀵 슬롯(Quick Slots)도 B티어로 후보선에 진입해 '더 빠른 이더리움'이 조건부로 정식 후보가 됐다. 지난 호까지 이어진 트랜잭션 포맷 수렴과 리프라이싱 논쟁은 이번 호에서 실제 포크 스코프 결정 국면으로 넘어가고 있다.",
-      "sections": [
-        {
-          "heading": "이번 호 인사이트",
-          "items": [
-            {
-              "title": "EF가 처음으로 하나의 목소리를 냈다, 헤고타는 '절제된 포크'로 설계되고 있다",
-              "summary": "EF Protocol 클러스터가 헤고타 후보 62개 EIP 전부에 통합 티어리스트를 발행한 것은 팀별 의견 표명을 넘어 클러스터 단일 관점을 낸 첫 사례다. 같은 날 나온 nero_eth의 스코핑 정리는 '모든 단계에서 스코프 크리프와 싸우겠다'며 테마를 프라이버시 번들, 리프라이싱, 클린업, 양자내성 준비 네 갈래로 좁혔다. 글램스테르담에서 리프라이싱이 경고에서 개발자 트리아지 사태로 번졌던 경험은 misilva73의 리프라이싱 가이드라인 제안으로 이어져, 이번에는 사전 규율로 반영되고 있다. 앞으로 수 주간 진행될 ACD의 DFI/CFI 결정과 9월 16일 r/ethereum AMA에서 이 통합 관점이 실제 포크 스코프로 굳는지가 관전 포인트다.",
-              "why": "EF의 통합 의견이 사실상의 로드맵 결정 메커니즘으로 작동한다면, 이더리움 거버넌스의 무게중심과 예측 가능성이 함께 달라진다.",
-              "url": "https://blog.ethereum.org/en/2026/09/07/protocol-hegota-eips",
-              "source": "EF Blog",
-              "date": "2026-09-07"
-            },
-            {
-              "title": "프라이버시가 앱 레이어의 숙제에서 L1 로드맵의 1순위 의제로 올라섰다",
-              "summary": "nero_eth의 헤고타 스코핑은 네이티브 프라이버시 번들(EIP-8141+8250+8272)을 첫 테마로 세웠고, EF는 네트워크 레이어까지 포함한 풀스택 프라이버시 작업을 예고했다. 같은 기간 가스 파라미터가 지갑을 특정하는 지문이 된다는 pcaversaccio의 문제 제기는 트랜잭션 포맷의 세부 필드까지 프라이버시 감사의 대상이 됐음을 보여준다. '이더리움의 최대 경쟁자는 지캐시'라는 donnoh_eth의 도발에 lex_node와 ameensol이 동조한 것은 프라이버시를 기능이 아니라 경쟁 생존 조건으로 보는 프레임의 확산이다. 비탈릭 부테린의 SNARK·FHE·iO 오버헤드 전망은 이 방향의 장기 기술 기반에 대한 확률적 베팅이다. 프라이버시 번들이 CFI를 받는지가 다음 분기점이다.",
-              "why": "이 해석이 맞다면 헤고타는 확장성 포크가 아니라 프라이버시 포크로 기록될 것이고, 지캐시와의 경쟁 프레임이 자원 배분을 실제로 바꾼다.",
-              "url": "https://x.com/nero_eth/status/2096851469580275926",
-              "source": "@nero_eth",
-              "date": "2026-09-07"
-            },
-            {
-              "title": "'더 빠른 이더리움'이 정식 후보가 됐다, 퀵 슬롯은 합의 재설계와의 정합성을 조건으로 달았다",
-              "summary": "퀵 슬롯이 EF 티어리스트에서 B티어를 받아 헤고타 고려 대상 기준을 넘었고, barnabemonnot은 스펙, 두 클라이언트 팀의 프로토타이핑, 다운스트림 영향 평가, 디커플드 합의와의 정합성이라는 4가지 요건과 진행 상황을 공개했다. Prysm에는 빠른 확정 규칙(fast confirmation rule)이 머지되어 fradamt가 말한 'Fast Ethereum'의 1단계가 현실이 됐다. 지난 호에서 다룬 디커플드 합의 완결성 4배 단축 개념증명과 연결하면, 속도 개선이 개별 해킹이 아니라 합의 재설계 트랙과의 정합성 검증을 거치는 파이프라인으로 정리되고 있다. 빠른 슬롯이 파이널리티 지연을 추가로 약 20% 줄인다는 주장의 검증이 다음 단계다.",
-              "why": "L1의 포함 지연과 확정 시간은 L2 및 대체 체인과의 경쟁에서 실질 변수이며, 퀵 슬롯의 채택 여부가 그 개선 속도를 가른다.",
-              "url": "https://x.com/barnabemonnot/status/2097028168146202813",
-              "source": "@barnabemonnot",
-              "date": "2026-09-07"
-            }
-          ]
-        },
-        {
-          "heading": "프로토콜 업데이트",
-          "items": [
-            {
-              "title": "EF Protocol 클러스터, 헤고타 62개 EIP 통합 티어리스트와 우선순위 공표, 양자내성 L1은 '늦어도 2029년 12월'",
-              "summary": "EF Protocol 클러스터가 공식 글 두 편을 발행했다. 'Hegotá EIP Opinion Post and Tier List'는 9개 팀 약 60명의 연구자와 엔지니어가 397개의 등급을 매기고 쟁점을 라이브로 토론해 만든, 클러스터 통합 관점의 첫 티어리스트다. 'Current and Emerging Priorities'는 0xfredrik의 표현으로 '늦어도 2029년 12월까지 양자내성 이더리움 L1'을 공격적 목표로 명시했다. 9월 16일 14:00 UTC에 r/ethereum에서 AMA를 열며 사전 질문을 받고 있다.",
-              "why": "헤고타 스코핑의 기준선이 공개된 것으로, 이후 CFI/DFI 결정과 각 EIP 논쟁이 이 티어리스트를 준거로 진행된다.",
-              "url": "https://blog.ethereum.org/en/2026/09/07/protocol-hegota-eips",
-              "source": "EF Blog",
-              "date": "2026-09-07"
-            },
-            {
-              "title": "헤고타 스코핑 개시, 프라이버시 번들과 리프라이싱, 클린업, 양자내성 준비로 테마 정리",
-              "summary": "EF Architecture 팀의 nero_eth가 헤고타 후보 EIP를 네 테마로 정리했다. 네이티브 프라이버시(EIP-8141 프레임 트랜잭션, EIP-8250 Keyed Nonces, EIP-8272 Recent Root Refs 번들), 리프라이싱과 보안(EIP-8131, EIP-8279, 가스 리밋 추가 인상의 전제인 EIP-8368 상태 성장 비용 재조정), 클린업(EIP-3289 리펀드 제거, EIP-7668 블룸 필터 제거 등), 양자내성 준비(EIP-8365 BLS 출금 크리덴셜 폐기, EIP-8298, EIP-8151 ecRecover 제한)다. 그는 '프라이버시와 보안에 집중해 깔끔하게 스코프를 자른 포크를 제때 내보내야 한다'며 스코프 크리프 억제를 강조했다. 향후 몇 주간 ACD에서 DFI/CFI 결정이 진행된다.",
-              "why": "62개 후보가 실제 포크에 들어갈 목록으로 좁혀지는 과정의 출발점이며, 프라이버시 번들이 최상단에 놓였다.",
-              "url": "https://x.com/nero_eth/status/2096851469580275926",
-              "source": "@nero_eth",
-              "date": "2026-09-07"
-            },
-            {
-              "title": "퀵 슬롯 B티어 진입, 포함 요건 4가지 공개, Prysm에는 빠른 확정 규칙 머지",
-              "summary": "barnabemonnot이 퀵 슬롯의 신뢰도를 높이기 위한 4가지 요건과 진행 상황을 공개했다. 코어 프로토콜 변경 전체를 커버하는 스펙(JustinTraglia 기여), 서로 다른 두 클라이언트 팀의 프로토타이핑(Prysm의 terencechain 포함), EIP-4788 등 의존성을 포함한 다운스트림 영향 평가, 그리고 fradamt가 EF Finality 팀과 진행하는 디커플드 합의와의 정합성 검증이다. terencechain은 빠른 확정 규칙이 Prysm 메인 브랜치에 머지됐다고 알렸고, fradamt는 빠르고 안전한 확정의 1단계가 이미 현실이며 빠른 슬롯과 빠른 파이널리티가 다음이라고 밝혔다. nero_eth는 포함 가능성을 높게 보면서도 '부족한 개발 자원 아래 우선순위의 문제'라고 봤다.",
-              "why": "슬롯 단축이 아이디어 단계를 지나 클라이언트 코드와 정합성 검증이 붙는 실행 단계로 들어섰다.",
-              "url": "https://x.com/barnabemonnot/status/2097028168146202813",
-              "source": "@barnabemonnot",
-              "date": "2026-09-07"
-            },
-            {
-              "title": "EIP-8141 후속, 저자들은 '설계 돌파구' 언급, 'ETH 무용론'에는 반박",
-              "summary": "지난 호의 프레임 트랜잭션 수렴 흐름이 이어졌다. 저자 측 decentrek은 트랜잭션 envelope에 넣어야 한다고 생각했던 것들에 대한 '설계 돌파구'가 있었다고 밝혔고, pedrouid(Reown)는 EIP-8130 추진이 8141의 방향에 긍정적 영향을 줬다고 평가했다. nero_eth는 서명 방식 선택, 서명 집계, 키 로테이션, 원자적 배칭, ERC-20 가스 결제, 번들러 불필요 등 8141의 이점을 정리했다. TrustlessState는 '프레임 트랜잭션으로 ETH가 필요 없어진다'는 주장을 2016년부터 반복된 계정 추상화 FUD로 규정하며, 8141은 모든 토큰을 블록스페이스 구매, 즉 ETH 소각 경로로 만든다고 반박했다.",
-              "why": "8141이 헤고타 프라이버시 번들의 핵심인 만큼, 설계 안정화와 경제적 서사 방어가 동시에 진행되고 있다.",
-              "url": "https://x.com/decentrek/status/2096587220195192981",
-              "source": "@decentrek",
-              "date": "2026-09-06"
-            }
-          ]
-        },
-        {
-          "heading": "포럼 제안",
-          "items": [
-            {
-              "title": "프레임 트랜잭션 멤풀의 분류 기준은 '순서 의존성', CALM 정리로 admission 규칙 재해석",
-              "summary": "ethresear.ch에 AnkushinDaniil이 프레임 트랜잭션 멤풀 admission 규칙들을 관통하는 분류 기준은 검증이 읽는 상태의 양이 아니라 '순서 의존적 상태를 읽는가'라고 주장하는 글을 올렸다. 상태 읽기를 단일 작성자(논스, 잔액), recent root로 허용 가능한 낡음, AMM 가격 같은 라이브 경합 상태의 세 계층으로 나누고, CALM 정리와 Herlihy 합의 계층에 근거해 'nullifier 미사용' 같은 exactly-once 단언은 어떤 proof-carrying admission도 제거할 수 없는 환원 불가능한 코어라고 결론지었다. MAX_VERIFY_GAS, recent roots, 2D 가스, validity proof 등 기존 제안들을 이 틀로 재해석했다.",
-              "why": "8141 멤풀 설계 논의에 임기응변이 아닌 이론적 분류 체계를 제공해, 어떤 검증 규칙이 원리적으로 가능한지의 경계를 긋는다.",
-              "url": "https://ethresear.ch/t/order-dependence-as-the-classifying-dimension-for-frame-transaction-mempool-admission/25934",
-              "source": "ethresear.ch",
-              "date": "2026-09-07"
-            },
-            {
-              "title": "'헤고타는 가스 리프라이싱을 어떻게 다뤄야 하나', 글램스테르담의 경험이 가이드라인 제안으로",
-              "summary": "misilva73이 ethresear.ch에 '리프라이싱 EIP 10개 이상이 또 들어간 포크라니, 글램스테르담 리프라이싱 다음에 딱 필요했던 것'이라는 반어로 시작하는 글을 올려, 글램스테르담 경험을 바탕으로 호환성 리스크와 툴링 파손을 피하는 리프라이싱 접근을 제안했다. 지난 호에서 다룬 MODEXP 리프라이싱 논쟁을 포함해, 헤고타의 리프라이싱 테마(EIP-8131, 8279, 8368)에 직접 적용될 논의다.",
-              "why": "글램스테르담에서 반복된 리프라이싱 트리아지의 교훈을 다음 포크의 사전 규칙으로 만들려는 시도다.",
-              "url": "https://ethresear.ch/t/how-hegota-should-approach-gas-repricing/25935",
-              "source": "ethresear.ch",
-              "date": "2026-09-07"
-            },
-            {
-              "title": "코드가 아니라 ERC 표준 자체를 검증하자, '표준 전체 보증' 제안",
-              "summary": "ethresear.ch에 jay-oraclizer가 ABI 호환이 행동 호환을 보장하지 않는다며(FREEZE와 SEIZE의 적용 순서가 결과를 바꾸는 검증된 사례 제시), 표준의 의미론, 인터페이스, 레퍼런스 구현, 바이트코드, 적합성 증거를 하나의 감사 가능한 체인으로 다루는 '표준 전체 보증(whole-standard assurance)'을 제안했다. Isabelle/HOL 의미론과 뮤테이션 테스팅, Certora/Kontrol 등을 엮은 ERC-TRUST 파이프라인을 시연했으나 런타임과 모델의 대응 증명은 미완의 공개 과제로 인정했다. Ethereum Magicians에는 검증 프리미티브들이 모두 '재계산 가능성'을 가정한다는 문제를 제기하는 Pre-ERC 'Preregistered Acceptance Criteria' 토론도 올라왔다.",
-              "why": "최근 호들이 추적해 온 형식검증 흐름이 클라이언트와 프리컴파일을 넘어 표준 문서 자체로 확장되는 신호다.",
-              "url": "https://ethresear.ch/t/can-we-verify-an-erc-not-just-its-code/25926",
-              "source": "ethresear.ch",
-              "date": "2026-09-06"
-            },
-            {
-              "title": "실행 페이로드 청크 브로드캐스트, EIP-8411로 번호를 받고 토론 개시",
-              "summary": "지난 호에서 다룬 Fast Execution Payload Broadcast 제안이 EIP-8411로 Ethereum Magicians 토론 스레드를 열었다. EIP-7732의 execution_payload 가십 토픽을 청크 단위 토픽으로 대체하고, 빌더가 bid에 청크 집합의 머클 루트를 실어 각 청크를 독립 검증할 수 있게 하는 설계다.",
-              "why": "7732 이후 커진 페이로드의 전파 속도 문제, 즉 L1 데이터 병목 대응이 정식 EIP 트랙에 올랐다.",
-              "url": "https://ethereum-magicians.org/t/eip-8411-fast-execution-payload-broadcast/29613",
-              "source": "Ethereum Magicians",
-              "date": "2026-09-07"
-            }
-          ]
-        },
-        {
-          "heading": "트위터 논쟁",
-          "items": [
-            {
-              "title": "가스 파라미터는 프라이버시 구멍인가, 제거할 수 있는가, 패딩이 한계인가",
-              "summary": "보안 연구자 pcaversaccio가 가스 파라미터로 토네이도 캐시 입출금을 상관 분석하고 특정 CLI 버전 사용까지 판별할 수 있다며 중기적으로 제거해야 한다고 주장했다. EF의 nero_eth는 제거하면 실행 후에야 트랜잭션 무효를 알게 되는 멤풀 DoS 벡터가 생기고 zk증명 해법은 장기 과제라고 반박했다. lightclients는 가스가 메시지 크기처럼 트랜잭션의 본질적 속성이라면 패딩이 유일한 현실 해법이라고 봤고, pcaversaccio는 지갑별 패딩 패턴 자체가 다시 지문이 된다며 페이마스터 기반 가스 결제와 프로토콜이 정의한 가스 한도 티어를 대안으로 제시했다. donnoh_eth는 이미 파악한 지문 패턴을 공개해 회피할 수 있게 하라고 요구했다.",
-              "why": "프라이버시 번들이 헤고타 1순위로 올라온 지금, 트랜잭션 포맷의 어떤 필드까지 프라이버시 설계 대상인지 경계를 긋는 논쟁이다.",
-              "url": "https://x.com/pcaversaccio/status/2096894060120449333",
-              "source": "@pcaversaccio",
-              "date": "2026-09-07"
-            },
-            {
-              "title": "'이더리움의 최대 경쟁자는 지캐시다', 프라이버시 우선순위 설전",
-              "summary": "donnoh_eth가 블록체인의 1순위 용도는 주권적 가치 이전이고 무조건적 프라이버시 없이는 주권이 실현되지 않는다며, 정말 중요한 영역에서 이더리움의 최대 경쟁자는 지캐시(Zcash)라고 주장했다. 반론(zayn4pf로 추정)은 이더리움은 지캐시가 될 수 있지만 그 역은 불가능하다고 맞섰고, donnoh는 지캐시가 네이티브 증명 검증만 추가하면 범용 VM 없이도 스마트컨트랙트 환경을 얹을 수 있다고 재반박했다. jchaskin22는 검열 저항 극대화의 토네이도 캐시, 비연루 증명의 프라이버시 풀, 디파이 프라이버시의 Railgun처럼 복수의 프라이버시 모델이 공존하는 것이 이더리움의 강점이라고 정리했다. lex_node는 '프라이버시 극대화로 ZEC와 경쟁해야 한다'고, ameensol은 '지캐시 외의 모든 것에는 프라이버시 풀을 쓰면 된다'며 각자 결이 다른 동조를 보탰다.",
-              "why": "프라이버시를 경쟁 생존 조건으로 보는 프레임이 EF의 스코핑 방향과 공명하며, 로드맵 자원 배분 논의에 실제 압력으로 작용한다.",
-              "url": "https://x.com/donnoh_eth/status/2096854640868438429",
-              "source": "@donnoh_eth",
-              "date": "2026-09-07"
-            },
-            {
-              "title": "스테이지2가 아닌 로빈후드 체인에게 블롭은 무슨 의미인가",
-              "summary": "colludingnode가 로빈후드 체인은 스테이지2가 아니어서 시큐리티 카운슬이 데이터 보류에 대응할 수 있으므로 블롭 사용으로 얻는 보안 이득이 없다고 비판했다. EF의 barnabemonnot은 최악의 경우가 개선되지 않는다는 점은 인정하면서도, 데이터가 게시되지 않으면 전진하지 않는 브리지에 담긴 ETH를 선호하며 도전자 화이트리스트는 개선을 기대할 수 있는 영역이라고 반박했다. 그는 별도 트윗에서 블롭의 반사실은 이더리움이 수수료를 더 걷는 세계가 아니라 '주권적 도메인들이 블롭을 사지 않고 아예 L2가 되지 않는 세계'라고 논점을 넓혔다.",
-              "why": "지난 호 '정당성 전쟁' 담론의 연장으로, 기업 L2의 블롭 사용을 보안 서사로 볼 것인지 유통 전략으로 볼 것인지의 기준선 논쟁이다.",
-              "url": "https://x.com/colludingnode/status/2096685783750955283",
-              "source": "@colludingnode",
-              "date": "2026-09-06"
-            },
-            {
-              "title": "지갑 priority fee 기본값, 게으름인가 빌더 킥백인가",
-              "summary": "fradamt가 자신의 지갑이 priority fee를 과다 지불한 사례를 공유하자, donnoh_eth는 일부 지갑이 빌더에게서 수수료 일부를 돌려받기 위해 고의로 나쁜 기본값을 두며 MetaMask는 2 gwei 최대 priority fee를 하드코딩하고 있다고 주장했다. fradamt는 자기 사례는 게으른 기본값일 가능성이 높다고 보면서도, 이런 경험이 이더리움이 다른 체인보다 여전히 비싸다는 인상(20센트 대 4센트)을 남기는 것이 문제라고 지적했다. MetaMask가 고의로 그렇게 한다는 부분은 donnoh_eth의 주장으로, 이번 수집분에서 별도 확인은 없다.",
-              "why": "L1 수수료가 낮아져도 지갑 기본값이 사용자 체감 비용을 결정한다는 점에서, UX 레이어가 프로토콜 성과를 가릴 수 있음을 보여준다.",
-              "url": "https://x.com/donnoh_eth/status/2097033653737931076",
-              "source": "@donnoh_eth",
-              "date": "2026-09-07"
-            }
-          ]
-        },
-        {
-          "heading": "주요 발언",
-          "items": [
-            {
-              "title": "비탈릭 부테린, SNARK·FHE·iO 세 기술의 오버헤드에 확률 베팅을 걸다",
-              "summary": "비탈릭 부테린이 자신이 '이집트 신 프로토콜'이라 부르는 SNARK, FHE, iO 세 가지가 평균적 실세계 연산에서 1+ε 오버헤드로 구현될 확률을 33%, 한 자릿수(10배 미만) 오버헤드로 가능할 확률을 60%로 제시했다. 이번 10년 안에 한 자릿수 오버헤드 SNARK가 나올 가능성이 높다고 봤고, '저렴해질 때 비로소 지루해진다. 언젠가 모든 연산의 암호화가 HTTPS처럼 기본값이 되길 바란다'고 덧붙였다. pcaversaccio는 저렴함만으로는 부족하고 툴링과 기본값으로 스며들어야 한다며 RISC Zero, SP1, Jolt, HEIR을 이미 진행 중인 사례로 들었다.",
-              "why": "프라이버시 중심 로드맵이 기대는 장기 기술 기반에 대한 구체적 확률 전망으로, 헤고타 이후 방향의 가늠자가 된다.",
-              "url": "https://x.com/VitalikButerin/status/2096589479305961591",
-              "source": "@VitalikButerin",
-              "date": "2026-09-06"
-            },
-            {
-              "title": "EF, 네트워크 레이어까지 포함한 '풀스택 프라이버시' 작업 예고",
-              "summary": "jchaskin22가 EF는 노트북을 여는 순간부터 트랜잭션이 온체인에 착지할 때까지, IP 주소와 메타데이터 등 네트워크 프라이버시를 포함한 전 구간의 프라이버시를 작업 중이며 곧 자세히 공개하겠다고 밝혔다. Devcon 8 프라이버시 트랙에는 private state 성장 문제를 다루는 'nullifier pruning과 프라이버시·확장성 트레이드오프' 세션도 잡혔다. 지난 호의 검증자 Tor 운용 논의처럼, 프라이버시의 범위가 실행층을 넘어 네트워크 스택으로 확장되고 있다.",
-              "why": "가스 파라미터 논쟁이 보여주듯 온체인 데이터만 가려서는 부족하며, 네트워크 레이어가 다음 전선임을 EF가 공식화한 신호다.",
-              "url": "https://x.com/jchaskin22/status/2096988836744073405",
-              "source": "@jchaskin22",
-              "date": "2026-09-07"
-            },
-            {
-              "title": "decentrek, 'Ethlabs 내부에서 블롭 용량 추가 증설 논쟁이 진행 중이다'",
-              "summary": "decentrek이 L2 가스비 비판에 반박하며, L2 수수료는 L1 블롭 시장과 L2 자체 수수료 시장의 조합이고 현재 수수료 수준은 기술적 제약이 아니라 사업적 결정이라고 설명했다. 그러면서 블롭 수수료를 낮춰 L2 성장을 더 밀어붙이기 위해 블롭 용량을 추가 증설할지를 두고 Ethlabs 내부에서 계속 논쟁 중이라고 공개했다. 로빈후드는 철학과 에토스에서 이더리움과 정반대지만, 강한 L1이 L2를 받치는 구조 덕에 서로의 유통망과 네트워크 효과를 나눠 갖는다고 덧붙였다.",
-              "why": "지난 호가 짚은 L1 데이터 병목이 기술 한계가 아니라 '블롭을 얼마나 싸게 팔 것인가'라는 정책 변수로 다뤄지고 있음을 보여준다.",
-              "url": "https://x.com/decentrek/status/2096653105001849329",
-              "source": "@decentrek",
-              "date": "2026-09-06"
-            },
-            {
-              "title": "라이언 버크만스, 스테이킹 발행량 절충안 공개, '49%까지는 제네시스 커브 유지'",
-              "summary": "라이언 버크만스가 여름 동안 회람됐던 발행량 절충안을 공개했다. 스테이킹 비율 49%까지는 제네시스 발행 커브를 그대로 유지하고, 그 이후 구간에서 ETH를 보호하며, 6년에 걸쳐 단계 도입하는 안이다. 그는 '아무도 만족하지 않는 진짜 타협이지만 이더리움 자신은 예외'라고 표현했다.",
-              "why": "발행량 곡선 논쟁이 헤고타 스코핑과 별개 트랙에서 구체적 절충안 형태로 다시 움직이기 시작했다는 신호다.",
-              "url": "https://x.com/ryanberckmans/status/2096962311223140596",
-              "source": "@ryanberckmans",
-              "date": "2026-09-07"
-            }
-          ]
-        },
-        {
-          "heading": "생태계 · 보안",
-          "items": [
-            {
-              "title": "토큰화 주식 논쟁 후속, 'ADR의 역방향은 실수요'라는 반박과 규모 회의론",
-              "summary": "austincampbell이 AMC의 토큰화 주식 비판은 시장 구조를 거꾸로 이해한 것이라며, ADR의 역방향을 수행하는 것은 자본에 대한 실수요이고 오히려 자금 조달 대상을 넓힌다고 반박했다(Bits+Bips). TrustlessState는 시가총액 65억 달러인 HIMS에 토큰화 주식 350만 달러는 미미하며 자본시장에 영향을 주려면 100배가 필요하다는 규모 회의론을 냈다. binji_x는 토큰화 AMC에 페어링된 밈코인이 AMC 주식 마지막 정규장 거래량의 약 22%에 달하는 일일 볼륨을 만들고 있다며, 지속 여부와 무관하게 주식 토큰화가 새 수요를 프로그래밍할 수 있다는 아이디어는 남는다고 봤다. lex_node는 소수의 허가형 검증자로 중앙화 체인을 운영해도 처벌받지 않는다는 것이 확인된 이상 중앙화 체인의 확산은 불가피했다고 진단했다.",
-              "why": "지난 호 '정당성 전쟁'의 전선이 발행사의 감정적 저항에서 시장 미시구조와 실제 규모 검증으로 이동하고 있다.",
-              "url": "https://x.com/laurashin/status/2097093477356224806",
-              "source": "@laurashin",
-              "date": "2026-09-07"
-            },
-            {
-              "title": "이더리움 보안 연구자들, 비트코인 진영의 바운티 문화를 비판",
-              "summary": "tayvano_가 비트코인 쪽이 '먼저 익스플로잇하고 나중에 신고·반환하면 15%'를 주는 바운티를 설정했다며, 익스플로잇 없이 신고하면 보상이 0인 관행과 함께 비트코인 진영이 기본 보안, 바운티, 화이트햇 협업에서 다른 생태계보다 4~5년 뒤처져 있다고 비판했다. pcaversaccio도 Blockstream에 화이트햇이 접근할 표준적 보안 연락 창구가 없다고 꼬집었다.",
-              "why": "이더리움이 축적해 온 화이트햇과 바운티 규범이 생태계 차원의 보안 자산임을 대비적으로 보여준다.",
-              "url": "https://x.com/tayvano_/status/2096727378852753735",
-              "source": "@tayvano_",
-              "date": "2026-09-07"
-            }
-          ]
-        },
-        {
-          "heading": "시장 브리핑",
-          "items": [
-            {
-              "title": "CME, 퍼프스 분류를 놓고 CFTC 제소, 선물이냐 스왑이냐",
-              "summary": "CME가 퍼페추얼 선물(perps)의 선물/스왑 분류를 두고 CFTC를 제소했다. 분류 결과에 따라 미국 내에서 퍼프스를 거래할 수 있는 주체가 갈린다. _cathyyoon은 CME가 관련 패널에 불참한 것을 두고 다소 비겁했다고 평했다(Unchained). Aave 무기한 선물 상장 등 온체인 퍼프스가 확산되는 시점에 열린 규제 전선이다.",
-              "why": "미국의 퍼프스 분류는 이더리움 디파이 파생상품 시장의 접근 가능 주체와 성장 경로를 직접 가른다.",
-              "url": "https://x.com/laurashin/status/2096267118517817439",
-              "source": "@laurashin",
-              "date": "2026-09-05"
-            }
-          ]
-        },
-        {
-          "heading": "그 밖의 소식",
-          "items": [
-            {
-              "title": "Sepolia 글램스테르담 업그레이드, 10월 6일 목표",
-              "summary": "Sepolia 테스트넷의 글램스테르담 업그레이드가 10월 6일을 목표로 잡혔고, Privacy Boost V2가 라이브됐다는 주간 정리가 나왔다.",
-              "why": "글램스테르담의 테스트넷 일정이 구체화되면서 메인넷 일정 역산이 가능해진다.",
-              "url": "https://x.com/EtherealnewsHQ/status/2096741236753551674",
-              "source": "@EtherealnewsHQ",
-              "date": "2026-09-06"
-            },
-            {
-              "title": "이번 주 코어 개발자 관련 콜 일정",
-              "summary": "L1 zkEVM Breakout #08이 9월 9일, ACDT #96이 9월 14일, EIP Editing Office Hour #113이 9월 15일에 열린다. 9월 7일 RPC Standards #34 어젠다에는 eth_simulateV1의 암스테르담 이후 simulated block identity 미정의 이슈 등이 올라왔다.",
-              "why": "헤고타 CFI/DFI 결정이 예고된 만큼 향후 콜들이 티어리스트를 실제 스코프로 옮기는 무대가 된다.",
-              "url": "https://ethereum-magicians.org/t/all-core-devs-testing-acdt-96-september-14-2026/29619",
-              "source": "Ethereum Magicians",
-              "date": "2026-09-07"
-            },
-            {
-              "title": "x402 결제의 95%는 'AI 에이전트가 가장 싼 모델을 찾는 용도'",
-              "summary": "Edge & Node CEO rodventures가 x402 프로토콜 트랜잭션의 약 95%가 에이전트가 가장 싼 AI 모델로 스스로 라우팅하는 데 쓰인다고 밝혔다(Unchained). BNY 내부 데모데이에는 약 400명이 참석했다고 한다.",
-              "why": "에이전트 결제라는 서사가 실제 사용 패턴 데이터로 처음 구체화되고 있다.",
-              "url": "https://x.com/laurashin/status/2096629518362694003",
-              "source": "@laurashin",
-              "date": "2026-09-06"
-            },
-            {
-              "title": "유니스왑에 AnchoredFi 토큰화 주식 라이브, 베이스는 주식 담보 대출 강조",
-              "summary": "유니스왑이 AnchoredFi 토큰화 주식을 유니스왑 앱 전반에 라이브했다고 알렸고, 베이스 측은 주식 포지션을 롱으로 유지하면서 담보로 빌릴 수 있게 됐다는 점을 강조했다.",
-              "why": "토큰화 주식이 논쟁과 별개로 디파이 컴포저빌리티에 실제로 편입되고 있다.",
-              "url": "https://x.com/Uniswap/status/2096981091793916125",
-              "source": "@Uniswap",
-              "date": "2026-09-07"
-            },
-            {
-              "title": "EIP-8363에 반대 표명 이어져",
-              "summary": "lex_node가 'EIP-8363에 반대한다'고 밝혔고, 스타니 쿨레초프도 8363이 진행되지 말아야 할 이유에 대한 좋은 결론이라며 동조했다. 9월 4일 호에서 다룬 검증자 지배구조 논의와 이어지는 흐름이나, 구체 논거는 이번 수집분에 포함되지 않았다.",
-              "why": "헤고타 스코핑 국면에서 앱 레이어 주요 인사들의 반대가 표면화된 EIP라는 점에서 CFI 논의의 변수다.",
-              "url": "https://x.com/lex_node/status/2096888534984528153",
-              "source": "@lex_node",
-              "date": "2026-09-07"
-            }
-          ]
-        }
-      ],
-      "coverImage": "/assets/digests/2026-09-09.png?v=6b7358a7",
-      "coverWebp": "/assets/digests/2026-09-09.webp?v=6b7358a7",
-      "telegramMessageId": 1559
     }
   ]
 }
