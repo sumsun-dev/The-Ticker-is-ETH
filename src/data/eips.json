@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-10T01:24:32.340Z",
+  "updatedAt": "2026-12-11T00:58:27.719Z",
   "eips": [
     {
       "number": 1,
@@ -59010,7 +59010,8 @@
           "Nicolas Consigny"
         ],
         "requires": [
-          7702
+          7702,
+          8038
         ],
         "discussionsTo": "https://ethereum-magicians.org/t/eip-7851-code-controlled-eoa-delegation/22344"
       },
@@ -75606,6 +75607,7 @@
           7708,
           7778,
           7825,
+          7851,
           7976,
           8037
         ],
@@ -77405,144 +77407,156 @@
       "number": 8182,
       "titleKo": "비공개 ETH·ERC-20 전송",
       "topic": "보안·프라이버시",
-      "summary": "프로토콜이 직접 관리하는 쉴드 풀(shielded pool) 시스템 컨트랙트를 설치해 ETH와 ERC-20 토큰을 비공개로 보낼 수 있게 합니다. 새 명령어나 트랜잭션 타입은 추가하지 않습니다.",
-      "why": "이더리움에서 자산을 공개로 보내는 일은 쉽습니다. 하지만 보내는 사람, 받는 사람, 금액을 숨겨야 하는 전송에는 공통 기본값이 없습니다. 급여 지급, 기업 자금 관리, 기부 같은 평범한 금융 활동은 내역이 모두에게 보이면 곤란해서 지금은 전통 금융이나 다른 블록체인으로 밀려납니다. 원문은 시장이 이 문제를 스스로 풀지 못한 이유를 풀의 규모 효과에서 찾습니다. 비공개 전송의 익명성은 같은 풀을 쓰는 사용자와 자금이 얼마나 많은지에 달려 있어 작은 풀은 제품이 아무리 좋아도 프라이버시가 약합니다. 또 풀을 업그레이드할 수 있게 만들면 그 권한을 가진 쪽이 사용자 자금을 위협할 수 있고 반대로 불변으로 만들면 증명 체계가 약해져도 고칠 수 없습니다. 이 EIP는 하드포크로만 바뀌는 프로토콜 관리 풀을 제공해 이 교착을 깨자고 제안합니다.",
+      "summary": "이더리움 프로토콜에 단일한 비공개 전송 풀을 시스템 컨트랙트로 내장해, ETH와 ERC-20 전송을 영지식 증명으로 숨기는 EIP입니다.",
+      "why": "지금 이더리움에서 공개 전송은 프로토콜 자체의 보증을 받지만 비공개 전송은 토네이도캐시 같은 애플리케이션이 따로 구현하는 특수 사례로 남아 있습니다. 이 구조는 두 가지 문제를 낳습니다. 첫째, 풀이 업그레이드 가능하면 관리자나 DAO가 모든 사용자의 자금을 통제하게 되고 반대로 불변이면 버그가 생겨도 고칠 수 없어 사용자에게 남는 선택은 인출뿐입니다. Zcash의 Orchard 버그가 그런 사례였습니다. 둘째, 경쟁하는 여러 비공개 풀은 익명집합을 쪼개 프라이버시를 약화시키고 일부는 입출금 수수료를 따로 받아 사용자를 가둬 두는 유인을 만듭니다. 하드포크로만 코드가 바뀌는 단일 프로토콜 풀은 가장 큰 익명집합을 가스비만으로 제공하면서 규칙·암호화 같은 상위 계층에서는 여전히 경쟁이 가능하게 둡니다.",
       "before": [
-        "비공개 전송에 공통 표준이 없어 앱마다 자체 풀을 만들고 키워야 합니다",
-        "풀이 작으면 제품이 좋아도 프라이버시가 약합니다",
-        "업그레이드형 풀은 운영 주체 리스크가, 불변 풀은 암호 가정 변화에 적응 못하는 문제가 있습니다"
+        "비공개 전송은 애플리케이션이 따로 구현하며 L1 자체 보증을 받지 못합니다",
+        "불변 풀은 버그가 생기면 사용자에게 인출 외에 남은 선택이 없습니다(Zcash Orchard 사례)",
+        "경쟁하는 여러 풀이 익명집합을 분산시키고 일부는 입출금 수수료를 추가로 받습니다"
       ],
       "after": [
-        "프로토콜 정의 주소의 시스템 컨트랙트가 ETH와 ERC-20의 공유 쉴드 풀이 됩니다",
-        "프록시나 관리자 없이 하드포크로만 코드가 바뀝니다",
-        "사용자가 자기 인증 방식(ECDSA 서명, 패스키 등)을 직접 등록해 씁니다",
-        "새 프리컴파일, opcode, 트랜잭션 타입 없이 시스템 컨트랙트 설치만 필요합니다"
+        "프로토콜이 ShieldedPool 시스템 컨트랙트 하나를 설치해 비공개 ETH·ERC-20 전송을 L1 보증 아래 둡니다",
+        "풀 코드는 하드포크로만 바뀌고 관리자·프록시·일시정지 권한이 없습니다",
+        "모든 사용자가 하나의 풀을 공유해 익명집합이 분산되지 않습니다",
+        "수수료는 가스뿐이며 증명은 타원곡선 가정이 없는 해시 기반 STARK로 검증됩니다"
       ],
       "impact": [
         {
-          "who": "사용자",
-          "text": "급여, 자금 관리, 기부처럼 금액이나 상대를 공개하기 어려운 전송을 이더리움 위에서 할 수 있게 됩니다."
+          "who": "일반 사용자",
+          "text": "ETH·ERC-20을 예치하면 공개 전송과 달리 금액과 송수신 연결이 프로토콜 수준에서 숨겨집니다"
         },
         {
           "who": "지갑·앱 개발자",
-          "text": "자체 풀을 키우고 지킬 필요 없이 공유 풀 위에 제품을 만듭니다. 다만 노트 전달, 멤풀 암호화 같은 보완 인프라는 이 EIP 범위 밖이라 직접 갖춰야 합니다."
+          "text": "계정의 규칙 프로그램, 노트 암호화, 수신 키 발견 로직을 직접 설계해 풀 위에 얹어야 합니다"
         },
         {
           "who": "클라이언트 팀",
-          "text": "포크 활성화 시점에 지정 주소에 시스템 컨트랙트 코드를 설치해야 합니다. 바이트코드는 신뢰 설정 완료 후 릴리스에 반영됩니다."
+          "text": "ShieldedPool 시스템 컨트랙트와 Keccak 트리 상태, leanPCS 증명 검증기를 구현하고 유지해야 합니다"
         },
         {
-          "who": "토큰 발행자",
-          "text": "전송 수수료형(fee-on-transfer)과 리베이싱 토큰은 이 풀과 호환되지 않아 입금하면 안 됩니다."
+          "who": "검증자",
+          "text": "풀 검증은 가변 스토리지를 읽지 않도록 설계돼 멤풀 전체 재검증 부담이 늘지 않습니다"
         }
       ],
       "example": {
-        "title": "입금부터 비공개 전송, 출금까지",
+        "title": "지출 한 건이 처리되는 순서",
         "steps": [
           {
             "label": "1",
-            "title": "인증 정책 등록",
-            "body": "사용자가 setAuthPolicy를 호출해 자신의 ownerNullifierKeyHash, noteSecretSeedHash, 정책 집합 커밋먼트를 레지스트리에 등록합니다."
+            "title": "예치",
+            "body": "사용자가 deposit을 호출해 ETH나 ERC-20을 풀에 넣으면 노트 커미트먼트가 트리에 추가됩니다."
           },
           {
             "label": "2",
-            "title": "공개 입금",
-            "body": "deposit을 호출해 ETH나 토큰을 넣습니다. 증명이 필요 없고 받는 쪽 식별자를 숨긴 ownerCommitment로 노트 하나가 트리에 들어갑니다."
+            "title": "증명 생성",
+            "body": "지갑이 보유 노트와 계정 규칙을 하나의 영지식 STARK 증명으로 묶어 만듭니다."
           },
           {
             "label": "3",
-            "title": "비공개 전송",
-            "body": "transact 호출 하나에서 풀 증명과 인증 증명 두 개를 검증합니다. 입력 노트는 널리파이어로 폐기되고 수신자·잔돈·수수료용 출력 노트 3개가 삽입됩니다."
+            "title": "검증 프레임",
+            "body": "EIP-8141 프레임 트랜잭션이 만료 시각, 최근 상태 루트, 풀 증명을 차례로 확인합니다."
           },
           {
             "label": "4",
-            "title": "노트 수신",
-            "body": "수신자 지갑은 이벤트에 실린 outputNoteData를 해석해 자기 노트를 찾습니다. 전달 방식 자체는 이 EIP가 정하지 않습니다."
+            "title": "정산",
+            "body": "pool_settle이 널리파이어 3개를 소비하고 새 출력 노트 3개를 트리에 기록합니다."
           },
           {
             "label": "5",
-            "title": "출금",
-            "body": "출금 모드의 transact는 publicAmountOut과 publicRecipientAddress를 공개 입력으로 드러내고 지정 주소로 ETH나 토큰을 공개 전송합니다."
+            "title": "인출",
+            "body": "공개 인출이 있으면 claimable 잔액이 쌓이고 claim 호출로 수령자에게 전달됩니다."
           }
         ]
       },
       "deep": [
         {
-          "title": "시스템 컨트랙트와 업그레이드 모델",
-          "body": "쉴드 풀은 SHIELDED_POOL_ADDRESS = 0x0000000000000000000000000000000000081820에 시스템 컨트랙트로 배포됩니다. 프록시, 관리자 함수, 온체인 업그레이드 경로가 전혀 없고 코드는 이후 하드포크의 상태 전이 규칙으로만 교체할 수 있으며 스토리지는 교체 후에도 유지됩니다. 풀 증명 검증 키는 EIP-4844의 KZG와 같은 패턴인 일회성 다자간 신뢰 설정(trusted setup) 세리머니로 확정되고 컨트랙트 바이트코드에 내장됩니다. 세리머니가 끝나야 바이트코드가 확정되므로 EIP가 특정 바이트코드를 못 박지 않습니다.",
-          "ref": "원문: Specification · 5.1 Deployment and Upgrade Model, 5.5 Pool Proof Verification"
+          "title": "상태 모델: 노트 커미트먼트와 계정 트리",
+          "body": "ShieldedPool은 깊이 40의 Keccak-256 머클 트리(최대 2^40개 리프)에 노트 커미트먼트를 순차적으로 추가합니다. 각 노트는 address와 noteSecret으로 만든 ownerCommitment, 자산 주소와 금액을 묶은 noteBodyCommitment, leafIndex까지 결합한 outputLeaf 세 단계로 커미트됩니다. amount는 2^248 미만으로 제한해 정수 오버플로를 막습니다. 계정은 별도의 깊이 32 트리에 permanent한 accountPosition으로 등록되고 노트 트리와 계정 트리가 바뀔 때마다 stateRoot = hash(noteRoot, accountRoot, publishedTimestamp)를 EIP-8272 RECENT_ROOT_ADDRESS에 게시합니다. 널리파이어는 풀 자체 상태가 아니라 EIP-8250 NONCE_MANAGER에 단일 사용 키드 논스로 저장됩니다.",
+          "ref": "원문: Specification · 2. State Model, 3. Notes, Nullifiers, and Arity"
         },
         {
-          "title": "분할 증명 구조: 풀 증명과 인증 증명",
-          "body": "노트를 쓰는 transact는 신뢰 성격이 다른 두 증명으로 나뉩니다. 풀 증명은 하드포크로만 바뀌는 단일 회로의 Groth16 BN254 SNARK로, 가치 보존, 널리파이어 유도, 머클 멤버십, 출력 노트 시크릿의 결정적 유도, 레지스트리 리프·정책 집합 멤버십, 의도 다이제스트 재계산 같은 프로토콜 불변식을 모두 책임집니다. 인증 증명은 누구나 회로와 authVerifier 컨트랙트를 만들어 배포할 수 있는 무허가 계층으로, 사용자 자격 검증과 의도 파싱을 맡아 [blindedAuthCommitment, transactionIntentDigest] 두 값을 출력합니다. 시스템 컨트랙트는 풀 증명을 내장 검증 키로 검증하고 인증 증명은 사용자가 고른 authVerifier에 staticcall로 넘깁니다. 풀 회로의 버그는 풀 전체 자금을 위협하지만 인증 회로의 버그는 그 검증자에 정책을 등록한 신원만 위협합니다.",
-          "ref": "원문: Specification · 4. Architecture, 8.1 Pool Circuit Interface and Auth Proof Coupling"
+          "title": "3입력/3출력 고정 애리티",
+          "body": "모든 지출은 항상 3개의 입력 슬롯을 소비하고 3개의 출력 노트를 만들며 공개 인출은 최대 하나만 허용됩니다. 입력 슬롯은 REAL(실제 노트 소유를 증명)이거나 DUMMY(금액 0, 구분 불가능한 더미 널리파이어 생성)일 수 있고 같은 지출의 REAL 입력은 모두 같은 address에 속해야 합니다. 이 애리티는 ERC-20 전송 하나에서 토큰 노트 둘을 합치면서 동시에 ETH 가스를 자체 지불할 수 있는 최소 구성(토큰 2개 + ETH 1개 입력 → 수령인 + 토큰 잔돈 + ETH 잔돈 출력)입니다. 입력 슬롯마다 NONCE_MANAGER에 97,920 상태 가스와 12,100 실행 가스가 들고 깊이 40 머클 경로를 증명해야 하므로, 더 큰 애리티는 비용이 과도하고 더 작은 애리티는 ETH 가스 자체 지불을 모든 ETH 결제에 강제로 떠안깁니다.",
+          "ref": "원문: Specification · 3.2 Fixed 3-in/3-out Arity, Rationale · Fixed 3-in/3-out Arity"
         },
         {
-          "title": "노트, 널리파이어, 고정 형태 트랜잭션",
-          "body": "노트는 poseidon 해시 사슬로 커밋됩니다. ownerCommitment = poseidon(OWNER_COMMITMENT_DOMAIN, ownerNullifierKeyHash, noteSecret), noteBodyCommitment는 여기에 amount와 tokenAddress를 묶고 최종 noteCommitment는 컨트랙트가 부여한 leafIndex를 더해 구조적 유일성을 만듭니다. 노트를 쓰면 nullifier = poseidon(NULLIFIER_DOMAIN, noteCommitment, ownerNullifierKey)가 공개돼 이중 사용을 막습니다. 모든 transact는 입력 2개, 출력 3개의 고정 형태입니다. 실제 입력이 하나뿐이면 팬텀 입력이 빈 자리를 채우고 팬텀 널리파이어를 내며 남는 출력 자리는 amount가 0으로 강제되는 더미 출력이 채웁니다. 관찰자는 팬텀과 실제를 구분할 수 없어야 합니다. 해시는 BN254 스칼라 필드 위 Poseidon2(t=4, R_F=8, R_P=56)의 길이 태그 스펀지 형태로 통일됩니다.",
-          "ref": "원문: Specification · 7. Note Commitment and Nullifiers, 3.3 Poseidon Hash Construction"
+          "title": "계정과 규칙 프로그램",
+          "body": "등록된 address마다 accountLeaf = hash(address, nullifierKeyCommitment, ruleCommitment, revision) 리프가 하나씩 있습니다. 등록(registerAccount)은 msg.sender가 한 번만 호출할 수 있고 등록 후에는 그 주소가 계정에 대한 통상적 권한을 갖지 않습니다. 이후 규칙 변경(updateAccount)은 기존 ruleCommitment가 승인한 경우에만 revision을 하나 올려 교체할 수 있습니다. 각 계정은 ruleProgramId로 식별되는 규칙 프로그램 하나와 설정(configCommitment)을 가지며 지출(SPEND)과 계정 갱신(UPDATE_ACCOUNT)에 서로 다른 인가 정책(예: 지출용 핫키, 갱신용 콜드 멀티시그)을 둘 수 있습니다. 증명은 address, ruleProgramId, configCommitment를 모두 숨긴 채 authorizationCommitment와 actionCommitment라는 2개의 공개 값만 노출합니다.",
+          "ref": "원문: Specification · 4. Accounts and Private Recursive Authorization"
         },
         {
-          "title": "인증 정책 레지스트리와 키 회전",
-          "body": "깊이 32의 희소 머클 트리 하나가 모든 사용자의 인증 정책을 담습니다. 리프는 poseidon(AUTH_POLICY_DOMAIN, uint160(user), ownerNullifierKeyHash, noteSecretSeedHash, policySetCommitment)이고 각 주소는 leafPosition 하나를 영구 배정받습니다. 개별 정책은 policyCommitment = poseidon(POLICY_COMMITMENT_DOMAIN, uint160(authVerifier), authDataCommitment, registrationBlinder)로 깊이 POLICY_SET_DEPTH = 8 트리에 숨겨져 등록 시점에는 어느 주소가 어떤 인증 방식을 쓰는지 드러나지 않습니다(authVerifier는 지출 시점에 공개 입력으로 드러납니다). ownerNullifierKeyHash는 회전 불가라 바꾸려면 새 주소로 새 신원을 등록하고 노트를 이전해야 합니다. noteSecretSeedHash와 정책 집합은 setAuthPolicy로 바꿀 수 있지만 이전 상태가 AUTH_POLICY_ROOT_HISTORY_BLOCKS = 64 블록의 루트 히스토리 창이 지날 때까지 유효하므로 회전이 즉시 효력을 갖지 않습니다.",
-          "ref": "원문: Specification · 6. Auth Policy Registry, 5.2.1 Auth-Policy Root History"
+          "title": "지출 프레임 트랜잭션의 6가지 불변식",
+          "body": "지출은 EIP-8141 프레임 트랜잭션으로 실행되며 풀 자신이 tx.sender이자 가스 지불자가 됩니다. 명세는 여섯 가지 불변식을 요구합니다. 널리파이어 소비와 결제 승인의 원자성, 외부 호출 실패와 무관하게 되돌릴 수 없는 정산, 수수료·만료·블롭 금지·클레임 개수를 포함한 전체 트랜잭션 바인딩, 가변 스토리지를 읽지 않는 검증, 풀 스스로의 가스 자체 지불, 정산 외 프레임에서는 풀이 발신자로 행동하지 않는 것입니다. 구체적으로는 expiry_verify, recent_root_verify, pool_verify, pool_settle, dep_verify 프레임이 정해진 순서로만 허용되고 pool_settle만이 유일한 SENDER 프레임이어야 합니다.",
+          "ref": "원문: Specification · 5.2 Spend Frame Transaction"
         },
         {
-          "title": "transact 실행 절차",
-          "body": "컨트랙트는 19개 공개 입력을 받아 순서대로 검사합니다. 체인 ID 일치, 의도 만료(validUntilSeconds는 block.timestamp + MAX_INTENT_LIFETIME = 86400초 이내), 노트 커밋먼트 루트(현재 루트 또는 크기 NOTE_COMMITMENT_ROOT_HISTORY_SIZE = 500의 히스토리), 인증 정책 루트, 널리파이어 중복, 범위 검사(publicAmountOut < 2^248, 주소류 < 2^160)를 확인한 뒤 풀 증명을 내장 키로, 인증 증명을 authVerifier staticcall로 검증합니다. 이어 널리파이어 2개와 intentReplayId를 소비 처리하고 출력 노트 데이터 3개의 keccak256 mod p 해시를 공개 입력과 대조합니다. publicAmountOut > 0이면 출금으로 ETH 또는 ERC-20을 공개 지급하고 0이면 순수 비공개 전송입니다. 마지막으로 출력 커밋먼트 3개를 트리에 넣고 ShieldedPoolTransact 이벤트를 냅니다.",
-          "ref": "원문: Specification · 5.4.1 transact"
+          "title": "증명 검증과 활성화 전제조건",
+          "body": "지갑은 풀 관계(SPEND 또는 UPDATE_ACCOUNT)와 계정 규칙을 하나의 영지식 재귀 STARK 증명으로 묶습니다. 검증은 EIP-8288과 아직 번호가 없는 leanPCS, MULFIELD 초안에 의존하며 pool_verify와 updateAccount가 압축된 EVM PIOP 체커로 공개 입력을 PCS_claim 해시에 바인딩하고 DEP_VERIFY_FRAME_MODE에서 선언된 것과 대조합니다. 명세는 활성화에 필요한 다섯 가지 전제조건을 명시합니다. leanPCS 버전 1과 영지식 외부 PIOP 사양, 클라이언트 측 재귀 STARK 래퍼 집계, EIP-8141 VERIFY 프레임 안에서의 MULFIELD 허용, EIP-8250의 공유 발신자용 동시 공개 멤풀 승인 정책, 검증 프리픽스 전체가 EIP-8141의 MAX_VERIFY_GAS(현재 100,000) 안에 들어가는 것입니다.",
+          "ref": "원문: Specification · 6. Proof Verification Binding"
         },
         {
-          "title": "증명 없는 입금과 ERC-20 호환성 제한",
-          "body": "deposit은 증명 없이 동작합니다. ETH는 msg.value == amount를, ERC-20은 transferFrom 전후의 balanceOf 차이가 정확히 amount인지 확인한 뒤 노트 하나를 삽입합니다. 컨트랙트는 ownerCommitment가 등록된 주소에 대응하는지 검증하지 않고 outputNoteData도 해석하지 않습니다. 보내는 쪽이 오프체인에서 수신자의 ownerNullifierKeyHash를 알아내 noteSecret과 함께 ownerCommitment를 계산하는 흐름입니다. 잔액 차이 검사 때문에 전송 수수료형 토큰은 입금이 거부되고 리베이싱 토큰은 신뢰성 있게 감지할 수 없으며 출금(transfer) 쪽에서만 수수료를 떼는 토큰은 입금은 통과해도 출금 때 모자라게 전달되므로 입금하면 안 됩니다. 노트 전달, 멤풀 암호화, 네트워크 익명성, 지갑 통합은 이 EIP 범위 밖으로 남습니다.",
-          "ref": "원문: Specification · 5.4.2 deposit, Motivation · Scope"
+          "title": "건전성과 프라이버시 경계",
+          "body": "풀 관계나 온체인 PIOP 체커에 건전성 버그가 있으면 풀이 보유한 잔액 범위 안에서 위조나 도난이 가능하지만 ETH 총량 증발이나 합의 전체에는 영향을 주지 않으며 수정은 하드포크로만 이뤄집니다. nk(널리파이어 키)를 잃으면 해당 계정의 노트는 영구히 지출 불가능해지고 nk가 유출돼도 지출에는 여전히 ruleCommitment 승인이 필요해 도난은 막히지만 지출 비연결성은 영구히 깨집니다. 온체인 관찰자는 예치자·토큰·금액, 계정 등록·갱신 시점, 공개 인출의 수령인·토큰·금액, publicGasFee, deliveryData 길이와 타이밍을 볼 수 있습니다. 노트 전달 내용의 기밀성은 지갑 계층의 암호화에 의존하며 이는 harvest-now-decrypt-later 공격과 deliveryData 길이가 고정되지 않을 때의 누출 위험에 노출됩니다.",
+          "ref": "원문: Security Considerations"
         },
         {
-          "title": "진행 상태: Review, Hegotá 포함 제외",
-          "body": "이 EIP는 Review 상태라 명세가 아직 바뀔 수 있습니다. 코어 개발자 콜에서는 09.10 ACDE #245에서 Hegotá 포크 후보 중 제외(DFI)로 결정됐습니다. EIP-2488, EIP-8219, EIP-7645와 함께 네 건 모두 전 클라이언트 만장일치 저평가(0.0~0.8)를 받았습니다.",
-          "ref": "원문: Preamble · status / 콜 기록: 09.10 ACDE #245"
+          "title": "상태와 코어 개발자 콜 결정",
+          "body": "이 EIP는 현재 Draft 상태이며 명세 자체도 도메인 구분자 리터럴, ABI 셀렉터, RLP 오프셋, ERC-20 반환값 검사 같은 직렬화 세부사항을 활성화 전 확정 과제로 남겨두고 있습니다. 2026-09-10 ACDE #245(Hegota 클러스터 DFI 논의)에서는 EIP-2488, EIP-8219, EIP-8182, EIP-7645 네 건이 모두 전 클라이언트 만장일치로 0.0에서 0.8 사이의 낮은 평가를 받아 제외됐습니다. 즉 이 EIP는 해당 포크에 포함되지 않았고 requires로 걸려 있는 EIP-8141, EIP-8250, EIP-8272, EIP-8288 자체도 아직 확정되지 않은 초안 단계에 머물러 있어 추가 변경 가능성이 남아 있습니다.",
+          "ref": "콜 기록: 09.10 ACDE #245 [DFI · Hegota]"
         }
       ],
       "glossary": [
         {
-          "term": "쉴드 풀(shielded pool)",
-          "def": "여러 사용자의 자산을 한 컨트랙트에 모아 두고, 그 안의 이동 내역을 암호학적으로 숨기는 공동 자금 풀입니다."
-        },
-        {
-          "term": "노트(note)",
-          "def": "풀 안의 자산 한 조각입니다. 소유자, 금액, 토큰 종류가 해시 커밋먼트 뒤에 숨겨진 채 머클 트리에 기록됩니다."
+          "term": "영지식 증명",
+          "def": "어떤 사실이 참임을 그 내용을 공개하지 않고 증명하는 암호 기법입니다"
         },
         {
           "term": "널리파이어(nullifier)",
-          "def": "노트를 쓸 때 공개되는 일회용 표식입니다. 어느 노트가 쓰였는지는 숨기면서 같은 노트의 이중 사용을 막습니다."
+          "def": "같은 노트를 두 번 쓰지 못하게 막는 1회용 표식입니다"
         },
         {
-          "term": "시스템 컨트랙트",
-          "def": "프로토콜이 정한 주소에 하드포크로 설치되는 컨트랙트입니다. 일반 배포와 달리 코드 교체도 하드포크로만 가능합니다."
+          "term": "머클 트리",
+          "def": "많은 데이터를 해시로 묶어 하나의 루트 값으로 검증할 수 있게 만든 트리 구조입니다"
         },
         {
-          "term": "Groth16",
-          "def": "영지식 증명 방식의 하나입니다. 비밀을 드러내지 않고 계산이 규칙대로 수행됐음을 짧은 증명으로 보일 수 있습니다."
+          "term": "STARK",
+          "def": "신뢰된 설정 없이 계산이 올바르게 수행됐음을 증명하는 영지식 증명 방식입니다"
         },
         {
-          "term": "신뢰 설정(trusted setup)",
-          "def": "영지식 증명의 검증 키를 만드는 다자간 준비 절차입니다. 참가자 중 한 명만 정직해도 안전하게 설계됩니다."
+          "term": "프레임 트랜잭션",
+          "def": "여러 단계(프레임)를 순서대로 검증하고 실행하는 EIP-8141의 새 트랜잭션 형식입니다"
+        },
+        {
+          "term": "널리파이어 키(nk)",
+          "def": "계정이 자신의 노트에서 널리파이어를 만들어내는 비밀 키입니다"
         }
       ],
       "related": [
         {
           "number": 20,
-          "note": "원문 requires. 풀이 받는 토큰 표준으로, 입출금 시 transferFrom과 transfer의 반환값 처리 규칙을 명세합니다."
+          "note": "이 풀이 ETH와 함께 비공개로 전송하는 토큰 표준입니다"
         },
         {
-          "number": 4844,
-          "note": "풀 증명 검증 키를 일회성 다자간 신뢰 설정으로 확정하는 방식의 선례로 원문이 KZG 세리머니를 듭니다."
+          "number": 8141,
+          "note": "지출과 계정 갱신이 실행되는 프레임 트랜잭션 형식을 제공합니다"
+        },
+        {
+          "number": 8250,
+          "note": "널리파이어를 단일 사용 키드 논스로 저장하는 NONCE_MANAGER를 제공합니다"
+        },
+        {
+          "number": 8272,
+          "note": "풀의 최근 상태 루트를 게시하는 RECENT_ROOT_ADDRESS를 제공합니다"
+        },
+        {
+          "number": 8288,
+          "note": "leanPCS를 통해 풀 증명을 공유 집계로 검증하는 기반을 제공합니다"
         }
       ],
       "meta": {
         "title": "Private ETH and ERC-20 Transfers",
-        "description": "A canonical validity layer for private ETH and compatible ERC-20 transfers via a system contract and a split-proof architecture.",
-        "status": "Review",
+        "description": "A canonical post-quantum shielded pool for ETH and ERC-20 transfers using frame transactions and STARK aggregation",
+        "status": "Draft",
         "type": "Standards Track",
         "category": "Core",
         "created": "2026-03-03",
@@ -77550,13 +77564,18 @@
           "Tom Lehman"
         ],
         "requires": [
-          20
+          20,
+          8037,
+          8141,
+          8250,
+          8272,
+          8288
         ],
         "discussionsTo": "https://ethereum-magicians.org/t/eip-8182-private-eth-and-erc-20-transfers/27889"
       },
-      "sourceHash": "5fcacb0f71bec7f4",
-      "model": "fable",
-      "generatedAt": "2026-11-04T01:29:38.009Z"
+      "sourceHash": "191c62041b7f5113",
+      "model": "sonnet",
+      "generatedAt": "2026-12-11T00:58:27.660Z"
     },
     {
       "number": 8184,

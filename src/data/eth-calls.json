@@ -1,6 +1,654 @@
 {
-  "updatedAt": "2026-12-08T00:53:45.470Z",
+  "updatedAt": "2026-12-11T00:51:13.288Z",
   "calls": [
+    {
+      "id": "acdc-193",
+      "series": "acdc",
+      "number": 193,
+      "date": "2026-12-10",
+      "title": "AllCoreDevs - Consensus #193",
+      "forkcastUrl": "https://forkcast.org/calls/acdc/193/",
+      "videoUrl": "https://youtube.com/watch?v=iCCCBlbWUVA",
+      "issueUrl": "https://github.com/ethereum/pm/issues/2322",
+      "kind": "full",
+      "durationMin": 95,
+      "headline": "FOCIL 결국\n헤고타 제외",
+      "lead": "오랜 로드맵 핵심이던 FOCIL이 챔피언 철수로 빠졌다",
+      "intro": "합의 계층(CL) 클라이언트 개발자들이 매주 모이는 ACDC 콜이다.",
+      "summary": "헤고타(Hegota) 포크 재구성에서 오랜 헤드라이너였던 EIP-7805(FOCIL)가 챔피언 철수로 제외됐고, 포스트 퀀텀 키 등록(EIP-8483)이 바로 포함 확정(SFI)되며 새 헤드라이너가 됐다. 글램스테르담(Glamsterdam) 메인넷 날짜는 1월 26일로 유지됐다.",
+      "whyItMatters": "FOCIL 탈락으로 블록 생성 검열저항성 강화 로드맵은 뒤로 밀렸고, 헤고타의 초점은 포스트 퀀텀 대응으로 완전히 옮겨갔다. 동시에 어테스터 슬래싱 상한 합의와 PQ-오빗 논의는 BLS 서명이 깨질 경우에 대비한 안전장치를 서두르고 있다.",
+      "decisions": [
+        {
+          "label": "글램스테르담 날짜",
+          "text": "글램스테르담 메인넷 날짜가 1월 26일로 유지됐다. 리도가 요청한 1주 연장은 받아들여지지 않았다.",
+          "original": "Glamsterdam Mainnet date unchanged at January 26, 2027; Lido's one-week delay request declined",
+          "eips": [],
+          "status": "일정",
+          "timestamp": "00:11:23"
+        },
+        {
+          "label": "슬래싱 상한",
+          "text": "글램스테르담에 어테스터 슬래싱 상한을 두기로 원칙적으로 합의했다. 정확한 숫자는 아직 정해지지 않았고 연말까지 EIP로 정리된다.",
+          "original": "Agreed in principle to limit/disable attester slashings shipping with Glamsterdam; exact cap TBD; EIP to be written",
+          "eips": [],
+          "status": "기타",
+          "fork": "Glamsterdam",
+          "timestamp": "00:23:51"
+        },
+        {
+          "label": "FOCIL 제외",
+          "text": "EIP-7805(FOCIL)가 헤고타에서 제외됐다. 챔피언들이 지지를 철회해 블록별 강제 포함목록 제안이 빠졌다.",
+          "original": "EIP-7805 (FOCIL) DFI'd for Hegota — champions withdrew support",
+          "eips": [
+            7805
+          ],
+          "status": "DFI",
+          "fork": "Hegota",
+          "timestamp": "00:34:08"
+        },
+        {
+          "label": "묶음 어테스테이션",
+          "text": "EIP-8334(묶음 어테스테이션 전파)가 헤고타에서 제외됐다. 챔피언이 지지를 철회했다.",
+          "original": "EIP-8334 (Bundled Attestation Propagation) DFI'd for Hegota — champion withdrew",
+          "eips": [
+            8334
+          ],
+          "status": "DFI",
+          "fork": "Hegota",
+          "timestamp": "00:47:44"
+        },
+        {
+          "label": "CL 블록 보존기간",
+          "text": "EIP-8383(CL 블록 보존기간 축소)이 헤고타에서 제외됐다. 챔피언이 하드포크 없이도 가능하다며 철회했다.",
+          "original": "EIP-8383 (Reduce CL Block Retention) DFI'd for Hegota",
+          "eips": [
+            8383
+          ],
+          "status": "DFI",
+          "fork": "Hegota",
+          "timestamp": "00:56:25"
+        },
+        {
+          "label": "빠른 페이로드 전파",
+          "text": "EIP-8411(빠른 실행 페이로드 전파)이 헤고타에서 제외됐다. 챔피언이 지지를 철회했다.",
+          "original": "EIP-8411 (Fast Execution Payload Broadcast) DFI'd for Hegota — champion withdrew",
+          "eips": [
+            8411
+          ],
+          "status": "DFI",
+          "fork": "Hegota",
+          "timestamp": "00:57:09"
+        },
+        {
+          "label": "입금필드 제거",
+          "text": "EIP-8015(입금·eth1data 필드 제거)는 헤고타에 계속 포함된다. 이미 데브넷에 올라가 있어 되돌리는 쪽이 더 번거롭다.",
+          "original": "EIP-8015 (Remove deposit/eth1data fields) remains SFI for Hegota",
+          "eips": [
+            8015
+          ],
+          "status": "SFI",
+          "fork": "Hegota",
+          "timestamp": "00:34:14"
+        },
+        {
+          "label": "0x00 신규금지",
+          "text": "EIP-8365(신규 0x00 검증자 금지)가 헤고타 포함으로 확정됐다. 포크 이후 들어오는 0x00 입금은 소각된다.",
+          "original": "EIP-8365 (Disallow new 0x00 validators) SFI for Hegota; burn deposits post-fork",
+          "eips": [
+            8365
+          ],
+          "status": "SFI",
+          "fork": "Hegota",
+          "timestamp": "00:56:05"
+        },
+        {
+          "label": "PQ 키 등록",
+          "text": "EIP-8483(포스트퀀텀 자료 등록)이 검토 단계를 건너뛰고 바로 포함 확정으로 올라갔다. 실행 계층과 합의 계층이 함께 움직이는 조인트 포크가 됐다.",
+          "original": "EIP-8483 (PQ Material Registration) moved straight from PFI to SFI for Hegota",
+          "eips": [
+            8483
+          ],
+          "status": "SFI",
+          "fork": "Hegota",
+          "timestamp": "00:57:47"
+        },
+        {
+          "label": "커스텀 스윕 임계값",
+          "text": "EIP-8148(검증자 커스텀 스윕 임계값)은 계속 검토 상태로 남는다. 0x01 검증자를 어떻게 할지 정해지기 전까지는 결론을 미룬다.",
+          "original": "EIP-8148 (Custom sweep threshold) remains CFI pending decision on 0x01 validator fate",
+          "eips": [
+            8148
+          ],
+          "status": "CFI",
+          "fork": "Hegota",
+          "timestamp": "00:41:19"
+        },
+        {
+          "label": "0x00 강제 퇴출",
+          "text": "EIP-8433(0x00 검증자 강제 퇴출)은 후보로조차 올라가지 않았다. 처리는 다음 포크 이자르(Izar)에서 하기로 했다.",
+          "original": "EIP-8433 (Retire 0x00 Validators) not PFI'd — handled at Izar",
+          "eips": [
+            8433
+          ],
+          "status": "보류",
+          "timestamp": "01:01:03"
+        },
+        {
+          "label": "이자르 이름 확정",
+          "text": "합의 계층 쪽 I* 업그레이드의 이름이 이자르(Izar)로 정해졌다. 실행 계층 쪽 이름은 아직 정해지지 않았다.",
+          "original": "I* upgrade named Izar",
+          "eips": [],
+          "status": "확정",
+          "timestamp": "01:03:54"
+        },
+        {
+          "label": "다음 ACDC 일정",
+          "text": "다음 ACDC는 12월 22일 화요일 14시(UTC)에 열린다. ACDC와 ACDE 모두 서로의 계층 결정을 대신 내릴 수 있다.",
+          "original": "Next ACDC: Tuesday December 22, 14:00 UTC; ACDC and ACDE may each take cross-layer decisions",
+          "eips": [],
+          "status": "일정",
+          "timestamp": "01:35:32"
+        }
+      ],
+      "targets": [
+        {
+          "key": "glamsterdam-mainnet",
+          "text": "글램스테르담 메인넷 포크, 2027년 1월 26일. 확정된 날짜.",
+          "timestamp": "00:06:13"
+        },
+        {
+          "key": "hegota-devnet-0",
+          "text": "헤고타 데브넷 0 가동, 2026년 12월 11일(내일). consensus-specs Beta 6와 leanVM 0.23.0-beta.3 기반.",
+          "timestamp": "01:28:06"
+        },
+        {
+          "key": "next-acdc",
+          "text": "다음 ACDC, 2026년 12월 22일(화) 14시 UTC. 확정.",
+          "timestamp": "01:35:32"
+        }
+      ],
+      "actions": [
+        {
+          "owner": "Potuz / 클라이언트 팀들",
+          "text": "어테스터 슬래싱 상한(소프트포크)용 EIP 작성, 연말 전까지 상한 숫자 합의",
+          "timestamp": "00:28:08"
+        },
+        {
+          "owner": "Barnabas / PQ-CL 브레이크아웃",
+          "text": "내일 PQ-CL 브레이크아웃에서 다음 PQ 데브넷 라운드 일정 논의",
+          "timestamp": "01:25:09"
+        }
+      ],
+      "agenda": [
+        {
+          "timestamp": "00:06:03",
+          "heading": "리도의 글램스테르담 메인넷 날짜 연장 요청",
+          "discussion": true,
+          "decision": true
+        },
+        {
+          "timestamp": "00:11:46",
+          "heading": "어테스터 슬래싱 제한 소프트포크",
+          "discussion": true,
+          "decision": true
+        },
+        {
+          "timestamp": "00:32:44",
+          "heading": "헤제(Heze) 재구성: EIP별 결정",
+          "discussion": true,
+          "decision": true
+        },
+        {
+          "timestamp": "01:03:47",
+          "heading": "I-star 업그레이드 이름",
+          "decision": true
+        },
+        {
+          "timestamp": "01:05:20",
+          "heading": "PQ-오빗(Fast Path) 발표와 논의",
+          "discussion": true
+        },
+        {
+          "timestamp": "01:27:06",
+          "heading": "스펙 병합과 헤고타 데브넷 0"
+        },
+        {
+          "timestamp": "01:29:27",
+          "heading": "ACD 긴급 모드 제안"
+        },
+        {
+          "timestamp": "01:35:26",
+          "heading": "다음 ACDC 미팅 날짜",
+          "decision": true
+        }
+      ],
+      "topics": [
+        {
+          "title": "리도의 글램스테르담 메인넷 연장 요청",
+          "intro": "리도가 온체인 거버넌스 절차 때문에 글램스테르담 메인넷을 1주 늦추자고 요청하면서 올라온 안건이다.",
+          "decision": "일정 유지 결정 00:08:59",
+          "positions": [
+            {
+              "speaker": "Dima Gusakov | Lido",
+              "text": "리도 거버넌스는 투표 찬성 3일, 반대 2일, 듀얼 거버넌스, 보안 단계를 합쳐 총 10일이 걸린다. 1월 26일 포크면 늦어도 1월 16일에 투표를 시작해야 하는데, 연휴 기간 쿼럼 실패 시 재투표할 시간이 없어 1주 연장을 요청한다.",
+              "timestamp": "00:06:37",
+              "original": "Yeah, sure, and thank you so much for giving me some time. So, my ask is pretty simple. It's not a, like, hard, hard thing, but just for your understanding. the governance system in Lido and the way how Lido contracts can be updated, which they should be for Glamsterdam. consists of a few steps. In total, the total duration is 10 days. And only for the first 3 days, you can vote for proposal, then for 2 days, you can only vote against the proposal, and then there's dual governance, and then there is a security phase. Meaning that if the upgrade is January 26, the latest date we can actually start the vote is something like January 16th. And given the period of summer holidays, people being on vacation, delegates being unavailable, and stuff like that. It would mean that there will be no time to restart the vote should the quorum will not be gathered in the first 3 days. And this is why we are asking for extra week. We cannot vote now, Barnabas, because… Hoodi hasn't happened yet. And should something go wrong on Hoodi, the rollback process on mainnet would require an emergency vote, so this is not an option. The closest date we can start the vote is January 6th, but again, we… we are just concerned about us not being able to gather quorum, so if it is possible to move it one week later, we will highly appreciate it. If it is not, well, okay, but… again, I highly ask you to consider this option. Yeah, so the worst case scenario is that the update is getting applied to Lido…",
+              "translation": "네, 물론입니다. 시간을 내주셔서 정말 감사합니다. 제 요청은 꽤 간단합니다. 그렇게 어려운 일은 아니지만, 이해를 돕기 위해 말씀드립니다. Lido의 거버넌스 시스템과 Lido 컨트랙트를 업그레이드하는 방식, 즉 Glamsterdam을 위해 업그레이드가 이루어져야 하는 방식은 몇 단계로 구성되어 있습니다. 전체 기간은 10일입니다. 그리고 처음 3일 동안만 제안에 찬성 투표를 할 수 있고, 그다음 2일 동안은 제안에 반대 투표만 할 수 있으며, 그 후에 듀얼 거버넌스(dual governance)가 있고, 그다음에 보안 단계가 있습니다. 즉, 업그레이드가 1월 26일이라면, 실제로 투표를 시작할 수 있는 가장 늦은 날짜는 1월 16일쯔음입니다. 그리고 여름 휴가 기간, 사람들이 휴가 중이거나 대리인(delegate)들이 자리를 비우는 상황 등을 고려하면, 첫 3일 동안 쿼럼(quorum)이 모이지 않을 경우 투표를 다시 시작할 시간이 없게 됩니다. 이것이 저희가 일주일의 여유를 요청하는 이유입니다. 지금은 투표할 수 없습니다, Barnabas. 왜냐하면... Hoodi가 아직 진행되지 않았기 때문입니다. 그리고 Hoodi에서 무언가 잘못될 경우, 메인넷에서의 롤백(rollback) 절차는 긴급 투표(emergency vote)를 필요로 하는데, 이는 선택지가 아닙니다. 투표를 시작할 수 있는 가장 가까운 날짜는 1월 6일입니다만, 다시 말씀드리면... 저희는 쿼럼을 모으지 못할 가능성이 걱정됩니다. 그러니 일주일 뒤로 미룰 수 있다면 정말 감사하겠습니다. 안 된다면, 뭐 괜찮습니다만... 다시 한번 이 선택지를 고려해 주시기를 강력히 요청드립니다. 네, 그러니 최악의 시나리오는 업데이트가 Lido에 적용되는 것입니다..."
+            },
+            {
+              "speaker": "Ben Edgington",
+              "text": "1월 26일은 이미 후디(Hoodi) 이후 42일로, 평소 적용하는 30일 버퍼를 넘어선다. 연장하지 않을 경우의 최악 시나리오를 물었다.",
+              "timestamp": "00:08:29",
+              "original": "So, I should mention that, 26th of January is 42 days after Hoodi, which exceeds our normal 30-day buffer, even given… given the, the holidays, I guess. So… what would be the consequences, Dima, if we were not to push the date back, and you assume the kind of worst case in terms of, you know, your governor's process? Okay. I am seeing… pushback in chat from a couple of, people. I'm not able to follow, everything there. generally speaking, is there anyone from the client teams who, would want to speak in favor of pushing back, a week? Yeah, sounds like, Dima, that there's not… Really an appetite for this. But, yeah, and I think the general view seems to be that, you need to revisit your governance, but, you know, it's up to you, on that. Some sort of lukewarm, either way. remarks. In general, we're trying to do things faster, not slower. So… I would like to call it for not changing, Unless… I hear some rejections in the next few minutes. Yeah, I mean, I think Ansgar makes a good point that, you know, we've got a lot going on, and we need to get the cognitive load of this off our plates. Under normal, non-wartime circumstances. I think we would be more, flexible, I think that's fair to say. But at this point, we really need to, kind of. make progress. Unless anyone's got anything further to add, then we'll call that a decision to stay with the status quo. All right, thank you, and, apologies, Dima and Lido, and, you know, best of luck with that. Moving on, Potuz has proposed a…",
+              "translation": "네, 저는 1월 26일이 Hoodi 이후 42일째 되는 날이라는 점을 말씀드려야겠습니다. 이는 휴가 기간을 고려하더라도... 저희의 일반적인 30일 버퍼(buffer)를 초과하는 것입니다. 그래서... Dima, 만약 날짜를 뒤로 미루지 않는다면 어떤 결과가 생길까요? 거버너(governor) 프로세스 관점에서 최악의 경우를 가정했을 때요. 알겠습니다. 채팅창에서 몇몇 분들의... 반대 의견이 보이네요. 거기 있는 모든 내용을 다 따라가지는 못하겠습니다. 일반적으로 말씀드리면, 클라이언트 팀 중에 일주일 미루는 것에 찬성하는 의견을 말씀하실 분이 계신가요? 네, Dima, 보아하니... 그다지... 그런 의향이 없는 것 같습니다. 하지만, 네, 전반적인 의견은 거버넌스를 재검토해야 한다는 것 같습니다만, 그건 여러분에게 달린 문제입니다. 양쪽 다 다소 미온적인 반응입니다. 전반적으로, 저희는 일을 더 빠르게 하려고 하는 것이지, 더 느리게 하려는 것이 아닙니다. 그래서... 몇 분 안에 반대 의견이 나오지 않는 한, 저는 변경하지 않는 쪽으로 결정하고자 합니다. 네, Ansgar가 좋은 지적을 한 것 같습니다. 저희가 지금 해야 할 일이 많고, 이런 것들로 인한 인지 부하를 덜어내야 한다는 점에서요. 평상시, 전시(wartime)가 아닌 상황이었다면, 저희가 좀 더 유연했을 것 같습니다, 그렇게 말하는 것이 맞다고 생각합니다. 하지만 지금 이 시점에서는 정말로... 진전을 이뤄내야 합니다. 누구 더 추가할 의견이 없다면, 현상 유지로 결정하겠습니다. 알겠습니다, 감사합니다. 그리고, 죄송합니다, Dima와 Lido측에, 그 일에 행운을 빕니다. 다음으로 넘어가서, Potuz가 제안한 것은..."
+            },
+            {
+              "speaker": "Marius van der Wijden",
+              "text": "깨지는 수준의 문제가 아니라면 글램스테르담을 늦출 이유가 없다. 10일이라는 절차 자체가 너무 짧게 설계된 것 아니냐고 지적했다.",
+              "timestamp": "00:07:48",
+              "viaChat": true,
+              "original": "So its independent from Hoodi 00:08:59\tBarnabas:\tyou could totally make the vote right after hoodi?",
+              "translation": "그러니까 Hoodi와는 독립적입니다 00:08:59 Barnabas: Hoodi 직후에 바로 투표를 진행할 수도 있는 것 아닌가요?"
+            },
+            {
+              "speaker": "Barnabas",
+              "text": "단일 노드 운영사의 요청으로 깨지지 않는 이유 때문에 포크를 늦추는 것은 나쁜 선례가 된다며 반대했다.",
+              "timestamp": "00:09:41",
+              "viaChat": true,
+              "original": "I agree. 00:08:25\tethDreamer (Mark):\tIs there no way to accelerate this given the extraordinary circumstances we’re under? 00:08:36\tMarius van der Wijden:\tWhy do you need to rollback the vote anyway? The new contracts should be good under pre-glam rules as well, no? 00:08:41\tLuca | Vero:\twhy is Jan 6th the earliest date to start? 00:08:42\tcayman:\tReacted to \"Is there no way to a...\" with 👍 00:08:54\tDima Gusakov | Lido:\tBut there are Holidays!",
+              "translation": "동의합니다. 00:08:25 ethDreamer (Mark): 지금 저희가 처한 이례적인 상황을 고려할 때, 일정을 앞당길 방법이 전혀 없을까요? 00:08:36 Marius van der Wijden: 그런데 투표를 왜 롤백해야 하나요? 새 컨트랙트는 Glamsterdam 이전 규칙에서도 문제없이 작동해야 하는 것 아닌가요? 00:08:41 Luca | Vero: 왜 1월 6일이 시작할 수 있는 가장 빠른 날짜인가요? 00:08:42 cayman: \"일정을 앞당길 방법이...\"에 👍로 반응함 00:08:54 Dima Gusakov | Lido: 하지만 휴가철이잖아요!"
+            }
+          ],
+          "quote": {
+            "text": "전반적으로 우리는 속도를 늦추기보다 더 빠르게 움직이려 하고 있다.",
+            "original": "In general, we're trying to do things faster, not slower.",
+            "speaker": "Ben Edgington",
+            "timestamp": "00:09:38"
+          }
+        },
+        {
+          "title": "어테스터 슬래싱 상한 소프트포크",
+          "intro": "BLS 서명이 깨질 경우 적은 수의 키만 크랙해도 전체 검증자를 슬래싱할 수 있다는 위험에 대응해 포투즈가 제안한 안건이다.",
+          "decision": "기타 결정 00:23:51",
+          "positions": [
+            {
+              "speaker": "Potuz",
+              "text": "한 블록에서 슬래싱할 수 있는 검증자 인덱스 수를 512개로 제한하면, 공격자가 전체 검증자 풀에 영향을 주려면 훨씬 더 많은 키를 크랙해야 한다. 프로포저 슬래싱은 영향받지 않는다.",
+              "timestamp": "00:12:11",
+              "original": "Yeah, so, the idea is quite simple. One of the worst possible attacks on Consensus, in case cryptography does get broken, is that with very few keys, cracking very few keys. You could, in principle, slash the entire Validator set, or most of the validator set. for most… So slashing has this property that allows us to claim that we have economic finality, meaning that if a highly staked attacker decides to finalize the content in blocks, we can slash at least 33% of the total stake. But we don't need to do this in one block. We could, in principle, slash the entire Validator set slowly at 512 keys per block, for example. In just a few hours, we would just handle such an attack. So it shouldn't really meaningfully, lower our security if we limit to 512 keys That you can slash attester slashings. Nothing, no changes proposed for proposal slashings. But this way, an attacker that wants to exploit cracking keys to forge slashings would need to crack many, many keys to actually affect the pool of Consensus. So the proposal is very simple. Change slashers so that they don't pack attester slashings for more than 512 keys at a time. And make nodes just reject blocks that contain, that contain those slashings. They would be… so they would be reorged by fork choice, but internally, what we're gonna do is just make the node Treat the block as if it was invalid. So, a node will not will not follow a chain that contains those blocks. Yeah, so if you… if there is such an attack… like, an…",
+              "translation": "네, 아이디어는 꽤 간단합니다. 암호화(cryptography)가 깨질 경우 컨센서스(Consensus)에 대한 최악의 공격 중 하나는, 매우 적은 수의 키만으로, 매우 적은 수의 키를 크래킹(cracking)해서 전체 검증자(Validator) 집합, 또는 검증자 집합의 대부분을... 슬래싱(slashing)할 수 있다는 것입니다. 그래서 슬래싱은 저희가 경제적 최종성(economic finality)을 주장할 수 있게 해주는 속성을 가지고 있습니다. 즉, 스테이킹 비중이 큰 공격자가 블록 내용을 파이널라이즈(finalize)하기로 결정하면, 저희는 전체 스테이크(stake)의 최소 33%를 슬래싱할 수 있습니다. 하지만 이를 한 블록에서 할 필요는 없습니다. 원칙적으로, 예를 들어 블록당 512개 키씩 천천히 전체 검증자 집합을 슬래싱할 수도 있습니다. 불과 몇 시간 안에, 그런 공격을 처리할 수 있을 것입니다. 그러니 어테스터 슬래싱(attester slashing)에 대해 512개 키로 제한한다고 해서 저희 보안이 의미 있게 낮아지지는 않을 것입니다. 프로포저 슬래싱(proposer slashing)에 대해서는 제안된 변경 사항이 없습니다. 하지만 이 방식으로, 키 크래킹을 악용해서 슬래싱을 위조하려는 공격자는 실제로 컨센서스 풀에 영향을 미치기 위해 매우 많은 키를 크래킹해야 할 것입니다. 그러니 제안은 매우 간단합니다. 슬래셔(slasher)가 한 번에 512개 이상의 키에 대한 어테스터 슬래싱을 패킹(pack)하지 않도록 변경합니다. 그리고 노드가 그런 슬래싱을 포함한 블록을 거부하게 만듭니다. 그런 블록들은... 포크 선택(fork choice)에 의해 리오그(reorg)될 것이지만, 내부적으로 저희가 하려는 것은 그냥 노드가 그 블록을 유효하지 않은 것처럼 취급하게 만드는 것입니다. 그러니, 노드는 그런 블록을 포함한 체인을 따르지 않을 것입니다. 네, 그러니 만약... 그런 공격이 있다면... 예를 들면..."
+            },
+            {
+              "speaker": "Oisin Kyne",
+              "text": "양자컴퓨터로 가짜 집계 공개키를 위조하는 공격이라면, 512개씩 여러 블록에 걸쳐 결국 전체가 슬래싱되는 것 아니냐고 되물었다.",
+              "timestamp": "00:18:03",
+              "original": "My question was more just to make sure I understand the two options. Like, this new proposal is new to me, but obviously, you and I mentioned it, talked a little about A full, you know, fake committee of people that are gonna get slashed because somebody has used a quantum computer to derive the aggregate public key, or something they can, like, sign like it's the aggregate public key. I can see how that could be slashable by our prior rules, but I don't necessarily see how capping the committee, or capping how many we can slash per slot protects it. But I know Potuz mentioned, like, actual attackers rather than this type, so maybe there's two different threats, and I'm a little confused as to what blocks what. if… We're afraid of quantum computers making a… Like, committee… a fake… slashable attestation for a fake committee, which is what I understand is, like, one of the fears and why we were originally turning off slashing. How does 512 slashings per slot prevent that risk? Do they not just get slashed anyways over multiple slots? Okay, I think I follow, and Gottfried also put in something about, like, keeping all, well, committees less than a certain length. But yeah, I'm happy to yield if someone else wants to talk about arguing for turning off slashing outright and stuff, but naturally, I'm probably in favor of keeping a correlated penalty. And it sounds like this is an option to do so, which is nice. Oh, sorry, mistake.",
+              "translation": "제 질문은 두 가지 선택지를 제가 제대로 이해했는지 확인하려는 것이었습니다. 이 새로운 제안은 저한테 새로운 내용인데, 당신과 제가 언급했듯이, 완전한, 즉, 누군가 양자 컴퓨터(quantum computer)를 사용해서 집계 공개키(aggregate public key)를 도출했거나, 집계 공개키처럼 서명할 수 있는 무언가를 사용해서 슬래싱당할 가짜 커미티(committee) 전체에 대해 조금 이야기했습니다. 그것이 기존 규칙으로 슬래싱 가능하다는 것은 이해가 되는데, 커미티를 제한하거나 슬롯당 슬래싱할 수 있는 수를 제한하는 것이 어떻게 그것을 방지하는지는 잘 모르겠습니다. 하지만 Potuz가 이런 유형이 아니라 실제 공격자를 언급했다고 알고 있어서, 아마 두 가지 다른 위협이 있는 것 같고, 저는 무엇이 무엇을 막는지 조금 혼란스럽습니다. 만약... 저희가 걱정하는 것이 양자 컴퓨터가... 가짜 커미티에 대한 가짜 슬래싱 가능한 어테스테이션(attestation)을 만드는 것이라면, 이것이 저희가 두려워했던 것 중 하나이고 원래 슬래싱을 끄려고 했던 이유라고 이해하는데, 슬롯당 512개 슬래싱 제한이 어떻게 그 위험을 방지하나요? 그냥 여러 슬롯에 걸쳐서 어차피 슬래싱되지 않나요? 알겠습니다, 이해가 되는 것 같고, Gottfried도 커미티 길이를 특정 길이 이하로 유지하는 것에 대해 뭔가 올려주셨네요. 하지만, 네, 다른 분이 슬래싱을 완전히 끄는 것에 대해 주장하고 싶으시다면 저는 기꺼이 양보하겠습니다만, 당연히 저는 상관관계가 있는 페널티(correlated penalty)를 유지하는 쪽을 선호할 것 같습니다. 그리고 이것이 그렇게 할 수 있는 선택지인 것 같아서 좋네요. 아, 죄송합니다, 실수했습니다."
+            },
+            {
+              "speaker": "Ansgar Dietrichs",
+              "text": "포투즈의 논리에 동의하지만, 전쟁 같은 불확실성 속에서는 그냥 슬래싱을 완전히 꺼두는 쪽이 더 단순하다고 주장했다. 실제 공격이면 운영자들에게 플래그를 끄라고 요청하면 되는 문제다.",
+              "timestamp": "00:21:13",
+              "original": "Yeah, I mean, just briefly, I already put it in chat, just to briefly say it, I personally think… in some sense, even though I do agree with Potuz reasoning it through, I just think, ideally, with this kind of fog of war that we're currently in, I just, in some sense, wouldn't want to, like, have people micro-reason through the exact assumptions about how plaus, like. even if there was a classical attack, we just don't expect it to be, like, really, really easy, so you can't crack that many keys at once, so, like, no one is in a position to, like, do much… like, it… in some sense, just rather… keep… keep it really dumb, keep it really simple, and, like, the dumbest, simplest thing is just… don't… you don't have to worry about slashings while the keys are potentially somehow vulnerable, and that's it, full stop, and… it doesn't feel like we're putting mainnet at risk in any way, because any actual misbehavior we see by validators that's not based on keys being cracked, it's trivially easy to just say, hey, please, our operators, just disable the flag, and then all these pending slashings just go through. So there's… there's just no world in which this could be exploited for an attack, so… it seems like… I feel like we're overthinking it with this 512 mechanism, and we should just do the dumb thing. That's my take.",
+              "translation": "네, 간단히 말씀드리면, 채팅에 이미 적었는데, 간단히 말씀드리자면, 개인적으로 저는... 어떤 의미에서는, Potuz가 논리적으로 추론한 것에 동의하긴 하지만, 그냥, 이상적으로는, 저희가 현재 처해 있는 이런 전쟁의 혼돈(fog of war) 같은 상황에서는, 사람들이 어떤 식으로... 설령 고전적인(classical) 공격이 있다고 해도, 그게 정말, 정말 쉬울 거라고 예상하지는 않으니까, 한 번에 그렇게 많은 키를 크래킹할 수는 없고, 그러니, 아무도 많은 것을... 할 수 있는 입장이 아니라는 식으로 정확한 가정들을 미세하게 하나하나 따져가며 추론하게 만들고 싶지는 않습니다. 어떤 의미에서는, 차라리... 그냥... 정말 단순하게, 정말 간단하게 유지하고 싶습니다. 그리고 가장 단순하고 가장 간단한 방법은 그냥... 키가 어떤 식으로든 취약할 가능성이 있는 동안에는 슬래싱에 대해 걱정할 필요가 없다는 것, 그게 전부입니다, 끝. 그리고... 이렇게 한다고 해서 메인넷을 어떤 식으로든 위험에 빠뜨리는 것 같지도 않습니다. 왜냐하면 키가 크래킹된 것에 기반하지 않은, 검증자들의 실제 비행(misbehavior)을 보게 된다면, 그냥 저희 오퍼레이터들에게 '플래그를 꺼주세요'라고 말하기만 하면 되고, 그러면 대기 중이던 슬래싱들이 전부 처리될 것이기 때문입니다. 그러니... 이것이 공격에 악용될 수 있는 경우는 전혀 없습니다. 그래서... 저희가 이 512 메커니즘으로 너무 깊이 생각하고 있는 것 같고, 그냥 단순한 방법을 해야 한다고 생각합니다. 이게 제 생각입니다."
+            },
+            {
+              "speaker": "Saulius Grigaitis | Grandine",
+              "text": "슬래싱당 검증자 1명으로 제한해 무고한 검증자가 위조된 집계에 끼는 위험 자체를 없애는 대안을 제시했다.",
+              "timestamp": "00:22:31",
+              "original": "Yeah, so I had the alternative, proposal, that we could, we could limit slashings, to, actually only one validator. We are slashing, and this would, essentially eliminate the risk that some non-adversary, validator is, slashed in that aggregate, and then we just keep, the… all the slashings in, you know, in some… pool, or whatever, and if we see that there is actually a big, alleged big, slashing, happening, then we can do a kind of fork or soft fork that slashes all these, Slashing the events and all those validators, so that's a slightly different, variation of, of the proposal.",
+              "translation": "네, 그래서 저는 대안적인 제안이 있었는데, 슬래싱을 실제로 검증자 한 명으로만 제한할 수도 있다는 것입니다. 저희가 슬래싱하는 대상을요. 이렇게 하면 비적대적인(non-adversary) 검증자가 그 집계에서 슬래싱되는 위험이 본질적으로 사라지게 되고, 그다음에는 모든 슬래싱을... 어떤 풀(pool) 같은 곳에 보관해 두고, 만약 실제로 큰, 소위 큰 슬래싱이 일어나고 있다는 것을 확인하면, 그런 슬래싱 이벤트들과 그 모든 검증자들을 슬래싱하는 일종의 포크나 소프트포크를 할 수 있습니다. 그러니 이것은 제안의 조금 다른 변형입니다."
+            },
+            {
+              "speaker": "Marius Van Der Wijden (M)",
+              "text": "한번 꺼둔 슬래싱을 다시 켜는 것은 생각보다 어려울 수 있다며, 커뮤니티가 설정 실수를 벌주는 것처럼 받아들일 수 있다고 우려했다.",
+              "timestamp": "00:26:08",
+              "original": "Yeah, I would like to argue the point a bit more that, re-enabling this might be harder than we think right now. Right now, there's a, there's a, like, very strong commitment that if you, if you sign two messages twice, then, you will be slashed. Once we turn that off, and the, the, like, the cases that we've seen with this is, never an attack, right? All of this was just people misconfiguring their… their setups. So once we've, disabled that, we, are basically sending a signal that it's Like, we are forgiving people that are misconfiguring their setups, and re-enabling them will probably be not as easy as people think right now, because people will just say, hey. With this, we are… We are punishing people for just, having a bad configuration, and that is… pretty harsh. So, yeah, I don't… I don't think it's as easy as just, like, yeah, we turn it off for a fork, and then we turn it back on.",
+              "translation": "네, 이걸 다시 활성화하는 것이 지금 생각하는 것보다 더 어려울 수 있다는 점을 조금 더 주장하고 싶습니다. 지금은, 메시지를 두 번 서명하면 슬래싱당한다는 매우 강력한 약속이 있습니다. 이걸 꺼버리면, 그리고 저희가 봐온 사례들은... 한 번도 공격이 아니었습니다, 그렇죠? 이 모든 것은 그냥 사람들이 자신의 설정을 잘못 구성한 것이었습니다. 그러니 저희가 그걸 비활성화하면, 기본적으로 설정을 잘못한 사람들을 용서해 준다는 신호를 보내는 것이고, 그걸 다시 활성화하는 것은 사람들이 지금 생각하는 것만큼 쉽지 않을 것입니다. 왜냐하면 사람들은 그냥 '이것 때문에 저희는 단순히 설정이 잘못된 사람들을 처벌하고 있는 거다, 그건 너무 가혹하다'라고 말할 것이기 때문입니다. 그러니, 네, 저는 그냥 포크를 위해 꺼놓고 다시 켜는 것만큼 쉬운 일이라고 생각하지 않습니다."
+            },
+            {
+              "speaker": "Caspar Schwarz-Schilling",
+              "text": "BLS를 벗어나는 즉시 다시 켜겠다고 미리 약속하면 된다. 슬래싱은 이더리움 문화에 깊이 자리잡고 있어 신뢰성 있게 되살릴 수 있다고 반박했다.",
+              "timestamp": "00:27:08",
+              "original": "Yeah, I mean, just replying to that, I guess, in my mind, We can and should… already pre-commit now to turning it off, turning it on as soon as we move off BLS. Which is basically… what the next sprint is about, and I think, yeah, slashing is so deeply ingrained culturally in Ethereum that… I have. No concern that… We can credibly do so.",
+              "translation": "네, 그 말에 답하자면, 제 생각에는, 저희가 BLS에서 벗어나는 즉시 끄는 것, 다시 켜는 것을 지금 미리 약속할 수 있고 그래야 한다고 봅니다. 이것이 기본적으로 다음 스프린트의 내용이고, 그리고, 네, 슬래싱은 이더리움 문화에 너무 깊이 뿌리박혀 있어서... 저희가 그것을 신뢰성 있게 할 수 있다는 데에 전혀 우려가 없습니다."
+            }
+          ],
+          "quote": {
+            "text": "0이든 1이든 512든 10이든 상관없다. 우리에게 이게 필요하다는 것, 그리고 어떤 식으로든 슬래싱을 제한해서 글로아스(Gloas)에 넣을 것이라는 데 합의할 수 있나.",
+            "original": "If it's 0, 1, 512, or 10, I don't care. We need this. Can we agree, at least, that we need this, that we are going to disable slashes one way or another, and we are going to ship this in Gloas?",
+            "speaker": "Potuz",
+            "timestamp": "00:23:32"
+          }
+        },
+        {
+          "title": "0x00 검증자 신규 입금, 소각이냐 복구 가능 상태냐",
+          "intro": "EIP-8365로 신규 0x00 검증자를 막은 뒤, 그래도 들어오는 입금을 소각할지 복구 가능한 일시정지 상태로 둘지를 둘러싼 논쟁이다.",
+          "decision": "SFI 결정 00:56:05",
+          "positions": [
+            {
+              "speaker": "Barnabas",
+              "text": "0x00 입금으로 들어온 검증자를 일시정지 상태로 두고 BLS 키 교체를 통해 자금을 되찾을 길을 열어두자는 PR을 준비했다며 클라이언트 개발자들의 의견을 구했다.",
+              "timestamp": "00:49:30",
+              "original": "Yeah. Good point. Yeah, I have two open PRs, one for the consensus specs and one for the EIP, to basically, put the Validator into a pause state instead. It's a… logically, it's a bit more work, but it's not crazy lift. We can probably hash out, like, the exact details of the EIP change. I would just like to get some feedback on what client Devs would prefer. Yeah, so they could still make a 0x01 BLS change, which we could then disable in I-star, but it is still, Yeah, I don't know if… I don't know if you want to do this. No, I wouldn't want to onboard. Like, they would be active, but not collecting any rewards, so, So they could still do operations on the chain. Right, but you just said that you want to disable the BLS change in I-star. Right? So how… like, if someone is running a Validator, after… has a… like, up till I-star, then they will basically have burned it, so, like… Yeah, I, I… I think we can…",
+              "translation": "네. 좋은 지적입니다. 네, 저는 두 개의 열려 있는 PR이 있는데, 하나는 컨센서스 스펙(consensus specs)용이고 하나는 EIP용으로, 기본적으로 검증자를 일시정지(pause) 상태로 두는 것입니다. 논리적으로는 조금 더 작업이 필요하지만, 그렇게 큰 부담은 아닙니다. EIP 변경의 정확한 세부사항은 저희가 아마 더 논의해서 정리할 수 있을 것 같습니다. 클라이언트 개발자들이 무엇을 선호하는지 피드백을 받고 싶습니다. 네, 그러니 그들은 여전히 0x01 BLS 변경을 할 수 있고, 저희는 그걸 I-star에서 비활성화할 수 있겠지만, 그래도... 네, 당신이 이걸 하고 싶은지는 모르겠습니다. 아니요, 저는 온보딩하고 싶지 않습니다. 즉, 그들은 활성 상태이지만 보상을 받지는 못하는 것이고, 그러니 체인에서 오퍼레이션은 여전히 할 수 있습니다. 맞는데, 방금 I-star에서 BLS 변경을 비활성화하고 싶다고 말씀하셨잖아요? 그러면... 만약 누군가 검증자를 운영하고 있다면, I-star까지는... 그들은 기본적으로 그것을 태워버린(burned) 것이 되는 거네요, 그러니까... 네, 저는... 저희가 할 수 있다고 생각합니다..."
+            },
+            {
+              "speaker": "Potuz",
+              "text": "가장 간단한 방법은 그냥 입금을 처리하지 않는 것이다. 그러면 사실상 헤제(Heze)에서 소각되는 셈이고, 합의 계층 입장에서는 가장 쉽고 명확한 해법이다.",
+              "timestamp": "00:53:43",
+              "original": "Yeah, so the easiest solution And I thought that we had agreed about this weeks ago. I mean, we can open that discussion again. Probably it's my misunderstanding, but the simplest thing is just to not process the deposit, which effectively means that it is going to be burnt at Heze, That's definitely the easiest and clearest solution from the Consensus side.",
+              "translation": "네, 그래서 가장 쉬운 해결책은, 그리고 저희가 몇 주 전에 이미 이 부분에 합의했다고 생각했는데요. 뭐, 그 논의를 다시 열 수는 있습니다. 아마 제가 잘못 이해한 것 같은데, 가장 간단한 방법은 그냥 디파짓(deposit)을 처리하지 않는 것이고, 이는 실질적으로 Heze에서 그것이 소각(burn)된다는 것을 의미합니다. 그것이 컨센서스(Consensus) 쪽에서 확실히 가장 쉽고 명확한 해결책입니다."
+            },
+            {
+              "speaker": "Kevaundray Wedderburn",
+              "text": "바르나바스가 말하는 건 검증자를 비활성 상태로 두고 BLS 키 교체를 거쳐 0x01로 바꿔야 자금을 뺄 수 있게 하는 변경이라고 정리했다.",
+              "timestamp": "00:53:20",
+              "original": "Yeah, I think Barnabas is talking about something different. So, at Heze. when a 0x0 Validator deposits, what happens? So we can make them inactive, meaning they don't actually have any duties. Or we… or we can make them… or we can just burn their ETH. Like, we don't even process it on the side. Right, and Barnabas is making the change to just make them be inactive, and they will have to do a BLS key exchange to become 0x01 in order to pull out their funds.",
+              "translation": "네, Barnabas는 다른 것을 이야기하고 있는 것 같습니다. 그러니까, Heze에서, 0x0 검증자가 디파짓을 할 때, 무슨 일이 일어나나요? 저희는 그들을 비활성(inactive) 상태로 만들 수 있는데, 이는 그들이 실제로 어떤 임무(duty)도 갖지 않는다는 뜻입니다. 아니면 저희가... 아니면 그냥 그들의 ETH를 소각할 수도 있습니다. 즉, 저희 쪽에서는 그것을 처리조차 하지 않는 것입니다. 맞습니다, 그리고 Barnabas가 하려는 변경은 그들을 그냥 비활성으로 만드는 것이고, 그들은 자금을 빼내기 위해 0x01이 되는 BLS 키 교환(key exchange)을 해야 할 것입니다."
+            },
+            {
+              "speaker": "NC",
+              "text": "지금까지 쌓인 입금 중 절반 정도는 단일 운영사에서 나온 것이라고 전했다.",
+              "timestamp": "00:55:19",
+              "original": "I think about half of that is from a single operator.",
+              "translation": "그중 절반 정도는 단일 오퍼레이터(operator)로부터 나온 것으로 생각합니다."
+            },
+            {
+              "speaker": "Ben Edgington",
+              "text": "바르나바스의 방식에 공감하지만 지금은 단순함을 우선해야 하는 시점이라며, 바르나바스의 변경 없이 EIP-8365를 포함 확정하자고 정리했다.",
+              "timestamp": "00:55:19",
+              "original": "Hmm. Yeah. Well, while I'm very sympathetic to Barnabas' approach, in general, I feel like this is an edge case at this point, and we need to emphasize simplicity. as long as we are very clear on the messaging, and we don't support the tooling to submit 0x00, I think at this point we should probably go with a simpler solution. And there are many, many ways to burn ETH, by screwing up, so… Yep. if we're okay to go ahead, we can SFI 8365 without Barnabas' changes. Anyone else want to speak to that before we move on? Okay, thank you all. Thanks, Barnabas. Appreciate it. Right, 8383 is a minimal change, just constant change, reduced CL block retention window. What are we doing with that currently CFI'd? I think it might be a cliff, I can't remember. 8383. Okay, we're all good with that. Any objection to DFI-ing 8383 reduced EL block retention window? Okay, done. 8411, Fast Execution Payload Broadcast, CFI'd currently. So, Kamil says, DFI… who's champion for this one? I haven't got recorded. Kamil, are you champion? Yeah, okay, so Champion has withdrawn support. For this, so is that an easy DFI? Anyone else, think we should do this? Sweet. Thank you, Kamil. Appreciate it. Right, last one, of the pre-existing ones. So, we previously PFI'd 8483, which is post-quantum material registration. So this would need to go into Heze. We would deploy the smart contract to take, for registering post-quantum keys, to the execution layer, and then in the Heze fork, the Consensus layer could…",
+              "translation": "흠. 네. 음, Barnabas의 접근 방식에 대해서는 전반적으로 매우 공감하지만, 이 시점에서는 이것이 엣지 케이스(edge case)라고 느껴지고, 저희는 단순성을 강조해야 합니다. 저희가 메시징을 매우 명확하게 하고, 0x00을 제출하는 것을 위한 툴링을 지원하지 않는 한, 이 시점에서는 아마 더 단순한 해결책으로 가야 한다고 생각합니다. 그리고 실수를 해서 ETH를 소각하는 방법은 정말 많습니다, 그러니... 네. 저희가 괜찮다면, Barnabas의 변경 없이 8365를 SFI할 수 있습니다. 넘어가기 전에 이에 대해 더 말씀하실 분 있나요? 알겠습니다, 모두 감사합니다. 감사합니다, Barnabas. 감사드립니다. 자, 8383은 아주 작은 변경으로, 상수(constant) 변경일 뿐이고, EL 블록 보존 기간(retention window)을 줄이는 것입니다. 이건 현재 어떤 상태로 CFI 되어 있나요? 아마 클리프(cliff)였던 것 같은데, 기억이 안 나네요. 8383. 네, 다들 괜찮으시네요. 8383 reduced EL block retention window를 DFI하는 것에 반대하시는 분 있나요? 알겠습니다, 완료되었습니다. 8411, Fast Execution Payload Broadcast, 현재 CFI 되어 있습니다. 그래서 Kamil이 DFI라고 하는데... 이것의 챔피언(champion)이 누구신가요? 저는 기록이 없네요. Kamil, 당신이 챔피언이신가요? 네, 그렇군요, 챔피언이 지지를 철회하셨네요. 그러면 이건 쉬운 DFI인가요? 다른 분 중에 이걸 해야 한다고 생각하시는 분 있나요? 좋습니다. 감사합니다, Kamil. 감사드립니다. 자, 기존 항목 중 마지막입니다. 저희가 이전에 PFI했던 8483, 포스트 퀀텀 자료 등록(post-quantum material registration)입니다. 이건 Heze에 들어가야 합니다. 저희는 포스트 퀀텀 키를 등록하기 위한 스마트 컨트랙트를 실행 레이어(execution layer)에 배포하고, 그다음 Heze 포크에서 컨센서스 레이어(Consensus layer)가..."
+            }
+          ],
+          "quote": {
+            "text": "가장 간단한 방법은 그냥 입금을 처리하지 않는 것이다. 그러면 헤제에서 소각되는 셈이고, 합의 계층에서는 가장 쉽고 명확한 해법이다.",
+            "original": "The simplest thing is just to not process the deposit, which effectively means that it is going to be burnt at Heze. That's definitely the easiest and clearest solution from the consensus side.",
+            "speaker": "Potuz",
+            "timestamp": "00:53:43"
+          }
+        },
+        {
+          "title": "PQ-오빗 대 leanVM 타임라인 리스크",
+          "intro": "리인VM(leanVM) 의존 없이 더 빠르게 포스트 퀀텀 합의로 넘어갈 수 있는 PQ-오빗(PQ-Orbit) 경로를 프란체스코가 제안하며 벌어진 논의다.",
+          "positions": [
+            {
+              "speaker": "Francesco D'Amato",
+              "text": "PQDC는 당분간 선택지에서 빠지고, PQ 가스퍼는 서명 집계를 위해 leanVM이 필요하다. PQ-오빗은 집계 없이 최대 상위 지분 검증자 중심의 코어와 매 에폭 회전하는 오빗으로 leanVM 의존을 없앤다.",
+              "timestamp": "00:05:58",
+              "original": "Yeah, sure. Okay. good? No. It's not gonna need that. Nishit? Okay, so, yeah, basically, starting point is… generally you have to decide, what is the… what is the plan for PQCL, and I think pretty much Until now, we've had these two paths that we were comparing, which were PQ Gasper, that's what most people have been working on, pretty much just, like, slotting in PQ signatures in Gasper and leaving everything as is. But this, like, slotting in also kind of involves replacing aggregation, and so it, involves leanVM, which is maybe, like, the bigger piece of machinery there. So that's this middle path here, and I don't know, we don't exactly know what the timeline of this would be, but we know that probably the bigger, kind of, timeline risk or dependencies is the one on leanVM. Then there is PQDC, and there, yeah, this… bigger redesign of the Consensus that we were thinking about even before all of this PQ stuff. I think this is kind of out of the picture at this point. Yeah, it would most likely only be shippable in the second half of the year, I don't know, maybe even end of the year. There's definitely quite a bit of work to do on the actual protocol, so there's more than just, like, the, you know, signature and kind of PQ side. There's also the actual, like, consensus side of the work. This probably remains, like, the long-term solution, but, like, definitely does not seem like the path that we should be going down now, as we're, like, generally trying to accelerate all…",
+              "translation": "네, 알겠습니다. 좋습니다. 아니요. 그건 필요 없을 것 같습니다. Nishit? 네, 그러니까, 기본적으로 시작점은... 일반적으로 PQCL에 대한 계획이 무엇인지 결정해야 하는데, 지금까지 저희는 비교하고 있던 두 가지 경로가 있었다고 생각합니다. 하나는 PQ Gasper인데, 대부분의 사람들이 작업해 온 것으로, 기본적으로 Gasper에 PQ 서명을 끼워 넣고 나머지는 그대로 두는 방식입니다. 하지만 이 끼워 넣기에는 애그리게이션(aggregation)을 교체하는 것도 포함되어서, leanVM이 관련되는데, 이것이 그중에서 더 큰 장비(machinery)일 수도 있습니다. 그게 여기 이 중간 경로이고, 이것의 타임라인이 정확히 어떻게 될지는 모르겠지만, 아마 더 큰 타임라인 리스크나 의존성은 leanVM에 대한 것일 거라고 알고 있습니다. 그다음 PQDC가 있는데, 이건, 네... 저희가 이 모든 PQ 관련 일들 이전부터 생각하고 있던 컨센서스의 더 큰 재설계입니다. 이것은 이 시점에서 거의 고려 대상에서 빠진 것 같습니다. 네, 아마도 하반기에나 출시 가능할 것이고, 모르겠지만, 심지어 연말이 될 수도 있습니다. 실제 프로토콜에 해야 할 일이 꽤 많이 있어서, 서명과 PQ 쪽의 일 외에도, 실제 컨센서스 쪽 작업도 있습니다. 이것은 아마 장기적인 해결책으로 남겠지만, 지금 저희가 전반적으로 모든 것을 가속화하려고 하는 상황에서 가야 할 경로처럼 보이지는 않습니다..."
+            },
+            {
+              "speaker": "ethDreamer (Mark)",
+              "text": "leanVM을 서둘러 밀어붙이면 7월, 정상 속도면 9월이라는 이야기를 들었다며, 그 계산이 맞다면 패스트패스가 분명히 더 빠르다고 봤다.",
+              "timestamp": "01:16:18",
+              "original": "Yep. So, yeah, so right now we're targeting H-star for, March. And then… So then, the fork after that is where this decision lies, and that's, yeah, between basically PQ Gasper and PQ FastPath. And this all depends, like, hinges entirely on leanVM timelines, and… like, that is the one thing that I… it's really hard, as far as I can tell, to get visibility into, or has been thus far. Like, I've seen someone speak for themselves, I don't remember who it was, that said, if we rush really hard, we could get… like, leanVM production ready by maybe July, but that is… but, I mean, that itself involves, I think, rushing leanVM and… My understanding is that, like, a bug in leanVM, like, especially in the verifier circuit, could be just as catastrophic, almost, or… Potentially as the coin… as, like, having our signatures compromised, so… if that's… if other people are in agreement with that, that a rushed timeline on leanVM points us to July. then… Like, non-rushed is, what, September or something? And… and I… I think we… like, if that's the rough math, it certainly appears like the fast path is definitely doable before then, even if… Even if we get delayed on the FastPath and can't ship till… June, then we don't have a rushed leanVM, but yeah, this is basically my question, is like, what does leanVM look like on a rushed timeline, and what does it look like on a not-rushed timeline? I don't think it's quite that simple, just because, let's say, we're like, oh, okay, we can… we can…",
+              "translation": "네. 그러니, 네, 지금 저희는 H-star를 3월로 목표하고 있습니다. 그리고... 그래서 그다음 포크가 이 결정이 걸려 있는 포크이고, 그건, 네, 기본적으로 PQ Gasper와 PQ FastPath 사이의 결정입니다. 그리고 이 모든 것은 전적으로 leanVM 타임라인에 달려 있는데... 그게 제가 아는 한 가시성을 확보하기 정말 어려운 한 가지입니다, 적어도 지금까지는 그랬습니다. 누군가 자신을 대변해서 말하는 걸 봤는데, 누구였는지는 기억이 안 나지만, 정말 무리해서 밀어붙이면 leanVM을 7월쯔음에는 프로덕션에 사용할 준비가 될 수도 있다고 했습니다. 하지만 그건... 그 자체로도 leanVM을 무리해서 밀어붙이는 것을 의미하고... 제가 이해하기로는, leanVM에, 특히 베리파이어 서킷(verifier circuit)에 버그가 있으면, 거의 코인이... 서명이 유출되는 것만큼이나 치명적일 수 있습니다, 그러니... 만약 그게... 다른 분들도 이에 동의하신다면, leanVM을 무리하게 밀어붙인 타임라인이 7월을 가리킨다면... 그럼... 무리하지 않는 경우는 뭔가요, 9월쯔음인가요? 그리고... 저는... 저희가... 만약 그 대략적인 계산이 맞다면, 확실히 패스트패스(fast path)가 그 전에 충분히 가능해 보입니다, 설령... 설령 FastPath에서 지연이 생겨서 6월까지 출시하지 못한다고 해도, 그러면 저희는 무리한 leanVM을 갖지 않게 되는 거죠. 하지만, 네, 이게 기본적으로 제 질문입니다. leanVM이 무리한 타임라인에서는 어떻게 보이고, 무리하지 않는 타임라인에서는 어떻게 보이는가입니다. 그게 그렇게 간단하지는 않을 것 같습니다. 왜냐하면, 예를 들어, '오, 괜찮아, 저희가... 저희가 할 수...'"
+            },
+            {
+              "speaker": "Kevaundray Wedderburn",
+              "text": "leanVM 준비 상태를 먼저 보지 말고 PQCL을 언제 배포할지부터 정해야 한다. 1분기 배포를 원한다면 자연히 패스트패스로 결정된다고 주장했다.",
+              "timestamp": "01:18:26",
+              "original": "Yeah, thanks for the presentation, Francesco. I think… in some respects, it does… we shouldn't be looking at leanVM, and we should be thinking about when do we want to ship PQCL? And then walking back from there… like, if we need to ship at Q1, then it doesn't really matter if leanVM… I mean, leanVM's not going to be ready for Q1, like, it just forces our hand, right, so it seems like this is what we need to agree on first, like, when do we want to ship this? Like, if H1 is… I don't… Right, yeah, I guess we're under the assumption that the fast path would be at least somewhat significantly faster than doing Gasper. Because if they were the same, then I think we should look at leanVM readiness. Wait, that's not what I was saying. I was saying we should start off with when do we want to ship PQCL? And if we're assuming that PQFast and PQ Gasper are at the same time, then it makes sense to talk about the leanVM dependency. But if we say we want to ship this thing Q1, then it forces our decision to do PQ Fast. Because they're not the same timelines.",
+              "translation": "네, 발표해 주셔서 감사합니다, Francesco. 어떤 면에서는... 저희가 leanVM을 보고 있어서는 안 되고, PQCL을 언제 출시하고 싶은지를 생각해야 한다고 봅니다. 그리고 거기서부터 거꾸로 계산해야 합니다... 만약 Q1에 출시해야 한다면, leanVM이... 즉, leanVM은 Q1까지 준비되지 않을 테니, 그냥 저희 선택이 강제되는 거죠, 그러니 이것이 먼저 합의해야 할 사항인 것 같습니다. 즉, 언제 이걸 출시하고 싶은가입니다. 만약 H1이라면... 저는 모르겠습니다... 맞아요, 네, 저희는 패스트패스가 Gasper를 하는 것보다 적어도 어느 정도 상당히 빠를 것이라는 가정 아래에 있는 것 같습니다. 왜냐하면 만약 둘이 같다면, 저희는 leanVM의 준비 상태를 봐야 한다고 생각하기 때문입니다. 잠깐만요, 그게 제가 말한 게 아닙니다. 저는 저희가 PQCL을 언제 출시하고 싶은지부터 시작해야 한다고 말한 겁니다. 그리고 만약 PQFast와 PQ Gasper가 같은 시점이라고 가정한다면, leanVM 의존성에 대해 이야기하는 것이 합리적입니다. 하지만 만약 저희가 이것을 Q1에 출시하고 싶다고 말한다면, 그건 저희의 결정을 PQ Fast를 하도록 강제합니다. 왜냐하면 그것들은 같은 타임라인이 아니기 때문입니다."
+            },
+            {
+              "speaker": "Tom Wambsgans",
+              "text": "leanVM의 Lean 스펙(검증자·증명자)은 1월 31일까지 확신이 극도로 높을 수 있다. 다만 러스트 증명자는 약 1만 줄 규모로 위험이 가장 크고, 러스트 검증자는 이미 하루짜리 에이전트 작업으로 형식 검증했다.",
+              "timestamp": "01:20:53",
+              "original": "Thank you very much. One that I wanted to add is that for leanVM, there are really two different things. There is the spec, like, the spec is in Lean, and for this, we can have extreme confidence that it's correct by 31 January, because the spec is, like, it's a few thousand lines of… Lean for the prover, for the verifier. And then you have less than a thousand lines of code, dependency-free. for theorems that prove that the verifier is sound and complete, blah blah blah. Meaning, if you trust the lean kernel, if you trust the Fiat-Shamir heuristic. Then, you can be convinced by reading less than a thousand lines of code that the full system is secure. This is doable very quickly. Then comes the rust. prover to make it fast. And here, we have a little more unknowns, but for this part, in some way, you could have multiple prover implementations if you want. You could have multiple, like, multiple implementations, and you could have formally… you could formally verify them in multiple ways using extraction, using, like, formally verifying the bytecode itself. So… just to be clear, the spec of leanVM can be proven secure, like, I have already kind of high confidence that it's secure, but I think for the 31 of January, we can have extreme confidence that the spec is correct and secure, and then what would remain is the bridge between the rust and the Lean. And to give you an order of magnitude, like, the rust prover is on the order of 10K lines, like. Depending how efficient you…",
+              "translation": "정말 감사합니다. 제가 추가하고 싶었던 한 가지는, leanVM에는 실제로 두 가지 서로 다른 것이 있다는 점입니다. 스펙(spec)이 있는데, 스펙은 Lean으로 작성되어 있고, 이것에 대해서는 1월 31일까지 그것이 정확하다는 데 극도로 확신할 수 있습니다. 왜냐하면 스펙은, 즉, 프루버(prover)와 베리파이어(verifier)를 위한 몇천 줄의 Lean 코드이기 때문입니다. 그리고 그다음에 베리파이어가 건전하고(sound) 완전하다(complete)는 것을 증명하는 정리(theorem)들을 위한, 의존성 없는 천 줄 미만의 코드가 있습니다, 등등. 즉, Lean 커널(kernel)을 신뢰하고, 피아트-샤미르 휴리스틱(Fiat-Shamir heuristic)을 신뢰한다면, 천 줄 미만의 코드를 읽는 것만으로 전체 시스템이 안전하다는 것을 확신할 수 있습니다. 이건 매우 빠르게 할 수 있습니다. 그다음에는 속도를 위한 러스트(rust) 프루버가 옵니다. 그리고 여기에는 조금 더 불확실한 부분들이 있지만, 이 부분에 대해서는, 어떤 의미에서는, 원한다면 여러 개의 프루버 구현체를 가질 수 있습니다. 여러 개의, 즉, 여러 구현체를 가질 수 있고, 추출(extraction)을 사용하거나, 바이트코드 자체를 형식적으로 검증(formally verify)하는 식으로, 여러 방식으로 이들을 형식적으로 검증할 수 있습니다. 그러니... 명확히 말씀드리면, leanVM의 스펙은 안전하다고 증명될 수 있고, 저는 이미 그것이 안전하다는 데 상당히 높은 확신이 있지만, 1월 31일까지는 스펙이 정확하고 안전하다는 데 극도의 확신을 가질 수 있을 것이고, 그러면 남는 것은 러스트와 Lean 사이의 다리(bridge)입니다. 규모의 정도를 알려드리면, 러스트 프루버는 대략 1만 줄 정도입니다, 즉... 얼마나 효율적으로 하느냐에 따라 다르지만요..."
+            },
+            {
+              "speaker": "Barnabé Monnot",
+              "text": "leanVM 팀을 매우 낙관적으로 보지만, PQ-오빗 경로에는 이런 식의 타임라인 논쟁 자체가 없다. PQCL 전환에 이르는 가장 의존성 없는 길이라고 주장했다.",
+              "timestamp": "01:23:50",
+              "original": "Yeah, briefly, just wanted to say I'm so, so bullish on the leanVM crew, obviously, but I think this discussion is exactly to me, why PQ Orbit is a good option. I think there's still uncertainty, there's still discussion on the timelines. I really do think the timelines will accelerate for leanVM as well. But there's just no discussion that's comparable to this on the path to PQ orbits. It's just the most dependency-free way to achieve a PQCL transition, and we've seen every dependency fall one after the other towards shortening the transition, so I think this is the right path.",
+              "translation": "네, 간단히, 그냥 leanVM 팀에 대해 저는 정말, 정말 낙관적(bullish)이라는 걸 말씀드리고 싶었습니다, 당연히요. 하지만 저는 이 논의가 저에게는 바로 PQ Orbit이 왜 좋은 선택인지를 보여주는 것 같습니다. 여전히 불확실성이 있고, 타임라인에 대한 논의도 여전히 있습니다. 저는 leanVM의 타임라인도 가속화될 거라고 정말로 생각합니다. 하지만 PQ orbits로 가는 경로에는 이것과 비교할 만한 논의가 전혀 없습니다. 그것은 PQCL 전환을 이루기 위한 가장 의존성이 없는 방법일 뿐이고, 저희는 전환을 단축시키는 방향으로 모든 의존성이 하나씩 해소되는 것을 봐왔으니, 이것이 올바른 경로라고 생각합니다."
+            },
+            {
+              "speaker": "Fredrik",
+              "text": "NASA의 상업 유인우주선 프로그램처럼, 시간이 두 배로 늘지 않는 한 두 경로를 동시에 진행하는 이중 트랙이 합리적이라고 제안했다.",
+              "timestamp": "01:25:30",
+              "original": "Yep, yeah, I just want to say, I think, we're in… given the… time or situation that we are in, I do think it makes sense to do something that basically had just… the, the outcome, if you look at things like NASA, for example, they, you know, they've done this as well to, to basically create, commercial crew programs, I think it's called, where they used Boeing and they used SpaceX. And in the end, it turned out that SpaceX was the solution that they went with. I think, in this case, it does make sense to continue the path of looking at both of them, and not to make a… decision to drop everything else and, just focus on a single item. Because if that single item, for some reason, towards the end fails. then we're gonna be potentially in quite big trouble. So, yeah, focusing… like, using a dual track system here, as long as it doesn't… Mean… means… like, doubling the time it would otherwise take, I think, is a reasonable path.",
+              "translation": "네, 네, 그냥 말씀드리고 싶은 것은, 저희가 처한... 시기나 상황을 고려할 때, NASA 같은 사례를 보면, 예를 들어, 그들이 상업용 승무원 프로그램(commercial crew program)이라고 불리는 것을 만들기 위해 이런 식으로 한 적이 있는데, 거기서 보잉(Boeing)과 스페이스X(SpaceX)를 둘 다 사용했습니다. 그리고 결국 스페이스X가 그들이 선택한 해결책으로 밝혀졌습니다. 저는 이 경우에도, 둘 다를 계속 살펴보는 경로를 유지하는 것이 합리적이고, 다른 모든 것을 버리고 단일 항목에만 집중하는 결정을 내리지 않는 것이 합리적이라고 생각합니다. 왜냐하면 만약 그 단일 항목이 어떤 이유로든 끝에 가서 실패한다면, 저희는 꽤 큰 곤경에 빠질 수 있기 때문입니다. 그러니, 네, 여기서 듀얼 트랙 시스템(dual track system)을 사용하는 것에 집중하는 것이, 그것이... 원래 걸릴 시간을 두 배로 늘리는 것을 의미하지 않는 한, 합리적인 경로라고 생각합니다."
+            }
+          ],
+          "quote": {
+            "text": "PQ-오빗으로 가는 경로에는 이런 식의 논쟁 자체가 없다. PQCL 전환에 이르는 가장 의존성 없는 방법일 뿐이다.",
+            "original": "There's just no discussion that's comparable to this on the path to PQ orbits. It's just the most dependency-free way to achieve a PQCL transition.",
+            "speaker": "Barnabé Monnot",
+            "timestamp": "01:23:50"
+          }
+        }
+      ],
+      "speakers": [
+        {
+          "label": "Ben Edgington",
+          "name": "Ben Edgington",
+          "share": 0.378
+        },
+        {
+          "label": "Potuz",
+          "name": "Potuz",
+          "org": "Offchain Labs",
+          "role": "Prysm",
+          "handle": "potuz_eth",
+          "avatar": "https://pbs.twimg.com/profile_images/1494001194427158539/bfrZyMsG_400x400.jpg",
+          "share": 0.09
+        },
+        {
+          "label": "Barnabas",
+          "name": "Barnabas Busa",
+          "org": "EF DevOps",
+          "handle": "BarnabasBusa",
+          "avatar": "https://pbs.twimg.com/profile_images/534855342300352514/m-C5ReWq_400x400.jpeg",
+          "share": 0.088
+        },
+        {
+          "label": "Francesco D'Amato",
+          "name": "Francesco D'Amato",
+          "org": "EF",
+          "role": "리서처",
+          "handle": "fradamt",
+          "avatar": "https://pbs.twimg.com/profile_images/1459852719783657484/8S8aKURW_400x400.jpg",
+          "share": 0.085
+        },
+        {
+          "label": "Kevaundray Wedderburn",
+          "name": "Kevaundray Wedderburn",
+          "org": "EF",
+          "role": "응용 리서치",
+          "handle": "kevaundray",
+          "avatar": "https://pbs.twimg.com/profile_images/1658523090467315712/a3xJ6ySn_400x400.jpg",
+          "share": 0.046
+        },
+        {
+          "label": "Dima Gusakov | Lido",
+          "name": "Dima Gusakov",
+          "org": "Lido",
+          "share": 0.045
+        },
+        {
+          "label": "Greg K",
+          "name": "Greg K",
+          "org": "Lido",
+          "share": 0.045
+        },
+        {
+          "label": "ethDreamer (Mark)",
+          "name": "ethDreamer",
+          "share": 0.042
+        },
+        {
+          "label": "Ansgar Dietrichs",
+          "name": "Ansgar Dietrichs",
+          "org": "EF",
+          "role": "리서처",
+          "handle": "adietrichs",
+          "avatar": "https://pbs.twimg.com/profile_images/1575685906786402304/P5UbjDt6_400x400.jpg",
+          "share": 0.031
+        },
+        {
+          "label": "Enrico Delfante",
+          "name": "Enrico Delfante",
+          "share": 0.025
+        },
+        {
+          "label": "Tom Wambsgans",
+          "name": "Tom Wambsgans",
+          "share": 0.025
+        },
+        {
+          "label": "Oisin Kyne",
+          "name": "Oisin Kyne",
+          "share": 0.014
+        },
+        {
+          "label": "Marius Van Der Wijden (M)",
+          "name": "Marius van der Wijden",
+          "org": "EF",
+          "role": "geth",
+          "handle": "vdWijden",
+          "avatar": "https://pbs.twimg.com/profile_images/1334610351976026113/o0FQPHZX_400x400.jpg",
+          "share": 0.014
+        },
+        {
+          "label": "Fredrik",
+          "name": "Fredrik",
+          "share": 0.012
+        },
+        {
+          "label": "Caspar Schwarz-Schilling",
+          "name": "Caspar Schwarz-Schilling",
+          "share": 0.009
+        },
+        {
+          "label": "danny",
+          "name": "danny",
+          "share": 0.009
+        },
+        {
+          "label": "Toni Wahrstätter",
+          "name": "Toni Wahrstätter",
+          "org": "EF",
+          "role": "리서처",
+          "handle": "nero_eth",
+          "avatar": "https://pbs.twimg.com/profile_images/1858347774129094657/xUc7IS2K_400x400.jpg",
+          "share": 0.009
+        },
+        {
+          "label": "Saulius Grigaitis | Grandine",
+          "name": "Saulius Grigaitis",
+          "org": "Grandine",
+          "share": 0.006
+        },
+        {
+          "label": "Justin Traglia",
+          "name": "Justin Traglia",
+          "org": "EF",
+          "role": "보안",
+          "handle": "JustinTraglia",
+          "avatar": "https://pbs.twimg.com/profile_images/1648459994256543744/fn_SnKW5_400x400.jpg",
+          "share": 0.006
+        },
+        {
+          "label": "Audio shared by Ben Edgington",
+          "name": "Audio shared by Ben Edgington",
+          "share": 0.005
+        },
+        {
+          "label": "Gabe",
+          "name": "Gabe",
+          "share": 0.005
+        },
+        {
+          "label": "Barnabé Monnot",
+          "name": "Barnabé Monnot",
+          "share": 0.005
+        },
+        {
+          "label": "NC",
+          "name": "NC",
+          "share": 0.002
+        },
+        {
+          "label": "Marius van der Wijden",
+          "name": "Marius van der Wijden",
+          "org": "EF",
+          "role": "geth",
+          "handle": "vdWijden",
+          "avatar": "https://pbs.twimg.com/profile_images/1334610351976026113/o0FQPHZX_400x400.jpg",
+          "share": 0
+        }
+      ],
+      "chat": [
+        {
+          "speaker": "Barnabas",
+          "text": "깨지지 않는 이유로, 단일 노드 운영사의 요청 때문에 포크를 늦추는 건 프로토콜 개발자들에게 나쁜 선례가 된다. 우리는 최대한 빠르게 이더리움을 계속 밀고 나가야 한다.",
+          "timestamp": "00:09:41"
+        },
+        {
+          "speaker": "Nico Flaig",
+          "text": "512에 동의한다. 숫자는 조정할 수 있고, 로드스타(Lodestar)에는 이미 병합할 PR이 준비돼 있다.",
+          "timestamp": "00:24:11"
+        },
+        {
+          "speaker": "Francesco D'Amato",
+          "text": "512개라 해도 그게 100만 ETH 정도는 될 수 있다. 꽤 큰 금액 아닌가?",
+          "timestamp": "00:16:10"
+        }
+      ],
+      "glossary": [
+        {
+          "term": "SFI",
+          "def": "포함 확정(Scheduled For Inclusion), 해당 포크에 포함하기로 확정된 EIP 상태"
+        },
+        {
+          "term": "CFI",
+          "def": "포함 검토(Considered For Inclusion), 포함 여부를 계속 검토 중인 EIP 상태"
+        },
+        {
+          "term": "PFI",
+          "def": "포함 제안(Proposed For Inclusion), 포함 후보로 접수된 EIP 상태"
+        },
+        {
+          "term": "DFI",
+          "def": "포함 제외(Declined For Inclusion), 후보에서 제외된 EIP 상태"
+        },
+        {
+          "term": "헤고타(Hegota)",
+          "def": "글램스테르담 다음 포크. 헤제(Heze, 합의 계층 측 명칭)와 실행 계층 측 작업이 EIP-8483 같은 조인트 EIP로 묶이며 완성되는 포크로, 포스트 퀀텀 대응이 핵심 주제다"
+        },
+        {
+          "term": "챔피언(champion)",
+          "def": "특정 EIP의 포함을 책임지고 추진하는 담당자"
+        },
+        {
+          "term": "leanVM",
+          "def": "포스트 퀀텀 서명을 집계(aggregation)하기 위해 개발 중인 증명 시스템으로, PQ 가스퍼(PQ Gasper) 경로의 핵심 의존 요소"
+        },
+        {
+          "term": "PQ-오빗(PQ-Orbit)",
+          "def": "leanVM 없이도 소수의 핵심 검증자 집합과 매 에폭 회전하는 오빗 집합으로 포스트 퀀텀 합의로 더 빨리 전환하려는 경로"
+        }
+      ],
+      "eips": [
+        7805,
+        8015,
+        8148,
+        8334,
+        8365,
+        8383,
+        8411,
+        8433,
+        8483
+      ],
+      "relatedDebates": [],
+      "telegramMessageId": 1779
+    },
     {
       "id": "acdt-106",
       "series": "acdt",
@@ -23488,14 +24136,14 @@
   "status": {
     "currentFork": {
       "name": "글램스테르담",
-      "stage": "후디 테스트넷 확정, 메인넷 목표 설정",
-      "line": "후디 12월15일 확정 · 메인넷 1월26일(에폭505600) 목표"
+      "stage": "후디 테스트넷 단계",
+      "line": "후디 12월15일 확정 · 메인넷 1월26일 확정"
     },
     "nextFork": {
       "name": "헤고타",
-      "stage": "스코프 정하는 중",
-      "line": "조인트 데브넷 12월11일 · 최종 스코프 12월17일 확정"
+      "stage": "데브넷 단계",
+      "line": "데브넷0 12월11일 가동 · FOCIL 등 4건 제외 확정"
     },
-    "basis": "acdt-106"
+    "basis": "acdc-193"
   }
 }
