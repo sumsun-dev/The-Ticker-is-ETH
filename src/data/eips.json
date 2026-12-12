@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-11T14:19:28.114Z",
+  "updatedAt": "2026-12-12T00:46:35.853Z",
   "eips": [
     {
       "number": 1,
@@ -57230,161 +57230,156 @@
     },
     {
       "number": 7805,
-      "titleKo": "포크초이스 강제 포함목록(FOCIL)",
-      "topic": "보안·프라이버시",
-      "summary": "FOCIL은 검증자 중 일부로 구성된 포함목록(IL) 위원회가 멤풀 거래를 강제로 다음 블록에 넣도록 만들어, 빌더가 특정 거래를 빼는 검열을 막는 장치입니다.",
-      "why": "지금은 블록을 실제로 구성하는 권한이 빌더라는 소수의 전문 참여자에게 경매로 넘어가 있습니다. 소수의 빌더가 블록 생성을 독점하면서 특정 주소나 거래를 계속 빼버리는 검열 위험이 커졌습니다. 이전에 제안된 EIP-7547 같은 포워드 포함목록 방식은 제안자 한 명이 목록을 만들어 뇌물이나 협박에 약했고, 다음 슬롯에 적용되는 1슬롯 지연이 있었습니다. FOCIL은 여러 검증자로 구성된 위원회가 매 슬롯 포함목록을 만들고, 그 조건을 포크초이스 규칙에 직접 반영해 이 문제를 해결합니다.",
+      "titleKo": "포크초이스 강제 포함목록",
+      "topic": "합의·스테이킹",
+      "summary": "검증자 중 뽑힌 위원회가 매 슬롯마다 꼭 포함돼야 할 거래 목록을 지정해, 블록을 만드는 빌더가 특정 거래를 빼면 포크초이스 규칙으로 그 블록의 실행 내용을 비워버리게 하는 제안입니다.",
+      "why": "블록을 실제로 구성하는 일은 입찰로 소수의 전문 빌더에게 넘어가 있습니다. 빌더가 수익성이나 외부 압력 때문에 특정 거래를 계속 빼버려도 블록 자체는 정상적으로 통과되기 때문에, 검열저항성이 떨어지는 문제가 생깁니다. 이전에도 제안자가 직접 포함목록을 만드는 방식(EIP-7547)이 있었지만, 제안자 한 명에게 권한이 집중되면 뇌물이나 협박 공격에 취약했습니다. FOCIL은 매 슬롯 여러 검증자로 구성된 위원회가 독립적으로 포함목록을 만들고, 빌더가 이를 반영하지 않으면 포크초이스가 해당 블록의 실행 페이로드를 비워버리도록(EMPTY) 강제해 거래가 일정 시간 안에 포함되도록 보장합니다.",
       "before": [
-        "블록 내용을 결정하는 권한이 거의 전적으로 빌더 쪽에 있습니다.",
-        "특정 거래나 주소를 강제로 포함시키는 장치가 없어 계속 배제될 수 있습니다.",
-        "이전 포함목록 설계(EIP-7547)는 제안자 한 명이 만들어 뇌물·협박에 약하고 1슬롯 지연이 있었습니다."
+        "블록 생성 권한이 소수의 전문 빌더에게 경매로 넘어가 있음",
+        "빌더가 특정 거래를 포함시키지 않아도 블록은 그대로 유효하게 통과됨",
+        "이전 제안(EIP-7547)은 제안자 한 명이 포함목록을 만들어 뇌물·협박 공격에 취약했음"
       ],
       "after": [
-        "매 슬롯 16명으로 구성된 IL위원회가 각자 포함목록을 만들어 전파합니다.",
-        "빌더는 수집한 포함목록 조건을 만족하는 실행페이로드를 만들어야 하고, 못 만족하면 어테스터가 그 페이로드를 확장하지 않아 블록은 남지만 페이로드 없는 빈 슬롯이 됩니다.",
-        "위원 중 한 명만 정상적으로 동작해도(1-out-of-N) 메커니즘이 성립합니다."
+        "매 슬롯마다 16명의 검증자 위원회가 각자 포함목록(IL)을 만들어 전파함",
+        "빌더는 수집한 포함목록 조건을 만족해야 다음 슬롯 어테스터들의 확장을 받음",
+        "조건을 못 채운 블록은 실행 페이로드가 빠진 'EMPTY' 상태로 처리돼 포함이 결국 강제됨"
       ],
       "impact": [
         {
-          "who": "사용자",
-          "text": "거래를 멤풀에 올리면 위원 중 한 명만 포함목록에 넣어도 강제로 다음 블록에 들어갈 가능성이 생겨, 특정 거래가 계속 배제되는 검열 위험이 줄어듭니다."
+          "who": "일반 사용자",
+          "text": "특정 빌더가 보낸 거래를 계속 배제하지 않아, 일정 시간 안에 포함될 가능성이 보장됩니다."
         },
         {
-          "who": "빌더·제안자",
-          "text": "실행페이로드를 만들 때 수집한 포함목록 조건을 반드시 만족시켜야 하고, 못 만족하면 블록은 남지만 페이로드 없는 빈 슬롯이 됩니다."
+          "who": "검증자(IL위원회·어테스터)",
+          "text": "일부 검증자는 매 슬롯 포함목록 작성·전파를 맡고, 모든 어테스터는 포함목록 조건 충족 여부를 확인하는 역할이 추가됩니다."
         },
         {
-          "who": "검증자",
-          "text": "일부가 매 슬롯 IL위원회로 선정되어 포함목록을 만들고 전파하는 추가 역할을 맡습니다."
+          "who": "빌더",
+          "text": "수집한 포함목록 조건을 만족하는 페이로드를 만들어야 하고, 반영한 포함목록을 비트로 표시해야 합니다."
         },
         {
-          "who": "클라이언트 팀",
-          "text": "engine_getInclusionListV1, engine_newPayloadV6, engine_forkchoiceUpdatedV5 등 엔진 API 변경과 합의계층의 새 컨테이너·포크초이스 로직을 구현해야 합니다."
+          "who": "클라이언트 팀(EL/CL)",
+          "text": "engine_getInclusionListV1, engine_newPayloadV6, engine_forkchoiceUpdatedV5 등 새 엔진 API를 구현해야 합니다."
         }
       ],
       "example": {
-        "title": "FOCIL 동작 순서 (슬롯 N에서 N+2까지)",
+        "title": "한 슬롯에서 포함목록이 작동하는 순서",
         "steps": [
           {
-            "label": "t=0~9s, 슬롯 N",
-            "title": "IL위원회가 포함목록 작성",
-            "body": "16명의 IL위원회 멤버가 각자 멤풀에서 거래를 골라 포함목록(IL)을 만들어 네트워크에 전파합니다."
+            "label": "t=0~9s",
+            "title": "위원회가 포함목록 작성",
+            "body": "슬롯 N에서 16명의 IL위원회 멤버가 공개 멤풀에서 거래를 골라 최대 8KiB짜리 포함목록을 만들어 전체 네트워크에 전파합니다."
           },
           {
-            "label": "t=9s, 슬롯 N",
-            "title": "뷰 프리즈 마감",
-            "body": "이후 도착한 IL은 늦은 것으로 표시되어 계속 저장·전파되지만, t=12s 이후 받은 IL은 무시합니다."
+            "label": "t=9s",
+            "title": "뷰 프리즈",
+            "body": "t=9초가 지나면 검증자들은 그 시점까지 받은 포함목록만 '정시'로 인정하고, 이후 들어오는 것은 '지연'으로 표시합니다."
           },
           {
-            "label": "t=9~12s, 슬롯 N",
-            "title": "빌더가 IL 수집",
-            "body": "빌더는 비등가(이퀴보케이터 아닌) 위원들의 IL을 모아 자신의 실행페이로드가 IL 조건을 만족하는지 확인하고 bid의 inclusion_list_bits에 반영합니다."
+            "label": "t=9~12s",
+            "title": "빌더가 페이로드 구성",
+            "body": "빌더는 모아둔 포함목록들의 조건을 만족하도록 슬롯 N+1의 실행 페이로드를 만들고, 반영한 포함목록은 비트로 표시합니다."
           },
           {
-            "label": "t=0s, 슬롯 N+1",
-            "title": "제안자가 bid 선택",
-            "body": "제안자는 자신이 본 모든 유효한 IL을 inclusion_list_bits로 덮는 bid를 골라 블록을 전파합니다."
+            "label": "슬롯 N+1 t=0s",
+            "title": "제안자가 입찰 선택",
+            "body": "제안자는 자신이 본 포함목록을 모두 커버하는 비트를 가진 입찰을 골라 비콘 블록을 전파합니다."
           },
           {
-            "label": "t=3~6s, 슬롯 N+1",
-            "title": "빌더가 페이로드 전파",
-            "body": "빌더가 IL 조건을 만족하는 실행페이로드를 네트워크에 전파합니다."
+            "label": "t=3~12s",
+            "title": "어테스터 검증",
+            "body": "어테스터는 실행계층에 확인해 페이로드가 포함목록 조건을 만족하는지 보고, 만족 못하면 그 페이로드를 확장하지 않습니다."
           },
           {
-            "label": "t=3~12s, 슬롯 N+1",
-            "title": "어테스터가 조건 검사",
-            "body": "어테스터는 페이로드가 IL 조건을 만족하는지 EL 응답으로 확인하고, 못 만족하면 다음 슬롯에서 EMPTY 브랜치를 선택합니다."
+            "label": "슬롯 N+2",
+            "title": "EMPTY 분기 선택",
+            "body": "조건을 못 채운 블록은 페이로드만 비운 EMPTY 분기가 선택되어, 결국 다음 빌더가 누락된 거래를 포함하도록 압박받습니다."
           }
         ]
       },
       "deep": [
         {
-          "title": "역할과 참여자별 흐름",
-          "body": "FOCIL은 IL위원회 멤버, 검증자, 빌더, 제안자, 어테스터 다섯 역할로 나뉩니다. 슬롯 N의 t=0~9s에 IL위원회 멤버가 각자 포함목록을 만들어 전파하고, 다른 검증자들은 위원별로 처음 받은 유효한 IL 하나만 저장하며 동일 위원의 복수 IL(이퀴보케이션) 증거도 기록합니다. t=9s 뷰 프리즈 이후 들어온 IL은 늦은 것으로 표시되고 t=12s 이후 받은 IL은 무시됩니다. 빌더는 슬롯 N의 t=9~12s에 비등가 위원들의 IL을 모아 IL 조건을 만족하는 실행페이로드를 준비하고, 슬롯 N+1의 t=3~6s에 이를 전파합니다. 제안자는 t=0s에 자신이 본 모든 유효한 IL을 덮는 bid를 고르고, 어테스터는 t=3~12s에 페이로드가 IL 조건을 만족하는지 확인한 뒤 슬롯 N+2 초반에 만족하지 못한 페이로드의 EMPTY 브랜치를 선택합니다.",
-          "ref": "원문: Motivation · Roles And Participants"
+          "title": "커미티 기반 설계",
+          "body": "FOCIL은 제안자 한 명이 아니라 매 슬롯마다 뽑힌 16명(INCLUSION_LIST_COMMITTEE_SIZE=16)의 IL위원회가 각자 독립적으로 포함목록을 만들고 전파합니다. 제안자 한 명에게 포함목록 작성을 맡기면 뇌물이나 협박으로 특정 거래를 빼도록 강요하기 쉬운데, 위원회 다수로 분산시키면 공격 표면이 줄어듭니다. FOCIL이 요구하는 전제는 '1-out-of-N' 정직성뿐이라 위원 16명 중 단 1명만 정직하게 동작해도 메커니즘이 작동합니다.",
+          "ref": "원문: Rationale · Core Properties"
         },
         {
-          "title": "CL P2P 검증 규칙",
-          "body": "검증자가 IL을 가십으로 받으면 전파·저장 전에 여덟 가지 규칙을 검사합니다. 같은 슬롯·같은 의존 루트에 대해 이미 두 개 미만의 유효한 IL만 통과했는지, IL의 슬롯이 현재 슬롯과 일치하는지, 거래 전체 크기가 0보다 큰지, 전체 크기가 MAX_TRANSACTIONS_BYTES_PER_INCLUSION_LIST(8KiB)를 넘지 않는지, 개별 거래 크기가 0보다 큰지, 의존 루트가 유효한지, 발신 검증자가 IL위원회 소속인지, 서명이 올바른지를 봅니다. 이 단계에서는 거래의 실행계층(EL) 유효성은 검사하지 않아 추가 연산 부담을 피합니다. 이 규칙들은 IL 전파가 소비하는 자원을 대역폭 위주로 좁게 제한해 서비스 거부 공격을 막는 목적입니다.",
-          "ref": "원문: Motivation · Roles And Participants · CL P2P Validation Rules"
+          "title": "포크초이스에 내장된 강제",
+          "body": "포함목록 조건을 만족하지 않는 실행 페이로드를 받으면, 어테스터는 그 페이로드를 확장(extend)하지 않습니다. 해당 비콘 블록 자체는 그대로 캐노니컬이 될 수 있지만 실행 페이로드가 빠진 'EMPTY' 상태로 처리됩니다. 거래 포함을 강제하는 장치는 애플리케이션 계층 합의가 아니라 포크초이스 규칙 자체에 내장돼 있습니다.",
+          "ref": "원문: Rationale · Core Properties, Fork choice changes"
         },
         {
-          "title": "실행계층의 IL 조건 검사",
-          "body": "새 페이로드의 모든 거래가 실행된 뒤, 인출 처리 전에 EL은 블록에 아직 없는 각 IL 거래 T에 대해 순서대로 디코딩, type 3(블록) 거래 여부, EIP-2780 기본 가스·EIP-1559 수수료·잔액·EIP-7702 발신자 코드 검사 같은 사전 실행 유효성 검사, 그리고 EIP-8037 기준 남은 실행 가스·상태 가스 용량 적합 여부를 확인합니다. 검사를 통과하는 T가 하나라도 있으면 inclusionListSatisfied를 false로 돌려주고, 끝까지 없으면 true를 돌려줍니다. 각 IL 거래는 실제로 실행되거나 상태를 바꾸지 않고 동일한 상태 S와 남은 가스를 기준으로 독립적으로만 검사됩니다. 페이로드 자체의 유효성은 이 결과와 무관합니다.",
+          "title": "같은 슬롯 처리와 EIP-7547과의 차이",
+          "body": "FOCIL은 슬롯 N에서 포함목록 작성과 슬롯 N+1의 블록 빌딩이 동시에 진행됩니다. 슬롯 N 동안 제출된 거래도 슬롯 N+1 포함목록 제약에 들어갈 수 있어, 1슬롯 지연이 있던 선행 전진형 제안 EIP-7547보다 지연이 짧습니다.",
+          "ref": "원문: Rationale · Core Properties"
+        },
+        {
+          "title": "실행계층의 포함목록 검증 로직",
+          "body": "EL은 새 페이로드에 대해 빠진 각 IL 거래 T를 블록 끝에 추가할 수 있었는지를 순서대로 점검합니다. 디코딩 실패, blob을 가진 타입3 거래나 EIP-8141 프레임 거래는 건너뜁니다. EIP-2780 기본 가스 체크, EIP-1559 수수료·잔액 체크, EIP-7702 발신자 코드 체크를 통과하고, EIP-8037 기준 남은 실행가스·상태가스 용량 안에 들어가고, payload_size(B)+len(T)+TX_FRAMING_BYTES가 MAX_IL_PAYLOAD_SIZE(8,384,512바이트)를 넘지 않으면 '추가될 수 있었다'고 판단해 inclusionListSatisfied를 false로 반환합니다. 모든 거래가 걸러지면 true를 반환합니다.",
           "ref": "원문: Specification · Execution Layer"
         },
         {
           "title": "엔진 API 변경",
-          "body": "EL에서 IL 거래를 가져오는 engine_getInclusionListV1이 새로 추가되며, 반환되는 각 거래는 비어 있지 않은 바이트 문자열이어야 하고 블롭 거래는 제외됩니다. engine_newPayloadV6은 inclusionListTransactions 매개변수를 받고, 상태가 VALID일 때는 inclusionListSatisfied를, 그 외에는 null을 함께 반환하도록 응답이 확장됩니다. engine_forkchoiceUpdatedV5는 payloadAttributes에 IL 거래를 포함해 페이로드를 빌드하도록 확장되고, payloadStatus에도 헤드 페이로드의 inclusionListSatisfied가 추가됩니다.",
-          "ref": "원문: Specification · Execution Layer · Engine API Changes"
+          "body": "엔진 API에 engine_getInclusionListV1(EL에서 포함목록 거래를 가져옴), engine_newPayloadV6(inclusionListTransactions 파라미터와 inclusionListSatisfied 응답 필드 추가), engine_forkchoiceUpdatedV5(포함목록 거래를 반영해 페이로드를 빌드) 세 가지가 새로 추가됩니다. EL과 CL 클라이언트 모두 이 인터페이스를 구현해야 합니다.",
+          "ref": "원문: Specification · Engine API Changes"
         },
         {
-          "title": "합의계층의 새 타입과 상수",
-          "body": "새 컨테이너 InclusionList는 slot, validator_index, dependent_root, transactions 필드로 구성되고, SignedInclusionList는 여기에 BLS 서명을 붙입니다. 프리셋 INCLUSION_LIST_COMMITTEE_SIZE는 16, 설정값 MAX_TRANSACTIONS_BYTES_PER_INCLUSION_LIST는 8,192바이트(8KiB), 도메인 상수 DOMAIN_INCLUSION_LIST_COMMITTEE는 0x10000000입니다. ExecutionPayloadBid에는 어느 비등가 IL위원회로부터 관찰한 유효 IL을 모두 덮는지 나타내는 inclusion_list_bits 필드가 추가되고, BeaconBlockBody와 BeaconState도 이에 맞춰 수정됩니다.",
-          "ref": "원문: Specification · Consensus Layer · Beacon chain changes"
+          "title": "동일전파 방지와 페이로드 크기 한계",
+          "body": "같은 위원이 같은 슬롯·같은 dependent_root에 대해 서로 다른 포함목록 두 개를 뿌리면(동일전파), 검증자는 그 위원의 모든 포함목록을 무시합니다. P2P 규칙상 위원당 최대 2개까지는 전파되므로 최악의 경우 가십 대역폭이 두 배로 늘 수 있습니다. 또한 거래가 남은 가스에는 들어가지만 블록 크기 한계(EIP-7934의 MAX_RLP_BLOCK_SIZE, CL의 MAX_PAYLOAD_SIZE)를 넘을 수 있어 별도의 크기 점검(5단계)이 필요하며, 이 점검은 가스 스케줄이 바뀌는 포크마다 다시 검증돼야 하는 임시방편(stopgap)으로 명시돼 있습니다.",
+          "ref": "원문: Security Considerations · IL Equivocation, Payload Size"
         },
         {
-          "title": "포크초이스 변경",
-          "body": "포크초이스는 검증을 통과한 IL을 저장하면서 뷰 프리즈 데드라인 전에 받았는지를 함께 기록합니다. 같은 슬롯·같은 의존 루트에 대해 동일 위원으로부터 서로 다른 유효한 IL이 두 개 이상 관찰되면 그 위원을 이퀴보케이터로 표시하고 이후 해당 슬롯·의존 루트의 IL을 모두 무시합니다. 직전 슬롯 블록의 FULL과 EMPTY 브랜치 중 하나를 고를 때는, 비등가 위원들의 모든 타임리 IL을 기준으로 실행페이로드가 IL 조건을 만족하지 못하면 EMPTY를 선택합니다. 가십에서 받은 bid도 inclusion_list_bits가 현재 헤드 브랜치의 유효 IL을 모두 덮지 못하면 무시됩니다.",
-          "ref": "원문: Specification · Consensus Layer · Fork choice changes"
-        },
-        {
-          "title": "설계상의 핵심 선택",
-          "body": "FOCIL은 단일 제안자가 아닌 위원회 기반으로 IL을 만들어 뇌물·협박 공격 표면을 줄입니다. 강제 포함을 포크초이스 규칙 자체에 넣어, 조건을 못 만족한 페이로드는 블록은 살되 페이로드 없는 슬롯이 되게 합니다. 슬롯 N과 동시에 돌아가 다음 슬롯 페이로드에 같은 슬롯에 제출된 거래까지 반영할 수 있어 EIP-7547의 1슬롯 지연을 없앱니다. 페이로드가 가득 차거나 남은 IL 거래를 더 못 붙이면 일부 누락을 허용하는 조건부 포함을 쓰고, 블록 안 어디에 두든 상관없게 해 사이드채널 회피 동기를 줄입니다. 별도 보상 없이 1-out-of-N 성실성 가정만으로 동작하도록 설계했습니다.",
-          "ref": "원문: Rationale · Core Properties"
-        },
-        {
-          "title": "현재 상태와 포크 논의",
-          "body": "EIP-7805은 현재 상태가 Draft로, 사양이 더 바뀔 수 있습니다. 코어 개발자 콜에서는 09.21 ACDT #97에서 헤고타 데브넷을 FOCIL 전용과 프레임 전용으로 나눠 먼저 시작한 뒤 안정되면 통합 데브넷으로 합치기로 했습니다. 10.12 ACDT #100에서는 heze-devnet-2에 EIP-7805(FOCIL)을 EIP-8015, EIP-8365, EIP-8198과 함께 포함해 합의계층 후보들을 한 데브넷에서 같이 검증하기로 했습니다. 11.26 ACDC #192에서는 헤고타 포크에서 FOCIL을 뺄지 여부를 그날 결정하지 않고 다음 콜로 미뤘으며, 이런 헤드라이너 기능을 빼려면 실행계층 팀까지 포함한 거의 전원 합의가 필요하다는 입장이 나왔습니다.",
-          "ref": "원문 상태 Draft · 콜 기록 09.21 ACDT #97, 10.12 ACDT #100, 11.26 ACDC #192"
+          "title": "현재 상태와 Hegota 데브넷 논의",
+          "body": "이 EIP는 현재 Draft 상태로 아직 세부 내용이 바뀔 수 있습니다. 2026-09-21 ACDT #97에서 Hegota 데브넷을 FOCIL 전용과 프레임 전용으로 분리 시작한 뒤 합치기로 했고, 2026-10-12 ACDT #100에서는 heze-devnet-2에 FOCIL을 포함한 합의계층 후보들을 함께 묶어 검증하기로 했습니다. 이후 2026-11-26 ACDC #192에서 FOCIL 제외 여부가 보류됐고, 2026-12-03 ACDE #250에서 실행계층 클라이언트 6개 전원이 제외를 선호한다고 밝혔으며, 2026-12-07 ACDT #106에서도 아직 공식 제외는 아니라고 확인됐습니다. 최종적으로 2026-12-10 ACDC #193에서 챔피언들이 지지를 철회하며 EIP-7805(FOCIL)가 Hegota 포크에서 제외됐습니다.",
+          "ref": "콜 기록: 2026-09-21 ACDT #97, 2026-10-12 ACDT #100, 2026-11-26 ACDC #192, 2026-12-03 ACDE #250, 2026-12-07 ACDT #106, 2026-12-10 ACDC #193"
         }
       ],
       "glossary": [
         {
           "term": "포함목록(Inclusion List, IL)",
-          "def": "특정 슬롯에 반드시 블록에 담겨야 한다고 지정된 거래 목록입니다."
+          "def": "매 슬롯 위원회가 모아 전파하는, 블록에 반드시 포함돼야 한다고 지정하는 거래 목록입니다."
         },
         {
-          "term": "빌더(builder)",
-          "def": "실행페이로드, 즉 블록의 실제 거래 내용을 구성해 경매로 제안자에게 파는 전문 참여자입니다."
+          "term": "빌더(Builder)",
+          "def": "실행 페이로드(블록 내용)를 실제로 구성해 제안자에게 입찰하는 전문 참여자입니다."
         },
         {
-          "term": "포크초이스(fork choice)",
-          "def": "검증자들이 어느 블록을 정본 체인으로 인정할지 정하는 규칙입니다."
+          "term": "포크초이스(Fork choice)",
+          "def": "여러 블록 후보 중 어느 체인을 '정식 체인'으로 따라갈지 정하는 합의 규칙입니다."
         },
         {
-          "term": "어테스터(attester)",
-          "def": "특정 슬롯에서 투표(증명)로 블록을 승인하는 검증자입니다."
+          "term": "어테스터(Attester)",
+          "def": "매 슬롯 어느 블록이 올바른지 투표(증명)하는 검증자입니다."
         },
         {
-          "term": "실행페이로드(execution payload)",
-          "def": "블록 중 실제 거래가 실행되는 부분입니다."
+          "term": "동일전파(Equivocation)",
+          "def": "같은 위원이 같은 슬롯에 대해 서로 다른 두 개의 메시지를 퍼뜨리는 부정 행위입니다."
         },
         {
-          "term": "엔진 API(Engine API)",
-          "def": "합의계층 클라이언트와 실행계층 클라이언트가 서로 통신하는 인터페이스입니다."
+          "term": "뷰 프리즈(View freeze)",
+          "def": "슬롯 내 특정 시점 이후 들어온 포함목록은 '정시'가 아니라 '지연'으로 취급하는 마감 시점입니다."
         }
       ],
       "related": [
         {
-          "number": 7732,
-          "note": "ePBS 구조 위에서 FOCIL의 빌더·제안자·bid 역할이 정의됩니다."
+          "number": 7547,
+          "note": "제안자 1명이 포함목록을 만들던 이전 전진형 설계로, FOCIL이 지연과 뇌물 취약성을 개선한 대상입니다."
+        },
+        {
+          "number": 7928,
+          "note": "블록 접근목록 크기가 FOCIL의 payload_size 계산에 그대로 들어갑니다."
+        },
+        {
+          "number": 7934,
+          "note": "MAX_RLP_BLOCK_SIZE로 블록 크기 상한을 정해 FOCIL 페이로드 크기 점검의 기준이 됩니다."
         },
         {
           "number": 8037,
-          "note": "IL 거래가 블록의 남은 실행 가스·상태 가스 용량에 맞는지 검사하는 기준으로 쓰입니다."
+          "note": "상태가스 개념을 도입해 IL 거래의 남은 가스·상태가스 용량 체크에 쓰입니다."
         },
         {
-          "number": 2718,
-          "note": "IL에 담기는 거래의 바이트 인코딩 형식과 최대 크기(8KiB) 계산 기준입니다."
-        },
-        {
-          "number": 7547,
-          "note": "이전 세대 포워드 IL 설계로, FOCIL이 1슬롯 지연과 단일 제안자 뇌물 취약점을 개선한 대상입니다."
-        },
-        {
-          "number": 7702,
-          "note": "IL 거래의 발신자 코드 검사 규칙에 쓰입니다."
+          "number": 7685,
+          "note": "EL이 반환하는 requests 포맷을 정의해 payload_size 계산에 포함됩니다."
         }
       ],
       "meta": {
@@ -57413,9 +57408,9 @@
         ],
         "discussionsTo": "https://ethereum-magicians.org/t/eip-7805-committee-based-fork-choice-enforced-inclusion-lists-focil/21578"
       },
-      "sourceHash": "eb5b0b72001278ba",
+      "sourceHash": "a4eea64d8497bdf6",
       "model": "sonnet",
-      "generatedAt": "2026-11-28T01:21:32.370Z"
+      "generatedAt": "2026-12-12T00:44:09.875Z"
     },
     {
       "number": 7807,
@@ -72788,109 +72783,114 @@
     },
     {
       "number": 8081,
-      "titleKo": "헤고타 하드포크 메타",
+      "titleKo": "헤고타 하드포크 메타 EIP",
       "topic": "기타",
-      "summary": "다음 네트워크 업그레이드인 헤고타(Hegotá)에 어떤 EIP가 들어가는지 공식 목록으로 정리하는 메타 EIP입니다. 확정, 검토 중, 제안됨, 제외됨 네 단계로 나눠 기록합니다.",
-      "why": "이더리움 업그레이드 하나에는 수십 개의 개별 제안이 후보로 올라옵니다. 각 제안이 지금 어느 단계에 있는지, 무엇이 확정됐고 무엇이 탈락했는지를 한곳에서 볼 수 없으면 개발자도 사용자도 업그레이드의 전체 모습을 파악하기 어렵습니다. 이 EIP는 헤고타 업그레이드에 관한 모든 제안을 포함 확정(Scheduled), 포함 검토(Considered), 포함 제안(Proposed), 포함 거절(Declined) 네 가지 상태로 분류해 하나의 문서에 모읍니다. 각 상태의 정의는 EIP-7723을 따릅니다. 이렇게 하면 업그레이드에 들어갈 변경 전체를 한눈에 보고 각 제안의 상세 명세로 바로 이동할 수 있습니다.",
+      "summary": "헤고타(Hegotá) 업그레이드에 어떤 EIP가 포함·검토·보류되는지 정리한 메타 EIP입니다. 아직 활성화 일정은 정해지지 않았습니다.",
+      "why": "이더리움 업그레이드마다 수십 개의 EIP가 동시에 논의됩니다. 각 EIP는 별도 문서로 존재하기 때문에 코어 개발자나 외부 관찰자가 이번 업그레이드에 실제로 무엇이 들어가는지 한눈에 보기 어렵습니다. 이 메타 EIP는 헤고타 업그레이드의 EIP들을 포함 확정(Scheduled), 검토 중(Considered), 제안됨(Proposed), 보류(Declined) 네 단계로 분류해 하나의 목록으로 제공합니다. 분류 기준 자체는 EIP-7723에서 정의하며, 이 문서는 그 기준에 따라 헤고타에 해당하는 EIP들을 나열하는 역할만 합니다.",
       "before": [
-        "헤고타 업그레이드 후보 제안들이 각자의 문서와 논의 스레드에 흩어져 있습니다",
-        "어떤 제안이 확정이고 어떤 제안이 검토 단계인지 한곳에서 확인하기 어렵습니다",
-        "테스트넷과 메인넷 활성화 시점을 모아 보는 공식 자리가 없습니다"
+        "어떤 EIP가 헤고타에 포함되는지 개별 문서를 일일이 찾아봐야 함",
+        "포함 확정·검토 중·보류 상태가 한곳에 정리돼 있지 않음",
+        "활성화 시점도 네트워크별로 따로 확인해야 함"
       ],
       "after": [
-        "확정 2개, 검토 20개, 제안 10개, 거절 26개 등 모든 후보가 한 문서에 단계별로 정리됩니다",
-        "FOCIL(EIP-7805)과 프레임 트랜잭션(EIP-8141)이 포함 확정 상태로 기록됩니다",
-        "Sepolia, Hoodi, 메인넷 활성화 시점이 정해지는 대로 이 문서의 표에 채워집니다"
+        "Scheduled/Considered/Proposed/Declined 네 범주로 한 문서에 정리됨",
+        "Sepolia·Hoodi·Mainnet 활성화 일정을 한 표에서 확인 가능(현재는 공란)",
+        "분류 기준은 EIP-7723을 따름"
       ],
       "impact": [
         {
           "who": "클라이언트 팀",
-          "text": "구현해야 할 변경의 공식 목록과 활성화 일정을 이 문서 기준으로 조율합니다."
+          "text": "헤고타에서 실제로 구현해야 할 EIP 범위를 Scheduled for Inclusion 목록으로 확인할 수 있습니다."
         },
         {
-          "who": "지갑·앱 개발자",
-          "text": "프레임 트랜잭션 같은 확정 변경을 미리 파악해 대응을 준비할 수 있습니다."
+          "who": "개발자·리서처",
+          "text": "어떤 제안이 검토 중이거나 보류됐는지 한 문서에서 추적할 수 있습니다."
         },
         {
-          "who": "검증자·스테이킹 사업자",
-          "text": "FOCIL 등 합의 계층 변경과 검증자 관련 제안(출금 자격 증명, 스윕 임계값 등)의 진행 상태를 추적할 수 있습니다."
-        },
-        {
-          "who": "일반 사용자",
-          "text": "다음 업그레이드에 무엇이 들어가고 무엇이 빠졌는지 공식 출처 하나로 확인할 수 있습니다."
+          "who": "검증자·노드 운영자",
+          "text": "활성화 에폭·타임스탬프가 확정되면 이 표에서 업그레이드 시점을 확인하게 됩니다."
         }
       ],
       "example": null,
       "deep": [
         {
-          "title": "포함 확정(Scheduled for Inclusion) 2건",
-          "body": "현재 헤고타에 포함이 확정된 EIP는 두 개입니다. EIP-7805 Fork-choice enforced Inclusion Lists(FOCIL)와 EIP-8141 Frame Transaction입니다. FOCIL은 포크초이스가 강제하는 인클루전 리스트, 프레임 트랜잭션은 새 트랜잭션 형식에 관한 제안입니다. 포함 확정은 클라이언트 팀들이 해당 변경을 업그레이드에 넣기로 합의한 상태를 뜻하며 정의는 EIP-7723을 따릅니다.",
+          "title": "포함 확정(Scheduled for Inclusion)",
+          "body": "Scheduled for Inclusion에는 EIP-8015(Remove deposit and eth1data fields), EIP-8141(Frame Transaction), EIP-8365(Disallow new 0x00 validators), EIP-8483(Post-Quantum Material Registration) 4개가 올라 있습니다. 이 네 EIP는 헤고타 업그레이드에 실제로 들어가는 것으로 확정된 항목입니다.",
           "ref": "원문: Specification · EIPs Scheduled for Inclusion"
         },
         {
-          "title": "포함 검토(Considered for Inclusion) 20건",
-          "body": "확정 전 단계로 검토 중인 EIP가 20개 있습니다. EVM 관련은 EIP-5920 PAY opcode, EIP-7979 Call and Return Opcodes, EIP-8163 EXTENSION(0xae) opcode 예약, EIP-8298 SETCODEFROM, EIP-8360 TCREATE 등입니다. 상태·스토리지 관련으로는 EIP-3298 스토리지 클리어 환불 제거, EIP-7709 BLOCKHASH 스토리지 읽기, EIP-8198 Quick Slots, EIP-8253 제로 논스 스토리지 계정 논스 범프가 있습니다. 프레임 트랜잭션을 전제로 한 EIP-8250 Keyed Nonces와 EIP-8272 Recent Roots, 보안 관련 EIP-8151 Account Code Restricted ecRecover, 네트워킹 관련 EIP-8077 논스 포함 트랜잭션 공지 등도 이 단계에 있습니다.",
+          "title": "검토 중(Considered for Inclusion)",
+          "body": "Considered for Inclusion에는 EIP-3298(저장소 정리 환급 제거), EIP-4758(SELFDESTRUCT 비활성화), EIP-5920(PAY 옵코드), EIP-7906(상태 diff 옵코드를 통한 트랜잭션 어서션), EIP-7979(콜/리턴 옵코드), EIP-8131(통합 트랜잭션 콘텐츠 하한), EIP-8151(계정 코드 제한 ecRecover) 등 19개 EIP가 올라 있습니다. 포함이 확정된 것은 아니지만 후보로 다뤄지고 있는 항목들입니다.",
           "ref": "원문: Specification · Considered for Inclusion"
         },
         {
-          "title": "포함 제안(Proposed for Inclusion) 10건",
-          "body": "공식으로 제안됐지만 아직 검토 단계에 오르지 않은 EIP가 10개 있습니다. EIP-7907 컨트랙트 코드 크기 미터링, EIP-8142 Block-in-Blobs(BiB), EIP-8148 검증자 커스텀 스윕 임계값, EIP-8173 EVM 제어 흐름 기초, EIP-8205 출금 자격 증명 사전 등록, EIP-8365 BLS 출금 자격 증명 폐기, EIP-8368 새 가스 한도에 맞춘 CPSB 재조정, EIP-8369 FOCIL 적격성을 위한 VOPS 프로필, EIP-8372 정규화된 상태 가스 한도, EIP-8383 CL 블록 보존 기간 축소입니다.",
+          "title": "제안 단계(Proposed for Inclusion)",
+          "body": "Proposed for Inclusion에는 EIP-7907(컨트랙트 코드 크기 과금), EIP-8173(EVM 제어흐름 기초), EIP-8368(새 가스 한도에 맞춘 CPSB 재조정), EIP-8369(FOCIL 자격을 위한 VOPS 프로필), EIP-8372(정규화된 상태 가스 한도) 5개가 올라 있습니다. Considered보다 앞선, 막 제안된 단계입니다.",
           "ref": "원문: Specification · Proposed for Inclusion"
         },
         {
-          "title": "포함 거절(Declined for Inclusion) 26건",
-          "body": "이번 업그레이드에서 제외된 EIP가 26개로 가장 많습니다. EIP-7807 SSZ 실행 블록, EIP-7862 Delayed State Root, EIP-8200 EVMification, EIP-8219 Checked Arithmetic Opcodes 같은 실행 계층 제안, EIP-8355 ML-DSA 검증 프리컴파일 같은 양자내성 서명 제안, EIP-8182 프라이빗 ETH·ERC-20 전송, EIP-8363 Tapered Issuance Burn, EIP-8371 RowDAS 분산 블롭 재구성 등이 거절 목록에 있습니다. 거절은 이번 헤고타에 넣지 않는다는 뜻이며 향후 업그레이드에서 다시 제안될 수 있는지는 이 문서가 규정하지 않습니다.",
+          "title": "보류(Declined for Inclusion)",
+          "body": "Declined for Inclusion에는 EIP-7805(포크초이스 강제 포함 목록, FOCIL), EIP-7807(SSZ 실행 블록), EIP-8198(Quick Slots), EIP-8200(EVMification) 등 30개가 넘는 EIP가 올라 있습니다. 이 목록은 헤고타 업그레이드에는 포함되지 않기로 한 EIP들이며, 원문은 이후 재검토 여부에 대해서는 언급하지 않습니다.",
           "ref": "원문: Specification · Declined for Inclusion"
         },
         {
-          "title": "활성화 일정 표는 아직 비어 있음",
-          "body": "원문의 Activation 표에는 Sepolia, Hoodi, Mainnet 세 네트워크의 행이 있지만 활성화 에포크와 타임스탬프는 모두 비어 있습니다. 클라이언트 팀들이 활성화 시점을 결정하는 대로 표가 채워진다고 원문이 명시합니다. 따라서 이 문서만으로는 헤고타가 언제 실행되는지 알 수 없습니다.",
+          "title": "분류 기준은 EIP-7723",
+          "body": "이 메타 EIP는 EIP-7723과 EIP-7773을 requires로 명시합니다. Scheduled/Considered/Declined/Proposed for Inclusion이라는 네 분류의 정의는 EIP-7723에서 가져온 것이며, 이 문서(EIP-8081)는 그 정의를 헤고타 업그레이드에 적용해 실제 EIP 목록을 나열하는 역할만 합니다.",
+          "ref": "원문: Preamble · requires"
+        },
+        {
+          "title": "활성화 일정 미정",
+          "body": "Activation 표에는 Sepolia, Hoodi, Mainnet 세 네트워크의 Activation Epoch·Activation Timestamp 칸이 모두 비어 있습니다. 원문은 클라이언트 팀이 활성화 시점을 결정하면 이 표의 행이 채워질 것이라고만 안내합니다.",
           "ref": "원문: Specification · Activation"
         },
         {
-          "title": "Draft 상태이며 목록은 계속 바뀔 수 있음",
-          "body": "이 EIP는 Draft 상태로, 각 EIP의 포함 단계와 목록 구성은 앞으로 바뀔 여지가 있습니다. 메타 EIP의 성격상 코어 개발자 콜에서 제안이 단계를 오르내릴 때마다 갱신됩니다. 07.16 ACDE #241에서 논의됐으나 결정은 없었습니다.",
-          "ref": "원문: status(Draft), 콜 기록: 07.16 ACDE #241"
+          "title": "아직 바뀔 수 있는 목록",
+          "body": "이 EIP의 status는 Draft입니다. Scheduled/Considered/Proposed/Declined 목록은 코어 개발자 콜에서 계속 논의되며 바뀔 수 있습니다. 07.16 ACDE #241 콜에서도 이 목록이 논의됐지만 별도의 포함·제외 결정은 나오지 않았습니다.",
+          "ref": "콜 기록: 07.16 ACDE #241"
         }
       ],
       "glossary": [
         {
-          "term": "메타 EIP(Meta EIP)",
-          "def": "프로토콜 변경 자체가 아니라 업그레이드 구성이나 절차를 기록하는 EIP입니다. 이 문서처럼 어떤 EIP가 포크에 들어가는지 목록으로 관리합니다."
+          "term": "메타 EIP",
+          "def": "특정 기술 변경이 아니라 업그레이드에 포함되는 EIP 목록 자체를 정리하는 문서입니다."
         },
         {
-          "term": "하드포크(hardfork)",
-          "def": "네트워크 전체가 정해진 시점에 함께 적용하는 규칙 변경입니다. 여러 EIP를 묶어 한 번에 활성화합니다."
+          "term": "ACDE",
+          "def": "실행 클라이언트(Execution) 개발자들이 모여 업그레이드 내용을 논의하는 정기 콜입니다."
         },
         {
-          "term": "포함 단계",
-          "def": "제안됨(Proposed), 검토 중(Considered), 확정(Scheduled), 거절(Declined)로 나뉘는 상태 분류입니다. 정의는 EIP-7723에 있습니다."
+          "term": "하드포크",
+          "def": "네트워크 전체가 동시에 적용하는 프로토콜 규칙 변경입니다."
         },
         {
           "term": "FOCIL",
-          "def": "Fork-choice enforced Inclusion Lists의 약자로, 포크초이스 규칙으로 특정 트랜잭션의 포함을 강제하는 EIP-7805의 메커니즘입니다."
+          "def": "포크초이스 강제 포함 목록. 블록에 특정 트랜잭션을 강제로 포함시키는 메커니즘입니다."
         },
         {
-          "term": "클라이언트 팀",
-          "def": "Geth, Prysm처럼 이더리움 노드 소프트웨어를 만드는 팀입니다. 업그레이드 포함 여부와 활성화 시점을 이들이 합의해 정합니다."
+          "term": "포스트 퀀텀",
+          "def": "양자 컴퓨터로도 깨기 어려운 암호 방식을 뜻합니다."
         }
       ],
       "related": [
         {
           "number": 7723,
-          "note": "포함 확정·검토·제안·거절 각 단계의 정의를 제공합니다. 이 EIP의 requires 항목입니다."
+          "note": "Scheduled/Considered/Declined/Proposed for Inclusion 분류 정의 출처"
         },
         {
           "number": 7773,
-          "note": "이 EIP가 requires로 참조하는 메타 EIP입니다."
-        },
-        {
-          "number": 7805,
-          "note": "포함 확정된 두 EIP 중 하나인 FOCIL입니다."
+          "note": "이 메타 EIP가 함께 요구하는 EIP"
         },
         {
           "number": 8141,
-          "note": "포함 확정된 두 EIP 중 하나인 프레임 트랜잭션입니다."
+          "note": "헤고타 포함 확정 목록 중 하나, 프레임 트랜잭션"
+        },
+        {
+          "number": 8365,
+          "note": "헤고타 포함 확정 목록 중 하나, 신규 0x00 검증자 금지"
+        },
+        {
+          "number": 8483,
+          "note": "헤고타 포함 확정 목록 중 하나, 포스트 퀀텀 자료 등록"
         }
       ],
       "meta": {
@@ -72904,7 +72904,8 @@
           "Alex Stokes",
           "Ansgar Dietrichs",
           "Nixo",
-          "Parithosh Jayanthi"
+          "Parithosh Jayanthi",
+          "Ben Edgington"
         ],
         "requires": [
           7723,
@@ -72912,9 +72913,9 @@
         ],
         "discussionsTo": "https://ethereum-magicians.org/t/eip-8081-hegota-network-upgrade-meta-thread/26876"
       },
-      "sourceHash": "3277980efee1941d",
-      "model": "fable",
-      "generatedAt": "2026-11-04T14:43:39.032Z"
+      "sourceHash": "e9c2e44b9052fd7f",
+      "model": "sonnet",
+      "generatedAt": "2026-12-12T00:46:35.777Z"
     },
     {
       "number": 8094,
