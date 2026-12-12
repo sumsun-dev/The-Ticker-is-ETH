@@ -87810,8 +87810,8 @@
         }
       ],
       "meta": {
-        "title": "Quantum Freeze and Account Recovery",
-        "description": "Freezes protocol-validated secp256k1 signatures and recovers unmigrated accounts by seed proof.",
+        "title": "secp256k1 Retirement and Account Recovery",
+        "description": "Retires protocol-validated secp256k1 signatures and recovers unmigrated accounts by seed proof.",
         "status": "Draft",
         "type": "Standards Track",
         "category": "Core",
@@ -87822,10 +87822,13 @@
         "requires": [
           2929,
           7702,
-          8141,
-          8298
+          7851,
+          7928,
+          8037,
+          8038,
+          8141
         ],
-        "discussionsTo": "https://ethereum-magicians.org/t/eip-8425-quantum-freeze-and-account-recovery/29770"
+        "discussionsTo": "https://ethereum-magicians.org/t/eip-8425-secp256k1-retirement-and-account-recovery/29770"
       },
       "sourceHash": "431a8e15622bf6f9",
       "model": "sonnet",
