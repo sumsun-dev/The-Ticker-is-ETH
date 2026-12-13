@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-10T01:17:41.861Z",
+  "updatedAt": "2026-12-13T01:05:44.752Z",
   "processedDigests": [
     "2026-08-24",
     "2026-08-25",
@@ -45,9 +45,172 @@
     "2026-12-01",
     "2026-12-04",
     "2026-12-07",
-    "2026-12-10"
+    "2026-12-10",
+    "2026-12-13"
   ],
   "debates": [
+    {
+      "id": "pq-signature-verification-precompiles",
+      "title": "이더리움은 표준 PQ 서명 검증 프리컴파일을 도입해야 하나, 아니면 프리컴파일 없이도 충분히 암호 애자일한가?",
+      "category": "프로토콜 설계",
+      "summary": "KushalBabel은 이더리움이 암호 애자일리티(crypto agility)를 표방하면서도 표준 PQ 서명(SLH-DSA/ML-DSA) 검증을 저렴하게 만드는 프리컴파일(precompile)을 도입하지 않은 채 검증 비용이 비싸지면 DoS에 취약해지는 프레임 트랜잭션(frame transaction, EIP-8141)을 도입하려 한다고 비판했고, kassandraETH와 RunningCKB는 프리컴파일 없이도 나중에 새 프리컴파일을 배포할 수 있어 오히려 더 애자일하며 계정 추상화(account abstraction)로 트레이드오프가 감당 가능하다고 반박했다. potuz는 Kushal의 비판을 자신이 선호하는 서명 스킴이 enshrine되지 않은 데 대한 반복된 불만으로 치부했다.",
+      "keyPoints": [
+        "프로토콜이 표준 PQ 서명(SLH-DSA/ML-DSA) 검증을 프리컴파일로 저렴하게 네이티브 제공해야 하나, 아니면 계정 추상화로 컨트랙트 코드가 검증을 맡아도 되나?",
+        "프리컴파일 없이 도입되는 프레임 트랜잭션은 검증이 비싸질 때 DoS 공격면으로 남는가?",
+        "프리컴파일을 두는 것이 leanEthereum 비전·암호 애자일리티를 해치는가, 아니면 새 스킴으로의 전환을 오히려 쉽게 하는가?"
+      ],
+      "background": "EIP-8141(프레임 트랜잭션)은 트랜잭션의 검증과 가스 지불을 컨트랙트 호출(프레임)로 추상화해 ECDSA 기반 인증에서 포스트퀀텀(PQ) 서명으로의 네이티브 이탈 경로를 제공하려는 Vitalik Buterin·lightclient 등의 Draft 제안이다. 검증 로직이 EVM 코드로 수행되므로 표준 PQ 서명 검증 비용이 높으면 프레임 처리가 DoS에 노출될 수 있다. EIP-8141은 leanSPHINCS 검증자(0x81a3) 같은 provisional 프리컴파일 주소를 두고 있어, 이더리움은 특정 스킴을 광범위하게 프로토콜에 박아 넣는(enshrine) 대신 leanEthereum 방향에서 최소한의 프리컴파일만 두려 한다. Kushal이 요구하는 것은 NIST 표준 알고리즘(SLH-DSA/ML-DSA) 검증용 프리컴파일로, 현재 enshrine 대상에서 벗어나 있다.",
+      "whyItMatters": "이 논쟁의 결과는 이더리움이 PQ 전환에서 어떤 서명 스킴을 네이티브로 지원하고 나머지는 지갑·컨트랙트 코드에 맡길지를 가른다. 프리컴파일을 좁게 두면 자금 보안이 벤더가 공급한 컨트랙트 코드에 의존하게 되고, 넓게 두면 ecRecover처럼 특정 스킴이 컨트랙트에 하드코딩돼 나중에 폐기하기 어려워질 수 있다. 프레임 트랜잭션의 verify-frame 가스 설정과 어떤 검증자 프리컴파일이 Hegota 데브넷에 들어가는지 지켜봐야 한다.",
+      "sources": [
+        {
+          "title": "EIP-8141: Frame Transaction",
+          "url": "https://eips.ethereum.org/EIPS/eip-8141"
+        },
+        {
+          "title": "EIP-8288: In-mempool signature and proof aggregation",
+          "url": "https://eips.ethereum.org/EIPS/eip-8288"
+        }
+      ],
+      "keywords": [
+        "EIP-8141",
+        "frame transaction precompile",
+        "leanSPHINCS",
+        "SLH-DSA ML-DSA precompile"
+      ],
+      "positions": [
+        {
+          "stance": "pro",
+          "label": "표준 PQ 검증 프리컴파일과 네이티브 인증이 필요하다",
+          "holders": [
+            {
+              "handle": "KushalBabel",
+              "name": "Kushal Babel",
+              "avatar": "https://pbs.twimg.com/profile_images/1810325694154432512/lIOE3SsM_400x400.jpg"
+            }
+          ],
+          "points": [
+            "이더리움은 암호 애자일리티를 표방하면서도 표준 알고리즘(SLH-DSA/ML-DSA) 검증을 저렴하게 하는 프리컴파일을 도입하지 않는다.",
+            "암호 검증이 저렴하고 수행되지 않는 한 프레임 트랜잭션은 DoS 취약점을 안게 된다.",
+            "프로토콜이 네이티브 인증을 제공하지 않으면 자금 보안이 벤더가 공급한 컨트랙트 코드에 의존하게 된다.",
+            "사람들이 leanSPHINCS 등을 컨트랙트 코드에 다시 하드코딩하면 ecRecover처럼 그 스킴을 나중에 폐기하기 어려워진다."
+          ]
+        },
+        {
+          "stance": "con",
+          "label": "프리컴파일 없이도 충분히 애자일하다",
+          "holders": [
+            {
+              "handle": "kassandraETH",
+              "name": "kassandra.gwei",
+              "avatar": "https://pbs.twimg.com/profile_images/1903705662426648576/13vLQpPw_400x400.jpg"
+            },
+            {
+              "handle": "RunningCKB",
+              "name": "Common Knowledge Brother",
+              "avatar": "https://pbs.twimg.com/profile_images/2031127381902073856/LRRuAVD0_400x400.jpg"
+            }
+          ],
+          "points": [
+            "기본값을 leanSPHINCS에서 다른 스킴으로 옮기고 싶으면 새 프리컴파일을 배포하기만 하면 되므로 오히려 더 암호 애자일하다.",
+            "계정 추상화는 범용적이고 verify-frame 가스는 시간이 지나며 올릴 수 있어 트레이드오프가 감당 가능하다.",
+            "프리컴파일로 저렴해지는 '더 enshrine된' 스킴(leanSPHINCS)과 asterisk가 붙는 '맞춤형' 스킴 사이의 트레이드오프일 뿐이다.",
+            "애자일하다는 것은 프리컴파일 없이 적응하는 것이다."
+          ]
+        },
+        {
+          "stance": "other",
+          "label": "Kushal의 비판은 자기 서명 스킴 enshrine 불만의 반복이다",
+          "holders": [
+            {
+              "handle": "potuz_eth",
+              "name": "Potuz",
+              "role": "Offchain Labs·Prysm 코어 개발자",
+              "avatar": "https://pbs.twimg.com/profile_images/1494001194427158539/bfrZyMsG_400x400.jpg"
+            }
+          ],
+          "points": [
+            "Kushal의 비판은 자신이 선호하지만 이더리움이 첫 빠른 PQ 전환에서 enshrine하지 않는 서명 스킴을 밀어 넣으려는 반복된 불만으로 보인다.",
+            "같은 주장을 벌써 열 번째 듣는 지겨운 레퍼토리다."
+          ]
+        }
+      ],
+      "timeline": [
+        {
+          "date": "2026-12-11",
+          "by": "KushalBabel",
+          "stance": "pro",
+          "quote": "1. 이더리움은 암호 애자일하려 한다. 2. 그러나 표준 알고리즘(SLH-DSA/ML-DSA) 검증을 저렴하게 하는 프리컴파일은 도입하지 않을 것이다. 3. 그러면서도 암호 검증이 저렴하고 수행되지 않으면 DoS 취약점을 갖는 프레임 트랜잭션을 채택하려 한다.",
+          "url": "https://x.com/KushalBabel/status/2131480527437754846",
+          "digest": "2026-12-13",
+          "relation": "none",
+          "original": "1. Ethereum wants to be crypto agile 😊\n2. Yet, it will not introduce precompiles to make verification of standard algorithms (SLH DSA / ML DSA) cheap 😐\n3. And yet, it will adopt frame transactions that have DOS vulnerabilities unless cryptographic verification is cheap and done through very restricted mechanisms. 🙃",
+          "author": "KushalBabel",
+          "translation": "1. 이더리움은 크립토 어질(crypto agile)해지고 싶어한다.\n2. 하지만 표준 알고리즘(SLH DSA / ML DSA) 검증을 저렴하게 만들 프리컴파일(precompile)은 도입하지 않을 것이다.\n3. 그런데도 암호학적 검증이 저렴하게, 그리고 매우 제한된 메커니즘을 통해 이루어지지 않는 한 서비스거부공격(DOS) 취약점을 지닌 프레임 트랜잭션(frame transaction)은 채택할 것이다."
+        },
+        {
+          "date": "2026-12-11",
+          "by": "RunningCKB",
+          "stance": "con",
+          "quote": "애자일하다는 것은 프리컴파일 없이 적응하는 것이다.",
+          "url": "https://x.com/RunningCKB/status/2131504616525246762",
+          "digest": "2026-12-13",
+          "replyTo": "KushalBabel",
+          "relation": "reply",
+          "original": "@KushalBabel to be agile is to adapt without precompiles",
+          "author": "RunningCKB",
+          "translation": "@KushalBabel 어질(agile)하다는 것은 프리컴파일 없이 적응하는 것이다."
+        },
+        {
+          "date": "2026-12-11",
+          "by": "potuz_eth",
+          "stance": "other",
+          "quote": "맞혀 볼게. 네 자산·체인·프로토콜이 이더리움이 첫 빠른 PQ 전환에서 enshrine하지 않는 서명 스킴을 요구하는 거겠지. 그리고 그걸 불평하면 채택이 빨라질 거라고. 지겹다, 같은 카드를 벌써 열 번이나 받았다.",
+          "url": "https://x.com/potuz_eth/status/2131537893919162493",
+          "digest": "2026-12-13",
+          "replyTo": "KushalBabel",
+          "relation": "reply",
+          "original": "@KushalBabel Let me guess: your bags/chain/protocol requires a signature scheme that Ethereum is not enshrining in it's first fast move to PQ safety... And complaining about it will make its adoption faster. It's tiresome, I've gotten the same repeated card already 10 times",
+          "author": "potuz_eth",
+          "translation": "@KushalBabel 맞혀보겠다. 당신의 백(bags)/체인/프로토콜은 이더리움이 양자내성(PQ, post-quantum) 안전성을 향한 첫 번째 빠른 조치에서 명문화(enshrine)하지 않는 서명 체계(signature scheme)를 필요로 하는 것 같다. 그리고 그것에 대해 불평하면 그 채택이 더 빨라질 거라고 생각하는 모양이다. 지겹다, 똑같은 카드를 벌써 열 번이나 반복해서 받았다."
+        },
+        {
+          "date": "2026-12-12",
+          "by": "KushalBabel",
+          "stance": "pro",
+          "quote": "프로토콜은 네이티브 인증을 제공해야 한다. 그렇지 않으면 자금의 보안이 벤더가 공급한 컨트랙트 코드에 의존하게 된다. 게다가 사람들이 다시 leanSPHINCS 등을 컨트랙트 코드에 하드코딩하면 그 스킴을 폐기하기 어려워진다. ecRecover처럼.",
+          "url": "https://x.com/KushalBabel/status/2131596358423380363",
+          "digest": "2026-12-13",
+          "replyTo": "kassandraETH",
+          "relation": "reply",
+          "original": "@kassandraETH The protocol must provide native authentication, otherwise security of funds depends on vendor supplied contract code.\nAdditionally, it becomes hard to retire leanSPHINCS or any other scheme if people are again hardcoding references to them in contract code. À la ecrecover.",
+          "author": "KushalBabel",
+          "translation": "@kassandraETH 프로토콜은 네이티브 인증(native authentication)을 제공해야 한다. 그렇지 않으면 자금의 보안이 벤더가 제공하는 컨트랙트 코드에 의존하게 된다. 게다가 사람들이 컨트랙트 코드에 다시 그것들에 대한 참조를 하드코딩한다면 leanSPHINCS나 다른 어떤 체계든 폐기하기가 어려워진다. ecrecover의 경우처럼 말이다."
+        },
+        {
+          "date": "2026-12-12",
+          "by": "kassandraETH",
+          "stance": "con",
+          "quote": "그래도 훨씬 더 암호 애자일하다. 기본값을 예컨대 leanSPHINCS에서 옮기고 싶으면 새 프리컴파일을 배포하기만 하면 되기 때문이다.",
+          "url": "https://x.com/kassandraETH/status/2131553924683542735",
+          "digest": "2026-12-13",
+          "relation": "none",
+          "original": "@KushalBabel still much more crypto agile bc if we want default to move away from eg leanSPINCS we just need to ship new precompile",
+          "author": "kassandraETH",
+          "translation": "@KushalBabel 그래도 훨씬 더 크립토 어질(crypto agile)하다. 왜냐하면 예를 들어 기본값을 leanSPINCS에서 벗어나게 하고 싶다면 그저 새로운 프리컴파일을 배포하기만 하면 되기 때문이다."
+        }
+      ],
+      "firstSeen": "2026-12-11",
+      "lastActivity": "2026-12-12",
+      "status": "active",
+      "rootUrl": "https://x.com/KushalBabel/status/2131480527437754846",
+      "engagement": {
+        "likes": 43,
+        "retweets": 2,
+        "quotes": 0,
+        "replies": 9,
+        "views": 3863
+      }
+    },
     {
       "id": "bitcoin-pq-upgrade-readiness",
       "title": "비트코인은 양자내성 업그레이드에 충분히 준비되어 있는가?",
@@ -620,7 +783,7 @@
       ],
       "firstSeen": "2026-12-05",
       "lastActivity": "2026-12-05",
-      "status": "active",
+      "status": "cooling",
       "rootUrl": "https://x.com/corcoranwill/status/2129199288521794002",
       "engagement": {
         "likes": 158,
@@ -742,7 +905,7 @@
       ],
       "firstSeen": "2026-12-05",
       "lastActivity": "2026-12-05",
-      "status": "active",
+      "status": "cooling",
       "rootUrl": "https://x.com/fradamt/status/2129335260513001940",
       "engagement": {
         "likes": 3,
@@ -2920,7 +3083,7 @@
       ],
       "firstSeen": "2026-11-12",
       "lastActivity": "2026-11-12",
-      "status": "cooling"
+      "status": "archived"
     },
     {
       "id": "formal-verification-spec-trust",
@@ -3101,7 +3264,7 @@
       ],
       "firstSeen": "2026-11-11",
       "lastActivity": "2026-11-11",
-      "status": "cooling",
+      "status": "archived",
       "rootUrl": "https://x.com/leonardoalt/status/2120438996677644770",
       "engagement": {
         "likes": 36,
