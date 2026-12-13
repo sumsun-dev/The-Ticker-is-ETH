@@ -1,6 +1,180 @@
 {
   "briefs": [
     {
+      "start": "2026-12-07",
+      "end": "2026-12-13",
+      "sentAt": "2026-12-13T10:04:50.884Z",
+      "messageIds": [
+        26,
+        27
+      ],
+      "brief": {
+        "title": "이더리움이 다음 포크 헤고타를 양자내성 전용으로 좁히고 전환 속도를 두고 갈렸습니다",
+        "overview": "이번 주 채널은 양자내성(포스트퀀텀, PQ) 전환 소식으로 가득 찼습니다. 이더리움 재단은 PQ 대응을 전쟁모드로 선언했고, 코어 개발자들은 12월 7일 ACDT #106과 12월 10일 ACDC #193에서 다음 포크 헤고타를 PQ 필수 기능만 담도록 좁혔습니다. 합의 계층 전환 경로, 계정 마이그레이션 방식, 전환 속도를 둘러싼 논쟁이 함께 이어졌습니다.",
+        "topics": [
+          {
+            "heading": "헤고타, 포스트퀀텀 전용으로 축소",
+            "text": "ACDT #106(12/7)에서 개발자들은 다음 포크 헤고타를 양자내성(PQ) 필수 EIP(프레임 8141, 마이그레이션 8298 또는 대안, ecRecover 8151)로만 좁히기로 했습니다. 12/10 ACDC #193에서는 로드맵 핵심이던 블록별 강제 포함목록 EIP-7805(FOCIL)가 챔피언 철수로 빠지고, PQ 키 사전등록 EIP-8483이 포함 확정되며 새 헤드라이너가 됐습니다. 헤고타 데브넷 0은 12/11 가동됐습니다.",
+            "sources": [
+              {
+                "label": "ACDT #106 요약",
+                "url": "https://t.me/thetickeriseth/1772"
+              },
+              {
+                "label": "ACDC #193 요약",
+                "url": "https://t.me/thetickeriseth/1779"
+              },
+              {
+                "label": "ACDC #193 콜 페이지",
+                "url": "https://ethcollective.xyz/calls/acdc-193"
+              }
+            ]
+          },
+          {
+            "heading": "합의 계층 PQ 경로, 오빗 부상",
+            "text": "밸리데이터가 쓰는 BLS 서명이 양자공격에 취약해, 해시 기반 서명(leanXMSS)으로 바꾸는 작업이 진행 중입니다. 여러 서명을 하나의 STARK 증명으로 묶는 leanVM이 아직 성숙하지 않아, 집계 없이 상위 지분 밸리데이터(코어)는 항상 투표하고 나머지는 매 슬롯 무작위로 일부만 참여시키는 pq-orbit 안이 12/11 공개돼 지지를 받았습니다. Barnabé Monnot는 \"PQ-오빗으로 가는 경로에는 이런 식의 논쟁 자체가 없다\"고 말했습니다.",
+            "sources": [
+              {
+                "label": "pq-orbit 설명",
+                "url": "https://t.me/thetickeriseth/1778"
+              },
+              {
+                "label": "ACDC #193 발언 정리",
+                "url": "https://t.me/thetickeriseth/1780"
+              },
+              {
+                "label": "12/13 다이제스트",
+                "url": "https://t.me/thetickeriseth/1781"
+              }
+            ]
+          },
+          {
+            "heading": "계정 양자내성 전환 방식 논쟁",
+            "text": "기존 주소를 양자내성으로 옮기는 방법을 두고 ACDT #106에서 논쟁이 이어졌습니다. 프레임 준비 전 임시로 4337 스마트계정을 쓰자는 안과 EOA 전환 방식(SETCODEFROM·Set-Key)이 맞붙었고, EIP-8151이 ecRecover 가스값을 바꿔 업그레이드 불가능한 컨트랙트의 자금을 잠글 수 있다는 분석이 나왔습니다. Carlos Pérez(EF)는 \"ecRecover 가격이 하드코딩돼 있어 엄청난 양의 ETH가 잠기게 될 것\"이라고 경고했습니다.",
+            "sources": [
+              {
+                "label": "ACDT #106 발언 정리",
+                "url": "https://t.me/thetickeriseth/1773"
+              },
+              {
+                "label": "ACDT #106 콜 페이지",
+                "url": "https://ethcollective.xyz/calls/acdt-106"
+              }
+            ]
+          },
+          {
+            "heading": "EF 전쟁모드와 전환 속도 이견",
+            "text": "이더리움 재단(EF)은 12/10 PQ 대응을 전쟁모드로 선언했지만, 코어 개발자들은 전환 속도를 두고 갈렸습니다. 산업계가 1분기까지 PQ 전환을 말하는 상황에서 1분기 말 출시를 목표하면 이미 뒤처진다는 주장과, EIP가 두세 개로 아주 작을 때만 1분기가 가능하고 그렇지 않으면 5~6월이 된다는 신중론이 맞섰습니다.",
+            "sources": [
+              {
+                "label": "12/10 다이제스트",
+                "url": "https://t.me/thetickeriseth/1775"
+              },
+              {
+                "label": "ACDT #106 발언 정리",
+                "url": "https://t.me/thetickeriseth/1773"
+              },
+              {
+                "label": "ECK 뉴스",
+                "url": "https://ethcollective.xyz/news"
+              }
+            ]
+          },
+          {
+            "heading": "BLS 붕괴 대비 안전장치 논의",
+            "text": "BLS 서명이 깨질 경우 적은 키만 크랙해도 전체 검증자가 슬래싱될 위험에 대응하는 안전장치가 논의됐습니다. Potuz(Offchain Labs)는 한 블록에서 슬래싱 가능한 검증자를 512개로 제한하자고 제안했고, 소프트포크로 슬래싱을 아예 꺼두자는 의견도 나왔습니다. 신규 0x00 검증자를 막는 EIP-8365는 복구 가능 변경 없이 단순함을 우선해 포함 확정됐고, 들어온 입금은 사실상 소각됩니다.",
+            "sources": [
+              {
+                "label": "ACDC #193 발언 정리",
+                "url": "https://t.me/thetickeriseth/1780"
+              },
+              {
+                "label": "ACDC #193 요약",
+                "url": "https://t.me/thetickeriseth/1779"
+              }
+            ]
+          },
+          {
+            "heading": "글램스테르담 1월 26일 유지",
+            "text": "다가오는 포크 글램스테르담(Glamsterdam) 메인넷 날짜는 2027년 1월 26일로 유지됐습니다. 리도(Lido)가 온체인 거버넌스 절차(총 10일)와 연휴를 이유로 1주 연장을 요청했으나, 단일 운영사 요청으로 포크를 늦추는 것은 나쁜 선례라는 이유로 받아들여지지 않았습니다. 글램스테르담에는 어테스터 슬래싱 상한을 두기로 원칙적으로 합의했습니다.",
+            "sources": [
+              {
+                "label": "ACDC #193 요약",
+                "url": "https://t.me/thetickeriseth/1779"
+              },
+              {
+                "label": "ACDC #193 발언 정리",
+                "url": "https://t.me/thetickeriseth/1780"
+              },
+              {
+                "label": "ACDC #193 콜 페이지",
+                "url": "https://ethcollective.xyz/calls/acdc-193"
+              }
+            ]
+          },
+          {
+            "heading": "쏟아진 포스트퀀텀 표준 제안",
+            "text": "포스트퀀텀 계정 표준 제안이 한꺼번에 올라왔습니다. SLH-DSA 검증 프리컴파일(EIP-8800)과 PQ 키 사전커밋 복구 레지스트리(ERC-8810)를 포함한 계정 표준 스택이 제안됐고, PQ 프라이버시 풀(EIP-8291), 해시 체인 원타임 키(ERC-8553), 서명 포맷 공통 권고안(EIP-8550)도 나왔습니다. 조사에 따르면 이더리움 지갑 22곳 중 PQ 스텔스결제를 지원하는 곳은 없습니다.",
+            "sources": [
+              {
+                "label": "12/7 다이제스트",
+                "url": "https://t.me/thetickeriseth/1771"
+              },
+              {
+                "label": "12/10 다이제스트",
+                "url": "https://t.me/thetickeriseth/1775"
+              },
+              {
+                "label": "ECK 뉴스",
+                "url": "https://ethcollective.xyz/news"
+              }
+            ]
+          },
+          {
+            "heading": "비트코인 PQ 논쟁과 비탈릭 예측",
+            "text": "비트코인의 양자 준비도를 두고 Laura Shin과 지지층이 충돌했고, 취약 주소 이전 가능성 수치를 둘러싼 토론도 붙었습니다. 저스틴 드레이크(EF)는 콜드스토리지를 공개키가 노출되지 않은 주소로 옮기라고 권고했습니다. 비탈릭 부테린은 암호학 장기 예측으로 P≠NP 전제와 파라미터 상향의 효율 저하 가능성을 제시했고, ZK-SNARK가 FHE의 부분집합이라는 설명은 반박했습니다.",
+            "sources": [
+              {
+                "label": "12/7 다이제스트",
+                "url": "https://t.me/thetickeriseth/1771"
+              },
+              {
+                "label": "비탈릭 암호학 예측",
+                "url": "https://t.me/thetickeriseth/1774"
+              },
+              {
+                "label": "12/10 다이제스트",
+                "url": "https://t.me/thetickeriseth/1775"
+              }
+            ]
+          },
+          {
+            "heading": "한국 이더리움 생태계 소식",
+            "text": "이더리움 코리아가 2026 펠로우십 1기 결과 보고서를 공개했습니다. EIP-7885 공동저자 이윤형, 스토리지 구조를 연구한 정소윤·모상일 팀에게 Devcon 경비를 지원했으며 2027년에도 기여자를 위한 그랜트 프로그램을 예고했습니다. 포 필러스(Four Pillars) 리자몽은 실행 계층과 합의 계층 전환을 구분해 PQ 대응을 분석한 아티클을 냈습니다.",
+            "sources": [
+              {
+                "label": "펠로우십 1기 보고서 안내",
+                "url": "https://t.me/thetickeriseth/1776"
+              },
+              {
+                "label": "펠로우십 보고서",
+                "url": "https://ethereumkorea.io/contents/ek-fellowship-cohort1-report"
+              },
+              {
+                "label": "포 필러스 아티클 안내",
+                "url": "https://t.me/thetickeriseth/1777"
+              }
+            ]
+          }
+        ],
+        "upcoming": [
+          "12.17 ACDE #251 (헤고타 잡다 안건)",
+          "12.22 다음 ACDC (14시 UTC)",
+          "01.26 글램스테르담 메인넷 포크"
+        ]
+      }
+    },
+    {
       "start": "2026-11-30",
       "end": "2026-12-06",
       "sentAt": "2026-12-06T10:04:02.470Z",
