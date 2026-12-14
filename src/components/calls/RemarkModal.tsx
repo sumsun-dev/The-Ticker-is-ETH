@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { ExternalLink, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { CallRecord } from '../../data/ethCallsData';
-import Avatar from '../debates/Avatar';
+import Avatar from './Avatar';
 import { holderOfSpeaker, speakerOf, videoAt, type Remark } from '../../utils/calls';
 
 interface RemarkModalProps {

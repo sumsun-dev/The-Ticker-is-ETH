@@ -42,10 +42,6 @@ vi.mock('../../data/ethCallsData', () => ({
     }),
 }));
 
-vi.mock('../../data/ethDebatesData', () => ({
-    loadEthDebateList: vi.fn().mockResolvedValue([{ id: 'aa', title: 'EIP-8141과 8130 논쟁', summary: '', lastActivity: '2026-09-01', publish: true, positions: [], timeline: [] }]),
-}));
-
 const at = (path: string) =>
     renderWithProviders(
         <Routes>
@@ -76,7 +72,7 @@ describe('Eips', () => {
 });
 
 describe('EipDetail', () => {
-    it('쉬운 설명, 심층 설명, 콜 여정, 관련 논쟁, 기본 정보', async () => {
+    it('쉬운 설명, 심층 설명, 콜 여정, 기본 정보', async () => {
         at('/eips/8141');
         expect(await screen.findByRole('heading', { level: 1, name: /프레임 트랜잭션/ })).toBeInTheDocument();
         expect(screen.getByText('Hegota 헤드라이너')).toBeInTheDocument();
@@ -84,7 +80,6 @@ describe('EipDetail', () => {
         expect(screen.getByText('APPROVE 명령어')).toBeInTheDocument();
         expect(screen.getByRole('link', { name: 'ACDE #244' })).toHaveAttribute('href', '/calls/acde-244');
         expect(screen.getByText('이 콜에서 논의됐습니다.')).toBeInTheDocument();
-        expect(screen.getByRole('link', { name: /EIP-8141과 8130 논쟁/ })).toHaveAttribute('href', '/debates/aa');
         expect(screen.getByText('A, B, C, D 외 2명')).toBeInTheDocument();
         // 관련 EIP: 해설이 있으면 사이트 안으로
         expect(screen.getByRole('link', { name: 'EIP-7702' })).toHaveAttribute('href', '/eips/7702');

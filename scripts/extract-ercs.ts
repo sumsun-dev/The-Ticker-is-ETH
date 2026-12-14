@@ -14,7 +14,7 @@ import * as dotenv from 'dotenv';
 import { ZodError } from 'zod';
 import { runClaude } from './lib/claude';
 import { inShard, parseShard, updateJsonLocked } from './lib/json-lock';
-import { extractJson } from './lib/eth-debates';
+import { extractJson } from './lib/text-utils';
 import { humanizeTexts, normalizeTerms } from './lib/humanize';
 import { hashOf, metaOf, pickTargets } from './lib/eips';
 import { ErcDraftSchema, buildErcPrompt, ercOrder, ercProseOf, refreshErcMeta, toErcRecord, toIndexEntry, upsertErcs, withErcProse } from './lib/ercs';

@@ -61,13 +61,11 @@ describe('AMA 레코드 조립', () => {
       draft,
       items,
       roster: {},
-      debates: [{ id: 'eip-8363-tapered-issuance-burn', title: 'EIP-8363 발행량', summary: '발행량 축소' }],
     });
     expect(record.topics[0].positions[0]).toMatchObject({ speaker: 'bobthesponge1', original: 'EIP-8363 is still under discussion.' });
     expect(record.decisions).toEqual([]);
     expect(record.agenda).toEqual([]);
     expect(record.eips).toEqual([8363]);
-    expect(record.relatedDebates).toEqual(['eip-8363-tapered-issuance-burn']);
   });
 
   it('should name only speakers confirmed in the roster', () => {

@@ -1,12 +1,12 @@
 /**
  * X 프로필 캐시 동기화 — 워치리스트(scripts/config/twitter-accounts.json)와 콜 발언자 명단(src/data/call-speakers.json)의
  * 핸들 중 src/data/x-profiles.json에 없는 것을 screenname.php로 채운다 (이름·아바타·팔로워·바이오).
- * 멱등: 이미 있는 핸들은 건너뛴다. 러너에서 논쟁 추출 전에 돌려 새 워치리스트 계정의 아바타를 미리 받아 둔다.
+ * 멱등: 이미 있는 핸들은 건너뛴다. 러너에서 콜 추출 전에 돌려 새 워치리스트 계정의 아바타를 미리 받아 둔다.
  */
 import fs from 'fs';
 import path from 'path';
 import * as dotenv from 'dotenv';
-import type { XProfile } from './lib/eth-debates';
+import type { XProfile } from './lib/x-api';
 import { fetchProfiles, makeXApi } from './lib/x-api';
 
 dotenv.config({ path: path.resolve(process.cwd(), '.env.local') });

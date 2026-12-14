@@ -33,6 +33,7 @@ ssh wp-vps 'nginx -t && systemctl reload nginx'
 | `curl -sI https://ethcollective.xyz/en/zzz-not-found` | 404 (영문 404.html) |
 | `curl -sI https://ethcollective.xyz/contributors` | 301 → /team |
 | `curl -sI https://ethcollective.xyz/news/abc` | 301 → /contents/abc |
+| `curl -sI https://ethcollective.xyz/debates/abc` , `/en/debates` | 301 → /contents , /en/contents |
 | `curl -sI 'https://ethcollective.xyz/events?date=2026-01-01'` | 200 |
 | `curl -sI https://ethcollective.xyz/404.html` | 404 (internal) |
 

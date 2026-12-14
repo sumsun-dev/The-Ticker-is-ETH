@@ -1,9 +1,7 @@
-/** EIP 해설 화면용 계산: 콜 기록에서 포크 포함 상태·여정, 논쟁 아카이브에서 관련 논쟁, 목록 필터 */
+/** EIP 해설 화면용 계산: 콜 기록에서 포크 포함 상태·여정, 목록 필터 */
 import type { CallRecord, CallStatus } from '../data/ethCallsData';
-import type { Debate } from '../data/ethDebatesData';
 import type { EipRecord } from '../data/eipsData';
 import { callLabel } from './calls';
-import { isPublishable } from './debates';
 import { IS_EN, LT } from './lang';
 
 type CallLike = Pick<CallRecord, 'id' | 'series' | 'number' | 'date' | 'kind' | 'eips' | 'decisions'>;
@@ -56,14 +54,6 @@ export function journeyOf(calls: ReadonlyArray<CallLike>, n: number): JourneySte
 }
 
 export const lastDiscussed = (calls: ReadonlyArray<CallLike>, n: number): JourneyStep | undefined => journeyOf(calls, n).at(-1);
-
-/** 사이트에 노출되는 논쟁 중 제목·요약에 이 EIP가 나오는 것. 최근 활동 순 */
-export function debatesFor(debates: ReadonlyArray<Debate>, n: number): Debate[] {
-    const re = new RegExp(`(EIP|ERC)-?${n}(?!\\d)`, 'i');
-    return debates
-        .filter((d) => isPublishable(d) && re.test(`${d.title} ${d.summary}`))
-        .sort((a, b) => (b.lastActivity || '').localeCompare(a.lastActivity || ''));
-}
 
 export interface EipFilter {
     query: string;

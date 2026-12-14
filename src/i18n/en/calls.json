@@ -63,8 +63,6 @@
     "more": "{{count}} more",
     "less": "Show less",
     "unknownOrg": "affiliation unverified",
-    "relatedDebates": "Related debates",
-    "relatedDebatesHint": "Debates covering this call's EIPs.",
     "eips": "EIPs in this call {{count}}",
     "chat": "From the chat",
     "glossary": "Glossary",

@@ -4,7 +4,7 @@
  *   npx tsx scripts/translate-en.ts            # 전체
  *   npx tsx scripts/translate-en.ts eips ercs  # 고른 것만
  *
- * 한국어 파이프라인(다이제스트·콜·논쟁·EIP·ERC·로드맵)이 데이터를 쓴 뒤에 돌리면 새 문장만 번역된다.
+ * 한국어 파이프라인(다이제스트·콜·EIP·ERC·로드맵)이 데이터를 쓴 뒤에 돌리면 새 문장만 번역된다.
  * 사전의 열쇠는 한국어 문장의 해시(src/utils/localize.ts)라, 문장이 바뀌면 그 문장만 다시 번역하고 사라진 문장은 지운다.
  * 조각마다 저장하므로 끊겨도 다음 실행이 이어 간다.
  *
@@ -22,7 +22,7 @@ const DATA = join(ROOT, 'src/data');
 const EN = join(DATA, 'en');
 
 /** 한국어 JSON 데이터 (AI 파이프라인이 쓰는 것과 손으로 쓴 것) */
-const JSON_SOURCES = ['eips', 'ercs', 'eth-calls', 'eth-debates', 'eth-digests', 'roadmap-explainers', 'ef-mandate', 'team-core'];
+const JSON_SOURCES = ['eips', 'ercs', 'eth-calls', 'eth-digests', 'roadmap-explainers', 'ef-mandate', 'team-core'];
 /** 코드에 적어 둔 한국어 데이터. 모듈이 내보내는 값 전체에서 문장을 모은다 */
 const TS_SOURCES = ['roadmap', 'forks', 'roadmapHistory', 'devcon8Data', 'ek1GenesisData', 'extraContributors'];
 
@@ -32,7 +32,7 @@ const CHUNK = Number(process.env.TRANSLATE_CHUNK) || 7000;
 /** claude CLI 에 더 줄 인자. 개발 PC 에서는 대화용 훅이 답을 바꾸지 않게 `--setting-sources project` 를 준다 */
 const EXTRA_ARGS = (process.env.TRANSLATE_CLAUDE_ARGS ?? '').split(' ').filter(Boolean);
 
-const PROMPT = `You translate Korean text from an Ethereum knowledge site (EIP/ERC explainers, core dev call notes, debate summaries, news digests, roadmap pages) into English.
+const PROMPT = `You translate Korean text from an Ethereum knowledge site (EIP/ERC explainers, core dev call notes, news digests, roadmap pages) into English.
 
 Input: a JSON object whose values are Korean strings. Neighbouring strings usually belong to the same article.
 Output: ONLY a JSON object with exactly the same keys, each value the English translation. No commentary, no code fence.

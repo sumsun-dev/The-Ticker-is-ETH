@@ -10,7 +10,6 @@ import koContents from './ko/contents.json';
 import koEvents from './ko/events.json';
 import koEcosystem from './ko/ecosystem.json';
 import koNews from './ko/news.json';
-import koDebates from './ko/debates.json';
 import koCalls from './ko/calls.json';
 import koEips from './ko/eips.json';
 import koErcs from './ko/ercs.json';
@@ -23,7 +22,6 @@ import enContents from './en/contents.json';
 import enEvents from './en/events.json';
 import enEcosystem from './en/ecosystem.json';
 import enNews from './en/news.json';
-import enDebates from './en/debates.json';
 import enCalls from './en/calls.json';
 import enEips from './en/eips.json';
 import enErcs from './en/ercs.json';
@@ -41,7 +39,6 @@ i18n
         events: koEvents,
         ecosystem: koEcosystem,
         news: koNews,
-        debates: koDebates,
         calls: koCalls,
         eips: koEips,
         ercs: koErcs,
@@ -55,7 +52,6 @@ i18n
         events: enEvents,
         ecosystem: enEcosystem,
         news: enNews,
-        debates: enDebates,
         calls: enCalls,
         eips: enEips,
         ercs: enErcs,
@@ -65,7 +61,7 @@ i18n
     lng: IS_EN ? 'en' : 'ko',
     fallbackLng: 'ko',
     defaultNS: 'common',
-    ns: ['common', 'home', 'about', 'team', 'contents', 'events', 'ecosystem', 'news', 'debates', 'calls'],
+    ns: ['common', 'home', 'about', 'team', 'contents', 'events', 'ecosystem', 'news', 'calls'],
     interpolation: {
       escapeValue: false,
     },

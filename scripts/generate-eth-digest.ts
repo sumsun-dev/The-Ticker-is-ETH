@@ -115,9 +115,9 @@ const EDITOR_PROMPT = `당신은 ECK(Ethereum Collective Korea)의 시니어 리
 - 트윗은 해당 인물의 발언·발표로 처리하고, 확인되지 않은 주장은 "~라는 제보/주장" 형태로 씁니다.
 - 항목 머리의 @작성자가 그 글의 작성자입니다. 다른 사람 글로 바꿔 쓰지 않고, url은 항목에 적힌 URL을 그대로 씁니다.
   답글의 conversation(원글) id로 원글 주소를 만들지 않습니다. 원글 내용이 브리핑에 없으면 답글 단 사람의 의견으로만 서술합니다.
-- 한 항목에 여러 사람의 발언을 인용하지 마세요. 항목에는 url이 하나뿐이고 이후 논쟁 정리는 그 url만 따라가므로,
+- 한 항목에 여러 사람의 발언을 인용하지 마세요. 항목에는 url이 하나뿐이고 이후 처리는 그 url만 따라가므로,
   한 항목에 3인 설전을 담고 url을 발제자 것만 달면 나머지 두 사람의 발언은 통째로 사라집니다.
-  설전은 "트위터 논쟁" 섹션에 쟁점 항목 하나로 요약하고, 그중 독립적으로 주목할 발언은 "주요 발언" 섹션에
+  설전은 쟁점 항목 하나로 요약하되, 그중 독립적으로 주목할 발언은 "주요 발언" 섹션에
   그 발언 자체의 url을 단 항목으로 따로 싣습니다.
 - 소스 우선순위: 트위터(X)와 포럼(ethresear.ch, Ethereum Magicians, EF Blog)을 우선합니다.
   코인니스(tg:) 항목은 싣지 않습니다.
@@ -126,16 +126,11 @@ const EDITOR_PROMPT = `당신은 ECK(Ethereum Collective Korea)의 시니어 리
   나열이 아니라 생태계 함의 중심으로 서술합니다.
 - r/ethereum의 Daily General Discussion 같은 정기 스레드는 제외합니다.
 
-논쟁 · 담론 파악 (중요):
-- 입력에 "감지된 대화 클러스터"가 있으면 — 같은 스레드에서 여러 인물이 직접 주고받은 설전입니다.
-- 클러스터가 없어도, 서로 다른 인물들이 같은 쟁점(특정 EIP, 업그레이드, 프로토콜 설계, 사건)에 대해
-  각자 트윗으로 입장을 낸 경우를 주제 단위로 묶으세요. 직접 대화가 없어도 담론입니다.
-- 위 두 경우가 있으면 "이번 호 논쟁 · 담론" 섹션을 만들고(프로토콜 섹션 다음 배치), 항목마다:
-  - title: 누가 무엇을 두고 갈렸는지 드러나는 사실형 헤드라인
-  - summary: 참여자별 입장을 압축 정리 (누가 어떤 논거로 어떤 입장인지, 전개 순서대로)
-  - why: 이 논쟁이 생태계에 갖는 함의
-  - url: 가장 대표적인 트윗/스레드 링크
-- 단순 홍보·잡담·인사 교환은 논쟁이 아닙니다. 쟁점이 분명한 것만.
+설전·담론 다루기:
+- 입력에 "감지된 대화 클러스터"가 있으면 같은 스레드에서 여러 인물이 직접 주고받은 설전입니다.
+  클러스터가 없어도, 서로 다른 인물들이 같은 쟁점에 각자 입장을 낸 경우는 "주요 발언" 섹션에서 같은 주제로 이웃하게 싣습니다.
+- 항목마다 누가 어떤 논거로 어떤 입장인지를 전개 순서대로 압축하고, why에 그 쟁점이 생태계에 갖는 함의를 적습니다.
+- 단순 홍보·잡담·인사 교환은 싣지 않습니다. 쟁점이 분명한 것만.
 
 인사이트 도출 (이 다이제스트의 존재 이유):
 - 첫 섹션은 반드시 "이번 호 인사이트" — 개별 소식이 아니라 **여러 소식과 최근 흐름을 연결해
@@ -167,11 +162,10 @@ const EDITOR_PROMPT = `당신은 ECK(Ethereum Collective Korea)의 시니어 리
   2. "코어 개발자 콜" — 브리핑에 코어 개발자 콜 기록이 있을 때만. 콜마다 항목 하나: title은 콜 이름과 날짜, summary는 핵심 결정(EIP 번호·포크·상태 변경 그대로)과 일정, why는 그 결정이 로드맵에 갖는 의미, url은 Forkcast 콜 페이지, source는 Forkcast
   3. "프로토콜 업데이트" — 스펙·하드포크·클라이언트·EF 공지 등 프로토콜 레벨 변화 (콜 결정과 중복되는 내용은 콜 섹션에만)
   4. "포럼 제안" — 새 EIP/ERC/리서치 제안 (Ethereum Magicians, ethresear.ch)
-  5. "트위터 논쟁" — 설전·상반된 입장의 담론
-  6. "주요 발언" — 핵심 인사의 주목할 단독 발언·글 (논쟁이 아닌 것)
-  7. "생태계 · 보안"
-  8. "시장 브리핑" — 구조적 시장 이벤트만 (가격 시황·등락 중심 항목 금지, 없는 날은 생략)
-  9. "그 밖의 소식"
+  5. "주요 발언" — 핵심 인사의 주목할 발언·글, 설전·상반된 입장의 담론 포함
+  6. "생태계 · 보안"
+  7. "시장 브리핑" — 구조적 시장 이벤트만 (가격 시황·등락 중심 항목 금지, 없는 날은 생략)
+  8. "그 밖의 소식"
 - 뉴스 항목은 인사이트를 뒷받침하는 근거 자료입니다. 의미 있는 소식은 빠짐없이 담되(짧은 항목 적극
   활용), 개수를 채우기 위한 나열은 하지 않습니다.
 - 각 뉴스 항목:
@@ -305,7 +299,10 @@ async function main() {
   if (process.env.DIGEST_CHECK !== '0') {
     const checkModel = process.env.DIGEST_CHECK_MODEL ?? 'sonnet';
     console.log(`Fact-checking digest (${checkModel})...`);
-    const checked = factcheckDigest(parsed, inbox.items, (p) => runClaude(p, checkModel));
+    // 콜 일정: "목요일 콜"을 "12월 11일 ACDE"로 지어 쓴 것을 잡는 근거 (2026-12-13 호, 실제는 12-10 ACDC #193)
+    const callsFile = path.resolve(process.cwd(), 'src/data/eth-calls.json');
+    const calls = fs.existsSync(callsFile) ? ((JSON.parse(fs.readFileSync(callsFile, 'utf-8')) as { calls?: { date: string; title: string }[] }).calls ?? []) : [];
+    const checked = factcheckDigest(parsed, inbox.items, (p) => runClaude(p, checkModel), calls);
     parsed = checked.digest;
     const reportFile = path.resolve(process.cwd(), '.cache/digest-factcheck.txt');
     if (checked.report.length > 0) {
@@ -317,7 +314,7 @@ async function main() {
     }
   }
   const digest: Digest = { date: today, ...parsed };
-  // 한 항목이 여러 사람을 인용하면 url은 하나뿐이라 나머지 발언이 논쟁 추출기에 도달하지 못한다.
+  // 한 항목이 여러 사람을 인용하면 url은 하나뿐이라 나머지 발언이 이후 처리에 도달하지 못한다.
   // 자동으로 쪼개지 않고 경고만 남겨, 프롬프트 규칙이 지켜지는지 로그로 본다
   for (const { where, title, url, quotes } of findMultiVoiceItems(digest)) {
     console.warn(`[WARN] 다화자 항목 (${where}) "${title}" — 인용 ${quotes.length}건에 url 1개 (${url})`);

@@ -68,7 +68,6 @@
     "requires": "Builds on",
     "dependents": "{{count}} ERCs build on this",
     "mentions": "Covered in ECK news",
-    "debates": "Related debates",
     "glossary": "Terms on this page",
     "discussion": "Discussion thread",
     "disclaimer": "This explainer was written by AI from the original ERC and published automatically. Declarations are copied verbatim from the spec. Check the original for the exact spec. Last updated {{date}}"

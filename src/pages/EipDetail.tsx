@@ -6,11 +6,9 @@ import { eipUrl, loadEips, type EipRecord } from '../data/eipsData';
 import { loadErcIndex, loadErcList } from '../data/ercsData';
 import { standardHref } from '../utils/ercs';
 import { loadEthCalls, type CallRecord } from '../data/ethCallsData';
-import { loadEthDebateList, type Debate } from '../data/ethDebatesData';
-import { debatesFor, inclusionLabel, inclusionOf, journeyOf } from '../utils/eips';
+import { inclusionLabel, inclusionOf, journeyOf } from '../utils/eips';
 import { dotDate, STATUS_DOT, STATUS_TEXT } from '../utils/calls';
-import { participantCount } from '../utils/debates';
-import { LT, T } from '../utils/lang';
+import { LT } from '../utils/lang';
 
 const H2 = 'text-xl md:text-2xl font-bold';
 const SIDE_H = 'text-sm font-bold mb-3';
@@ -21,13 +19,11 @@ const EipDetail: React.FC = () => {
     const { t } = useTranslation('eips');
     const [records, setRecords] = useState<EipRecord[] | null>(null);
     const [calls, setCalls] = useState<CallRecord[]>([]);
-    const [debates, setDebates] = useState<Debate[]>([]);
     const [ercSets, setErcSets] = useState<{ ercs: Set<number>; ercIndex: Set<number> }>(() => ({ ercs: new Set(), ercIndex: new Set() }));
 
     useEffect(() => {
         loadEips().then((f) => setRecords(f.eips)).catch(() => setRecords([]));
         loadEthCalls().then((f) => setCalls(f.calls)).catch(() => undefined);
-        loadEthDebateList().then(setDebates).catch(() => undefined);
         Promise.all([loadErcList(), loadErcIndex()])
             .then(([r, i]) => setErcSets({ ercs: new Set(r.ercs.map((x) => x.number)), ercIndex: new Set(i.ercs.map((x) => x.number)) }))
             .catch(() => undefined);
@@ -37,7 +33,6 @@ const EipDetail: React.FC = () => {
     const known = useMemo(() => new Set((records ?? []).map((x) => x.number)), [records]);
     const inc = useMemo(() => inclusionOf(calls, n), [calls, n]);
     const journey = useMemo(() => journeyOf(calls, n), [calls, n]);
-    const related = useMemo(() => debatesFor(debates, n), [debates, n]);
     const callCount = new Set(journey.map((j) => j.callId)).size;
 
     usePageMeta({
@@ -220,25 +215,6 @@ const EipDetail: React.FC = () => {
                             </section>
                         )}
 
-                        {related.length > 0 && (
-                            <section aria-labelledby="debates">
-                                <h2 id="debates" className={`${H2} mb-4`}>
-                                    {t('detail.debates')}
-                                </h2>
-                                <ul className="flex flex-col gap-3">
-                                    {related.map((d) => (
-                                        <li key={d.id}>
-                                            <Link to={`/debates/${d.id}`} className="block rounded-xl border border-theme-border p-4 hover:border-brand-primary transition-colors">
-                                                <span className="block font-bold leading-snug">{d.title}</span>
-                                                <span className="block mt-1 text-xs text-theme-text-muted">
-                                                    {participantCount(d)}{T('명', ' people')} · {dotDate(d.lastActivity)}
-                                                </span>
-                                            </Link>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </section>
-                        )}
 
                         <p className="text-xs leading-relaxed text-theme-text-muted border-t border-theme-border pt-4">{t('detail.disclaimer', { date: dotDate(r.generatedAt.slice(0, 10)) })}</p>
                     </div>

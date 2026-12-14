@@ -5,9 +5,7 @@ import usePageMeta from '../hooks/usePageMeta';
 import { ercUrl, loadErcIndex, loadErcs, type ErcIndexEntry, type ErcRecord } from '../data/ercsData';
 import { loadEipList } from '../data/eipsData';
 import { loadEthDigests, type EthDigest } from '../data/ethNewsData';
-import { loadEthDebateList, type Debate } from '../data/ethDebatesData';
 import { ERC_STATUS_TEXT, dependentsOf, digestMentions, standardHref } from '../utils/ercs';
-import { debatesFor } from '../utils/eips';
 import { dotDate } from '../utils/calls';
 
 const H2 = 'text-xl md:text-2xl font-bold';
@@ -32,7 +30,6 @@ const ErcDetail: React.FC = () => {
     const [index, setIndex] = useState<ErcIndexEntry[]>([]);
     const [eipSet, setEipSet] = useState<Set<number>>(() => new Set());
     const [digests, setDigests] = useState<EthDigest[]>([]);
-    const [debates, setDebates] = useState<Debate[]>([]);
 
     useEffect(() => {
         loadErcs().then((f) => setRecords(f.ercs)).catch(() => setRecords([]));
@@ -41,7 +38,6 @@ const ErcDetail: React.FC = () => {
             .then((f) => setEipSet(new Set(f.eips.map((x) => x.number))))
             .catch(() => undefined);
         loadEthDigests().then(setDigests).catch(() => undefined);
-        loadEthDebateList().then(setDebates).catch(() => undefined);
     }, []);
 
     const r = records?.find((x) => x.number === n) ?? null;
@@ -49,7 +45,6 @@ const ErcDetail: React.FC = () => {
     const titleOf = useMemo(() => new Map(index.map((e) => [e.number, e.title])), [index]);
     const dependents = useMemo(() => dependentsOf(index, n), [index, n]);
     const mentions = useMemo(() => digestMentions(digests, n), [digests, n]);
-    const related = useMemo(() => debatesFor(debates, n), [debates, n]);
 
     usePageMeta({
         title: r ? `ERC-${n} ${r.titleKo}` : `ERC-${number ?? ''}`,
@@ -242,22 +237,6 @@ const ErcDetail: React.FC = () => {
                             </section>
                         )}
 
-                        {related.length > 0 && (
-                            <section aria-labelledby="debates">
-                                <h2 id="debates" className={`${H2} mb-4`}>
-                                    {t('detail.debates')}
-                                </h2>
-                                <ul className="flex flex-col gap-3">
-                                    {related.map((d) => (
-                                        <li key={d.id}>
-                                            <Link to={`/debates/${d.id}`} className="block rounded-xl border border-theme-border p-4 hover:border-brand-primary transition-colors font-bold leading-snug">
-                                                {d.title}
-                                            </Link>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </section>
-                        )}
 
                         <p className="text-xs leading-relaxed text-theme-text-muted border-t border-theme-border pt-4">{t('detail.disclaimer', { date: dotDate(r.generatedAt.slice(0, 10)) })}</p>
                     </div>

@@ -1,9 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import full from '../eth-calls.json';
-import { sliceCalls, sliceList, sliceDebates, sliceDigests } from '../../../vite-json-slice';
-import type { Debate } from '../ethDebatesData';
-import { isPublishable } from '../../utils/debates';
-import { debatesFor } from '../../utils/eips';
+import { sliceCalls, sliceList, sliceDigests } from '../../../vite-json-slice';
 
 type Calls = { calls: Array<{ id: string; topics: Array<{ title: string; positions: unknown[] }>; chat: unknown[]; decisions: unknown[] }> };
 
@@ -29,16 +26,7 @@ describe('vite-json-slice sliceList', () => {
     });
 });
 
-describe('sliceDebates / sliceDigests', () => {
-  it('should keep what the debate list and EIP/ERC pages read, and shrink the file', async () => {
-    const full = (await import('../eth-debates.json')).default as unknown as { debates: Debate[] };
-    const slim = sliceDebates(full as never) as unknown as { debates: Debate[] };
-    const pick = (ds: Debate[]) => ds.filter(isPublishable).map((d) => [d.id, d.title, d.summary, d.status, d.positions.map((p) => p.holders.length), d.timeline.length]);
-    expect(pick(slim.debates)).toEqual(pick(full.debates));
-    expect(debatesFor(slim.debates, 8141).map((d) => d.id)).toEqual(debatesFor(full.debates, 8141).map((d) => d.id));
-    expect(JSON.stringify(slim).length).toBeLessThan(JSON.stringify(full).length / 4);
-  });
-
+describe('sliceDigests', () => {
   it('should keep sections only for the latest digest', async () => {
     const full = (await import('../eth-digests.json')).default as { digests: Array<{ date: string; sections: unknown[] }> };
     const slim = sliceDigests(full) as typeof full;
