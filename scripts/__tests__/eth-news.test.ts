@@ -150,6 +150,50 @@ describe('tweetsToItems', () => {
     expect(items[0].isReply).toBeUndefined();
     expect(items[1].isReply).toBe(true);
   });
+
+  it('should expand t.co links using entities.urls', () => {
+    const payload = {
+      timeline: [{ tweet_id: '30', text: 'read https://t.co/abc now', entities: { urls: [{ url: 'https://t.co/abc', expanded_url: 'https://eips.ethereum.org/EIPS/eip-7702' }] } }],
+    };
+    expect(tweetsToItems(payload, 'a')[0].summary).toBe('read https://eips.ethereum.org/EIPS/eip-7702 now');
+  });
+
+  it('should strip media t.co tags from the body', () => {
+    const payload = { timeline: [{ tweet_id: '31', text: 'look at this https://t.co/img', entities: { media: [{ url: 'https://t.co/img' }] } }] };
+    expect(tweetsToItems(payload, 'a')[0].summary).toBe('look at this');
+  });
+
+  it('should include the quoted tweet body and handle', () => {
+    const payload = {
+      timeline: [
+        {
+          tweet_id: '32',
+          text: 'this is wrong',
+          quoted: { author: { screen_name: 'vbuterin' }, text: 'blobs are cheap https://t.co/q', entities: { urls: [{ url: 'https://t.co/q', expanded_url: 'https://example.com/blobs' }] } },
+        },
+      ],
+    };
+    expect(tweetsToItems(payload, 'a')[0].summary).toBe('this is wrong\n[인용 @vbuterin: blobs are cheap https://example.com/blobs]');
+  });
+
+  it('should record who a reply is addressed to', () => {
+    const payload = { timeline: [{ tweet_id: '33', text: 'agreed', in_reply_to_screen_name: 'vbuterin', in_reply_to_status_id_str: '1' }, { tweet_id: '34', text: 'solo' }] };
+    const items = tweetsToItems(payload, 'a');
+    expect(items[0].replyTo).toBe('vbuterin');
+    expect(items[1].replyTo).toBeUndefined();
+  });
+
+  it('should use display_text when it is longer than text', () => {
+    const payload = { timeline: [{ tweet_id: '35', text: 'short', display_text: 'short but longer' }] };
+    expect(tweetsToItems(payload, 'a')[0].summary).toBe('short but longer');
+  });
+
+  it('should cut summary at 4000 code points without splitting emoji', () => {
+    const payload = { timeline: [{ tweet_id: '36', text: '😀'.repeat(4100) }] };
+    const s = tweetsToItems(payload, 'a')[0].summary;
+    expect([...s]).toHaveLength(4000);
+    expect(s).not.toMatch(/[\uD800-\uDBFF]$/);
+  });
 });
 
 describe('detectDebates', () => {

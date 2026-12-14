@@ -17,6 +17,8 @@ export interface NewsItem {
   conversationId?: string;
   /** 리플라이 여부 (replies.php 수집분) */
   isReply?: boolean;
+  /** 답글 상대 핸들 (in_reply_to_screen_name) */
+  replyTo?: string;
 }
 
 export interface TelegramMessageLike {
@@ -69,7 +71,7 @@ export function parseFeed(xml: string, source: string): NewsItem[] {
     attributeNamePrefix: '@_',
     textNodeName: '#text',
   });
-  const parsed = parser.parse(xml) as Record<string, any>;
+  const parsed = parser.parse(xml) as Tw;
 
   if (parsed.rss?.channel) {
     return asArray(parsed.rss.channel.item).map((item: Record<string, unknown>) => {
@@ -109,20 +111,40 @@ export function parseFeed(xml: string, source: string): NewsItem[] {
   return [];
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- 외부 API 응답, 필드가 가변
+type Tw = Record<string, any>;
+
+/** 트윗 전문. display_text 는 280자에서 잘리므로 긴 쪽을 쓰고, t.co 는 펼친 주소로, 미디어 꼬리표는 뗀다. */
+function fullText(tw: Tw): string {
+  const raw = String(tw.text ?? tw.full_text ?? '');
+  const display = String(tw.display_text ?? '');
+  let out = raw.length >= display.length ? raw : display;
+  for (const u of asArray<Tw>(tw.entities?.urls)) {
+    if (u?.url && u?.expanded_url) out = out.split(String(u.url)).join(String(u.expanded_url));
+  }
+  for (const m of asArray<Tw>(tw.entities?.media)) {
+    if (m?.url) out = out.split(String(m.url)).join('');
+  }
+  return out.replace(/[ \t]+\n/g, '\n').trim();
+}
+
 /**
  * RapidAPI 트위터 응답을 NewsItem[]으로 정규화한다.
  * ponytail: twitter-api45 계열의 { timeline: [...] } 형태를 가정 — 다른 상품 구독 시 이 함수만 조정
  */
 export function tweetsToItems(payload: unknown, screenname: string): NewsItem[] {
-  const p = payload as Record<string, any> | null;
-  const timeline = asArray<Record<string, any>>(p?.timeline ?? p?.tweets ?? p?.results);
+  const p = payload as Tw | null;
+  const timeline = asArray<Tw>(p?.timeline ?? p?.tweets ?? p?.results);
   return timeline
     .map((tw): NewsItem | null => {
       const nativeId = String(tw.tweet_id ?? tw.id_str ?? tw.id ?? '');
-      const body = String(tw.text ?? tw.full_text ?? '').trim();
+      const own = fullText(tw);
+      const q = tw.quoted as Tw | undefined;
+      const body = q && own ? `${own}\n[인용 @${String(q.author?.screen_name ?? '')}: ${fullText(q)}]` : own;
       if (!nativeId || !body) return null;
       const conversationId = tw.conversation_id ? String(tw.conversation_id) : undefined;
       const isReply = Boolean(tw.in_reply_to_status_id_str);
+      const replyTo = tw.in_reply_to_screen_name ? String(tw.in_reply_to_screen_name) : undefined;
       // 타임라인에는 남이 쓴 글(답글 등)이 섞여 온다. 실제 작성자를 author·url 에 쓰고, id/source 는 중복 제거 호환을 위해 수집 계정 기준 유지.
       // RT 는 수집 계정 기준 유지('RT @' 로 시작하면 다이제스트·논쟁 추출기가 거른다).
       const realAuthor = String(tw.author?.screen_name ?? tw.screen_name ?? '').trim();
@@ -135,10 +157,11 @@ export function tweetsToItems(payload: unknown, screenname: string): NewsItem[] 
         url: `https://x.com/${author}/status/${nativeId}`,
         publishedAt: toIso(tw.created_at),
         // 긴 글(note tweet)도 전문을 남긴다. 500자로 자르면 다이제스트와 논쟁 분석이 앞부분만 보게 된다.
-        summary: body.slice(0, 4000),
+        summary: [...body].slice(0, 4000).join(''),
         author,
         ...(conversationId ? { conversationId } : {}),
         ...(isReply ? { isReply } : {}),
+        ...(replyTo ? { replyTo } : {}),
       };
     })
     .filter((item): item is NewsItem => item !== null);
