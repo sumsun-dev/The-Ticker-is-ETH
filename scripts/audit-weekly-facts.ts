@@ -75,7 +75,11 @@ async function main() {
   if (dry) return;
 
   const model = process.env.WEEKLY_CHECK_MODEL ?? 'sonnet';
-  const report = formatReport(weeklyFactcheck(targets, since, today, (p) => runClaude(p, model)));
+  const result = weeklyFactcheck(targets, since, today, (p) => runClaude(p, model));
+  // DM 보고서는 3500자에서 잘리므로, 교정 작업용 전체 목록을 따로 남긴다
+  fs.mkdirSync(CACHE, { recursive: true });
+  fs.writeFileSync(path.join(CACHE, 'weekly-factcheck.json'), `${JSON.stringify(result, null, 2)}\n`, 'utf-8');
+  const report = formatReport(result);
   const file = path.join(CACHE, 'weekly-factcheck.txt');
   if (report) {
     fs.mkdirSync(CACHE, { recursive: true });
