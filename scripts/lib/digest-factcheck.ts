@@ -4,12 +4,15 @@
  * 모델 호출은 ask 로 주입받는다. 검사가 실패해도 원본을 그대로 돌려줘 출고를 막지 않는다.
  */
 import { z } from 'zod';
+import { callIssues, handleIssue, urlKey, vetSources, type MechEntry } from './digest-mech';
 
 export interface CheckItem {
   title: string;
   summary: string;
   why: string;
   url: string;
+  /** 인용·근거로 쓴 원문 URL (첫째는 url). 없으면 url 하나만 쓴 옛 항목 */
+  sources?: string[];
   source: string;
   date: string;
 }
@@ -22,10 +25,21 @@ export interface InboxEntry {
   author: string;
   summary: string;
   conversationId?: string;
+  /** 저장소 레코드에서만: 답글 상대·인용된 글의 작성자 */
+  replyTo?: string;
+  quotedAuthor?: string;
 }
 export interface CallRef {
   date: string;
   title: string;
+  series?: string;
+  number?: number;
+}
+export interface CheckOptions {
+  /** 이번 호 브리핑 입력 URL. 없으면 inbox 전체 */
+  known?: string[];
+  /** 콜 날짜 검사 기준일(YYYY-MM-DD). 기본 오늘 */
+  today?: string;
 }
 export type Ask = (prompt: string) => string;
 
@@ -191,9 +205,10 @@ export function factcheckDigest<D extends CheckDigest>(
   inbox: InboxEntry[],
   ask: Ask,
   calls: CallRef[] = [],
+  opts: CheckOptions = {},
 ): { digest: D; report: string[] } {
   try {
-    return run(digest, inbox, ask, calls);
+    return run(digest, inbox, ask, calls, opts);
   } catch (error) {
     return { digest, report: [`검사 실패: ${error instanceof Error ? error.message : String(error)}`] };
   }
@@ -218,7 +233,8 @@ const escape = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
  * mech() 의 lead 검사는 이 함수가 아니라 contextOf 원문을 쓴다 (그 의미를 바꾸지 않기 위해).
  */
 export function itemSource(item: CheckItem, inbox: InboxEntry[], calls: CallRef[] = []): string {
-  const main = inbox.find((i) => i.summary && i.url === item.url) ?? inbox.find((i) => i.summary && statusId(i.url) && statusId(i.url) === statusId(item.url));
+  const find = (url: string) => inbox.find((i) => i.summary && i.url === url) ?? inbox.find((i) => i.summary && urlKey(i.url) === urlKey(url));
+  const main = find(item.url) ?? item.sources?.map(find).find(Boolean);
   if (!main) return '';
   const base = contextOf(main, inbox).slice(0, BASE_MAX);
   const text = `${item.title} ${item.summary} ${item.why}`;
@@ -227,6 +243,14 @@ export function itemSource(item: CheckItem, inbox: InboxEntry[], calls: CallRef[
   const seen = new Set([main.author.replace(/^@/, '').toLowerCase()]);
   let out = base;
   const sep = CTX_SEP;
+  // sources 에 적힌 다른 원문을 확장 규칙보다 먼저 붙인다
+  for (const u of item.sources ?? []) {
+    const e = find(u);
+    if (!e || e === main) continue;
+    const line = `${sep}@${e.author.replace(/^@/, '')}: ${e.summary}`;
+    if (out.length + line.length > EXTRA_MAX) break;
+    out += line;
+  }
   for (const a of authors) {
     const key = a.toLowerCase();
     if (seen.has(key) || !new RegExp(`(?<![A-Za-z0-9_])@?${escape(a)}(?![A-Za-z0-9_])`, 'i').test(text)) continue;
@@ -256,6 +280,7 @@ function run<D extends CheckDigest>(
   inbox: InboxEntry[],
   ask: Ask,
   calls: CallRef[],
+  opts: CheckOptions,
 ): { digest: D; report: string[] } {
   const byUrl = new Map<string, { author: string }>();
   const sources = new Map<string, string>();
@@ -264,6 +289,21 @@ function run<D extends CheckDigest>(
     if (i.summary && !sources.has(i.url)) sources.set(i.url, contextOf(i, inbox));
   }
 
+  // a. 브리핑 입력에 없는 sources URL 은 빼고, 남는 게 없는 항목은 뺀다 (sources 없는 옛 항목은 그대로)
+  const known = new Set((opts.known ?? inbox.map((i) => i.url)).map(urlKey));
+  const report: string[] = [];
+  let dropped = 0;
+  const vetted = digest.sections.map((s) => ({
+    ...s,
+    items: s.items.flatMap((i) => {
+      const v = vetSources(i, known);
+      if (v.removed.length) report.push(`${v.item ? '출처 뺌' : '뺌'}: ${i.title} — 브리핑에 없는 sources ${v.removed.join(', ')}`);
+      if (!v.item) dropped++;
+      return v.item ? [v.item] : [];
+    }),
+  }));
+  if (report.length) digest = { ...digest, sections: vetted.filter((s) => s.items.length > 0) }; // 바뀐 게 없으면 원본 그대로
+
   const all = digest.sections.flatMap((s) => s.items);
   // 판정·수정용 원문은 넓힌 것, mech 는 contextOf 원문(sources) 그대로
   const wide = new Map(sources);
@@ -271,22 +311,37 @@ function run<D extends CheckDigest>(
     const w = itemSource(i, inbox, calls);
     if (w) wide.set(i.url, w);
   }
-  const problems = new Map<CheckItem, string>(judgeItems(all, wide, ask));
+  // b·c. 핸들 귀속, 콜 이름·날짜 (고침 대상). 원문 레코드는 인박스·저장소 항목을 키로 찾는다
+  const byKey = new Map<string, MechEntry>();
+  for (const i of inbox) if (!byKey.has(urlKey(i.url))) byKey.set(urlKey(i.url), i);
+  const authors = new Set(inbox.map((i) => i.author.replace(/^@/, '').toLowerCase()).filter(Boolean));
+  const today = opts.today ?? new Date().toISOString().slice(0, 10);
+  const extra = (i: CheckItem): string | undefined => {
+    const found = [handleIssue(i, byKey, authors), ...callIssues(`${i.title}\n${i.summary}\n${i.why}`, calls, today)].filter(Boolean);
+    return found.length ? found.join('; ') : undefined;
+  };
+
+  const problems = new Map<CheckItem, string>(all.length ? judgeItems(all, wide, ask) : []);
   // 기계 대조에서 걸린 항목은 모델 판정과 무관하게 고친다
   const mechs = mech(digest, byUrl, sources);
   for (const [item, { problem: p }] of mechs) {
     const model = problems.get(item);
     problems.set(item, model ? `${p}; ${model}` : p);
   }
-  if (problems.size === 0) return { digest, report: [] };
+  for (const item of all) {
+    const e = extra(item);
+    if (!e) continue;
+    const prev = problems.get(item);
+    problems.set(item, prev ? `${e}; ${prev}` : e);
+  }
+  if (problems.size === 0 && dropped === 0) return { digest, report };
 
-  const fixed = fixItems([...problems].map(([item, problem]) => ({ item, problem })), wide, ask);
+  const fixed = problems.size ? fixItems([...problems].map(([item, problem]) => ({ item, problem })), wide, ask) : new Map<CheckItem, CheckItem>();
   const stillBad = judgeItems([...fixed.values()], wide, ask);
-  const report: string[] = [];
   const replace = new Map<CheckItem, CheckItem | null>();
   for (const [item, problem] of problems) {
     const f = fixed.get(item);
-    const stillMech = f ? mech({ intro: '', sections: [{ heading: '', items: [f] }] }, byUrl, sources).has(f) : true;
+    const stillMech = f ? mech({ intro: '', sections: [{ heading: '', items: [f] }] }, byUrl, sources).has(f) || !!extra(f) : true;
     // 앞머리 계정 문제였다면 잘못된 핸들이 고친 글에 그대로 남아 있는지(원문에는 없는데) 결정적으로 확인
     const lead = mechs.get(item)?.lead;
     const leadLeft = !!(f && lead && `${f.title} ${f.summary}`.toLowerCase().includes(lead));

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { askJson, factcheckDigest, mechanicalIssues, parseJson, type CheckDigest } from '../lib/digest-factcheck';
+import { askJson, factcheckDigest, itemSource, mechanicalIssues, parseJson, type CheckDigest } from '../lib/digest-factcheck';
 
 const URL = 'https://x.com/wolovim/status/2121272123637330397';
 const inbox = [
@@ -210,3 +210,41 @@ describe('parseJson / askJson (2026-11-28 position 4 오류 회귀)', () => {
     expect(askJson(() => answers.shift() as string, 'p', '[', z.array(z.object({ n: z.number() })))).toEqual([{ n: 1 }]);
   });
 });
+
+describe('sources (원문 여러 개)', () => {
+  const U2 = 'https://x.com/barnabemonnot/status/1';
+  const okAll = JSON.stringify([{ n: 1, ok: true }]);
+  it('브리핑에 없는 URL 은 sources 에서 빠지고 report 에 남는다', () => {
+    const d = dig([item({ sources: [URL, 'https://x.com/ghost/status/5'] })]);
+    const r = factcheckDigest(d, inbox, () => okAll, [], { known: [URL] });
+    expect(r.digest.sections[0].items[0].sources).toEqual([URL]);
+    expect(r.report.join('\n')).toContain('ghost');
+  });
+  it('남는 sources 가 없으면 항목을 뺀다 (인트로 점검 호출 포함)', () => {
+    const d = dig([item({ sources: ['https://x.com/ghost/status/5'] })], [{ heading: 'B', items: [item({ title: '남는 항목' })] }]);
+    const answers = [JSON.stringify([{ n: 1, ok: true }]), JSON.stringify({ intro: '인트로' })];
+    const r = factcheckDigest(d, inbox, () => answers.shift() as string, [], { known: [URL] });
+    expect(r.digest.sections.map((s) => s.items.length)).toEqual([1]);
+    expect(r.report[0]).toContain('뺌');
+  });
+  it('sources 가 없는 옛 항목은 a·b 를 건너뛴다 (known 에 없어도 그대로)', () => {
+    const r = factcheckDigest(dig(), inbox, () => okAll, [], { known: [] });
+    expect(r.report).toEqual([]);
+    expect(r.digest.sections[0].items).toHaveLength(1);
+  });
+  it('itemSource 는 sources 의 다른 원문을 붙인다', () => {
+    const text = itemSource(item({ sources: [URL, U2] }), inbox);
+    expect(text).toContain('@barnabemonnot: Other tweet');
+    expect(itemSource(item(), inbox)).not.toContain('Other tweet');
+  });
+  it('핸들 귀속 문제는 기존 고침 경로로 넘어간다', () => {
+    const rich = [{ ...inbox[0], replyTo: 'someone' }, inbox[1]];
+    const d = dig([item({ summary: 'barnabemonnot 에게 반박', sources: [URL] })]);
+    const fix = JSON.stringify([{ n: 1, title: 't', summary: 'someone 에게 답글', why: 'w' }]);
+    const answers = [okAll, fix, okAll, JSON.stringify({ intro: '인트로' })];
+    const r = factcheckDigest(d, rich, () => answers.shift() as string, [], { known: [URL] });
+    expect(r.report.join('\n')).toContain('고침');
+    expect(r.report.join('\n')).toContain('@barnabemonnot');
+  });
+});
+

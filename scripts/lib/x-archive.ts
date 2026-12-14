@@ -113,11 +113,15 @@ export function updateArchive(dir: string, incoming: ArchiveRecord[], today: str
 }
 
 /** 사실 점검용 InboxEntry 형태. */
-export function toInboxEntries(records: ArchiveRecord[]): { url: string; author: string; summary: string; conversationId?: string }[] {
+export function toInboxEntries(
+  records: ArchiveRecord[],
+): { url: string; author: string; summary: string; conversationId?: string; replyTo?: string; quotedAuthor?: string }[] {
   return records.map((r) => ({
     url: `https://x.com/${r.author}/status/${r.id}`,
     author: r.author,
     summary: r.quoted ? `${r.text}\n[인용 @${r.quoted.author}: ${r.quoted.text}]` : r.text,
     ...(r.conversationId ? { conversationId: r.conversationId } : {}),
+    ...(r.replyTo ? { replyTo: r.replyTo } : {}),
+    ...(r.quoted?.author ? { quotedAuthor: r.quoted.author } : {}),
   }));
 }
