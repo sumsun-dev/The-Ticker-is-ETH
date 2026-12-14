@@ -13,6 +13,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import * as dotenv from 'dotenv';
 import { parseFeed, tweetsToItems, mergeInbox, detectDebates, parseForkcastFeed, forkcastArtifactBase, forkcastToItem, type NewsItem } from './lib/eth-news';
+import { toArchiveRecords, updateArchive, type ArchiveRecord } from './lib/x-archive';
 
 dotenv.config({ path: path.resolve(process.cwd(), '.env.local') });
 dotenv.config({ path: path.resolve(process.cwd(), '.env') });
@@ -71,6 +72,7 @@ async function collectTwitter(): Promise<NewsItem[]> {
   const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
   const headers = { 'x-rapidapi-key': key, 'x-rapidapi-host': host };
+  const archive: ArchiveRecord[] = [];
   const fetchTweets = async (endpoint: string, screenname: string): Promise<NewsItem[]> => {
     const res = await fetch(`https://${host}/${endpoint}.php?screenname=${encodeURIComponent(screenname)}`, { headers });
     if (!res.ok) {
@@ -82,7 +84,9 @@ async function collectTwitter(): Promise<NewsItem[]> {
       console.warn(`[WARN] x:${screenname} ${endpoint}: empty response — skipped`);
       return [];
     }
-    return tweetsToItems(JSON.parse(body), screenname);
+    const payload = JSON.parse(body);
+    archive.push(...toArchiveRecords(payload, screenname));
+    return tweetsToItems(payload, screenname);
   };
 
   const timelineItems: NewsItem[] = [];
@@ -106,6 +110,11 @@ async function collectTwitter(): Promise<NewsItem[]> {
     } catch (error) {
       console.warn(`[WARN] x:${screenname} failed:`, error instanceof Error ? error.message : error);
     }
+  }
+
+  if (!process.env.FETCH_DRY_RUN && archive.length) {
+    const total = updateArchive(path.resolve(process.cwd(), 'data/x'), archive, new Date().toISOString().slice(0, 10));
+    console.log(`  x archive: +${archive.length} received, ${total} kept (90d)`);
   }
 
   const debates = detectDebates([...timelineItems, ...replyItems]);

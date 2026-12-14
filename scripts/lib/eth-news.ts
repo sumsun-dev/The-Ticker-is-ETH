@@ -27,7 +27,7 @@ export interface TelegramMessageLike {
   text: string;
 }
 
-function toIso(value: unknown): string {
+export function toIso(value: unknown): string {
   const d = new Date(String(value ?? ''));
   return Number.isNaN(d.getTime()) ? new Date(0).toISOString() : d.toISOString();
 }
@@ -53,7 +53,7 @@ function text(value: unknown): string {
   return String(value ?? '');
 }
 
-function asArray<T>(value: T | T[] | undefined): T[] {
+export function asArray<T>(value: T | T[] | undefined): T[] {
   if (value === undefined || value === null) return [];
   return Array.isArray(value) ? value : [value];
 }
@@ -112,10 +112,10 @@ export function parseFeed(xml: string, source: string): NewsItem[] {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- 외부 API 응답, 필드가 가변
-type Tw = Record<string, any>;
+export type Tw = Record<string, any>;
 
 /** 트윗 전문. display_text 는 280자에서 잘리므로 긴 쪽을 쓰고, t.co 는 펼친 주소로, 미디어 꼬리표는 뗀다. */
-function fullText(tw: Tw): string {
+export function fullText(tw: Tw): string {
   const raw = String(tw.text ?? tw.full_text ?? '');
   const display = String(tw.display_text ?? '');
   let out = raw.length >= display.length ? raw : display;

@@ -7,6 +7,7 @@ import * as path from 'path';
 import { execFileSync } from 'node:child_process';
 import { runClaude } from './lib/claude';
 import { forkcastArtifactBase } from './lib/eth-news';
+import { readArchive, toInboxEntries } from './lib/x-archive';
 import { collectTargets, daysBefore, formatReport, mergeInboxVersions, weeklyFactcheck, type FetchCallSource } from './lib/weekly-factcheck';
 
 const DATA = path.resolve(process.cwd(), 'src/data');
@@ -22,7 +23,15 @@ const INBOX_TRUSTED_FROM = '2026-11-16T08:30:00Z';
 const INBOX = 'src/data/eth-news-inbox.json';
 const git = (...a: string[]): string => execFileSync('git', a, { encoding: 'utf-8', maxBuffer: 256 * 1024 * 1024 });
 
-/** 인박스는 900건 상한이라 지난 호 원문이 빠진다. 현재 파일 + 기간 중 커밋 버전을 합친다 (최신 우선) */
+/** 인박스는 900건 상한이라 지난 호 원문이 빠진다. 현재 인박스 + 트윗 보관소(since 이후)를 합친다. 보관소가 비어 있으면 git 이력으로 폴백 */
+function inboxWithArchive(since: string): ReturnType<typeof mergeInboxVersions> {
+  const archived = readArchive(path.resolve(process.cwd(), 'data/x'), daysBefore(since, 1));
+  if (!archived.length) return inboxHistory(since);
+  const current = JSON.parse(fs.readFileSync(path.join(DATA, 'eth-news-inbox.json'), 'utf-8'));
+  return mergeInboxVersions([current, { items: toInboxEntries(archived) }]);
+}
+
+// ponytail: 저장소 90일 쌓이면 이 git 이력 폴백(inboxHistory·MAX_COMMITS·INBOX_TRUSTED_FROM·git)을 삭제
 function inboxHistory(since: string): ReturnType<typeof mergeInboxVersions> {
   const versions: unknown[] = [JSON.parse(fs.readFileSync(path.join(DATA, 'eth-news-inbox.json'), 'utf-8'))];
   try {
@@ -64,7 +73,7 @@ async function main() {
     {
       digests: read('eth-digests.json', 'digests'),
       calls: read('eth-calls.json', 'calls'),
-      inbox: inboxHistory(since),
+      inbox: inboxWithArchive(since),
     },
     since,
     today,
