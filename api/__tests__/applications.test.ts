@@ -1,9 +1,10 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { mkdtemp, readdir, readFile, rm, stat } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import apply, { telegramText } from '../contributors/apply';
+import { decisionMessages, isExpired, purgeExpired, resetPurgeThrottle } from '../_lib/applications';
 import list, { statusHandler, deleteHandler, imageHandler } from '../admin/applications';
 
 interface Res {
@@ -292,5 +293,141 @@ describe('관리자 API', () => {
     expect((await call(deleteHandler, { headers: auth, body: { id } })).code).toBe(200);
     expect(await files()).toHaveLength(0);
     expect((await call(deleteHandler, { headers: auth, body: { id } })).code).toBe(404);
+  });
+
+  describe('수락·거절 DM', () => {
+    const f = vi.fn();
+    const post = (id: string, status: string) => call(statusHandler, { headers: auth, body: { id, status } });
+    const rec = async (id: string) => JSON.parse(await readFile(path.join(process.env.APPLY_DIR as string, `${id}.json`), 'utf-8'));
+    const texts = () => f.mock.calls.map((c) => (c[1].body as FormData).get('text')?.toString() ?? '');
+    beforeEach(() => {
+      f.mockReset().mockResolvedValue({ ok: true, status: 200 });
+      vi.stubGlobal('fetch', f);
+      process.env.TELEGRAM_BOT_TOKEN = 't';
+      process.env.APPLY_TELEGRAM_CHAT = '-100';
+    });
+
+    it('거절이면 2통을 보내고 decidedAt 을 저장한다', async () => {
+      const id = await seed();
+      f.mockClear();
+      expect((await post(id, 'declined')).code).toBe(200);
+      expect(f).toHaveBeenCalledTimes(2);
+      expect(texts()[0]).toContain('t.me/hong_eth');
+      expect(texts()[0]).toContain('[컨트리뷰터 거절]');
+      expect(texts()[1]).toContain('다음에 다시 도전');
+      expect((await rec(id)).decidedAt).toMatch(/^\d{4}-/);
+    });
+
+    it('수락이면 할 일 안내와 축하 초안', async () => {
+      const id = await seed();
+      f.mockClear();
+      await post(id, 'accepted');
+      expect(texts()[0]).toContain('텔레그램 채널 관리자로 추가');
+      expect(texts()[1]).toContain('축하');
+    });
+
+    it('같은 상태 재클릭은 전송 0회, reviewing 으로 돌리면 decidedAt 제거', async () => {
+      const id = await seed();
+      await post(id, 'declined');
+      const first = (await rec(id)).decidedAt;
+      f.mockClear();
+      await post(id, 'declined');
+      expect(f).not.toHaveBeenCalled();
+      expect((await rec(id)).decidedAt).toBe(first);
+      await post(id, 'reviewing');
+      expect(f).not.toHaveBeenCalled();
+      expect(await rec(id)).not.toHaveProperty('decidedAt');
+    });
+
+    it('notified: 성공 true, 토큰 없음 false, 대상 아님 생략', async () => {
+      const id = await seed();
+      expect((await post(id, 'declined')).body).toEqual({ success: true, notified: true });
+      expect((await post(id, 'reviewing')).body).toEqual({ success: true });
+      delete process.env.TELEGRAM_BOT_TOKEN;
+      expect((await post(id, 'accepted')).body).toEqual({ success: true, notified: false });
+    });
+
+    it('토큰이 없으면 전송 없이 200', async () => {
+      const id = await seed();
+      delete process.env.TELEGRAM_BOT_TOKEN;
+      f.mockClear();
+      expect((await post(id, 'accepted')).code).toBe(200);
+      expect(f).not.toHaveBeenCalled();
+    });
+
+    it.each([['reject', () => f.mockRejectedValue(new Error('boom'))], ['ok:false', () => f.mockResolvedValue({ ok: false, status: 500 })]])('전송 실패(%s)여도 200, 로그에 이름·토큰 없음', async (_n, fail) => {
+      const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      const id = await seed();
+      fail();
+      expect((await post(id, 'declined')).code).toBe(200);
+      expect((await rec(id)).status).toBe('declined');
+      expect(JSON.stringify(log.mock.calls)).not.toMatch(/bott|홍길동/);
+    });
+  });
+});
+
+describe('만료 삭제', () => {
+  const DAY = 86_400_000;
+  const now = new Date('2026-12-14T00:00:00Z');
+  const ago = (d: number) => new Date(now.getTime() - d * DAY).toISOString();
+
+  it('isExpired', () => {
+    expect(isExpired({ status: 'declined', decidedAt: ago(366) }, now)).toBe(true);
+    expect(isExpired({ status: 'declined', decidedAt: ago(364) }, now)).toBe(false);
+    expect(isExpired({ status: 'accepted', decidedAt: ago(400) }, now)).toBe(false);
+    expect(isExpired({ status: 'declined' }, now)).toBe(false);
+  });
+
+  it('purgeExpired 는 만료 거절의 json 과 이미지만 지운다', async () => {
+    const d = process.env.APPLY_DIR as string;
+    await mkdir(d, { recursive: true });
+    const put = (id: string, r: object, img = false) => Promise.all([writeFile(path.join(d, `${id}.json`), JSON.stringify(r)), img ? writeFile(path.join(d, `${id}.png`), PNG) : undefined]);
+    await put('20240101-000000-aaaaaaaa', { status: 'declined', decidedAt: ago(400) }, true);
+    await put('20240101-000000-bbbbbbbb', { status: 'accepted', decidedAt: ago(400) });
+    await put('20240101-000000-cccccccc', { status: 'declined', decidedAt: ago(10) });
+    await writeFile(path.join(d, '20240101-000000-dddddddd.json'), '{broken');
+    expect(await purgeExpired(d, now)).toBe(1);
+    expect((await files()).sort()).toEqual(['20240101-000000-bbbbbbbb.json', '20240101-000000-cccccccc.json', '20240101-000000-dddddddd.json']);
+  });
+
+  it('isExpired 경계와 대체 규칙', () => {
+    expect(isExpired({ status: 'declined', decidedAt: ago(365) }, now)).toBe(false);
+    expect(isExpired({ status: 'declined', decidedAt: ago(-5) }, now)).toBe(false);
+    expect(isExpired({ status: 'declined', decidedAt: 'garbage' }, now)).toBe(false);
+    expect(isExpired({ status: 'declined', createdAt: ago(400) }, now)).toBe(true);
+    expect(isExpired({ status: 'declined', decidedAt: 123, createdAt: ago(400) }, now)).toBe(true);
+    expect(isExpired({ status: 'declined', decidedAt: 123 }, now)).toBe(false);
+  });
+
+  it('purgeExpired: 폴더 없음은 0, ID 형식이 아닌 파일은 남고, 이미지 삭제 실패면 json 이 남는다', async () => {
+    const d = process.env.APPLY_DIR as string;
+    expect(await purgeExpired(path.join(d, 'none'), now)).toBe(0);
+    await mkdir(d, { recursive: true });
+    const old = JSON.stringify({ status: 'declined', decidedAt: ago(400) });
+    await writeFile(path.join(d, 'foo.json'), old);
+    // 이미지 자리에 비어 있지 않은 폴더를 두면 unlink 가 EISDIR/EPERM 으로 실패한다
+    await mkdir(path.join(d, '20240101-000000-eeeeeeee.png'));
+    await writeFile(path.join(d, '20240101-000000-eeeeeeee.json'), old);
+    expect(await purgeExpired(d, now)).toBe(0);
+    expect((await files()).sort()).toEqual(['20240101-000000-eeeeeeee.json', '20240101-000000-eeeeeeee.png', 'foo.json']);
+  });
+
+  it('목록 핸들러는 1시간에 한 번만 정리한다', async () => {
+    const d = process.env.APPLY_DIR as string;
+    await mkdir(d, { recursive: true });
+    const put = (id: string) => writeFile(path.join(d, `${id}.json`), JSON.stringify({ status: 'declined', decidedAt: ago(400) }));
+    const auth = { authorization: 'Bearer pw' };
+    resetPurgeThrottle();
+    await put('20240101-000000-aaaaaaaa');
+    await call(list, { method: 'GET', headers: { ...auth, ...freshIp() } });
+    expect(await files()).toHaveLength(0);
+    await put('20240101-000000-bbbbbbbb');
+    await call(list, { method: 'GET', headers: { ...auth, ...freshIp() } });
+    expect(await files()).toHaveLength(1);
+    resetPurgeThrottle();
+  });
+
+  it('decisionMessages 는 2통을 돌려준다', () => {
+    expect(decisionMessages({ name: '홍', sns: { telegram: 'hong_eth' } }, 'declined')).toHaveLength(2);
   });
 });

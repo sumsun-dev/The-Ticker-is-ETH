@@ -51,6 +51,12 @@ IP 는 nginx 가 `proxy_set_header X-Real-IP $remote_addr` 로 덮어쓴 값만 
 4. 유닛의 `User=www-data` 를 `User=ethcollective-api` 로 바꾸고 `daemon-reload` + `restart`
 5. 확인: 위 curl 두 개, 썸네일 생성 1회, `ls -l /var/lib/ethcollective/applications`
 
+## 수락·거절 처리
+
+관리자 화면에서 상태를 수락 또는 거절로 바꾸면(같은 상태를 다시 누르면 제외) `decidedAt` 이 기록되고, 코어 팀 텔레그램에 메시지 2통이 간다. 1통째는 상대 대화 링크와 할 일, 2통째는 복사해 보낼 환영(축하) 또는 거절 초안이다. 검토 중·새 지원으로 되돌리면 `decidedAt` 은 지워진다. 전송 실패는 상태 변경에 영향이 없다.
+
+보관 기준: 거절은 `decidedAt` 1년 뒤 json 과 사진을 자동 삭제한다(관리자 목록을 열 때 1시간에 한 번 정리하므로 별도 크론 없음). 수락은 활동 기록으로 보관한다.
+
 ## 개인정보
 
 저장 파일은 0600, 폴더는 0700. 삭제 요청은 관리자 화면의 삭제 버튼(json 과 사진 모두 삭제). 로그에는 이름·연락처·토큰을 남기지 않는다.

@@ -7,6 +7,7 @@ interface Application {
     id: string;
     status: Status;
     createdAt: string;
+    decidedAt?: string;
     name: string;
     email?: string;
     bio: string;
@@ -24,6 +25,19 @@ const CONFLICT_KO: Record<string, string> = { none: '없음', project: '프로�
 
 /** 지원서 전용 비밀번호(APPLICATIONS_PASSWORD)가 따로 있을 수 있어 다른 관리자 화면과 키를 나눈다 */
 const KEY = 'applicationsKey';
+
+const HANDLE_RE = /^[A-Za-z0-9_]+$/;
+const fmtTime = (iso: string) => new Date(iso).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' });
+
+/** 핸들 정규식을 통과한 값으로만 링크를 만든다 */
+const HandleLink: React.FC<{ label: string; base: string; handle: string }> = ({ label, base, handle }) =>
+    HANDLE_RE.test(handle) ? (
+        <a href={`${base}${handle}`} target="_blank" rel="noopener noreferrer" className="underline">
+            {label} @{handle}
+        </a>
+    ) : (
+        <>{label} @{handle}</>
+    );
 
 const authHeader = (pw: string) => ({ Authorization: `Bearer ${pw}` });
 
@@ -65,12 +79,19 @@ const Row: React.FC<{ label: string; children: React.ReactNode }> = ({ label, ch
 );
 
 const Item: React.FC<{ a: Application; pw: string; open: boolean; onToggle: () => void; onChanged: () => void; onError: (m: string) => void }> = ({ a, pw, open, onToggle, onChanged, onError }) => {
-    const act = (path: string, body: unknown) => api(pw, path, body).then(onChanged, (e: unknown) => onError(e instanceof Error ? e.message : '요청 실패'));
+    const [dmFailed, setDmFailed] = useState(false);
+    const act = (path: string, body: unknown) =>
+        api(pw, path, body)
+            .then(async (r) => {
+                setDmFailed(((await r.json().catch(() => ({}))) as { notified?: boolean }).notified === false);
+                onChanged();
+            })
+            .catch( (e: unknown) => onError(e instanceof Error ? e.message : '요청 실패'));
     return (
         <li className="rounded-md border border-theme-border bg-theme-bg">
             <button onClick={onToggle} aria-expanded={open} className="grid w-full gap-1 px-4 py-3 text-left md:grid-cols-[110px_1fr_1fr_120px_90px_110px] md:items-center md:gap-3">
                 <span className="font-semibold text-theme-text">{a.name}</span>
-                <span className="truncate text-theme-text-secondary">{a.sns.telegram ? `@${a.sns.telegram}` : ''}{a.email ? ` ${a.email}` : ''}</span>
+                <span className="truncate text-theme-text-secondary">{[a.sns.telegram ? `@${a.sns.telegram}` : '', a.email ?? ''].filter(Boolean).join(' · ')}</span>
                 <span className="text-theme-text-secondary">{a.tracks.map((t) => TRACK_KO[t] ?? t).join(', ')}</span>
                 <span className={a.conflicts.types.includes('none') ? 'text-theme-text-muted' : 'font-medium text-red-600'}>{a.conflicts.types.map((t) => CONFLICT_KO[t] ?? t).join(', ')}</span>
                 <span className="font-medium">{STATUS_KO[a.status] ?? a.status}</span>
@@ -83,14 +104,22 @@ const Item: React.FC<{ a: Application; pw: string; open: boolean; onToggle: () =
                         <Row label="소개">{a.bio}</Row>
                         <Row label="역할">{a.role}</Row>
                         <Row label="관심 분야">{a.interests}</Row>
-                        <Row label="SNS">
-                            {Object.entries(a.sns)
-                                .filter(([, v]) => v)
-                                .map(([k, v]) => `${k}: ${v}`)
-                                .join('\n')}
-                        </Row>
+                        {a.sns.telegram && (
+                            <Row label="텔레그램">
+                                <HandleLink label="텔레그램" base="https://t.me/" handle={a.sns.telegram} />
+                            </Row>
+                        )}
+                        {a.sns.x && (
+                            <Row label="X">
+                                <HandleLink label="X" base="https://x.com/" handle={a.sns.x} />
+                            </Row>
+                        )}
+                        {a.sns.github && <Row label="GitHub">{a.sns.github}</Row>}
+                        {a.sns.website && <Row label="웹사이트">{a.sns.website}</Row>}
+                        {a.email && <Row label="이메일">{a.email}</Row>}
                         <Row label="이해관계 설명">{a.conflicts.detail}</Row>
-                        <Row label="접수 시각">{new Date(a.createdAt).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })}</Row>
+                        <Row label="접수 시각">{fmtTime(a.createdAt)}</Row>
+                        {a.decidedAt && <Row label="결과 처리">{fmtTime(a.decidedAt)}</Row>}
                     </dl>
                     <div className="flex flex-wrap items-center gap-2">
                         {(Object.keys(STATUS_KO) as Status[]).map((s) => (
@@ -105,6 +134,8 @@ const Item: React.FC<{ a: Application; pw: string; open: boolean; onToggle: () =
                             삭제
                         </button>
                     </div>
+                    {dmFailed && <p className="text-sm text-red-600">텔레그램 알림을 보내지 못했습니다. 지원자에게 직접 안내해 주세요.</p>}
+                    {a.status === 'declined' && <p className="text-xs text-theme-text-muted">결과 처리 1년 뒤 자동 삭제</p>}
                 </div>
             )}
         </li>
