@@ -12,12 +12,15 @@
     "skipToContent": "Skip to main content",
     "ercs": "ERCs",
     "mandate": "EF Mandate",
+    "contribute": "Become a contributor",
     "groups": {
+      "eck": "ECK",
       "news": "News",
       "protocol": "Protocol",
       "community": "Community"
     },
     "desc": {
+      "contribute": "Join ECK as a contributor",
       "news": "Daily Ethereum news and digests",
       "contents": "Research and videos by ECK",
       "calls": "What core devs decided each week",

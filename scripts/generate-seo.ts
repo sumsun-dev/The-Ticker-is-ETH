@@ -224,6 +224,7 @@ const staticRoutes: SitemapEntry[] = [
     { loc: '/roadmap', changefreq: 'monthly', priority: '0.7' },
     { loc: '/forks', changefreq: 'monthly', priority: '0.7' },
     { loc: '/team', changefreq: 'monthly', priority: '0.7' },
+    { loc: '/contribute', changefreq: 'monthly', priority: '0.6' },
     { loc: '/ecosystem', changefreq: 'monthly', priority: '0.7' },
     { loc: '/events', changefreq: 'weekly', priority: '0.7' },
     { loc: '/events/ek1-genesis', changefreq: 'monthly', priority: '0.6' },
@@ -688,7 +689,7 @@ const staticPages: StaticPage[] = [
         bodyHtml:
             `<h1>Ethereum Collective Korea (ECK)</h1>` +
             `<p>${T('한국 이더리움 생태계를 위한 공공재를 만드는 비영리 콜렉티브입니다. 리서치, 뉴스, 주간 리포트, 커뮤니티 이니셔티브를 한국어로 제공합니다.', 'A nonprofit collective building public goods for the Ethereum ecosystem in Korea. We publish EIP and ERC explainers, core dev call notes, news digests and a roadmap guide.')}</p>` +
-            `<nav><a href="/about">About</a> · <a href="/contents">Contents</a> · <a href="/team">Team</a> · <a href="/ecosystem">Ecosystem</a> · <a href="/events">Events</a></nav>` +
+            `<nav><a href="/about">About</a> · <a href="/contents">Contents</a> · <a href="/team">Team</a> · <a href="/contribute">Contribute</a> · <a href="/ecosystem">Ecosystem</a> · <a href="/events">Events</a></nav>` +
             `<h2>${T('최근 콘텐츠', 'Latest digests')}</h2>${recentLinks}<p><a href="/contents">${T('모든 콘텐츠 보기 →', 'All contents →')}</a></p>`,
         jsonLd: [],
     },
@@ -844,6 +845,15 @@ const staticPages: StaticPage[] = [
                 ],
             }),
         ],
+    },
+    {
+        path: 'contribute',
+        title: T('컨트리뷰터 지원하기', 'Become a contributor'),
+        description: T('ECK는 기여자와 함께 만드는 비영리 채널입니다. 컨트리뷰터의 역할, 운영 원칙, 지원 절차와 지원서.', 'ECK is a nonprofit channel built with its contributors. Roles, principles, process and the application form.'),
+        bodyHtml:
+            `<h1>${T('컨트리뷰터 지원하기', 'Become a contributor')}</h1>` +
+            `<p>${T('ECK는 비영리 팀이고, 기여자와 함께 만드는 채널입니다. 리서치, 뉴스 큐레이션, 사실 검수, 번역, 이벤트, 개발에서 활동할 컨트리뷰터를 찾습니다. 이해관계는 공개하고, 홍보성 글은 쓰지 않으며, 채널의 성격과 건전한 방향을 위해 코어팀 판단으로 콘텐츠가 수정되거나 삭제될 수 있습니다.', 'ECK is a nonprofit team and a channel built with its contributors. We look for contributors in research, news curation, fact-checking, translation, events and development. Interests are disclosed, promotional posts are not accepted, and the core team may edit or remove content to keep the channel healthy.')}</p>`,
+        jsonLd: [],
     },
     {
         path: 'ecosystem',
@@ -1122,6 +1132,7 @@ const llms =
     `- [Hard Forks](${SITE_URL}/forks): 하드포크별 포함 EIP와 일정 (${FORKS.length}개)\n` +
     `- [EF Mandate](${SITE_URL}/ef-mandate): 이더리움 재단 EF Mandate 한국어 해설\n` +
     `- [Team](${SITE_URL}/team): 코어팀과 기여자\n` +
+    `- [Contribute](${SITE_URL}/contribute): 컨트리뷰터 지원하기\n` +
     `- [Ecosystem](${SITE_URL}/ecosystem): 이더리움 생태계\n` +
     `- [Events](${SITE_URL}/events): 이벤트\n\n` +
     `## Videos: Ethereum Korea One Genesis (2026.09.28–29, Seoul)\n` +
@@ -1165,7 +1176,7 @@ const llmsEn =
     `- [EF Mandate](${EN_BASE}/ef-mandate): the Ethereum Foundation's EF Mandate explained\n` +
     `- [Events](${EN_BASE}/events): Ethereum Korea One Genesis and a Devcon 8 report\n` +
     `- [Ecosystem](${EN_BASE}/ecosystem): a map of Ethereum tools and accounts worth following\n` +
-    `- [About](${EN_BASE}/about) · [Team](${EN_BASE}/team)\n\n` +
+    `- [About](${EN_BASE}/about) · [Team](${EN_BASE}/team) · [Contribute](${EN_BASE}/contribute)\n\n` +
     `## Core Dev Calls (recent)\n${enCalls.slice(0, 12).map((c) => line(callTitle(c), `/calls/${c.id}`, `${c.date}. ${c.summary ?? c.lead ?? ''}`)).join('\n')}\n\n` +
     `## Roadmap topics\n${enTopics.map((it) => line(roadmapEx.topics[itemSlug(it)].title, `/roadmap/${itemSlug(it)}`, roadmapEx.topics[itemSlug(it)].summary)).join('\n')}\n\n` +
     `## Hard forks\n${enForks.map((f) => line(f.name, `/forks/${f.slug}`, f.summary)).join('\n')}\n\n` +

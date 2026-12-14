@@ -20,6 +20,7 @@ const ROUTES: Record<string, () => unknown[]> = {
   '/events': () => [import('../pages/Events')],
   '/ecosystem': () => [import('../pages/Ecosystem')],
   '/team': () => [import('../pages/Team')],
+  '/contribute': () => [import('../pages/Contribute')],
   '/about': () => [import('../pages/About')],
 };
 
