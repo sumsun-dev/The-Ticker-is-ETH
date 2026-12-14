@@ -8,9 +8,12 @@ import publishHandler from '../api/research/publish.js';
 import deleteHandler from '../api/research/delete.js';
 import statsHandler from '../api/admin/stats.js';
 import thumbnailHandler from '../api/research/thumbnail.js';
+import applyHandler from '../api/contributors/apply.js';
+import applicationsList, { statusHandler, deleteHandler as applicationDeleteHandler, imageHandler } from '../api/admin/applications.js';
 
 const PORT = Number(process.env.PORT) || 3001;
 const MAX_BODY_BYTES = 2 * 1024 * 1024; // publish content 최대 200k자 + JSON 오버헤드 여유
+const BODY_LIMITS: Record<string, number> = { '/api/contributors/apply': 3.5 * 1024 * 1024 }; // 사진 2MB 의 base64 + 여유
 
 type Handler = (req: VercelRequest, res: VercelResponse) => unknown;
 
@@ -20,22 +23,23 @@ const routes: Record<string, Handler> = {
   '/api/research/delete': deleteHandler as Handler,
   '/api/admin/stats': statsHandler as Handler,
   '/api/research/thumbnail': thumbnailHandler as Handler,
+  '/api/contributors/apply': applyHandler as Handler,
+  '/api/admin/applications': applicationsList as Handler,
+  '/api/admin/applications/status': statusHandler as Handler,
+  '/api/admin/applications/delete': applicationDeleteHandler as Handler,
+  '/api/admin/applications/image': imageHandler as Handler,
 };
 
-function readBody(req: IncomingMessage): Promise<unknown> {
+function readBody(req: IncomingMessage, limit: number): Promise<unknown> {
   return new Promise((resolve, reject) => {
     const chunks: Buffer[] = [];
     let size = 0;
     req.on('data', (chunk: Buffer) => {
       size += chunk.length;
-      if (size > MAX_BODY_BYTES) {
-        reject(new Error('Payload too large'));
-        req.destroy();
-        return;
-      }
-      chunks.push(chunk);
+      if (size <= limit) chunks.push(chunk); // 넘으면 버리고 끝까지 읽어 413 응답이 전달되게 한다(destroy 하면 연결이 끊겨 응답이 안 감)
     });
     req.on('end', () => {
+      if (size > limit) return reject(new Error('Payload too large'));
       if (chunks.length === 0) return resolve({});
       try {
         resolve(JSON.parse(Buffer.concat(chunks).toString('utf-8')));
@@ -73,12 +77,12 @@ const server = createServer(async (req, res) => {
 
   try {
     const vreq = req as VercelRequest;
-    vreq.body = await readBody(req);
+    vreq.body = await readBody(req, BODY_LIMITS[url] ?? MAX_BODY_BYTES);
     await handler(vreq, vres);
   } catch (error) {
     const msg = error instanceof Error ? error.message : 'Bad request';
-    if (msg === 'Payload too large') return vres.status(413).json({ error: msg });
-    if (msg === 'Invalid JSON') return vres.status(400).json({ error: msg });
+    if (msg === 'Payload too large') return vres.status(413).json({ success: false, error: msg });
+    if (msg === 'Invalid JSON') return vres.status(400).json({ success: false, error: msg });
     console.error('[SERVER ERROR]', error);
     if (!res.headersSent) vres.status(500).json({ error: 'Internal server error' });
   }

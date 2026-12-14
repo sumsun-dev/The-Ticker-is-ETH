@@ -8,6 +8,13 @@ ExecStart=/usr/bin/node /opt/ethcollective/api.mjs
 EnvironmentFile=/etc/ethcollective/api.env
 Environment=PORT=3001
 User=www-data
+# 샌드박스: 쓰기는 /var/lib/ethcollective 만(지원서, claude-home 이 여기. 임시 파일은 PrivateTmp). 파일은 기본 0600/0700
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/ethcollective
+ProtectHome=yes
+PrivateTmp=yes
+UMask=0077
 Restart=always
 RestartSec=3
 
