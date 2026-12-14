@@ -85,7 +85,7 @@ export function decisionMessages(rec: Rec, status: 'accepted' | 'declined'): [st
     ];
   }
   return [
-    `${head}할 일\n1. 다음 환영 메시지를 복사해 보내기\n2. 팀 페이지에 컨트리뷰터 추가(홈페이지 반영)\n3. 텔레그램 채널 관리자로 추가\n\n관리자 화면: https://ethcollective.xyz/admin/applications`,
+    `${head}할 일\n1. 다음 환영 메시지를 복사해 보내기\n2. 텔레그램 채널 관리자로 추가(작성자 서명 켜기, 서명 이름을 ${name} 으로 맞추면 활동 기록이 자동 연결됨)\n\n팀 페이지에는 10분 안팎으로 자동 반영됩니다.\n관리자 화면: https://ethcollective.xyz/admin/applications`,
     `안녕하세요, ${name} 님. ECK 컨트리뷰터로 함께하시게 된 것을 진심으로 축하드립니다!\n\n코어 팀이 지원서를 함께 검토했고, ${name} 님과 함께하기로 했습니다. 한국에 지속가능한 이더리움 커뮤니티를 만드는 길에 함께해 주셔서 고맙습니다.\n\n첫 단계로 ECK 텔레그램 채널에 간단한 자기소개를 올려 주세요. 채널 관리자 권한과 팀 페이지 등록은 곧 안내드리겠습니다.\n\n궁금한 점은 언제든 이 대화로 편하게 물어봐 주세요.\n\nECK 코어 팀 드림`,
   ];
 }

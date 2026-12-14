@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
+import { teamAvatars } from '../data/teamAvatars';
 import AdminShell, { AdminLogin } from '../components/admin/AdminShell';
 
 type Status = 'new' | 'reviewing' | 'accepted' | 'declined';
@@ -14,6 +15,7 @@ interface Application {
     role: string;
     sns: Record<string, string | undefined>;
     interests: string;
+    referrer?: string;
     tracks: string[];
     conflicts: { types: string[]; detail: string };
     hasImage: boolean;
@@ -100,6 +102,9 @@ const Item: React.FC<{ a: Application; pw: string; open: boolean; onToggle: () =
             {open && (
                 <div className="space-y-3 border-t border-theme-border px-4 py-3">
                     {a.hasImage && <Photo id={a.id} pw={pw} />}
+                    {a.status !== 'accepted' && teamAvatars.some((m) => m.name.toLowerCase() === a.name.trim().toLowerCase()) && (
+                        <p role="alert" className="text-xs font-medium text-red-600">팀 페이지의 기존 기여자 '{a.name}' 과 합쳐집니다. 같은 사람이 아니면 수락 전에 확인하세요.</p>
+                    )}
                     <dl>
                         <Row label="소개">{a.bio}</Row>
                         <Row label="역할">{a.role}</Row>
@@ -116,6 +121,8 @@ const Item: React.FC<{ a: Application; pw: string; open: boolean; onToggle: () =
                         )}
                         {a.sns.github && <Row label="GitHub">{a.sns.github}</Row>}
                         {a.sns.website && <Row label="웹사이트">{a.sns.website}</Row>}
+                        {a.sns.linkedin && <Row label="LinkedIn">{/^https:\/\/(www\.)?linkedin\.com\//.test(a.sns.linkedin) ? <a href={a.sns.linkedin} target="_blank" rel="noopener noreferrer" className="text-brand-accent hover:underline">{a.sns.linkedin}</a> : a.sns.linkedin}</Row>}
+                        {a.referrer && <Row label="추천인">{a.referrer}</Row>}
                         {a.email && <Row label="이메일">{a.email}</Row>}
                         <Row label="이해관계 설명">{a.conflicts.detail}</Row>
                         <Row label="접수 시각">{fmtTime(a.createdAt)}</Row>

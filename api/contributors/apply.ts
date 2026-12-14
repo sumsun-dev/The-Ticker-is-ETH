@@ -54,14 +54,28 @@ const imageSchema = z
     if (sniff(buf) !== v.type) ctx.addIssue({ code: 'custom', message: '사진 파일 형식이 올바르지 않습니다.' });
   });
 
-const website = optStr('웹사이트', 200).refine((v) => {
-  if (!v) return true;
+const HTTPS_MSG = 'https 주소를 넣어 주세요.';
+const parseUrl = (v: string) => {
   try {
-    return ['http:', 'https:'].includes(new URL(v).protocol);
+    return new URL(v);
   } catch {
-    return false;
+    return null;
   }
-}, '웹사이트는 http 또는 https 주소여야 합니다.');
+};
+
+const website = optStr('웹사이트', 200).superRefine((v, ctx) => {
+  if (v && parseUrl(v)?.protocol !== 'https:') ctx.addIssue({ code: 'custom', message: HTTPS_MSG });
+});
+
+/** LinkedIn 주소. 비면 통과, linkedin.com 으로 시작하면 https:// 를 붙이고, https 가 아니거나 호스트가 linkedin.com 이 아니면 거부 */
+const linkedin = optStr('LinkedIn', 200)
+  .transform((v) => (v && /^(www\.)?linkedin\.com\//i.test(v) ? `https://${v}` : v))
+  .superRefine((v, ctx) => {
+    if (!v) return;
+    const u = parseUrl(v);
+    if (u && u.protocol !== 'https:') ctx.addIssue({ code: 'custom', message: HTTPS_MSG });
+    else if (!u || !/(^|\.)linkedin\.com$/i.test(u.hostname)) ctx.addIssue({ code: 'custom', message: 'LinkedIn 주소를 확인해 주세요.' });
+  });
 
 const schema = z.object({
   name: str('이름', 1, 50, true),
@@ -73,10 +87,12 @@ const schema = z.object({
     .object({
       x: handle('X', /^[A-Za-z0-9_]{1,15}$/, ['x.com', 'twitter.com']).optional(),
       telegram: handle('텔레그램', /^[A-Za-z0-9_]{5,32}$/, ['t.me']),
-      github: optStr('GitHub', 200),
+      github: handle('GitHub', /^[A-Za-z0-9-]{1,39}$/, ['github.com']).optional(),
       website,
+      linkedin,
     }),
   interests: str('관심 분야', 1, 500),
+  referrer: optStr('추천인', 100),
   tracks: z
     .array(z.enum(TRACKS, { error: '지원 분야가 올바르지 않습니다.' }), { error: '지원 분야를 선택해 주세요.' })
     .min(1, '지원 분야를 하나 이상 선택해 주세요.')
@@ -97,6 +113,7 @@ const schema = z.object({
     }),
   agreePolicy: z.literal(true, { error: '운영 원칙에 동의해 주세요.' }),
   agreePrivacy: z.literal(true, { error: '개인정보 수집에 동의해 주세요.' }),
+  agreePublish: z.literal(true, { error: '팀 페이지 공개에 동의해 주세요.' }),
 });
 
 // ponytail: 메모리 레이트 리밋(재시작 시 초기화). nginx limit_req 가 1차, 하루 상한이 최후 방어선
@@ -114,7 +131,7 @@ const TRACK_KO: Record<string, string> = { telegram: '텔레그램 콘텐츠 작
 const CONFLICT_KO: Record<string, string> = { none: '없음', project: '프로젝트', token: '토큰', investment: '투자', paid: '유상 활동', other: '기타' };
 
 export function telegramText(a: Input): string {
-  const sns = Object.entries(a.sns).filter(([k, v]) => v && (k === 'github' || k === 'website')).map(([k, v]) => `${k}: ${v}`).join(', ') || '-';
+  const sns = Object.entries(a.sns).filter(([k, v]) => v && (k === 'github' || k === 'website' || k === 'linkedin')).map(([k, v]) => `${k}: ${v}`).join(', ') || '-';
   return [
     '새 컨트리뷰터 지원서',
     `이름: ${a.name}`,
@@ -124,6 +141,7 @@ export function telegramText(a: Input): string {
     `활동: ${a.tracks.map((t) => TRACK_KO[t]).join(', ')}`,
     `역할: ${a.role || '-'}`,
     `링크: ${sns}`,
+    ...(a.referrer ? [`추천인: ${a.referrer}`] : []),
     `이해관계: ${a.conflicts.types.map((t) => CONFLICT_KO[t]).join(', ')}${a.conflicts.detail ? ` (${a.conflicts.detail.slice(0, 200)})` : ''}`,
     `소개: ${a.bio.slice(0, 300)}`,
     'https://ethcollective.xyz/admin/applications',

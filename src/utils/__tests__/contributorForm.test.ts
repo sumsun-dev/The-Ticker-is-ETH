@@ -3,8 +3,8 @@ import { validateContributorForm, toggleConflict, buildPayload, type Contributor
 
 const ok: ContributorFormState = {
     name: '홍길동', email: '', bio: '이더리움 리서치를 오래 해 왔습니다. 번역도 합니다.', role: '', 
-    sns: { x: '', telegram: '@hong_eth', github: '', website: '' }, interests: 'L2', tracks: ['research'],
-    conflictTypes: ['none'], conflictDetail: '', agreePolicy: true, agreePrivacy: true,
+    sns: { x: '', telegram: '@hong_eth', github: '', website: '', linkedin: '' }, interests: 'L2', referrer: '', tracks: ['research'],
+    conflictTypes: ['none'], conflictDetail: '', agreePolicy: true, agreePrivacy: true, agreePublish: true,
 };
 
 describe('validateContributorForm', () => {
@@ -28,6 +28,16 @@ describe('validateContributorForm', () => {
         const e = validateContributorForm({ ...ok, bio: '짧음', agreePolicy: false, agreePrivacy: false });
         expect(e.bio && e.agreePolicy && e.agreePrivacy).toBe(true);
     });
+    it('should accept github handle or github.com address only', () => {
+        for (const g of ['hong-dev', '@hong', 'github.com/hong', 'https://github.com/hong/']) expect(validateContributorForm({ ...ok, sns: { ...ok.sns, github: g } }).github).toBeUndefined();
+        for (const g of ['https://evil.com/hong', 'github.com/a/b', 'a b', 'a'.repeat(40)]) expect(validateContributorForm({ ...ok, sns: { ...ok.sns, github: g } }).github).toBe(true);
+    });
+    it('should require publish agreement', () => expect(validateContributorForm({ ...ok, agreePublish: false }).agreePublish).toBe(true));
+    it('should reject referrer over 100 chars or with newline', () => {
+        expect(validateContributorForm({ ...ok, referrer: 'a'.repeat(101) }).referrer).toBe(true);
+        expect(validateContributorForm({ ...ok, referrer: 'a\nb' }).referrer).toBe(true);
+        expect(validateContributorForm({ ...ok, referrer: '김철수' })).toEqual({});
+    });
 });
 
 describe('toggleConflict', () => {
@@ -44,6 +54,16 @@ describe('buildPayload', () => {
         expect(p.sns).toEqual({ telegram: 'hong_eth' });
         expect(p.conflicts.detail).toBe('');
         expect(p.website_hp).toBe('');
+        expect(p).not.toHaveProperty('referrer');
+        expect(p.agreePublish).toBe(true);
+    });
+    it('should normalize github to a handle', () => {
+        expect(buildPayload({ ...ok, sns: { ...ok.sns, github: ' https://github.com/hong/ ' } }).sns.github).toBe('hong');
+    });
+    it('should include trimmed linkedin and referrer', () => {
+        const p = buildPayload({ ...ok, referrer: ' 김철수 ', sns: { ...ok.sns, linkedin: ' linkedin.com/in/h ' } });
+        expect(p.sns.linkedin).toBe('linkedin.com/in/h');
+        expect(p.referrer).toBe('김철수');
     });
     it('should normalize handles and include email', () => {
         const p = buildPayload({ ...ok, email: ' a@b.co ', sns: { ...ok.sns, telegram: 'https://t.me/hong_eth', x: '@hong' } });

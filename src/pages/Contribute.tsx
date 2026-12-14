@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, CalendarDays, ChevronDown, Code2, Landmark, Linkedin, Mail, MessagesSquare, Monitor, Network, PenLine, Send, Sparkles, Globe, Twitter } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CalendarDays, ChevronDown, Code2, Landmark, Linkedin, MessagesSquare, Monitor, Network, PenLine, Send, Sparkles, Globe, Twitter } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import usePageMeta from '../hooks/usePageMeta';
 import { T } from '../utils/lang';
@@ -43,7 +43,6 @@ const channels = [
     { icon: Send, name: T('텔레그램 채널 The Ticker is ETH', 'Telegram channel The Ticker is ETH'), d: T('매일 전하는 이더리움 소식', 'Ethereum news, every day'), href: 'https://t.me/thetickeriseth' },
     { icon: MessagesSquare, name: T('텔레그램 채팅방', 'Telegram chat'), d: T('커뮤니티 대화와 질문', 'Community talk and questions'), href: 'https://t.me/thetickerisethchat' },
     { icon: Twitter, name: 'X @TickerisETH_kr', d: T('소식과 스레드', 'News and threads'), href: 'https://x.com/TickerisETH_kr' },
-    { icon: Mail, name: T('뉴스레터', 'Newsletter'), d: 'Substack', href: 'https://substack.com/@tickeriseth' },
     { icon: Linkedin, name: 'LinkedIn', d: 'The Ticker is ETH', href: 'https://linkedin.com/company/the-ticker-is-eth/' },
 ];
 
@@ -75,8 +74,8 @@ async function shrink(file: File): Promise<{ data: string; type: Img }> {
 }
 
 const initial: ContributorFormState = {
-    name: '', email: '', bio: '', role: '', sns: { x: '', telegram: '', github: '', website: '' },
-    interests: '', tracks: [], conflictTypes: [], conflictDetail: '', agreePolicy: false, agreePrivacy: false,
+    name: '', email: '', bio: '', role: '', sns: { x: '', telegram: '', github: '', website: '', linkedin: '' },
+    interests: '', referrer: '', agreePublish: false, tracks: [], conflictTypes: [], conflictDetail: '', agreePolicy: false, agreePrivacy: false,
 };
 
 const input = 'w-full bg-theme-surface border border-theme-border rounded-xl px-4 py-3 text-theme-text placeholder:text-theme-text-muted focus:outline-none focus:border-brand-accent/60 focus-visible:ring-2 focus-visible:ring-brand-accent/40';
@@ -323,13 +322,20 @@ const Contribute: React.FC<{ apply?: boolean }> = ({ apply = false }) => {
                             <fieldset>
                                 <legend className="text-sm font-medium text-theme-text mb-2">{T('그 밖의 링크 (선택)', 'Other links (optional)')}</legend>
                                 <div className="grid sm:grid-cols-2 gap-3">
-                                    {(['github', 'website'] as const).map((k) => (
-                                        <input key={k} aria-label={k === 'github' ? 'GitHub' : T('웹사이트', 'Website')} placeholder={k === 'github' ? 'GitHub' : T('웹사이트', 'Website')} className={input} maxLength={200} value={f.sns[k]} onChange={(e) => set('sns', { ...f.sns, [k]: e.target.value })} />
-                                    ))}
+                                    {(['github', 'website', 'linkedin'] as const).map((k) => {
+                                        const label = k === 'github' ? 'GitHub' : k === 'linkedin' ? 'LinkedIn' : T('웹사이트', 'Website');
+                                        return (
+                                        <input key={k} id={k === 'linkedin' ? 'f-linkedin' : undefined} aria-label={label} placeholder={k === 'github' ? T('GitHub 핸들 (예: hong-dev)', 'GitHub handle (e.g. hong-dev)') : k === 'website' ? T('웹사이트 (https://...)', 'Website (https://...)') : label} aria-invalid={k === 'github' ? !!errors.github : undefined} className={input} maxLength={200} value={f.sns[k]} onChange={(e) => set('sns', { ...f.sns, [k]: e.target.value })} />
+                                        );
+                                    })}
                                 </div>
+                                {errors.github && <p role="alert" className="text-xs text-red-400 mt-1.5">{T('GitHub 는 핸들(예: hong-dev)이나 github.com/핸들 주소만 가능합니다.', 'GitHub must be a handle (e.g. hong-dev) or a github.com/handle address.')}</p>}
                             </fieldset>
                             <Field id="f-interests" label={T('관심사 *', 'Interests *')} error={msg('interests', T('1자 이상 500자 이하로 적어 주세요.', 'Enter 1 to 500 characters.'))}>
                                 <textarea id="f-interests" rows={3} className={input} maxLength={500} value={f.interests} onChange={(e) => set('interests', e.target.value)} aria-invalid={!!errors.interests} />
+                            </Field>
+                            <Field id="f-referrer" label={T('추천인 (선택)', 'Referrer (optional)')} hint={T('ECK 코어 팀이나 컨트리뷰터 가운데 추천해 준 분이 있으면 이름이나 텔레그램 핸들을 적어 주세요.', 'If a core team member or contributor recommended you, enter their name or Telegram handle.')} error={msg('referrer', T('한 줄, 100자 이하로 적어 주세요.', 'Keep it to one line, within 100 characters.'))}>
+                                <input id="f-referrer" className={input} maxLength={100} value={f.referrer} onChange={(e) => set('referrer', e.target.value)} aria-invalid={!!errors.referrer} aria-describedby={`f-referrer-hint${errors.referrer ? ' f-referrer-err' : ''}`} />
                             </Field>
                             <fieldset>
                                 <legend className="text-sm font-medium text-theme-text mb-3">{T('하고 싶은 활동 * (하나 이상)', 'Tracks you want to join * (at least one)')}</legend>
@@ -375,6 +381,11 @@ const Contribute: React.FC<{ apply?: boolean }> = ({ apply = false }) => {
                                     <span>{T('위 운영 원칙(이해관계 공개, 홍보성 글 금지, 코어팀 판단에 따른 콘텐츠 수정과 삭제)에 동의합니다. *', 'I agree to the operating principles above (disclosure of interests, no promotional posts, edits and removal at the core team\'s discretion). *')}</span>
                                 </label>
                                 {errors.agreePolicy && <p role="alert" className="text-xs text-red-400">{T('운영 원칙에 동의해야 지원할 수 있습니다.', 'You must agree to the principles to apply.')}</p>}
+                                <label className="flex items-start gap-3 text-sm text-theme-text-secondary">
+                                    <input id="f-agreePublish" type="checkbox" className={check} checked={f.agreePublish} onChange={(e) => set('agreePublish', e.target.checked)} aria-invalid={!!errors.agreePublish} />
+                                    <span>{T('선발되면 이름, 프로필 사진, 소개, 현재 역할, X, GitHub, LinkedIn, 웹사이트가 ECK 팀 페이지에 공개되는 데 동의합니다. 텔레그램 핸들과 이메일은 공개하지 않습니다. *', 'If selected, I agree that my name, profile photo, bio, current role, X, GitHub, LinkedIn and website will be shown on the ECK team page. My Telegram handle and email will not be made public. *')}</span>
+                                </label>
+                                {errors.agreePublish && <p role="alert" className="text-xs text-red-400">{T('팀 페이지 공개에 동의해야 지원할 수 있습니다.', 'You must agree to the team page listing to apply.')}</p>}
                                 <div>
                                     <label className="flex items-start gap-3 text-sm text-theme-text-secondary">
                                         <input id="f-agreePrivacy" type="checkbox" className={check} checked={f.agreePrivacy} onChange={(e) => set('agreePrivacy', e.target.checked)} aria-invalid={!!errors.agreePrivacy} />
@@ -386,7 +397,8 @@ const Contribute: React.FC<{ apply?: boolean }> = ({ apply = false }) => {
                                     </button>
                                     {showPrivacy && (
                                         <dl id="privacy-box" className="ml-7 mt-3 rounded-xl border border-theme-border bg-theme-surface p-4 text-xs text-theme-text-secondary leading-relaxed space-y-2">
-                                            <div><dt className="font-semibold text-theme-text inline">{T('수집 항목: ', 'Collected: ')}</dt><dd className="inline">{T('이름, 텔레그램, X, 이메일, 프로필 사진, 소개, 역할과 소속, 링크, 관심사, 이해관계', 'name, Telegram, X, email, profile photo, bio, role and affiliation, links, interests, conflicts of interest')}</dd></div>
+                                            <div><dt className="font-semibold text-theme-text inline">{T('수집 항목: ', 'Collected: ')}</dt><dd className="inline">{T('이름, 텔레그램, X, 이메일, 프로필 사진, 소개, 역할과 소속, 링크, 관심사, 추천인, 이해관계', 'name, Telegram, X, email, profile photo, bio, role and affiliation, links, interests, referrer, conflicts of interest')}</dd></div>
+                                            <div><dt className="font-semibold text-theme-text inline">{T('공개 항목: ', 'Made public: ')}</dt><dd className="inline">{T('선발된 경우 이름, 프로필 사진, 소개, 역할, X, GitHub, LinkedIn, 웹사이트를 팀 페이지에 공개합니다.', 'if you are selected, your name, profile photo, bio, role, X, GitHub, LinkedIn and website are shown on the team page.')}</dd></div>
                                             <div><dt className="font-semibold text-theme-text inline">{T('이용 목적: ', 'Purpose: ')}</dt><dd className="inline">{T('컨트리뷰터 선발과 연락', 'selecting contributors and contacting you')}</dd></div>
                                             <div><dt className="font-semibold text-theme-text inline">{T('보관 기간: ', 'Retention: ')}</dt><dd className="inline">{T('선발되지 않은 경우 결과를 안내한 뒤 1년간 보관하고, 선발된 경우 활동 기록으로 보관합니다. 요청하시면 언제든 삭제합니다.', 'if you are not selected, kept for one year after we tell you the result; if you are selected, kept as a record of your activity. Deleted any time on request.')}</dd></div>
                                             <div><dt className="font-semibold text-theme-text inline">{T('동의 거부 권리: ', 'Right to refuse: ')}</dt><dd className="inline">{T('동의하지 않을 수 있으며, 그 경우 지원할 수 없습니다.', 'you may decline, in which case you cannot apply.')}</dd></div>
