@@ -89,10 +89,10 @@ const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 
     const item = (key: string, path: string) => ({ key, path, name: t(`nav.${key}`), desc: t(`nav.desc.${key}`) });
     const navGroups = [
+        { key: 'eck', items: [item('about', '/about'), item('team', '/team'), item('contribute', '/contribute')] },
         { key: 'news', items: [item('news', '/news'), item('contents', '/contents')] },
         { key: 'protocol', items: [item('roadmap', '/roadmap'), item('forks', '/forks'), item('calls', '/calls'), item('eips', '/eips'), item('ercs', '/ercs'), item('mandate', '/ef-mandate')] },
         { key: 'community', items: [item('events', '/events'), item('ecosystem', '/ecosystem')] },
-        { key: 'eck', items: [item('about', '/about'), item('team', '/team'), item('contribute', '/contribute')] },
     ];
     const isActive = (path: string) => pathname === path || pathname.startsWith(`${path}/`);
 
