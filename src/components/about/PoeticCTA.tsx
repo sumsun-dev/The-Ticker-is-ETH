@@ -47,7 +47,7 @@ const PoeticCTA: React.FC = () => {
                         className="flex flex-col sm:flex-row items-center justify-center gap-4"
                     >
                         <a
-                            href={`${BASE}/team`}
+                            href={`${BASE}/contribute`}
                             className="group inline-flex items-center gap-2.5 px-7 py-3 rounded-full bg-gradient-to-r from-brand-primary to-brand-accent text-white font-medium text-sm hover:shadow-lg hover:shadow-brand-primary/20 transition-all"
                         >
                             {t('cta.contribute')}

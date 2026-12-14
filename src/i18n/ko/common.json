@@ -12,12 +12,15 @@
     "skipToContent": "본문으로 바로가기",
     "ercs": "ERC 해설",
     "mandate": "EF Mandate",
+    "contribute": "컨트리뷰터 지원하기",
     "groups": {
+      "eck": "ECK",
       "news": "소식",
       "protocol": "프로토콜",
       "community": "커뮤니티"
     },
     "desc": {
+      "contribute": "ECK와 함께 기여자로 활동하기",
       "news": "매일 모으는 이더리움 소식과 다이제스트",
       "contents": "ECK가 쓴 리서치와 영상",
       "calls": "매주 콜에서 정한 것과 다음 할 일",
