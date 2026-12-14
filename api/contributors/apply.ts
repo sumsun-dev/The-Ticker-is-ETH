@@ -23,6 +23,20 @@ const str = (label: string, min: number, max: number, single = false) => {
 const optStr = (label: string, max: number) =>
   z.string().trim().max(max, `${label}은(는) ${max}자 이하로 써 주세요.`).refine(...oneLine(label)).optional();
 
+/** 앞의 @·주소를 떼고 형식을 검사한 핸들. 빈 문자열은 선택 칸이라 undefined */
+const handle = (label: string, re: RegExp, hosts: string[]) =>
+  z
+    .string({ error: `${label} 핸들을 입력해 주세요.` })
+    .trim()
+    .max(200, `${label}은(는) 200자 이하로 써 주세요.`)
+    .refine(...oneLine(label))
+    .transform((v) => {
+      let h = v.replace(/^https?:\/\/(www\.)?/i, '');
+      for (const host of hosts) if (h.toLowerCase().startsWith(`${host}/`)) h = h.slice(host.length + 1);
+      return h.replace(/^@/, '').replace(/\/+$/, '');
+    })
+    .refine((h) => re.test(h), `${label} 핸들 형식이 올바르지 않습니다.`);
+
 /** 매직 바이트로 실제 형식 확인 */
 function sniff(buf: Buffer): keyof typeof IMAGE_EXT | null {
   if (buf.length > 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return 'image/jpeg';
@@ -51,13 +65,17 @@ const website = optStr('웹사이트', 200).refine((v) => {
 
 const schema = z.object({
   name: str('이름', 1, 50, true),
-  contact: str('연락처', 1, 100, true),
+  email: z.string().trim().max(254, '이메일은 254자 이하로 써 주세요.').pipe(z.email('이메일 형식이 올바르지 않습니다.')).optional(),
   profileImage: imageSchema.optional(),
   bio: str('소개', 20, 1000),
   role: z.string().trim().max(200, '역할은 200자 이하로 써 주세요.').refine(...oneLine('역할')),
   sns: z
-    .object({ x: optStr('X', 200), telegram: optStr('텔레그램', 200), github: optStr('GitHub', 200), website })
-    .refine((s) => Object.values(s).some((v) => v), 'SNS를 하나 이상 입력해 주세요.'),
+    .object({
+      x: handle('X', /^[A-Za-z0-9_]{1,15}$/, ['x.com', 'twitter.com']).optional(),
+      telegram: handle('텔레그램', /^[A-Za-z0-9_]{5,32}$/, ['t.me']),
+      github: optStr('GitHub', 200),
+      website,
+    }),
   interests: str('관심 분야', 1, 500),
   tracks: z
     .array(z.enum(TRACKS, { error: '지원 분야가 올바르지 않습니다.' }), { error: '지원 분야를 선택해 주세요.' })
@@ -96,14 +114,16 @@ const TRACK_KO: Record<string, string> = { research: '리서치', curation: '큐
 const CONFLICT_KO: Record<string, string> = { none: '없음', project: '프로젝트', token: '토큰', investment: '투자', paid: '유상 활동', other: '기타' };
 
 export function telegramText(a: Input): string {
-  const sns = Object.entries(a.sns).filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join(', ');
+  const sns = Object.entries(a.sns).filter(([k, v]) => v && (k === 'github' || k === 'website')).map(([k, v]) => `${k}: ${v}`).join(', ') || '-';
   return [
     '새 컨트리뷰터 지원서',
     `이름: ${a.name}`,
-    `연락처: ${a.contact}`,
+    `텔레그램: @${a.sns.telegram}`,
+    ...(a.sns.x ? [`X: @${a.sns.x}`] : []),
+    ...(a.email ? [`이메일: ${a.email}`] : []),
     `트랙: ${a.tracks.map((t) => TRACK_KO[t]).join(', ')}`,
     `역할: ${a.role || '-'}`,
-    `SNS: ${sns}`,
+    `링크: ${sns}`,
     `이해관계: ${a.conflicts.types.map((t) => CONFLICT_KO[t]).join(', ')}${a.conflicts.detail ? ` (${a.conflicts.detail.slice(0, 200)})` : ''}`,
     `소개: ${a.bio.slice(0, 300)}`,
     'https://ethcollective.xyz/admin/applications',

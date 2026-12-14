@@ -21,6 +21,7 @@ const ROUTES: Record<string, () => unknown[]> = {
   '/ecosystem': () => [import('../pages/Ecosystem')],
   '/team': () => [import('../pages/Team')],
   '/contribute': () => [import('../pages/Contribute')],
+  '/contribute/apply': () => [import('../pages/Contribute')],
   '/about': () => [import('../pages/About')],
 };
 

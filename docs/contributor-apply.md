@@ -1,6 +1,8 @@
 # 컨트리뷰터 지원서 접수
 
-`POST /api/contributors/apply` 가 지원서를 서버 폴더에 저장하고 코어팀 텔레그램에 알린다. 관리자 화면은 `/admin/applications`.
+`POST /api/contributors/apply` 가 지원서를 서버 폴더에 저장하고 코어팀 텔레그램에 알린다. 관리자 화면은 `/admin/applications`. 지원서 화면은 `/contribute/apply`.
+
+연락 항목: `sns.telegram` 필수(`@`·`https://t.me/` 는 떼고 `[A-Za-z0-9_]{5,32}`), `sns.x` 선택(`[A-Za-z0-9_]{1,15}`), `email` 선택, `sns.github`·`sns.website` 선택. 예전 `contact` 필드는 없어졌다(이전 접수 파일에는 남아 있을 수 있음).
 
 ## 서버 준비 (wp-vps)
 

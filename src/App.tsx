@@ -59,6 +59,7 @@ const AppRoutes: React.FC = () => {
           <Route path="/about" element={<About />} />
           <Route path="/team" element={<Team />} />
           <Route path="/contribute" element={<Contribute />} />
+          <Route path="/contribute/apply" element={<Contribute apply />} />
           <Route path="/team/:id" element={<MemberDetail />} />
           <Route path="/contributors" element={<Navigate to="/team" replace />} />
           <Route path="/contributors/:id" element={<MemberDetail />} />
