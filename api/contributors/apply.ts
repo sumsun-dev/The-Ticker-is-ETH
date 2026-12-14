@@ -46,7 +46,7 @@ function sniff(buf: Buffer): keyof typeof IMAGE_EXT | null {
 }
 
 const imageSchema = z
-  .object({ data: z.string().max(Math.ceil((MAX_IMAGE_BYTES * 4) / 3) + 8, '사진은 2MB 이하여야 합니다.'), type: z.enum(['image/jpeg', 'image/png', 'image/webp'], { error: '사진은 JPG, PNG, WEBP만 가능합니다.' }) })
+  .object({ data: z.string().max(Math.ceil((MAX_IMAGE_BYTES * 4) / 3) + 8, '사진은 2MB 이하여야 합니다.'), type: z.enum(['image/jpeg', 'image/png', 'image/webp'], { error: '사진은 JPG, PNG, WEBP만 가능합니다.' }) }, { error: '프로필 이미지를 올려 주세요.' })
   .superRefine((v, ctx) => {
     if (!/^[A-Za-z0-9+/]+={0,2}$/.test(v.data)) return ctx.addIssue({ code: 'custom', message: '사진 데이터가 올바르지 않습니다.' });
     const buf = Buffer.from(v.data, 'base64');
@@ -66,7 +66,7 @@ const website = optStr('웹사이트', 200).refine((v) => {
 const schema = z.object({
   name: str('이름', 1, 50, true),
   email: z.string().trim().max(254, '이메일은 254자 이하로 써 주세요.').pipe(z.email('이메일 형식이 올바르지 않습니다.')).optional(),
-  profileImage: imageSchema.optional(),
+  profileImage: imageSchema,
   bio: str('소개', 20, 1000),
   role: z.string().trim().max(200, '역할은 200자 이하로 써 주세요.').refine(...oneLine('역할')),
   sns: z

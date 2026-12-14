@@ -54,6 +54,7 @@ const valid = (over: Record<string, unknown> = {}) => ({
   agreePolicy: true,
   agreePrivacy: true,
   website_hp: '',
+  profileImage: { data: PNG.toString('base64'), type: 'image/png' },
   ...over,
 });
 const submit = (body: unknown, headers = freshIp()) => call(apply, { body, headers });
@@ -79,16 +80,17 @@ describe('POST /api/contributors/apply 검증', () => {
     const r = await submit(valid());
     expect(r.code).toBe(200);
     expect(r.body).toEqual({ success: true });
-    const [f] = await files();
+    const f = (await files()).find((x) => x.endsWith('.json'))!;
     expect(f).toMatch(/^\d{8}-\d{6}-[0-9a-f]{8}\.json$/);
     expect((await stat(path.join(process.env.APPLY_DIR as string, f))).mode & 0o777).toBe(0o600);
     expect((await stat(process.env.APPLY_DIR as string)).mode & 0o777).toBe(0o700);
-    expect(JSON.parse(await readFile(path.join(process.env.APPLY_DIR as string, f), 'utf-8'))).toMatchObject({ status: 'new', name: '홍길동', image: null });
+    expect(JSON.parse(await readFile(path.join(process.env.APPLY_DIR as string, f), 'utf-8'))).toMatchObject({ status: 'new', name: '홍길동', image: expect.stringMatching(/\.png$/) });
   });
 
   it.each([
     ['이름 빈값', { name: '  ' }, '이름'],
     ['텔레그램 없음', { sns: {} }, '텔레그램'],
+    ['프로필 이미지 없음', { profileImage: undefined }, '프로필 이미지'],
     ['텔레그램 형식 오류', { sns: { telegram: 'ab' } }, '텔레그램'],
     ['X 형식 오류', { sns: { telegram: 'hong_eth', x: 'a b' } }, 'X'],
     ['이메일 형식 오류', { email: 'nope' }, '이메일'],
@@ -156,7 +158,7 @@ describe('POST /api/contributors/apply 검증', () => {
       const r = await submit(valid());
       expect(r.code).toBe(503);
       expect((r.body as { success: boolean }).success).toBe(false);
-      expect(await files()).toHaveLength(2);
+      expect(await files()).toHaveLength(4);
     } finally {
       delete process.env.APPLY_DAILY_MAX;
     }
@@ -176,15 +178,6 @@ describe('텔레그램 알림', () => {
     process.env.APPLY_TELEGRAM_CHAT = '-100';
   });
 
-  it('사진이 없으면 sendMessage(4096자 이내)', async () => {
-    const f = vi.fn().mockResolvedValue({ ok: true, status: 200 });
-    vi.stubGlobal('fetch', f);
-    await submit(valid({ bio: 'ㅁ'.repeat(1000), conflicts: { types: ['paid'], detail: 'ㅁ'.repeat(1000) } }));
-    expect(f.mock.calls[0][0]).toContain('/sendMessage');
-    expect((f.mock.calls[0][1].body as FormData).get('text')?.toString().length).toBeLessThanOrEqual(4096);
-    expect(await files()).toHaveLength(1);
-  });
-
   it('사진이 있으면 sendPhoto, caption 1024자 이내, 링크 포함', async () => {
     const f = vi.fn().mockResolvedValue({ ok: true, status: 200 });
     vi.stubGlobal('fetch', f);
@@ -201,7 +194,7 @@ describe('텔레그램 알림', () => {
     expect((await submit(valid())).code).toBe(200);
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 500 }));
     expect((await submit(valid())).code).toBe(200);
-    expect(await files()).toHaveLength(2);
+    expect(await files()).toHaveLength(4);
     expect(JSON.stringify(log.mock.calls)).not.toMatch(/bott|홍길동/);
   });
 
