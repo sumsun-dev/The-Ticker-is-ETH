@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseFeed, tweetsToItems, telegramToItems, mergeInbox, detectDebates, isDigestDue, parseForkcastFeed, forkcastArtifactBase, forkcastToItem, findMultiVoiceItems, type NewsItem } from '../lib/eth-news';
+import { parseFeed, tweetsToItems, telegramToItems, mergeInbox, briefBlock, detectDebates, isDigestDue, parseForkcastFeed, forkcastArtifactBase, forkcastToItem, findMultiVoiceItems, type NewsItem } from '../lib/eth-news';
 
 const RSS2 = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/">
@@ -432,5 +432,17 @@ describe('findMultiVoiceItems', () => {
 
   it('should ignore a digest with no sections', () => {
     expect(findMultiVoiceItems({ intro: "인용이 '있어도' 섹션이 없으면 대상이 아니다" })).toEqual([]);
+  });
+});
+
+describe('briefBlock', () => {
+  const base: NewsItem = { id: 'x:a:1', source: 'x:a', sourceType: 'twitter', title: 't', url: 'https://x.com/Justin_Bons/status/1', publishedAt: '2026-12-10T01:02:03.000Z', summary: 'Solana is moving by March', author: 'Justin_Bons' };
+  it('should say whom a reply is addressed to', () => {
+    expect(briefBlock({ ...base, replyTo: 'IoTcryptochain' }, 100)).toContain('@Justin_Bons | @IoTcryptochain 에게 단 답글 |');
+  });
+  it('should keep the plain header for non-replies and cut the body', () => {
+    const b = briefBlock(base, 6);
+    expect(b.startsWith('[x:a | @Justin_Bons | 2026-12-10T01:02]')).toBe(true);
+    expect(b).toContain('\nSolana\nURL: https://x.com/Justin_Bons/status/1');
   });
 });

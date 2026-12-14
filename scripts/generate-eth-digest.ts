@@ -17,13 +17,15 @@ import { factcheckDigest } from './lib/digest-factcheck';
 import { z } from 'zod';
 import * as fs from 'fs';
 import * as path from 'path';
-import { detectDebates, findMultiVoiceItems, isDigestDue, type NewsItem } from './lib/eth-news';
+import { briefBlock, detectDebates, findMultiVoiceItems, isDigestDue, type NewsItem } from './lib/eth-news';
 
 const INBOX = path.resolve(process.cwd(), 'src/data/eth-news-inbox.json');
 const OUTPUT = path.resolve(process.cwd(), 'src/data/eth-digests.json');
 // 발행 주기(일). 구독자 피로감 때문에 3일로 조정(2026-09-06). 수동 강제 실행은 DIGEST_INTERVAL_DAYS=0.
 const DIGEST_INTERVAL_DAYS = Number(process.env.DIGEST_INTERVAL_DAYS ?? 3);
-const MAX_INPUT_ITEMS = 120 * Math.max(1, DIGEST_INTERVAL_DAYS); // 하루 약 120건 × 주기 (강제 실행 0일 때도 최소 하루치)
+// 하루 약 400건 × 주기 (2026-12 실측). 예전 120건 기준이면 인박스 최신순 앞 360건만 남아 3일 창 중 앞쪽 하루 남짓이 빠졌다.
+// 브리핑은 BRIEF_CHUNK_CHARS 로 나눠 부르므로 늘어나는 건 호출 수(1 → 2~3회)다
+const MAX_INPUT_ITEMS = 400 * Math.max(1, DIGEST_INTERVAL_DAYS);
 const KEEP_DIGESTS = 30;
 const DIGEST_MODEL = process.env.DIGEST_MODEL ?? 'sonnet';
 const BRIEF_MODEL = process.env.DIGEST_BRIEF_MODEL ?? DIGEST_MODEL;
@@ -253,8 +255,7 @@ async function main() {
   const flatItems = candidates.filter((item) => !debateItemIds.has(item.id));
 
   // 1단계: 브리핑. 항목 본문을 넉넉히(1,500자) 넣고, 총량이 크면 나눠서 호출한다.
-  const itemBlock = (item: NewsItem) =>
-    `[${item.source} | @${item.author} | ${item.publishedAt.slice(0, 16)}]\n${item.summary.replace(/\s+/g, ' ').slice(0, BRIEF_ITEM_CHARS)}\nURL: ${item.url}`;
+  const itemBlock = (item: NewsItem) => briefBlock(item, BRIEF_ITEM_CHARS);
   const debateBlocks = debates
     .slice(0, 12)
     .map((d, i) => `### 스레드 설전 ${i + 1} — 참여: ${d.participants.map((p) => `@${p}`).join(', ')}\n${d.items.map(itemBlock).join('\n\n')}`);

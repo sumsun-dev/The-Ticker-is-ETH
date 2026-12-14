@@ -196,6 +196,15 @@ export interface DebateCluster {
  * 설전 감지: 같은 대화(conversationId)에 서로 다른 워치리스트 저자가 2명 이상
  * 등장하는 스레드를 시간순 클러스터로 반환한다. 교류량(트윗 수) 많은 순.
  */
+/**
+ * 다이제스트 브리핑에 넣는 항목 한 덩어리. 답글이면 누구에게 단 답글인지 적는다
+ * (2026-12-10 호: 다른 사람에게 단 답글을 엉뚱한 상대에 대한 재반박으로 씀)
+ */
+export function briefBlock(item: NewsItem, maxChars: number): string {
+  const reply = item.replyTo ? ` | @${item.replyTo} 에게 단 답글` : '';
+  return `[${item.source} | @${item.author}${reply} | ${item.publishedAt.slice(0, 16)}]\n${item.summary.replace(/\s+/g, ' ').slice(0, maxChars)}\nURL: ${item.url}`;
+}
+
 export function detectDebates(items: NewsItem[], minParticipants = 2): DebateCluster[] {
   const byConversation = new Map<string, NewsItem[]>();
   for (const item of items) {
