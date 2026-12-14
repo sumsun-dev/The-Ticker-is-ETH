@@ -1,0 +1,171 @@
+import React, { useEffect, useState } from 'react';
+import { Loader2 } from 'lucide-react';
+import AdminShell, { AdminLogin } from '../components/admin/AdminShell';
+
+type Status = 'new' | 'reviewing' | 'accepted' | 'declined';
+interface Application {
+    id: string;
+    status: Status;
+    createdAt: string;
+    name: string;
+    contact: string;
+    bio: string;
+    role: string;
+    sns: Record<string, string | undefined>;
+    interests: string;
+    tracks: string[];
+    conflicts: { types: string[]; detail: string };
+    hasImage: boolean;
+}
+
+const STATUS_KO: Record<Status, string> = { new: '새 지원', reviewing: '검토 중', accepted: '수락', declined: '거절' };
+const TRACK_KO: Record<string, string> = { research: '리서치', curation: '큐레이션', factcheck: '팩트체크', translation: '번역', events: '행사', dev: '개발' };
+const CONFLICT_KO: Record<string, string> = { none: '없음', project: '프로젝트', token: '토큰', investment: '투자', paid: '유상 활동', other: '기타' };
+
+/** 지원서 전용 비밀번호(APPLICATIONS_PASSWORD)가 따로 있을 수 있어 다른 관리자 화면과 키를 나눈다 */
+const KEY = 'applicationsKey';
+
+const authHeader = (pw: string) => ({ Authorization: `Bearer ${pw}` });
+
+async function api(pw: string, path: string, body?: unknown): Promise<Response> {
+    const res = await fetch(path, body === undefined ? { headers: authHeader(pw) } : { method: 'POST', headers: { ...authHeader(pw), 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (res.status === 401) throw new Error('비밀번호가 맞지 않습니다');
+    if (!res.ok) throw new Error(`요청 실패 (${res.status})`);
+    return res;
+}
+
+const fetchList = async (pw: string) => ((await (await api(pw, '/api/admin/applications')).json()) as { items: Application[] }).items;
+
+/** 이미지는 인증 헤더가 필요해 fetch 로 받아 blob URL 로 보여 준다 */
+const Photo: React.FC<{ id: string; pw: string }> = ({ id, pw }) => {
+    const [url, setUrl] = useState('');
+    useEffect(() => {
+        let made = '';
+        let alive = true;
+        api(pw, `/api/admin/applications/image?id=${id}`)
+            .then((r) => r.blob())
+            .then((b) => {
+                made = URL.createObjectURL(b);
+                if (alive) setUrl(made);
+            })
+            .catch(() => undefined);
+        return () => {
+            alive = false;
+            if (made) URL.revokeObjectURL(made);
+        };
+    }, [id, pw]);
+    return url ? <img src={url} alt="프로필 사진" className="h-28 w-28 rounded-md object-cover" /> : <div className="h-28 w-28 rounded-md bg-zinc-200" />;
+};
+
+const Row: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
+    <div className="grid gap-1 py-1.5 md:grid-cols-[110px_1fr]">
+        <dt className="text-xs text-theme-text-muted">{label}</dt>
+        <dd className="whitespace-pre-wrap break-words text-theme-text">{children || '-'}</dd>
+    </div>
+);
+
+const Item: React.FC<{ a: Application; pw: string; open: boolean; onToggle: () => void; onChanged: () => void; onError: (m: string) => void }> = ({ a, pw, open, onToggle, onChanged, onError }) => {
+    const act = (path: string, body: unknown) => api(pw, path, body).then(onChanged, (e: unknown) => onError(e instanceof Error ? e.message : '요청 실패'));
+    return (
+        <li className="rounded-md border border-theme-border bg-theme-bg">
+            <button onClick={onToggle} aria-expanded={open} className="grid w-full gap-1 px-4 py-3 text-left md:grid-cols-[110px_1fr_1fr_120px_90px_110px] md:items-center md:gap-3">
+                <span className="font-semibold text-theme-text">{a.name}</span>
+                <span className="truncate text-theme-text-secondary">{a.contact}</span>
+                <span className="text-theme-text-secondary">{a.tracks.map((t) => TRACK_KO[t] ?? t).join(', ')}</span>
+                <span className={a.conflicts.types.includes('none') ? 'text-theme-text-muted' : 'font-medium text-red-600'}>{a.conflicts.types.map((t) => CONFLICT_KO[t] ?? t).join(', ')}</span>
+                <span className="font-medium">{STATUS_KO[a.status] ?? a.status}</span>
+                <span className="text-theme-text-muted">{new Date(a.createdAt).toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul' })}</span>
+            </button>
+            {open && (
+                <div className="space-y-3 border-t border-theme-border px-4 py-3">
+                    {a.hasImage && <Photo id={a.id} pw={pw} />}
+                    <dl>
+                        <Row label="소개">{a.bio}</Row>
+                        <Row label="역할">{a.role}</Row>
+                        <Row label="관심 분야">{a.interests}</Row>
+                        <Row label="SNS">
+                            {Object.entries(a.sns)
+                                .filter(([, v]) => v)
+                                .map(([k, v]) => `${k}: ${v}`)
+                                .join('\n')}
+                        </Row>
+                        <Row label="이해관계 설명">{a.conflicts.detail}</Row>
+                        <Row label="접수 시각">{new Date(a.createdAt).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' })}</Row>
+                    </dl>
+                    <div className="flex flex-wrap items-center gap-2">
+                        {(Object.keys(STATUS_KO) as Status[]).map((s) => (
+                            <button key={s} disabled={s === a.status} onClick={() => act('/api/admin/applications/status', { id: a.id, status: s })} className="rounded-md border border-theme-border px-3 py-1.5 text-[13px] hover:bg-zinc-100 disabled:bg-zinc-100 disabled:font-semibold">
+                                {STATUS_KO[s]}
+                            </button>
+                        ))}
+                        <button
+                            onClick={() => window.confirm(`${a.name} 님의 지원서와 사진을 완전히 삭제할까요? 되돌릴 수 없습니다.`) && act('/api/admin/applications/delete', { id: a.id })}
+                            className="ml-auto rounded-md border border-red-300 px-3 py-1.5 text-[13px] text-red-600 hover:bg-red-50"
+                        >
+                            삭제
+                        </button>
+                    </div>
+                </div>
+            )}
+        </li>
+    );
+};
+
+type Load = { state: 'idle' } | { state: 'loading' } | { state: 'error'; message: string } | { state: 'ok'; items: Application[] };
+
+const AdminApplications: React.FC = () => {
+    const [pw, setPw] = useState(() => sessionStorage.getItem(KEY) ?? '');
+    const [load, setLoad] = useState<Load>(() => (sessionStorage.getItem(KEY) ? { state: 'loading' } : { state: 'idle' }));
+    const [openId, setOpenId] = useState('');
+    const [notice, setNotice] = useState('');
+
+    const open = (password: string) =>
+        fetchList(password).then((items) => {
+            sessionStorage.setItem(KEY, password);
+            setPw(password);
+            setLoad({ state: 'ok', items });
+        });
+
+    useEffect(() => {
+        const saved = sessionStorage.getItem(KEY);
+        if (saved)
+            open(saved).catch((e: unknown) => {
+                if (e instanceof Error && e.message.includes('비밀번호')) sessionStorage.removeItem(KEY);
+                setLoad({ state: 'error', message: e instanceof Error ? e.message : '불러오기 실패' });
+            });
+    }, []);
+
+    const reload = () => open(pw).catch((e: unknown) => setNotice(e instanceof Error ? e.message : '불러오기 실패'));
+
+    return (
+        <AdminShell active="applications">
+            {load.state === 'ok' ? (
+                <>
+                    <h1 className="mb-1 text-lg font-semibold text-theme-text">컨트리뷰터 지원</h1>
+                    <p className="mb-4 text-theme-text-muted">총 {load.items.length}건</p>
+                    {notice && <p className="mb-3 text-sm text-red-600">{notice}</p>}
+                    {load.items.length === 0 ? (
+                        <p className="text-theme-text-muted">아직 접수된 지원서가 없습니다.</p>
+                    ) : (
+                        <ul className="space-y-2">
+                            {load.items.map((a) => (
+                                <Item key={a.id} a={a} pw={pw} open={openId === a.id} onToggle={() => setOpenId(openId === a.id ? '' : a.id)} onChanged={() => void reload()} onError={setNotice} />
+                            ))}
+                        </ul>
+                    )}
+                </>
+            ) : load.state === 'loading' ? (
+                <p className="mt-[14vh] flex items-center justify-center gap-2 text-theme-text-muted">
+                    <Loader2 className="animate-spin" size={16} /> 불러오는 중
+                </p>
+            ) : (
+                <>
+                    {load.state === 'error' && <p className="mx-auto mt-6 max-w-xs text-sm text-red-600">{load.message}</p>}
+                    <AdminLogin title="컨트리뷰터 지원" check={open} />
+                </>
+            )}
+        </AdminShell>
+    );
+};
+
+export default AdminApplications;
