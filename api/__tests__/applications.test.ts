@@ -54,6 +54,7 @@ const valid = (over: Record<string, unknown> = {}) => ({
   conflicts: { types: ['none'], detail: '' },
   agreePolicy: true,
   agreePrivacy: true,
+  agreePublish: true,
   website_hp: '',
   profileImage: { data: PNG.toString('base64'), type: 'image/png' },
   ...over,
@@ -88,6 +89,31 @@ describe('POST /api/contributors/apply 검증', () => {
     expect(JSON.parse(await readFile(path.join(process.env.APPLY_DIR as string, f), 'utf-8'))).toMatchObject({ status: 'new', name: '홍길동', image: expect.stringMatching(/\.png$/) });
   });
 
+  const saved = async () => JSON.parse(await readFile(path.join(process.env.APPLY_DIR as string, (await files()).find((x) => x.endsWith('.json'))!), 'utf-8'));
+
+  it.each([
+    ['linkedin.com/in/hong', 'https://linkedin.com/in/hong'],
+    ['www.linkedin.com/in/hong', 'https://www.linkedin.com/in/hong'],
+    ['https://kr.linkedin.com/in/hong', 'https://kr.linkedin.com/in/hong'],
+  ])('LinkedIn %s 은 %s 로 정규화해 저장한다', async (input, out) => {
+    expect((await submit(valid({ sns: { telegram: 'hong_eth', linkedin: input } }))).code).toBe(200);
+    expect((await saved()).sns.linkedin).toBe(out);
+  });
+
+  it.each([['https://github.com/hong/', 'hong'], ['github.com/Hong-Dev', 'Hong-Dev'], ['@hong', 'hong']])('GitHub %s 은 핸들 %s 로 저장한다', async (input, out) => {
+    expect((await submit(valid({ sns: { telegram: 'hong_eth', github: input } }))).code).toBe(200);
+    expect((await saved()).sns.github).toBe(out);
+  });
+
+  it('추천인은 저장하고, 없으면 생략한다', async () => {
+    expect((await submit(valid({ referrer: ' 김철수 ' }))).code).toBe(200);
+    expect((await saved()).referrer).toBe('김철수');
+  });
+  it('추천인을 안 보내면 키가 없다', async () => {
+    await submit(valid());
+    expect(await saved()).not.toHaveProperty('referrer');
+  });
+
   it.each([
     ['이름 빈값', { name: '  ' }, '이름'],
     ['텔레그램 없음', { sns: {} }, '텔레그램'],
@@ -97,7 +123,13 @@ describe('POST /api/contributors/apply 검증', () => {
     ['이메일 형식 오류', { email: 'nope' }, '이메일'],
     ['none 과 다른 유형 혼합', { conflicts: { types: ['none', 'token'], detail: 'x' } }, '없음'],
     ['none 아닌데 detail 없음', { conflicts: { types: ['paid'], detail: '' } }, '설명'],
-    ['website javascript:', { sns: { telegram: 'hong_eth', website: 'javascript:alert(1)' } }, '웹사이트'],
+    ['website javascript:', { sns: { telegram: 'hong_eth', website: 'javascript:alert(1)' } }, 'https 주소'],
+    ['website http', { sns: { telegram: 'hong_eth', website: 'http://hong.dev' } }, 'https 주소'],
+    ['LinkedIn http', { sns: { telegram: 'hong_eth', linkedin: 'http://linkedin.com/in/h' } }, 'https 주소'],
+    ['LinkedIn javascript:', { sns: { telegram: 'hong_eth', linkedin: 'javascript:alert(1)' } }, 'https 주소'],
+    ['GitHub 하위 경로', { sns: { telegram: 'hong_eth', github: 'github.com/hong/repo' } }, 'GitHub'],
+    ['GitHub 다른 도메인', { sns: { telegram: 'hong_eth', github: 'https://evil.com/hong' } }, 'GitHub'],
+    ['GitHub 특수문자', { sns: { telegram: 'hong_eth', github: 'a b<script>' } }, 'GitHub'],
     ['이름 줄바꿈', { name: '홍\n길동' }, '한 줄'],
     ['이메일 줄바꿈', { email: 'a@b.c\r\nBcc: x' }, '이메일'],
     ['역할 줄바꿈', { role: 'a\nb' }, '한 줄'],
@@ -105,6 +137,12 @@ describe('POST /api/contributors/apply 검증', () => {
     ['이해관계 유형 중복', { conflicts: { types: ['token', 'token'], detail: 'x' } }, '중복'],
     ['트랙 중복', { tracks: ['dev', 'dev'] }, '중복'],
     ['동의 안 함', { agreePrivacy: false }, '개인정보'],
+    ['공개 동의 안 함', { agreePublish: false }, '팀 페이지 공개'],
+    ['공개 동의 없음', { agreePublish: undefined }, '팀 페이지 공개'],
+    ['LinkedIn 다른 도메인', { sns: { telegram: 'hong_eth', linkedin: 'https://evil.com/in/x' } }, 'LinkedIn 주소'],
+    ['LinkedIn 비슷한 도메인', { sns: { telegram: 'hong_eth', linkedin: 'https://notlinkedin.com/in/x' } }, 'LinkedIn 주소'],
+    ['추천인 줄바꿈', { referrer: 'a\nb' }, '한 줄'],
+    ['추천인 100자 초과', { referrer: 'a'.repeat(101) }, '100자'],
   ])('%s 은 400 과 한국어 사유', async (_n, over, word) => {
     const r = await submit(valid(over));
     expect(r.code).toBe(400);
@@ -212,6 +250,10 @@ describe('텔레그램 알림', () => {
     expect(t).toContain('홍길동');
     expect(t).toContain('@hong_eth');
     expect(t).toContain('개발');
+    expect(t).not.toContain('추천인');
+    const t2 = telegramText({ ...valid(), referrer: '김철수', sns: { telegram: 'hong_eth', linkedin: 'https://linkedin.com/in/h' } } as never);
+    expect(t2).toContain('추천인: 김철수');
+    expect(t2).toContain('linkedin: https://linkedin.com/in/h');
   });
 });
 
@@ -322,7 +364,8 @@ describe('관리자 API', () => {
       const id = await seed();
       f.mockClear();
       await post(id, 'accepted');
-      expect(texts()[0]).toContain('텔레그램 채널 관리자로 추가');
+      expect(texts()[0]).toContain('텔레그램 채널 관리자로 추가(작성자 서명 켜기, 서명 이름을 홍길동 으로 맞추면 활동 기록이 자동 연결됨)');
+      expect(texts()[0]).toContain('10분 안팎으로 자동 반영');
       expect(texts()[1]).toContain('축하');
     });
 

@@ -9,6 +9,7 @@ import deleteHandler from '../api/research/delete.js';
 import statsHandler from '../api/admin/stats.js';
 import thumbnailHandler from '../api/research/thumbnail.js';
 import applyHandler from '../api/contributors/apply.js';
+import acceptedHandler from '../api/contributors/accepted.js';
 import applicationsList, { statusHandler, deleteHandler as applicationDeleteHandler, imageHandler } from '../api/admin/applications.js';
 
 const PORT = Number(process.env.PORT) || 3001;
@@ -24,6 +25,8 @@ const routes: Record<string, Handler> = {
   '/api/admin/stats': statsHandler as Handler,
   '/api/research/thumbnail': thumbnailHandler as Handler,
   '/api/contributors/apply': applyHandler as Handler,
+  '/api/contributors/accepted': acceptedHandler as Handler,
+  '/api/contributors/accepted/image': acceptedHandler as Handler,
   '/api/admin/applications': applicationsList as Handler,
   '/api/admin/applications/status': statusHandler as Handler,
   '/api/admin/applications/delete': applicationDeleteHandler as Handler,

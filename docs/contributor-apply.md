@@ -2,6 +2,8 @@
 
 `POST /api/contributors/apply` 가 지원서를 서버 폴더에 저장하고 코어팀 텔레그램에 알린다. 관리자 화면은 `/admin/applications`. 지원서 화면은 `/contribute/apply`.
 
+추가 항목: `sns.github` 는 핸들(`[A-Za-z0-9-]{1,39}`)이나 `github.com/<핸들>` 주소만 받아 핸들로 저장, `sns.website` 와 `sns.linkedin` 은 https 주소만(http 는 거부), `sns.linkedin` 선택(linkedin.com 주소만, `linkedin.com/...` 은 `https://` 를 붙여 저장), `referrer`(추천인) 선택 한 줄 100자, `agreePublish`(팀 페이지 공개 동의) 필수. 추천인은 관리자 화면과 코어 팀 알림에만 보이고 공개되지 않는다.
+
 연락 항목: `sns.telegram` 필수(`@`·`https://t.me/` 는 떼고 `[A-Za-z0-9_]{5,32}`), `sns.x` 선택(`[A-Za-z0-9_]{1,15}`), `email` 선택, `sns.github`·`sns.website` 선택. 예전 `contact` 필드는 없어졌다(이전 접수 파일에는 남아 있을 수 있음).
 
 ## 서버 준비 (wp-vps)
@@ -60,3 +62,40 @@ IP 는 nginx 가 `proxy_set_header X-Real-IP $remote_addr` 로 덮어쓴 값만 
 ## 개인정보
 
 저장 파일은 0600, 폴더는 0700. 삭제 요청은 관리자 화면의 삭제 버튼(json 과 사진 모두 삭제). 로그에는 이름·연락처·토큰을 남기지 않는다.
+
+## 팀 페이지 자동 반영
+
+수락한 지원서 중 공개 동의(`agreePublish`)가 있는 것만 10분 안팎으로 `/team` 에 나타난다.
+
+흐름: 관리자 화면에서 수락 → wp-vps `GET /api/contributors/accepted`(인증 없음, 읽기 전용) → gv-vps 크론이 `scripts/vps/sync-accepted-contributors.sh` 로 받아 `src/data/accepted-contributors.json` 과 `public/assets/contributors/accepted/` 를 커밋·푸시 → wp-vps 10분 배포 크론이 반영.
+
+공개 엔드포인트가 내보내는 필드(이것만): `id`, `name`, `role`, `bio`, `social`(`x`·`github`·`website`·`linkedin`), `acceptedAt`, `image`(불리언). 이미지는 `GET /api/contributors/accepted/image?id=<id>`(수락+동의한 지원서만, 아니면 404). 텔레그램 핸들, 이메일, 관심사, 이해관계, 추천인, 연락처는 내보내지 않는다(테스트로 확인). nginx 는 기존 `location /api/` 가 그대로 프록시하므로 바꿀 것이 없다.
+
+동기화 규칙: 이미 있는 `applicationId` 는 덮어쓰지 않으므로 json 을 사람이 고쳐도 유지된다. 이미지는 2MB 이하만 저장하고, 못 받으면 `avatarUrl` 없이 추가한다. 이름이 텔레그램 서명 집계 컨트리뷰터와 같으면(대소문자 무시) 그 항목에 사진·소개·링크·역할만 보강하고 활동 기록은 그대로 둔다. 코어팀·손으로 넣은 기여자와 이름이 겹치면 무시한다.
+
+gv-vps 최초 준비(1회): 이 크론 전용 clone 을 따로 둔다. 스크립트가 `git reset --hard origin/main` 을 쓸 수 있고, 다른 러너(다이제스트 등)의 작업 트리와 섞이지 않게 하려는 것이다. 경로는 env `ECK_SYNC_REPO`(기본 `/home/gv/projects/eck-accepted-sync`).
+
+```
+git clone <저장소 주소> /home/gv/projects/eck-accepted-sync && cd /home/gv/projects/eck-accepted-sync && npm ci
+mkdir -p /home/gv/logs
+```
+
+gv-vps 크론(1회 등록):
+
+```
+*/10 * * * * /home/gv/projects/the-ticker-is-eth/scripts/vps/sync-accepted-contributors.sh >> /home/gv/logs/accepted-contributors.log 2>&1
+```
+
+스크립트 파일은 어느 clone 에 있어도 되지만, 일하는 곳은 항상 `ECK_SYNC_REPO` 의 clone 이다(전용 clone 에서 `git pull` 한 최신 스크립트를 크론이 부르도록 경로를 그 clone 안으로 잡아도 된다).
+
+동의 철회·거절 전환 처리: 공개 엔드포인트는 수락+동의 건만 내보내므로, 지원서를 거절·검토 중으로 되돌리거나 삭제하면 다음 동기화에서 그 항목과 사진이 `accepted-contributors.json` 에서 지워진다(엔드포인트에는 최대 60초 캐시가 있다). 응답이 완전히 비어 있는데 기존 항목이 있으면 서버 데이터 유실로 보고 아무것도 지우지 않고 경고만 남긴다. 그 경우 정말 전부 철회된 것이면 json 과 사진을 직접 지운다. 이미 배포된 사이트에서는 다음 10분 배포 때 사라진다.
+
+실패 시 확인: `tail -n 50 /home/gv/logs/accepted-contributors.log`.
+- `[WARN] invalid item skipped`: 원격 항목이 검증(id 형식, 길이, https 링크, 핸들 형식)에 어긋나 건너뜀. 지원서 json 을 확인
+- `remote list is empty ... not deleting`: 응답이 비었는데 기존 항목이 있음. 서버 폴더 유실이 아닌지 확인
+- `list fetch failed: <코드>`: wp-vps API 가 죽었거나 경로가 다름. `curl -s https://ethcollective.xyz/api/contributors/accepted`
+- `[SKIP] 다른 실행 중`: 앞 실행이 아직 도는 중(정상)
+- `push 실패, 커밋을 버렸습니다`: main 이 그 사이 움직였거나 푸시 권한 문제. 다음 실행이 다시 시도
+- rebase 충돌: `git status` 로 gv-vps 저장소의 미커밋·중간 상태 확인
+
+로컬 시험: `ACCEPTED_URL=<주소> ACCEPTED_OUT_DIR=<임시폴더> npx tsx scripts/sync-accepted-contributors.ts` (저장소 파일을 바꾸지 않는다).

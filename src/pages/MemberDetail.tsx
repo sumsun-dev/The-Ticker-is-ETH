@@ -32,7 +32,7 @@ function extractDomain(url: string): string {
 
 const MemberDetail: React.FC = () => {
     const { id } = useParams<{ id: string }>();
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const [now] = React.useState(() => Date.now());
 
     const member = [...mockMembers, ...mockContributors].find(m => m.id === id);
@@ -176,7 +176,7 @@ const MemberDetail: React.FC = () => {
 
                         <div className="bg-theme-surface rounded-2xl p-4 mb-8">
                             <p className="text-theme-text-secondary text-sm leading-relaxed italic">
-                                "{t(bioKey, { defaultValue: member.bio })}"
+                                "{i18n.exists(bioKey) ? t(bioKey) : member.bio}"
                             </p>
                         </div>
 

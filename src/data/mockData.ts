@@ -5,6 +5,8 @@ import rawCoreTeam from './team-core.json';
 import teamEn from './en/team-core.json';
 import { L, T } from '../utils/lang';
 import { extraContributors } from './extraContributors';
+import rawAccepted from './accepted-contributors.json';
+import { mergeAccepted, type AcceptedContributor } from './acceptedMerge';
 
 // --- Enrichment JSON 타입 ---
 
@@ -119,7 +121,11 @@ const telegramContributors = telegramToContributors().map(tc => {
 
 export const mockContributors: (TeamMember & { category: string })[] = [
     ...extraContributors,
-    ...telegramContributors.filter(tc =>
-        !['gen', 'wonjae', 'bosul mun'].includes(tc.name.toLowerCase()),
+    ...mergeAccepted(
+        telegramContributors.filter(tc =>
+            !['gen', 'wonjae', 'bosul mun'].includes(tc.name.toLowerCase()),
+        ),
+        rawAccepted as AcceptedContributor[],
+        new Set([...rawMembers, ...extraContributors].map(m => m.name.toLowerCase())),
     ),
 ];
