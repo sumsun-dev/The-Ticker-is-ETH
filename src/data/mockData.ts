@@ -7,6 +7,8 @@ import { L, T } from '../utils/lang';
 import { extraContributors } from './extraContributors';
 import rawAccepted from './accepted-contributors.json';
 import { mergeAccepted, type AcceptedContributor } from './acceptedMerge';
+import rawOverrides from './team-overrides.json';
+import { applyTeamOverrides, type TeamOverrides } from './teamOverrides';
 
 // --- Enrichment JSON 타입 ---
 
@@ -64,7 +66,7 @@ const rawMembers: TeamMember[] = L(rawCoreTeam as Array<Omit<TeamMember, 'contri
 }));
 
 // Enrichment 데이터 매핑 (contributions/recentActivity만 반영, period/isCurrent는 원본 고정)
-export const mockMembers: TeamMember[] = rawMembers.map(member => {
+export const baseMembers: TeamMember[] = rawMembers.map(member => {
     const enriched = findEnrichedContributor(member.name);
     if (!enriched) return member;
 
@@ -119,7 +121,7 @@ const telegramContributors = telegramToContributors().map(tc => {
     };
 });
 
-export const mockContributors: (TeamMember & { category: string })[] = [
+export const baseContributors: (TeamMember & { category: string })[] = [
     ...extraContributors,
     ...mergeAccepted(
         telegramContributors.filter(tc =>
@@ -129,3 +131,12 @@ export const mockContributors: (TeamMember & { category: string })[] = [
         new Set([...rawMembers, ...extraContributors].map(m => m.name.toLowerCase())),
     ),
 ];
+
+// 관리자(/admin/team)의 가리기·삭제·수정·추가를 얹은 최종 목록. 관리자 화면만 덮어쓰기 전 base* 를 쓴다
+const applied = applyTeamOverrides(
+    baseMembers,
+    baseContributors,
+    rawOverrides as TeamOverrides,
+);
+export const mockMembers: TeamMember[] = applied.core;
+export const mockContributors = applied.contributors as (TeamMember & { category: string })[];

@@ -3,6 +3,8 @@ import enrichment from './team-enrichment.json?avatars';
 import { extraContributors } from './extraContributors';
 import accepted from './accepted-contributors.json';
 import { mergeAccepted, type AcceptedContributor } from './acceptedMerge';
+import overrides from './team-overrides.json';
+import { applyAvatarOverrides, type TeamOverrides } from './teamOverrides';
 
 export type TeamAvatar = { id: string; name: string; avatarUrl: string };
 
@@ -25,6 +27,9 @@ const tgWithAccepted = mergeAccepted(
 );
 
 const seen = new Set<string>();
-export const teamAvatars: TeamAvatar[] = [...core, ...extraContributors, ...tgWithAccepted]
-  .filter((m) => !seen.has(m.name.toLowerCase()) && !!seen.add(m.name.toLowerCase()))
-  .map(({ id, name, avatarUrl }) => ({ id, name, avatarUrl }));
+export const teamAvatars: TeamAvatar[] = applyAvatarOverrides(
+  [...core, ...extraContributors, ...tgWithAccepted]
+    .filter((m) => !seen.has(m.name.toLowerCase()) && !!seen.add(m.name.toLowerCase()))
+    .map(({ id, name, avatarUrl }) => ({ id, name, avatarUrl })),
+  overrides as TeamOverrides,
+);

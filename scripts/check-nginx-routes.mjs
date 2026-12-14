@@ -11,7 +11,7 @@ const DIST = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist');
 const isFile = (p) => existsSync(join(DIST, p)) && statSync(join(DIST, p)).isFile();
 const isDir = (p) => existsSync(join(DIST, p)) && statSync(join(DIST, p)).isDirectory();
 
-const SPA = /^(\/en)?\/(admin|admin\/stats|admin\/write|admin\/applications|contribute\/apply|profile)\/?$/;
+const SPA = /^(\/en)?\/(admin|admin\/stats|admin\/write|admin\/applications|admin\/team|contribute\/apply|profile)\/?$/;
 const REDIRECTS = [
     [/^(\/en)?\/contributors\/?$/, (m) => `${m[1] ?? ''}/team`],
     [/^(\/en)?\/research\/?$/, (m) => `${m[1] ?? ''}/contents`],
@@ -70,7 +70,7 @@ for (const f of ['sitemap.xml', 'sitemap-en.xml']) {
 // (b)(c)(d) 고정 사례
 const cases = [
     ['/admin', { status: 200, spa: true }], ['/admin/', { status: 200, spa: true }], ['/admin/stats', { status: 200, spa: true }],
-    ['/admin/write', { status: 200, spa: true }], ['/admin/applications', { status: 200, spa: true }], ['/profile', { status: 200, spa: true }], ['/en/admin', { status: 200, spa: true }],
+    ['/admin/write', { status: 200, spa: true }], ['/admin/applications', { status: 200, spa: true }], ['/admin/team', { status: 200, spa: true }], ['/profile', { status: 200, spa: true }], ['/en/admin', { status: 200, spa: true }],
     ['/en/profile', { status: 200, spa: true }], ['/admin?x=1', { status: 200, spa: true }],
     ['/admin/zzz', { status: 404 }], ['/zzz-not-found', { status: 404 }], ['/en/zzz-not-found', { status: 404 }],
     ['/about/zzz', { status: 404 }], ['/404.html', { status: 404 }], ['/eips/99999999', { status: 404 }],

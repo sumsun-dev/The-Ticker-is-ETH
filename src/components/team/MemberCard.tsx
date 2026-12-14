@@ -15,6 +15,8 @@ const EthIcon: React.FC<{ size?: number; className?: string }> = ({ size = 12, c
 );
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import overridesJson from '../../data/team-overrides.json';
+import { overrideOf, type TeamOverrides } from '../../data/teamOverrides';
 import { getAvatarFallbackUrl, getTotalContributions } from '../../utils/members';
 
 interface MemberCardProps {
@@ -22,7 +24,7 @@ interface MemberCardProps {
 }
 
 const MemberCard: React.FC<MemberCardProps> = ({ member }) => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const bioKey = `team:bios.${member.name.toLowerCase()}`;
 
     return (
@@ -89,7 +91,8 @@ const MemberCard: React.FC<MemberCardProps> = ({ member }) => {
             </div>
 
             <p className="text-theme-text-secondary text-sm mb-4 line-clamp-2">
-                {t(bioKey, { defaultValue: member.bio })}
+                {/* 관리자가 소개를 고쳤으면 번역 문구보다 고친 값 */}
+                {overrideOf(overridesJson as TeamOverrides, member.name)?.bio === undefined && i18n.exists(bioKey) ? t(bioKey) : member.bio}
             </p>
 
             {member.highlights && member.highlights.length > 0 && (
