@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, CalendarDays, ChevronDown, Code2, Landmark, Network, PenLine, Sparkles, Globe } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CalendarDays, ChevronDown, Code2, Landmark, Linkedin, Mail, MessagesSquare, Monitor, Network, PenLine, Send, Sparkles, Globe, Twitter } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import usePageMeta from '../hooks/usePageMeta';
 import { T } from '../utils/lang';
@@ -34,9 +34,18 @@ const conflictLabel: Record<ConflictType, string> = {
 };
 
 const benefits = [
-    { icon: Globe, c: 'text-brand-accent bg-brand-accent/15', t: T('이더리움 코리아 기여', 'Contribute to Ethereum Korea'), d: T('그랜트 운영에 참여하고, 코어 팀과 협의해 다른 활동으로 넓힐 수 있습니다.', 'Help run grants and, with the core team, widen your role to other activities.') },
     { icon: Landmark, c: 'text-eth-purple bg-eth-purple/15', t: T('ECK 트레저리 활용', 'Use of the ECK treasury'), d: T('하고 싶은 이니셔티브가 있으면 트레저리 지원을 제안할 수 있습니다. 지원 여부는 코어 팀 협의로 정합니다.', 'Propose treasury support for an initiative you want to run. The core team decides together with you.') },
     { icon: Network, c: 'text-social-telegram bg-social-telegram/15', t: T('이더리움 네트워크 연결', 'Ethereum network connections'), d: T('ECK가 함께해 온 재단, 프로젝트, 연구자, 커뮤니티와 연결됩니다.', 'Get connected with the foundations, projects, researchers and communities ECK works with.') },
+    { icon: Globe, c: 'text-brand-accent bg-brand-accent/15', t: T('이더리움 코리아 기여', 'Contribute to Ethereum Korea'), d: T('그랜트 운영에 참여하고, 코어 팀과 협의해 다른 활동으로 넓힐 수 있습니다.', 'Help run grants and, with the core team, widen your role to other activities.') },
+];
+
+const channels = [
+    { icon: Monitor, name: 'ethcollective.xyz', d: T('리서치, EIP 해설, 데일리 다이제스트', 'Research, EIP explainers, daily digests'), to: '/' },
+    { icon: Send, name: T('텔레그램 채널 The Ticker is ETH', 'Telegram channel The Ticker is ETH'), d: T('매일 전하는 이더리움 소식', 'Ethereum news, every day'), href: 'https://t.me/thetickeriseth' },
+    { icon: MessagesSquare, name: T('텔레그램 채팅방', 'Telegram chat'), d: T('커뮤니티 대화와 질문', 'Community talk and questions'), href: 'https://t.me/thetickerisethchat' },
+    { icon: Twitter, name: 'X @TickerisETH_kr', d: T('소식과 스레드', 'News and threads'), href: 'https://x.com/TickerisETH_kr' },
+    { icon: Mail, name: T('뉴스레터', 'Newsletter'), d: 'Substack', href: 'https://substack.com/@tickeriseth' },
+    { icon: Linkedin, name: 'LinkedIn', d: 'The Ticker is ETH', href: 'https://linkedin.com/company/the-ticker-is-eth/' },
 ];
 
 const principles = [
@@ -219,6 +228,28 @@ const Contribute: React.FC<{ apply?: boolean }> = ({ apply = false }) => {
                                         <p className="text-sm text-theme-text-muted leading-relaxed">{r.d}</p>
                                     </li>
                                 ))}
+                            </ul>
+                        </section>
+
+                        <section className="mb-16" aria-labelledby="channels">
+                            <h2 id="channels" className={h2}>{T('ECK가 운영하는 채널', 'Channels ECK runs')}</h2>
+                            <p className="text-theme-text-secondary leading-relaxed mb-6">{T('컨트리뷰터의 기여는 이 채널들을 통해 커뮤니티에 전해집니다.', 'Contributions reach the community through these channels.')}</p>
+                            <ul className="grid sm:grid-cols-2 gap-3">
+                                {channels.map((c) => {
+                                    const inner = (
+                                        <>
+                                            <span className="w-9 h-9 shrink-0 rounded-xl bg-brand-primary/15 text-brand-accent flex items-center justify-center" aria-hidden="true"><c.icon size={18} /></span>
+                                            <span><span className="block font-semibold text-theme-text text-sm">{c.name}</span><span className="block text-xs text-theme-text-muted mt-0.5">{c.d}</span></span>
+                                        </>
+                                    );
+                                    return (
+                                        <li key={c.name}>
+                                            {c.to
+                                                ? <Link to={c.to} className="flex items-start gap-3 h-full bg-theme-surface border border-theme-border rounded-2xl p-4 hover:border-brand-primary/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent">{inner}</Link>
+                                                : <a href={c.href} target="_blank" rel="noopener noreferrer" className="flex items-start gap-3 h-full bg-theme-surface border border-theme-border rounded-2xl p-4 hover:border-brand-primary/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent">{inner}</a>}
+                                        </li>
+                                    );
+                                })}
                             </ul>
                         </section>
 
