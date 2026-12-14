@@ -1,5 +1,5 @@
 /**
- * 지난 글 주 1회 사실 점검 CLI. 최근 7일 다이제스트·논쟁·콜을 원문과 대조해 .cache/weekly-factcheck.txt 에 쓴다 (문제 없으면 파일 삭제).
+ * 지난 글 주 1회 사실 점검 CLI. 최근 7일 다이제스트·콜을 원문과 대조해 .cache/weekly-factcheck.txt 에 쓴다 (문제 없으면 파일 삭제).
  * 데이터 파일은 읽기만 한다. 사용: npx tsx scripts/audit-weekly-facts.ts [--since YYYY-MM-DD] [--dry]
  */
 import * as fs from 'fs';
@@ -63,7 +63,6 @@ async function main() {
   const targets = await collectTargets(
     {
       digests: read('eth-digests.json', 'digests'),
-      debates: read('eth-debates.json', 'debates'),
       calls: read('eth-calls.json', 'calls'),
       inbox: inboxHistory(since),
     },

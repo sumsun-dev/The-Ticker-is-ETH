@@ -23,10 +23,18 @@ export interface InboxEntry {
   summary: string;
   conversationId?: string;
 }
+export interface CallRef {
+  date: string;
+  title: string;
+}
 export type Ask = (prompt: string) => string;
 
-const CHUNK = 30;
-export const MAX_SOURCE = 4000;
+const CHUNK = 15; // 원문이 항목당 최대 MAX_SOURCE 자라 묶음 프롬프트 크기를 맞춘다
+export const MAX_SOURCE = 6000;
+const BASE_MAX = 3000; // 링크 트윗+같은 대화에 쓰는 몫. 나머지는 항목에 이름이 나온 계정 글·콜 목록 몫
+const EXTRA_MAX = 5000; // 링크 원문 + 계정 글의 합계 상한 (콜 목록은 그 뒤에 붙는다)
+const PER_AUTHOR = 3;
+const CALL_LIST = 12;
 const CTX_SEP = '\n---\n'; // 대화 맥락이 붙은 원문(논쟁·스레드)은 다른 참여자가 주어일 수 있어 lead 검사를 하지 않는다
 export const NO_SOURCE = '원문 없음';
 
@@ -135,7 +143,8 @@ export function judgeItems(items: CheckItem[], sources: Map<string, string>, ask
     const chunk = checkable.slice(c, c + CHUNK);
     const prompt = `당신은 사실 검사관입니다. 아래 다이제스트 항목(제목·요약·의미)이 각 항목의 "원문"과 맞는지 대조하세요.
 확인할 것: (1) 주어: 누가 말하거나 행동했는가(사람뿐 아니라 경찰·법원·재단 같은 기관도) (2) 입장: 찬성·반대·주장 방향이 원문과 같은가(무엇이 "깨진 것"을 비판했는지 "도입"을 비판했는지 등) (3) 수치·이름·EIP 번호·장소(GitHub PR인지 포럼 글인지)가 원문과 맞는가 (4) 확정 앞당김·일반화: 제안·질문을 결정·인정으로, 특정 EIP 하나를 포크 전체로, 특정 사람의 일정을 다른 대상의 마감으로 바꿔 쓰지 않았는가.
-원문은 링크 트윗과 같은 대화의 다른 글입니다. 원문에 없는 내용이 더 있는 것은 다른 출처에서 왔을 수 있으니 문제가 아닙니다.
+원문은 링크 트윗, 같은 대화의 다른 글, 항목에 이름이 나온 계정의 다른 글입니다. URL 의 주소(슬러그의 회차·날짜 번호 등)와 "[콜 일정]" 목록도 근거로 쓸 수 있습니다. 원문에 없는 내용이 더 있는 것은 다른 출처에서 왔을 수 있으니 문제가 아닙니다.
+단, 원문의 표현을 더 구체화한 것(요일→날짜, '콜'→특정 콜 이름·회차, 인원·번호 추가)은 원문·URL·콜 일정에서 확인되지 않으면 문제입니다.
 원문과 **모순**되거나 원문보다 **확정·범위를 넓힌** 것만 ok=false 와 problem(한 줄)으로 쓰세요: 원문 글쓴이가 아닌 사람·기관을 그 말·행동의 주인으로 씀, 입장·방향이 반대, 수치·EIP 번호·장소가 틀림, 위 (4)에 해당. 「의미」의 해석·전망은 문제가 아닙니다.
 JSON 배열만 답하세요: [{"n":1,"ok":true},{"n":2,"ok":false,"problem":"..."}]  (모든 번호에 대해)
 
@@ -181,9 +190,10 @@ export function factcheckDigest<D extends CheckDigest>(
   digest: D,
   inbox: InboxEntry[],
   ask: Ask,
+  calls: CallRef[] = [],
 ): { digest: D; report: string[] } {
   try {
-    return run(digest, inbox, ask);
+    return run(digest, inbox, ask, calls);
   } catch (error) {
     return { digest, report: [`검사 실패: ${error instanceof Error ? error.message : String(error)}`] };
   }
@@ -197,10 +207,55 @@ export function contextOf(main: InboxEntry, inbox: InboxEntry[]): string {
   return [main.summary, ...rest.map((o) => `@${o.author.replace(/^@/, '')}: ${o.summary}`)].join(CTX_SEP).slice(0, MAX_SOURCE);
 }
 
+const callMention = /\bACD[CET]?\b|AllCoreDevs|core\s*dev(?:eloper)?s?|코어\s*개발자|올코어/i;
+/** 겹침 비교용: 3자리 이상 숫자(EIP 번호 등)와 4자 이상 영단어, 소문자 */
+const tokens = (s: string): string[] => s.toLowerCase().match(/\d{3,}|[a-z]{4,}/g) ?? [];
+const escape = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * 항목의 판정용 원문: contextOf(링크 트윗+같은 대화) 뒤에, 항목 텍스트에 핸들이 나오는 계정의 인박스 글(계정당 PER_AUTHOR 건, 인박스 순서=최신 먼저)을
+ * `@author: summary` 로 붙이고, ACD 콜을 언급하면 최근 콜 목록을 붙인다. 링크 원문이 없으면 '' (판정 보류).
+ * mech() 의 lead 검사는 이 함수가 아니라 contextOf 원문을 쓴다 (그 의미를 바꾸지 않기 위해).
+ */
+export function itemSource(item: CheckItem, inbox: InboxEntry[], calls: CallRef[] = []): string {
+  const main = inbox.find((i) => i.summary && i.url === item.url) ?? inbox.find((i) => i.summary && statusId(i.url) && statusId(i.url) === statusId(item.url));
+  if (!main) return '';
+  const base = contextOf(main, inbox).slice(0, BASE_MAX);
+  const text = `${item.title} ${item.summary} ${item.why}`;
+  const itemTokens = new Set(tokens(text));
+  const authors = new Set(inbox.map((i) => i.author.replace(/^@/, '')).filter(Boolean));
+  const seen = new Set([main.author.replace(/^@/, '').toLowerCase()]);
+  let out = base;
+  const sep = CTX_SEP;
+  for (const a of authors) {
+    const key = a.toLowerCase();
+    if (seen.has(key) || !new RegExp(`(?<![A-Za-z0-9_])@?${escape(a)}(?![A-Za-z0-9_])`, 'i').test(text)) continue;
+    seen.add(key);
+    // 계정 글이 많으면 항목과 겹치는 단어·번호가 많은 글부터 (최신순만 쓰면 poojaranjan19 의 EIP-8081 글처럼 정작 근거가 빠진다)
+    const mine = inbox
+      .filter((i) => i !== main && i.summary && i.author.replace(/^@/, '').toLowerCase() === key && !(main.conversationId && i.conversationId === main.conversationId))
+      .map((i, k) => ({ i, k, score: tokens(i.summary).filter((t) => itemTokens.has(t)).length }))
+      .sort((x, y) => y.score - x.score || x.k - y.k)
+      .slice(0, PER_AUTHOR)
+      .map((x) => x.i);
+    for (const i of mine) {
+      const line = `${sep}@${a}: ${i.summary}`;
+      if (out.length + line.length > EXTRA_MAX) break;
+      out += line;
+    }
+  }
+  if (calls.length && callMention.test(text)) {
+    const list = [...calls].sort((x, y) => y.date.localeCompare(x.date)).slice(0, CALL_LIST).map((c) => `${c.date} ${c.title}`);
+    out += `\n[콜 일정]\n${list.join('\n')}`;
+  }
+  return out.slice(0, MAX_SOURCE);
+}
+
 function run<D extends CheckDigest>(
   digest: D,
   inbox: InboxEntry[],
   ask: Ask,
+  calls: CallRef[],
 ): { digest: D; report: string[] } {
   const byUrl = new Map<string, { author: string }>();
   const sources = new Map<string, string>();
@@ -210,7 +265,13 @@ function run<D extends CheckDigest>(
   }
 
   const all = digest.sections.flatMap((s) => s.items);
-  const problems = new Map<CheckItem, string>(judgeItems(all, sources, ask));
+  // 판정·수정용 원문은 넓힌 것, mech 는 contextOf 원문(sources) 그대로
+  const wide = new Map(sources);
+  for (const i of all) {
+    const w = itemSource(i, inbox, calls);
+    if (w) wide.set(i.url, w);
+  }
+  const problems = new Map<CheckItem, string>(judgeItems(all, wide, ask));
   // 기계 대조에서 걸린 항목은 모델 판정과 무관하게 고친다
   const mechs = mech(digest, byUrl, sources);
   for (const [item, { problem: p }] of mechs) {
@@ -219,8 +280,8 @@ function run<D extends CheckDigest>(
   }
   if (problems.size === 0) return { digest, report: [] };
 
-  const fixed = fixItems([...problems].map(([item, problem]) => ({ item, problem })), sources, ask);
-  const stillBad = judgeItems([...fixed.values()], sources, ask);
+  const fixed = fixItems([...problems].map(([item, problem]) => ({ item, problem })), wide, ask);
+  const stillBad = judgeItems([...fixed.values()], wide, ask);
   const report: string[] = [];
   const replace = new Map<CheckItem, CheckItem | null>();
   for (const [item, problem] of problems) {

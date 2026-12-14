@@ -147,6 +147,57 @@ describe('factcheckDigest', () => {
   });
 });
 
+describe('원문 넓히기·URL·콜 일정 (2026-12 회귀)', () => {
+  const wide = [
+    { url: URL, author: 'wolovim', summary: "MAIN. Thursday's core developers call", conversationId: 'c1' },
+    { url: 'https://x.com/kassandraeth/status/7', author: 'kassandraETH', summary: 'KASSANDRA OTHER THREAD', conversationId: 'c9' },
+    { url: 'https://x.com/zzz/status/8', author: 'zzz', summary: 'UNRELATED', conversationId: 'c8' },
+  ];
+  const okAll = JSON.stringify([{ n: 1, ok: true }]);
+  const calls = [{ date: '2026-12-10', title: 'AllCoreDevs - Consensus #193' }];
+  it('(a) 항목에 나온 다른 대화 계정 글이 판정 원문에 붙는다 (안 나온 계정은 제외)', () => {
+    const prompts: string[] = [];
+    factcheckDigest(dig([item({ summary: '@kassandraeth 가 정리' })]), wide, (p) => (prompts.push(p), okAll));
+    expect(prompts[0]).toContain('@kassandraETH: KASSANDRA OTHER THREAD');
+    expect(prompts[0]).not.toContain('UNRELATED');
+  });
+  it('(a2) 계정 글이 많으면 항목과 겹치는 번호·단어가 있는 글을 고른다 (최신 3건에 근거가 없을 때)', () => {
+    const many = [
+      wide[0],
+      ...[1, 2, 3, 4].map((n) => ({ url: `https://x.com/pooja/status/${n}`, author: 'pooja', summary: `RECENT ${n} unrelated chatter`, conversationId: `p${n}` })),
+      { url: 'https://x.com/pooja/status/9', author: 'pooja', summary: 'OLD a single PR to EIP-8081 moving EIPs', conversationId: 'p9' },
+    ];
+    const prompts: string[] = [];
+    factcheckDigest(dig([item({ summary: 'pooja 는 EIP-8081 로 재분류를 제안' })]), many, (p) => (prompts.push(p), okAll));
+    expect(prompts[0]).toContain('OLD a single PR to EIP-8081');
+  });
+  it('(b) 프롬프트에 URL 과 구체화 기준이 들어간다', () => {
+    const prompts: string[] = [];
+    factcheckDigest(dig(), wide, (p) => (prompts.push(p), okAll));
+    expect(prompts[0]).toContain(`URL: ${URL}`);
+    expect(prompts[0]).toContain('구체화');
+  });
+  it('(c) ACDE 언급 항목에만 콜 목록이 붙고, calls 를 안 주면 기존처럼 동작', () => {
+    const prompts: string[] = [];
+    factcheckDigest(dig([item({ summary: '12월 11일 ACDE 콜에서 논의' })]), wide, (p) => (prompts.push(p), okAll), calls);
+    expect(prompts[0]).toContain('\n[콜 일정]\n');
+    expect(prompts[0]).toContain('2026-12-10 AllCoreDevs - Consensus #193');
+    const plain: string[] = [];
+    factcheckDigest(dig([item({ summary: '12월 11일 ACDE 콜에서 논의' })]), wide, (p) => (plain.push(p), okAll));
+    expect(plain[0]).not.toContain('\n[콜 일정]\n');
+    const other: string[] = [];
+    factcheckDigest(dig(), wide, (p) => (other.push(p), okAll), calls);
+    expect(other[0]).not.toContain('\n[콜 일정]\n');
+  });
+  it('이름이 나온 계정 글이 있어도 mech 의 lead 검사 의미는 그대로(링크 원문에 핸들이 없으면 걸린다)', () => {
+    const d = dig([item({ summary: 'kassandraETH, 재단에 요청' })]);
+    const fix = JSON.stringify([{ n: 1, title: 't', summary: 'wolovim 의 요청', why: 'w' }]);
+    const answers = [okAll, fix, okAll, JSON.stringify({ intro: '인트로' })];
+    const r = factcheckDigest(d, wide, () => answers.shift() as string);
+    expect(r.report.join('\n')).toContain('@kassandraeth');
+  });
+});
+
 describe('parseJson / askJson (2026-11-28 position 4 오류 회귀)', () => {
   it('JSON 앞에 "[1] …" 글이 붙어도 배열을 찾는다', () => {
     expect(parseJson('[1] 확인했습니다.\n```json\n[{"n":1,"ok":true}]\n```', '[', z.array(z.object({ n: z.number(), ok: z.boolean() })))).toEqual([{ n: 1, ok: true }]);
