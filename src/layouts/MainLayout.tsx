@@ -256,7 +256,6 @@ const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                             <ul className="space-y-2 text-theme-text-muted">
                                 <li><Link to="/contents" className="hover:text-brand-accent focus-visible:text-brand-accent focus-visible:outline-none">{t('footer.blog')}</Link></li>
                                 <li><Link to="/events" className="hover:text-brand-accent focus-visible:text-brand-accent focus-visible:outline-none">{t('nav.events')}</Link></li>
-                                <li><a href="https://substack.com/@tickeriseth" target="_blank" rel="noopener noreferrer" className="hover:text-brand-accent focus-visible:text-brand-accent focus-visible:outline-none">{t('footer.newsletter')}</a></li>
                                 <li><a href="https://t.me/thetickerisethchat" target="_blank" rel="noopener noreferrer" className="hover:text-brand-accent focus-visible:text-brand-accent focus-visible:outline-none">{t('footer.contact')}</a></li>
                             </ul>
                         </div>

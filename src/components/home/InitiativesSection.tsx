@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Send, Mail } from 'lucide-react';
+import { Send } from 'lucide-react';
 import { useTranslation, Trans } from 'react-i18next';
 
 type InitiativeItem = {
@@ -38,11 +38,6 @@ const InitiativesSection: React.FC = () => {
             description: t('initiatives.ethereumKorea'),
             href: 'https://ethereumkorea.io/',
         },
-        {
-            icon: <Mail className="text-pink-400" size={24} />,
-            title: t('initiatives.newsletterTitle'),
-            description: t('initiatives.newsletter'),
-        },
     ];
 
     return (
@@ -75,7 +70,7 @@ const InitiativesSection: React.FC = () => {
                     </motion.h2>
                 </div>
 
-                <div className="grid md:grid-cols-3 gap-8">
+                <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
                     {items.map((v, i) => {
                         const cardClass = "p-8 rounded-[2.5rem] border border-theme-border-secondary bg-theme-surface backdrop-blur-md hover:border-brand-primary/30 transition-all group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent";
                         const cardInner = (
