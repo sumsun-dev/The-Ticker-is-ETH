@@ -1,7 +1,7 @@
 /** 관리자 화면 틀: ECK 남색 사이드바(모바일은 상단 바)와 밝은 본문. 성과·콘텐츠 작성이 같이 쓴다 */
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BarChart3, ExternalLink, Loader2, PenLine, Users } from 'lucide-react';
+import { BarChart3, ExternalLink, Loader2, PenLine, UserCog, Users } from 'lucide-react';
 
 /** 로고 워드마크 남색. 로고의 빨강을 선택 표시에 쓴다 */
 const NAVY = '#10163A';
@@ -11,6 +11,7 @@ const NAV = [
   { key: 'stats', to: '/admin/stats', label: '성과', icon: BarChart3 },
   { key: 'write', to: '/admin/write', label: '콘텐츠 작성', icon: PenLine },
   { key: 'applications', to: '/admin/applications', label: '컨트리뷰터 지원', icon: Users },
+  { key: 'team', to: '/admin/team', label: '멤버 관리', icon: UserCog },
 ] as const;
 export type AdminPage = (typeof NAV)[number]['key'];
 

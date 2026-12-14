@@ -33,6 +33,7 @@ const AdminLogin = React.lazy(() => import('./pages/AdminLogin'));
 const AdminWrite = React.lazy(() => import('./pages/AdminWrite'));
 const AdminStats = React.lazy(() => import('./pages/AdminStats'));
 const AdminApplications = React.lazy(() => import('./pages/AdminApplications'));
+const AdminTeam = React.lazy(() => import('./pages/AdminTeam'));
 const Profile = React.lazy(() => import('./pages/Profile'));
 // Privy SDK (~630 KB gz) mounts only on the routes that actually use login.
 const PrivyWrapper = React.lazy(() => import('./providers/PrivyWrapper'));
@@ -77,6 +78,7 @@ const AppRoutes: React.FC = () => {
           <Route path="/admin" element={<AdminLogin />} />
           <Route path="/admin/stats" element={<AdminStats />} />
           <Route path="/admin/applications" element={<AdminApplications />} />
+          <Route path="/admin/team" element={<AdminTeam />} />
           <Route path="/admin/write" element={<AdminWrite />} />
           {/* Backward-compatible redirects */}
           <Route path="/research" element={<Navigate to="/contents" replace />} />
@@ -105,7 +107,7 @@ const AppRoutes: React.FC = () => {
 
 /** 관리자 화면(성과·콘텐츠 작성)은 자체 사이드바가 있어 사이트 내비게이션·푸터 없이 띄운다 */
 const Shell: React.FC<{ children: React.ReactNode }> = ({ children }) =>
-  /^\/admin\/(stats|write|applications)/.test(useLocation().pathname) ? <>{children}</> : <MainLayout>{children}</MainLayout>;
+  /^\/admin\/(stats|write|applications|team)/.test(useLocation().pathname) ? <>{children}</> : <MainLayout>{children}</MainLayout>;
 
 function App() {
   return (

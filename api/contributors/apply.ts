@@ -45,7 +45,7 @@ function sniff(buf: Buffer): keyof typeof IMAGE_EXT | null {
   return null;
 }
 
-const imageSchema = z
+export const imageSchema = z
   .object({ data: z.string().max(Math.ceil((MAX_IMAGE_BYTES * 4) / 3) + 8, '사진은 2MB 이하여야 합니다.'), type: z.enum(['image/jpeg', 'image/png', 'image/webp'], { error: '사진은 JPG, PNG, WEBP만 가능합니다.' }) }, { error: '프로필 이미지를 올려 주세요.' })
   .superRefine((v, ctx) => {
     if (!/^[A-Za-z0-9+/]+={0,2}$/.test(v.data)) return ctx.addIssue({ code: 'custom', message: '사진 데이터가 올바르지 않습니다.' });

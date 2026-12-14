@@ -14,6 +14,8 @@ const EthIcon: React.FC<{ size?: number; className?: string }> = ({ size = 12, c
     </svg>
 );
 import { useTranslation } from 'react-i18next';
+import overridesJson from '../data/team-overrides.json';
+import { overrideOf, type TeamOverrides } from '../data/teamOverrides';
 import ContributionGraph from '../components/team/ContributionGraph';
 import { mockMembers, mockContributors } from '../data/mockData';
 import { getAvatarFallbackUrl, getTotalContributions } from '../utils/members';
@@ -176,7 +178,7 @@ const MemberDetail: React.FC = () => {
 
                         <div className="bg-theme-surface rounded-2xl p-4 mb-8">
                             <p className="text-theme-text-secondary text-sm leading-relaxed italic">
-                                "{i18n.exists(bioKey) ? t(bioKey) : member.bio}"
+                                "{overrideOf(overridesJson as TeamOverrides, member.name)?.bio === undefined && i18n.exists(bioKey) ? t(bioKey) : member.bio}"
                             </p>
                         </div>
 

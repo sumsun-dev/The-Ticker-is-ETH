@@ -11,10 +11,11 @@ import thumbnailHandler from '../api/research/thumbnail.js';
 import applyHandler from '../api/contributors/apply.js';
 import acceptedHandler from '../api/contributors/accepted.js';
 import applicationsList, { statusHandler, deleteHandler as applicationDeleteHandler, imageHandler } from '../api/admin/applications.js';
+import teamHandler, { avatarHandler as teamAvatar } from '../api/admin/team.js';
 
 const PORT = Number(process.env.PORT) || 3001;
 const MAX_BODY_BYTES = 2 * 1024 * 1024; // publish content 최대 200k자 + JSON 오버헤드 여유
-const BODY_LIMITS: Record<string, number> = { '/api/contributors/apply': 3.5 * 1024 * 1024 }; // 사진 2MB 의 base64 + 여유
+const BODY_LIMITS: Record<string, number> = { '/api/contributors/apply': 3.5 * 1024 * 1024, '/api/admin/team/avatar': 3.5 * 1024 * 1024 }; // 사진 2MB 의 base64 + 여유
 
 type Handler = (req: VercelRequest, res: VercelResponse) => unknown;
 
@@ -31,6 +32,8 @@ const routes: Record<string, Handler> = {
   '/api/admin/applications/status': statusHandler as Handler,
   '/api/admin/applications/delete': applicationDeleteHandler as Handler,
   '/api/admin/applications/image': imageHandler as Handler,
+  '/api/admin/team': teamHandler as Handler,
+  '/api/admin/team/avatar': teamAvatar as Handler,
 };
 
 function readBody(req: IncomingMessage, limit: number): Promise<unknown> {

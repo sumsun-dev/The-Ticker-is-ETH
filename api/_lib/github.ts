@@ -29,7 +29,8 @@ export interface GitHubFileResponse {
 }
 
 export async function getFileContent(path: string): Promise<GitHubFileResponse> {
-  const res = await fetch(repoUrl(path), { headers: headers() });
+  // 쓰기(updateFile)가 main 이므로 읽기도 main 으로 고정(기본 브랜치가 바뀌어도 sha 가 어긋나지 않게)
+  const res = await fetch(`${repoUrl(path)}?ref=main`, { headers: headers() });
   if (!res.ok) {
     throw new Error(`GitHub GET ${path}: ${res.status} ${res.statusText}`);
   }
