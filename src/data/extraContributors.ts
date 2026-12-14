@@ -42,6 +42,7 @@ export const extraContributors: (TeamMember & { category: string })[] = L([
         memberType: 'contributor' as const,
         category: 'Content',
         social: { twitter: 'https://x.com/0xwonj', github: 'https://github.com/0xwonj' },
+        highlights: [{ title: 'Ethereum Korea One Genesis 기여' }],
     },
     {
         id: 'bosul-mun-1',
@@ -71,5 +72,6 @@ export const extraContributors: (TeamMember & { category: string })[] = L([
         memberType: 'contributor' as const,
         category: 'Content',
         social: { twitter: 'https://x.com/1004yukichan' },
+        highlights: [{ title: 'Ethereum Korea One Genesis 기여' }],
     },
 ], en);
