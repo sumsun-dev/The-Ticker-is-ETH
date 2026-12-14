@@ -8,7 +8,7 @@ interface Application {
     status: Status;
     createdAt: string;
     name: string;
-    contact: string;
+    email?: string;
     bio: string;
     role: string;
     sns: Record<string, string | undefined>;
@@ -70,7 +70,7 @@ const Item: React.FC<{ a: Application; pw: string; open: boolean; onToggle: () =
         <li className="rounded-md border border-theme-border bg-theme-bg">
             <button onClick={onToggle} aria-expanded={open} className="grid w-full gap-1 px-4 py-3 text-left md:grid-cols-[110px_1fr_1fr_120px_90px_110px] md:items-center md:gap-3">
                 <span className="font-semibold text-theme-text">{a.name}</span>
-                <span className="truncate text-theme-text-secondary">{a.contact}</span>
+                <span className="truncate text-theme-text-secondary">{a.sns.telegram ? `@${a.sns.telegram}` : ''}{a.email ? ` ${a.email}` : ''}</span>
                 <span className="text-theme-text-secondary">{a.tracks.map((t) => TRACK_KO[t] ?? t).join(', ')}</span>
                 <span className={a.conflicts.types.includes('none') ? 'text-theme-text-muted' : 'font-medium text-red-600'}>{a.conflicts.types.map((t) => CONFLICT_KO[t] ?? t).join(', ')}</span>
                 <span className="font-medium">{STATUS_KO[a.status] ?? a.status}</span>

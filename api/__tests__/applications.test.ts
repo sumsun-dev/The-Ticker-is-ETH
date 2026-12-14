@@ -44,10 +44,10 @@ let ipN = 0;
 const freshIp = () => ({ 'x-real-ip': `10.0.0.${++ipN}` });
 const valid = (over: Record<string, unknown> = {}) => ({
   name: '홍길동',
-  contact: 'hong@example.com',
+  email: 'hong@example.com',
   bio: '이더리움 생태계를 오래 연구해 온 개발자입니다.',
   role: '',
-  sns: { github: 'hong' },
+  sns: { telegram: 'hong_eth', github: 'hong' },
   interests: 'L2',
   tracks: ['research'],
   conflicts: { types: ['none'], detail: '' },
@@ -88,14 +88,17 @@ describe('POST /api/contributors/apply 검증', () => {
 
   it.each([
     ['이름 빈값', { name: '  ' }, '이름'],
-    ['sns 없음', { sns: {} }, 'SNS'],
+    ['텔레그램 없음', { sns: {} }, '텔레그램'],
+    ['텔레그램 형식 오류', { sns: { telegram: 'ab' } }, '텔레그램'],
+    ['X 형식 오류', { sns: { telegram: 'hong_eth', x: 'a b' } }, 'X'],
+    ['이메일 형식 오류', { email: 'nope' }, '이메일'],
     ['none 과 다른 유형 혼합', { conflicts: { types: ['none', 'token'], detail: 'x' } }, '없음'],
     ['none 아닌데 detail 없음', { conflicts: { types: ['paid'], detail: '' } }, '설명'],
-    ['website javascript:', { sns: { website: 'javascript:alert(1)' } }, '웹사이트'],
+    ['website javascript:', { sns: { telegram: 'hong_eth', website: 'javascript:alert(1)' } }, '웹사이트'],
     ['이름 줄바꿈', { name: '홍\n길동' }, '한 줄'],
-    ['연락처 줄바꿈', { contact: 'a@b.c\r\nBcc: x' }, '한 줄'],
+    ['이메일 줄바꿈', { email: 'a@b.c\r\nBcc: x' }, '이메일'],
     ['역할 줄바꿈', { role: 'a\nb' }, '한 줄'],
-    ['sns 줄바꿈', { sns: { github: 'a\nb' } }, '한 줄'],
+    ['sns 줄바꿈', { sns: { telegram: 'hong_eth', github: 'a\nb' } }, '한 줄'],
     ['이해관계 유형 중복', { conflicts: { types: ['token', 'token'], detail: 'x' } }, '중복'],
     ['트랙 중복', { tracks: ['dev', 'dev'] }, '중복'],
     ['동의 안 함', { agreePrivacy: false }, '개인정보'],
@@ -211,8 +214,9 @@ describe('텔레그램 알림', () => {
   });
 
   it('요약 텍스트에 이름·연락처·트랙이 들어간다', () => {
-    const t = telegramText({ ...valid(), tracks: ['dev'], sns: { github: 'hong' } } as never);
+    const t = telegramText({ ...valid(), tracks: ['dev'], sns: { telegram: 'hong_eth', github: 'hong' } } as never);
     expect(t).toContain('홍길동');
+    expect(t).toContain('@hong_eth');
     expect(t).toContain('개발');
   });
 });
