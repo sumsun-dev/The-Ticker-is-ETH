@@ -3,7 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { mkdir, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { z } from 'zod';
-import { applyDir, clientIp, IMAGE_EXT, limiter } from '../_lib/applications.js';
+import { applyDir, clientIp, IMAGE_EXT, limiter, telegramSend } from '../_lib/applications.js';
 
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 const TRACKS = ['telegram', 'research', 'dev', 'events', 'other'] as const;
@@ -130,28 +130,17 @@ export function telegramText(a: Input): string {
   ].join('\n');
 }
 
-/** 실패해도 저장을 막지 않는다. 로그에는 상태 코드·오류 종류만 남긴다 */
+/** 실패해도 저장을 막지 않는다 */
 async function notify(a: Input, image?: { buf: Buffer; type: string }) {
-  const token = process.env.TELEGRAM_BOT_TOKEN;
-  const chat = process.env.APPLY_TELEGRAM_CHAT;
-  if (!token || !chat) return;
-  try {
-    const text = telegramText(a);
-    const form = new FormData();
-    form.set('chat_id', chat);
-    let method = 'sendMessage';
-    if (image) {
-      method = 'sendPhoto';
-      form.set('caption', text.slice(0, 1024)); // ponytail: 링크가 잘릴 수 있어 소개는 앞 300자만 담음
-      form.set('photo', new Blob([new Uint8Array(image.buf)], { type: image.type }), `photo.${IMAGE_EXT[image.type as keyof typeof IMAGE_EXT]}`);
-    } else {
-      form.set('text', text.slice(0, 4096));
-    }
-    const r = await fetch(`https://api.telegram.org/bot${token}/${method}`, { method: 'POST', body: form, signal: AbortSignal.timeout(8000) });
-    if (!r.ok) console.error(`[apply] telegram ${method} status ${r.status}`);
-  } catch (e) {
-    console.error('[apply] telegram failed:', e instanceof Error ? e.name : 'error');
+  const text = telegramText(a);
+  const form = new FormData();
+  if (image) {
+    form.set('caption', text.slice(0, 1024)); // ponytail: 링크가 잘릴 수 있어 소개는 앞 300자만 담음
+    form.set('photo', new Blob([new Uint8Array(image.buf)], { type: image.type }), `photo.${IMAGE_EXT[image.type as keyof typeof IMAGE_EXT]}`);
+  } else {
+    form.set('text', text.slice(0, 4096));
   }
+  await telegramSend(image ? 'sendPhoto' : 'sendMessage', form);
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {

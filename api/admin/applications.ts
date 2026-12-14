@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { readdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { applyDir, EXT_TYPE, ID_RE, requireAdmin, STATUSES } from '../_lib/applications.js';
+import { applyDir, decisionMessages, EXT_TYPE, ID_RE, purgeQuietly, requireAdmin, STATUSES, telegramSend } from '../_lib/applications.js';
 
 const file = (id: string, ext: string) => path.join(applyDir(), `${id}.${ext}`);
 const idOf = (v: unknown): string | null => (typeof v === 'string' && ID_RE.test(v) ? v : null);
@@ -11,6 +11,7 @@ const readJson = async (id: string) => JSON.parse(await readFile(file(id, 'json'
 export default async function list(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
   if (!requireAdmin(req, res)) return;
+  await purgeQuietly();
   let names: string[] = [];
   try {
     names = await readdir(applyDir());
@@ -37,13 +38,31 @@ export async function statusHandler(req: VercelRequest, res: VercelResponse) {
   const { id: rawId, status } = (req.body ?? {}) as { id?: unknown; status?: unknown };
   const id = idOf(rawId);
   if (!id || !STATUSES.includes(status as (typeof STATUSES)[number])) return res.status(400).json({ error: 'Invalid id or status' });
+  let rec: Record<string, unknown>;
   try {
-    const rec = await readJson(id);
-    await writeFile(file(id, 'json'), JSON.stringify({ ...rec, status }, null, 2), { mode: 0o600 });
-    return res.status(200).json({ success: true });
+    rec = await readJson(id);
   } catch {
     return res.status(404).json({ error: 'Not found' });
   }
+  const { decidedAt: old, ...rest } = rec;
+  const decided = status === 'accepted' || status === 'declined';
+  const changed = rec.status !== status;
+  try {
+    await writeFile(file(id, 'json'), JSON.stringify({ ...rest, status, ...(decided ? { decidedAt: changed ? new Date().toISOString() : old } : {}) }, null, 2), { mode: 0o600 });
+  } catch {
+    return res.status(500).json({ error: 'Write failed' });
+  }
+  if (!(decided && changed)) return res.status(200).json({ success: true });
+  let notified = true;
+  for (const text of decisionMessages(rec, status as 'accepted' | 'declined')) {
+    const form = new FormData();
+    form.set('text', text);
+    if (!(await telegramSend('sendMessage', form))) {
+      notified = false;
+      break;
+    }
+  }
+  return res.status(200).json({ success: true, notified });
 }
 
 export async function deleteHandler(req: VercelRequest, res: VercelResponse) {
