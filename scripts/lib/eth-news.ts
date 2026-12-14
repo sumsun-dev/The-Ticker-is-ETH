@@ -131,7 +131,7 @@ export function tweetsToItems(payload: unknown, screenname: string): NewsItem[] 
         id: `x:${screenname}:${nativeId}`,
         source: `x:${screenname}`,
         sourceType: 'twitter' as const,
-        title: body.slice(0, 80),
+        title: [...body].slice(0, 80).join(''),
         url: `https://x.com/${author}/status/${nativeId}`,
         publishedAt: toIso(tw.created_at),
         // 긴 글(note tweet)도 전문을 남긴다. 500자로 자르면 다이제스트와 논쟁 분석이 앞부분만 보게 된다.
@@ -154,7 +154,7 @@ export function telegramToItems(messages: TelegramMessageLike[], channel: string
         id: `tg:${channel}:${msg.id}`,
         source: `tg:${channel}`,
         sourceType: 'telegram' as const,
-        title: body.split('\n')[0].slice(0, 120),
+        title: [...body.split('\n')[0]].slice(0, 120).join(''),
         url: `https://t.me/${channel}/${msg.id}`,
         publishedAt: toIso(msg.date),
         summary: body.slice(0, 500),
