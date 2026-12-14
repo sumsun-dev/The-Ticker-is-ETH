@@ -849,7 +849,7 @@ const staticPages: StaticPage[] = [
     {
         path: 'contribute',
         title: T('컨트리뷰터 지원하기', 'Become a contributor'),
-        description: T('ECK는 한국에 지속가능한 공공재 형태의 이더리움 커뮤니티를 만들고자 하는 비영리 팀입니다. 컨트리뷰터가 하는 일, 얻을 수 있는 것 세 가지, 운영 원칙과 지원 절차.', 'ECK is a nonprofit team building a sustainable, public-goods Ethereum community in Korea. What contributors do, three things they get, operating principles and the process.'),
+        description: T('ECK와 함께 한국의 이더리움 커뮤니티를 만들어 갈 사람을 찾습니다.', 'We are looking for people to build Ethereum community in Korea together with ECK.'),
         bodyHtml:
             `<h1>${T('컨트리뷰터 지원하기', 'Become a contributor')}</h1>` +
             `<p>${T('ECK는 한국에 지속가능한 공공재 형태의 이더리움 커뮤니티를 만들고자 하는 비영리 팀입니다. 컨트리뷰터는 정해진 분야의 담당자가 아니라 ECK의 활동에 자기 시간과 역량을 보태는 사람이며, 콘텐츠 작성, 이벤트 기획, 개발 등 형태는 다양합니다. 컨트리뷰터는 이더리움 코리아 기여, ECK 트레저리 활용 제안, 이더리움 네트워크 연결의 기회를 얻습니다. 이해관계는 공개하고, 홍보성 글은 쓰지 않으며, 채널의 성격과 건전한 방향을 위해 코어 팀 판단으로 콘텐츠가 수정되거나 삭제될 수 있습니다.', 'ECK is a nonprofit team building a sustainable, public-goods Ethereum community in Korea. A contributor is not the owner of a fixed area but someone who adds their time and skills to ECK, in forms such as writing, event planning and development. Contributors get to contribute to Ethereum Korea, propose use of the ECK treasury and connect with the Ethereum network. Interests are disclosed, promotional posts are not accepted, and the core team may edit or remove content to keep the channel healthy.')}</p>`,

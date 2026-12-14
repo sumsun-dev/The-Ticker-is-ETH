@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { ArrowLeft, ChevronDown } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CalendarDays, ChevronDown, Code2, Landmark, Network, PenLine, Sparkles, Globe } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import usePageMeta from '../hooks/usePageMeta';
 import { T } from '../utils/lang';
@@ -18,10 +18,10 @@ const trackInfo: Record<Track, { name: string }> = {
 };
 
 const roles = [
-    { t: T('콘텐츠 작성', 'Writing content'), d: T('리서치, 해설, 뉴스 정리, 번역처럼 한국어로 읽을 거리를 만듭니다.', 'Create things to read in Korean: research, explainers, news roundups and translation.') },
-    { t: T('이벤트 기획', 'Planning events'), d: T('밋업, 컨퍼런스, 스터디를 기획하고 운영합니다.', 'Plan and run meetups, conferences and study groups.') },
-    { t: T('개발', 'Development'), d: T('이 사이트와 커뮤니티 도구를 오픈소스로 함께 고칩니다.', 'Improve this site and community tools together, in the open.') },
-    { t: T('그 밖의 기여', 'Other contributions'), d: T('디자인, 영상, 커뮤니티 운영처럼 커뮤니티에 필요하다고 생각하는 일을 제안할 수 있습니다.', 'Propose work you think the community needs, such as design, video or community operations.') },
+    { icon: PenLine, t: T('콘텐츠 작성', 'Writing content'), d: T('리서치, 해설, 뉴스, 번역', 'Research, explainers, news, translation') },
+    { icon: CalendarDays, t: T('이벤트 기획', 'Planning events'), d: T('밋업, 컨퍼런스, 스터디', 'Meetups, conferences, study groups') },
+    { icon: Code2, t: T('개발', 'Development'), d: T('사이트와 커뮤니티 도구', 'The site and community tools') },
+    { icon: Sparkles, t: T('그 밖의 기여', 'Other contributions'), d: T('디자인, 영상, 운영 등 무엇이든 제안', 'Design, video, operations, or any idea you propose') },
 ];
 
 const conflictLabel: Record<ConflictType, string> = {
@@ -34,22 +34,22 @@ const conflictLabel: Record<ConflictType, string> = {
 };
 
 const benefits = [
-    { t: T('이더리움 코리아 기여', 'Contribute to Ethereum Korea'), d: T('ECK가 Lead로 참여하는 이더리움 코리아 활동에 함께합니다. 그랜트 운영에 기여할 수 있고, 코어 팀과 협의해 그 밖의 활동으로 기여를 넓힐 수 있습니다.', 'Join the Ethereum Korea activities where ECK takes part as Lead. You can help run grants and, by agreeing with the core team, extend your contribution to other activities.') },
-    { t: T('ECK 트레저리 활용', 'Use of the ECK treasury'), d: T('직접 해 보고 싶은 이니셔티브가 있다면 코어 팀과 협의해 ECK 트레저리 지원을 제안할 수 있습니다. 지원은 협의와 승인을 거쳐 정해지며 미리 약속되지 않습니다.', 'If you have an initiative you want to try, you can propose ECK treasury support after talking with the core team. Support is decided through discussion and approval and is not promised in advance.') },
-    { t: T('이더리움 네트워크 연결', 'Ethereum network connections'), d: T('ECK가 이어 온 재단, 프로젝트, 연구자, 국내외 커뮤니티와 만나고 함께 일할 기회가 생깁니다.', 'You get chances to meet and work with the foundations, projects, researchers and communities in Korea and abroad that ECK already works with.') },
+    { icon: Globe, c: 'text-brand-accent bg-brand-accent/15', t: T('이더리움 코리아 기여', 'Contribute to Ethereum Korea'), d: T('그랜트 운영에 참여하고, 코어 팀과 협의해 다른 활동으로 넓힐 수 있습니다.', 'Help run grants and, with the core team, widen your role to other activities.') },
+    { icon: Landmark, c: 'text-eth-purple bg-eth-purple/15', t: T('ECK 트레저리 활용', 'Use of the ECK treasury'), d: T('하고 싶은 이니셔티브가 있으면 트레저리 지원을 제안할 수 있습니다. 지원 여부는 코어 팀 협의로 정합니다.', 'Propose treasury support for an initiative you want to run. The core team decides together with you.') },
+    { icon: Network, c: 'text-social-telegram bg-social-telegram/15', t: T('이더리움 네트워크 연결', 'Ethereum network connections'), d: T('ECK가 함께해 온 재단, 프로젝트, 연구자, 커뮤니티와 연결됩니다.', 'Get connected with the foundations, projects, researchers and communities ECK works with.') },
 ];
 
 const principles = [
-    { t: T('이해관계는 공개합니다', 'Disclose your interests'), d: T('소속, 토큰 보유, 투자와 자문, 유료 홍보 같은 이해관계는 지원서에 적고, 글을 쓸 때도 해당 주제라면 먼저 밝힙니다.', 'Employment, token holdings, investments or advisory roles and paid promotion go in your application, and you state them up front when you write about a related topic.') },
-    { t: T('홍보성 글은 쓰지 않습니다', 'No promotional posts'), d: T('자기 프로젝트나 토큰을 알리려는 목적의 글은 받지 않습니다. 이해관계가 있는 주제는 이해관계를 공개한 뒤에 작성합니다.', 'We do not accept posts meant to promote your own project or token. For topics where you have an interest, write only after disclosing it.') },
-    { t: T('콘텐츠는 수정되거나 삭제될 수 있습니다', 'Content may be edited or removed'), d: T('채널의 성격과 건전한 방향을 위해 코어팀의 판단으로 콘텐츠가 수정되거나 삭제될 수 있습니다.', 'To keep the channel true to its purpose and healthy, the core team may edit or remove content at its discretion.') },
+    { t: T('이해관계는 공개합니다', 'Disclose your interests'), d: T('소속, 토큰 보유, 투자와 자문, 유료 홍보는 지원서에 적고, 관련 주제를 쓸 때도 먼저 밝힙니다.', 'Put employment, token holdings, investments or advisory roles and paid promotion in your application, and state them first when writing on a related topic.') },
+    { t: T('홍보성 글은 쓰지 않습니다', 'No promotional posts'), d: T('자기 프로젝트나 토큰을 알리기 위한 글은 받지 않습니다.', 'We do not accept posts meant to promote your own project or token.') },
+    { t: T('콘텐츠는 수정되거나 삭제될 수 있습니다', 'Content may be edited or removed'), d: T('채널의 성격과 건전한 방향을 위해 코어 팀이 판단합니다.', 'The core team decides, to keep the channel true to its purpose and healthy.') },
 ];
 
 const steps = [
-    T('지원하기 버튼을 눌러 지원서를 제출합니다.', 'Press Apply and submit the application.'),
-    T('코어 팀이 지원서를 함께 검토합니다. 별도의 과제는 없습니다.', 'The core team reviews it together. There is no separate assignment.'),
-    T('코어 팀 과반수가 찬성하면 남겨 주신 텔레그램으로 연락드립니다.', 'If a majority of the core team approves, we contact you on the Telegram you gave.'),
-    T('ECK 텔레그램 채널에 자기소개를 올리는 것으로 활동을 시작합니다.', 'You start by posting a self-introduction in the ECK Telegram channel.'),
+    T('지원서를 제출합니다.', 'Submit your application.'),
+    T('코어 팀이 검토합니다. 과제는 없습니다.', 'The core team reviews it. There is no assignment.'),
+    T('과반수가 찬성하면 텔레그램으로 연락드립니다.', 'If a majority approves, we contact you on Telegram.'),
+    T('텔레그램 채널에 자기소개를 올리고 시작합니다.', 'Post a self-introduction in the Telegram channel to start.'),
 ];
 
 const MAX_IMG = 2 * 1024 * 1024;
@@ -83,13 +83,18 @@ const Field: React.FC<{ id: string; label: string; hint?: string; error?: string
     </div>
 );
 
+const emphasize = (text: string, key: string) => {
+    const [a, ...rest] = text.split(key);
+    return rest.length ? <>{a}<strong className="font-semibold text-theme-text">{key}</strong>{rest.join(key)}</> : text;
+};
+
 const Contribute: React.FC<{ apply?: boolean }> = ({ apply = false }) => {
     usePageMeta(apply ? {
         title: T('컨트리뷰터 지원서', 'Contributor application'),
         description: T('ECK 컨트리뷰터 지원서를 제출합니다.', 'Submit your ECK contributor application.'),
     } : {
         title: T('컨트리뷰터 지원하기', 'Become a contributor'),
-        description: T('ECK는 한국에 지속가능한 공공재 형태의 이더리움 커뮤니티를 만들고자 하는 비영리 팀입니다. 컨트리뷰터가 하는 일, 얻을 수 있는 것 세 가지, 운영 원칙과 지원 절차.', 'ECK is a nonprofit team building a sustainable, public-goods Ethereum community in Korea. What contributors do, three things they get, operating principles and the process.'),
+        description: T('ECK와 함께 한국의 이더리움 커뮤니티를 만들어 갈 사람을 찾습니다.', 'We are looking for people to build Ethereum community in Korea together with ECK.'),
     });
     const [f, setF] = useState<ContributorFormState>(initial);
     const [errors, setErrors] = useState<FormErrors>({});
@@ -170,7 +175,7 @@ const Contribute: React.FC<{ apply?: boolean }> = ({ apply = false }) => {
     );
 
     return (
-        <div className="min-h-screen bg-theme-bg">
+        <div className="min-h-screen bg-theme-bg overflow-x-clip">
             <div className="container mx-auto px-6 py-16 max-w-3xl break-keep">
                 {apply ? (
                     <>
@@ -182,27 +187,34 @@ const Contribute: React.FC<{ apply?: boolean }> = ({ apply = false }) => {
                     </>
                 ) : (
                     <>
-                        <header className="text-center mb-20">
+                        <div className="relative">
+                        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -top-16 h-80">
+                            <div className="absolute top-0 left-1/4 w-64 h-64 bg-brand-primary/10 rounded-full blur-[100px]" />
+                            <div className="absolute top-10 right-1/4 w-64 h-64 bg-eth-purple/10 rounded-full blur-[100px]" />
+                        </div>
+                        <header className="relative text-center mb-20">
                             <div className="inline-block px-4 py-1.5 rounded-full border border-theme-border bg-theme-surface text-sm font-medium text-brand-primary mb-4">ECK</div>
                             <h1 className="text-4xl md:text-5xl font-bold mb-6 bg-clip-text text-transparent bg-gradient-to-r from-white to-brand-accent">{T('컨트리뷰터 지원하기', 'Become a contributor')}</h1>
-                            <p className="text-theme-text-muted text-lg leading-relaxed">{T('ECK는 한국에 지속가능한 공공재 형태의 이더리움 커뮤니티를 만들고자 하는 비영리 팀입니다.', 'ECK is a nonprofit team that wants to build a sustainable, public-goods Ethereum community in Korea.')}</p>
+                            <p className="text-theme-text-muted text-lg leading-relaxed">{T('ECK와 함께 한국의 이더리움 커뮤니티를 만들어 갈 사람을 찾습니다.', 'We are looking for people to build Ethereum community in Korea together with ECK.')}</p>
                         </header>
+                        </div>
 
                         <section className="mb-16" aria-labelledby="team">
                             <h2 id="team" className={h2}>{T('ECK는 어떤 팀인가요', 'What kind of team is ECK')}</h2>
                             <div className="space-y-4 text-theme-text-secondary leading-relaxed">
-                                <p>{T('ECK는 수익을 목적으로 하지 않는 비영리 팀입니다. 특정 회사나 프로젝트가 아니라 한국의 이더리움 커뮤니티 전체가 함께 쓰는 공공재를 만들기 위해 활동합니다.', 'ECK is a nonprofit team that does not aim for profit. We work to build public goods that the whole Ethereum community in Korea can use together, not a single company or project.')}</p>
-                                <p>{T('우리가 바라는 것은 한국에도 지속가능한 공공재 형태의 이더리움 커뮤니티가 자리 잡는 것입니다. 몇몇 사람의 열정에 기대어 잠깐 타오르다 사라지는 커뮤니티가 아니라, 여러 기여자가 각자 할 수 있는 만큼 보태고, 그 결과물이 누구나 쓸 수 있는 형태로 쌓이며, 사람이 바뀌어도 이어지는 커뮤니티입니다.', 'What we hope for is a sustainable, public-goods Ethereum community in Korea too. Not one that burns bright on the passion of a few people and fades, but one where many contributors add what they can, the results pile up in a form anyone can use, and it carries on as people change.')}</p>
-                                <p>{T('그래서 ECK는 한 팀의 목소리보다 많은 기여자가 함께 움직이는 채널을 지향합니다.', 'That is why ECK aims to be a channel where many contributors move together, rather than the voice of one team.')}</p>
+                                <p>{T('ECK는 비영리 팀입니다. 특정 회사나 프로젝트가 아니라 한국 이더리움 커뮤니티 전체를 위한 공공재를 만듭니다.', 'ECK is a nonprofit team. We build public goods for the whole Ethereum community in Korea, not for one company or project.')}</p>
+                                <p>{emphasize(T('우리는 한국에도 지속가능한 공공재 형태의 이더리움 커뮤니티가 자리 잡기를 바랍니다. 여러 기여자가 할 수 있는 만큼 보태고, 결과물은 누구나 쓸 수 있게 쌓이며, 사람이 바뀌어도 이어지는 커뮤니티입니다.', 'We hope a sustainable, public-goods Ethereum community in Korea too takes root: many contributors add what they can, the results pile up for anyone to use, and it carries on as people change.'), T('한국에도 지속가능한 공공재 형태의 이더리움 커뮤니티', 'a sustainable, public-goods Ethereum community in Korea too'))}</p>
+                                <p className="border-l-2 border-brand-accent pl-4">{T('그래서 한 팀의 목소리보다 많은 기여자가 함께 움직이는 채널을 지향합니다.', 'So we aim for a channel where many contributors move together, not the voice of one team.')}</p>
                             </div>
                         </section>
 
                         <section className="mb-16" aria-labelledby="who">
                             <h2 id="who" className={h2}>{T('컨트리뷰터는 누구이고 무엇을 하나요', 'Who contributors are and what they do')}</h2>
-                            <p className="text-theme-text-secondary leading-relaxed mb-6">{T('컨트리뷰터는 정해진 분야의 담당자가 아니라, ECK의 활동에 자기 시간과 역량을 보태는 사람입니다. 이더리움 한국 커뮤니티에 도움이 되는 일이라면 형태는 다양합니다.', 'A contributor is not the owner of a fixed area but someone who adds their own time and skills to ECK\'s work. The form varies, as long as it helps the Ethereum community in Korea.')}</p>
+                            <p className="text-theme-text-secondary leading-relaxed mb-6">{T('정해진 분야의 담당자가 아니라, ECK 활동에 시간과 역량을 보태는 사람입니다.', 'Not the owner of a fixed area, but someone who adds their time and skills to ECK\'s work.')}</p>
                             <ul className="grid sm:grid-cols-2 gap-3">
                                 {roles.map((r) => (
-                                    <li key={r.t} className="bg-theme-surface border border-theme-border rounded-2xl p-5">
+                                    <li key={r.t} className="bg-theme-surface border border-theme-border rounded-2xl p-5 hover:border-brand-primary/40 transition-colors">
+                                        <span className="w-10 h-10 rounded-xl bg-brand-primary/15 text-brand-accent flex items-center justify-center mb-3" aria-hidden="true"><r.icon size={20} /></span>
                                         <h3 className="font-semibold text-theme-text mb-1">{r.t}</h3>
                                         <p className="text-sm text-theme-text-muted leading-relaxed">{r.d}</p>
                                     </li>
@@ -214,9 +226,12 @@ const Contribute: React.FC<{ apply?: boolean }> = ({ apply = false }) => {
                             <h2 id="benefits" className={h2}>{T('ECK 컨트리뷰터로 얻을 수 있는 것', 'What you get as an ECK contributor')}</h2>
                             <ul className="space-y-3 mt-6">
                                 {benefits.map((b) => (
-                                    <li key={b.t} className="bg-theme-surface border border-theme-border rounded-2xl p-5">
-                                        <h3 className="font-semibold text-theme-text mb-1">{b.t}</h3>
-                                        <p className="text-sm text-theme-text-muted leading-relaxed">{b.d}</p>
+                                    <li key={b.t} className="flex gap-4 bg-theme-surface border border-theme-border rounded-2xl p-5 hover:border-brand-primary/40 transition-colors">
+                                        <span className={`shrink-0 w-10 h-10 rounded-xl flex items-center justify-center ${b.c}`} aria-hidden="true"><b.icon size={20} /></span>
+                                        <div>
+                                            <h3 className="font-semibold text-theme-text mb-1">{b.t}</h3>
+                                            <p className="text-sm text-theme-text-muted leading-relaxed">{b.d}</p>
+                                        </div>
                                     </li>
                                 ))}
                             </ul>
@@ -226,18 +241,19 @@ const Contribute: React.FC<{ apply?: boolean }> = ({ apply = false }) => {
 
                         <section className="mb-16" aria-labelledby="process">
                             <h2 id="process" className={h2}>{T('진행 절차', 'How it works')}</h2>
-                            <ol className="mt-5 space-y-3">
+                            <ol className="mt-5">
                                 {steps.map((s, i) => (
-                                    <li key={s} className="flex items-center gap-4 text-theme-text-secondary">
-                                        <span className="shrink-0 w-7 h-7 rounded-full border border-theme-border text-sm flex items-center justify-center text-theme-text-muted" aria-hidden="true">{i + 1}</span>
-                                        {s}
+                                    <li key={s} className="relative flex items-start gap-4 pb-6 last:pb-0 text-theme-text-secondary">
+                                        {i < steps.length - 1 && <span className="absolute left-3.5 top-7 bottom-0 w-px bg-brand-primary/40" aria-hidden="true" />}
+                                        <span className="relative shrink-0 w-7 h-7 rounded-full bg-gradient-to-br from-brand-primary to-brand-accent text-white text-sm font-bold flex items-center justify-center" aria-hidden="true">{i + 1}</span>
+                                        <span className="pt-0.5">{s}</span>
                                     </li>
                                 ))}
                             </ol>
                         </section>
 
-                        <div className="text-center">
-                            <Link to="/contribute/apply" className="inline-flex items-center justify-center px-12 py-4 rounded-full bg-gradient-to-r from-brand-primary to-brand-accent text-white font-medium text-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent">{T('지원하기', 'Apply')}</Link>
+                        <div className="rounded-3xl border border-theme-border-secondary bg-gradient-to-br from-brand-primary/10 to-transparent p-8 text-center">
+                            <Link to="/contribute/apply" className="group inline-flex items-center gap-2 px-7 py-3 rounded-full bg-gradient-to-r from-brand-primary to-brand-accent text-white font-medium text-sm hover:shadow-lg hover:shadow-brand-primary/20 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent">{T('지원하기', 'Apply')}<ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" aria-hidden="true" /></Link>
                         </div>
                     </>
                 )}
