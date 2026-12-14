@@ -1,14 +1,14 @@
 /**
- * 주 1회 지난 글 사실 점검. 최근 7일 다이제스트·논쟁·콜의 문장을 원문과 대조해 판정만 한다 (자동 수정 없음).
+ * 주 1회 지난 글 사실 점검. 최근 7일 다이제스트·콜의 문장을 원문과 대조해 판정만 한다 (자동 수정 없음).
  * 등급: ok / contradiction(주인 오귀속·입장 반대·수치 틀림) / overreach(원문보다 넓히거나 확정을 앞당김).
  * 모델 호출(ask)과 콜 원문 가져오기(fetchCallSource)는 주입받는다.
  */
 import { z } from 'zod';
-import { askJson, contextOf, lookup, MAX_SOURCE, type Ask, type CheckDigest, type InboxEntry } from './digest-factcheck';
+import { askJson, itemSource, MAX_SOURCE, type Ask, type CallRef, type CheckDigest, type InboxEntry } from './digest-factcheck';
 
-export type Kind = 'digest' | 'debate' | 'call';
+export type Kind = 'digest' | 'call';
 export type Grade = 'contradiction' | 'overreach';
-const KIND_LABEL: Record<Kind, string> = { digest: '다이제스트', debate: '논쟁', call: '콜' };
+const KIND_LABEL: Record<Kind, string> = { digest: '다이제스트', call: '콜' };
 const GRADE_LABEL: Record<Grade, string> = { contradiction: '모순', overreach: '과대' };
 
 export interface Target {
@@ -18,8 +18,6 @@ export interface Target {
   claim: string;
   source: string; // 빈 문자열이면 원문 없음
   urls: string[];
-  /** 모델 없이 코드로 잡은 모순 (논쟁 입장 주인이 타임라인에 없음) */
-  mech?: string;
 }
 export interface Issue {
   kind: Kind;
@@ -43,21 +41,6 @@ interface DigestRec extends CheckDigest {
   date: string;
   title?: string;
 }
-interface Timeline {
-  by?: string;
-  url?: string;
-  original?: string;
-  date?: string;
-  digest?: string;
-}
-interface DebateRec {
-  title: string;
-  summary: string;
-  keyPoints?: string[];
-  positions?: { label?: string; holders?: { handle: string }[]; points?: string[] }[];
-  timeline?: Timeline[];
-  rootUrl?: string;
-}
 interface CallRec {
   id: string;
   series: string;
@@ -73,7 +56,6 @@ interface CallRec {
 }
 export interface WeeklyData {
   digests: DigestRec[];
-  debates: DebateRec[];
   calls: CallRec[];
   inbox: InboxEntry[];
 }
@@ -98,17 +80,16 @@ export async function collectTargets(
 ): Promise<Target[]> {
   const out: Target[] = [];
 
-  const sources = new Map<string, string>();
-  for (const i of data.inbox) if (i.summary && !sources.has(i.url)) sources.set(i.url, contextOf(i, data.inbox));
   for (const d of data.digests.filter((x) => inWindow(x.date, since, today))) {
     const items = d.sections.flatMap((s) => s.items);
+    const calls: CallRef[] = data.calls.filter((c) => c.date <= d.date);
     for (const it of items) {
       out.push({
         kind: 'digest',
         date: d.date,
         title: it.title,
         claim: `제목: ${it.title}\n요약: ${it.summary}\n의미: ${it.why}`,
-        source: lookup(sources, it.url) ?? '',
+        source: itemSource(it, data.inbox, calls),
         urls: [it.url],
       });
     }
@@ -120,32 +101,6 @@ export async function collectTargets(
       claim: d.intro,
       source: items.map((i) => `- ${i.title}: ${i.summary}`).join('\n'),
       urls: [],
-    });
-  }
-
-  for (const b of data.debates) {
-    const tl = b.timeline ?? [];
-    if (!tl.some((t) => inWindow(t.date ?? t.digest, since, today))) continue;
-    const claim = [
-      `요약: ${b.summary}`,
-      ...(b.keyPoints ?? []).map((k) => `쟁점: ${k}`),
-      ...(b.positions ?? []).map(
-        (p) => `입장 "${p.label ?? ''}" (${(p.holders ?? []).map((h) => `@${h.handle}`).join(', ')}):\n${(p.points ?? []).map((x) => `  - ${x}`).join('\n')}`,
-      ),
-    ].join('\n');
-    const withOrig = tl.filter((t) => t.original);
-    const authors = new Set(tl.map((t) => (t.by ?? '').replace(/^@/, '').toLowerCase()).filter(Boolean));
-    const ghost = authors.size
-      ? [...new Set((b.positions ?? []).flatMap((p) => (p.holders ?? []).map((h) => h.handle)))].filter((h) => h && !authors.has(h.replace(/^@/, '').toLowerCase()))
-      : [];
-    out.push({
-      kind: 'debate',
-      date: [...tl].map((t) => t.date ?? t.digest ?? '').sort().pop() ?? '',
-      title: b.title,
-      claim: cut(claim, MAX_CLAIM),
-      source: withOrig.map((t) => `@${t.by ?? '?'} (${t.url ?? ''}): ${t.original}`).join('\n---\n'),
-      urls: withOrig.map((t) => t.url ?? '').filter(Boolean).slice(0, 3),
-      mech: ghost.length ? `입장 주인 ${ghost.map((h) => `@${h}`).join(', ')} 가 타임라인 원문에 없음` : undefined,
     });
   }
 
@@ -187,18 +142,17 @@ const prompt = (batch: Target[]): string => `당신은 사실 점검관입니다
 - contradiction: 원문과 모순. 주인 오귀속(그 말을 한 사람이 아님), 입장·방향 반대, 수치·번호 틀림.
 - overreach: 원문보다 넓히거나 확정을 앞당김. 제안·논의를 결정·완료로 씀, 특정 조건의 수치를 일반화, 원문에 없는 기술명을 붙임.
 - ok: 그 밖의 모두. 원문에 없는 내용이 더 있는 것은 다른 출처에서 왔을 수 있으니 문제가 아닙니다.
+  단, 원문의 표현을 더 구체화한 것(요일→날짜, '콜'→특정 콜 이름·회차, 인원·번호 추가)은 원문·URL·콜 일정에서 확인되지 않으면 문제(overreach 또는 contradiction)입니다.
+다이제스트 원문은 링크 트윗, 같은 대화, 항목에 이름이 나온 계정의 다른 글입니다. 항목 URL 의 주소(슬러그의 회차·날짜 번호 등)와 "[콜 일정]" 목록도 근거로 쓸 수 있습니다.
 사실 진술(누가 무엇을 했다·결정됐다·수치·이름)만 등급을 매기세요. 「의미」 문단의 해석·전망(인과 해석, 앞으로의 의미)은 overreach 가 아닙니다.
 문제가 있으면 problem(한 줄)과 quote(근거가 되는 원문 한 구절, 원문 그대로)를 쓰세요.
 JSON 배열만 답하세요: [{"n":1,"grade":"ok"},{"n":2,"grade":"overreach","problem":"...","quote":"..."}]  (모든 번호에 대해)
 
-${batch.map((t, k) => `[${k + 1}] (${KIND_LABEL[t.kind]}) ${t.title}\n서술:\n${t.claim}\n원문:\n${cut(t.source, MAX_SOURCE)}`).join('\n\n')}`;
+${batch.map((t, k) => `[${k + 1}] (${KIND_LABEL[t.kind]}) ${t.title}${t.urls[0] ? `\nURL: ${t.urls[0]}` : ''}\n서술:\n${t.claim}\n원문:\n${cut(t.source, MAX_SOURCE)}`).join('\n\n')}`;
 
 export function weeklyFactcheck(targets: Target[], since: string, today: string, ask: Ask): WeeklyResult {
-  const mechIssues = targets
-    .filter((t) => t.mech)
-    .map((t): Issue => ({ kind: t.kind, date: t.date, title: t.title, grade: 'contradiction', problem: t.mech as string, quote: '', urls: t.urls }));
   const checkable = targets.filter((t) => t.source.trim());
-  const result: WeeklyResult = { since, today, checked: 0, held: targets.length - checkable.length, issues: mechIssues, failures: [] };
+  const result: WeeklyResult = { since, today, checked: 0, held: targets.length - checkable.length, issues: [], failures: [] };
   for (let i = 0; i < checkable.length; i += BATCH) {
     const batch = checkable.slice(i, i + BATCH);
     try {
