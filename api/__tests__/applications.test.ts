@@ -364,7 +364,7 @@ describe('관리자 API', () => {
       const id = await seed();
       f.mockClear();
       await post(id, 'accepted');
-      expect(texts()[0]).toContain('텔레그램 채널 관리자로 추가(작성자 서명 켜기, 서명 이름을 홍길동 으로 맞추면 활동 기록이 자동 연결됨)');
+      expect(texts()[0]).toContain('텔레그램 채널 관리자로 추가(작성자 서명 켜기). 서명 이름: 홍길동 (똑같이 맞추면 활동 기록이 자동 연결됨)');
       expect(texts()[0]).toContain('10분 안팎으로 자동 반영');
       expect(texts()[1]).toContain('축하');
     });
