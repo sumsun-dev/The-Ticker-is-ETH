@@ -21,6 +21,7 @@ vi.mock('../../data/ethNewsData', async () => {
                 summary: '한국어 요약 세 문장.',
                 why: '라이트 클라이언트 로드맵의 방향 전환 신호입니다.',
                 url: 'https://ethereum-magicians.org/t/eip-8390',
+                sources: ['https://ethereum-magicians.org/t/eip-8390', 'https://x.com/a/status/2', 'https://x.com/b/status/3'],
                 source: 'Eth Magicians',
                 date: '2026-08-24',
               },
@@ -128,5 +129,20 @@ describe('News', () => {
     await waitFor(() => {
       expect(screen.getByRole('heading', { level: 2, name: '싱크 커미티 제거 제안 등장' })).toBeInTheDocument();
     });
+  });
+
+  it('should show extra source links only when an item has two or more sources', async () => {
+    renderWithProviders(<News />);
+    await waitFor(() => {
+      expect(screen.getByText('EIP-8390 다이제스트 항목')).toBeInTheDocument();
+    });
+    expect(screen.getByRole('link', { name: '원문 2' })).toHaveAttribute('href', 'https://x.com/a/status/2');
+    expect(screen.getByRole('link', { name: '원문 2' })).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(screen.getByRole('link', { name: '원문 3' })).toHaveAttribute('href', 'https://x.com/b/status/3');
+    expect(screen.getAllByRole('link', { name: /원문 보기/ })).toHaveLength(1);
+
+    // sources 없는 항목에는 추가 링크가 없다
+    fireEvent.click(screen.getByRole('tab', { name: /오늘의 논쟁 · 담론/ }));
+    expect(screen.queryByRole('link', { name: /원문 \d/ })).not.toBeInTheDocument();
   });
 });

@@ -206,14 +206,27 @@ const News: React.FC = () => {
                                             <div className="flex items-center gap-3 text-xs text-theme-text-muted">
                                                 <span className="font-medium">{item.source}</span>
                                                 <span>{item.date}</span>
-                                                <a
-                                                    href={item.url}
-                                                    target="_blank"
-                                                    rel="noopener noreferrer"
-                                                    className="ml-auto inline-flex items-center gap-1 text-brand-accent hover:underline"
-                                                >
-                                                    {t('viewOriginal')} <ExternalLink size={12} aria-hidden />
-                                                </a>
+                                                <span className="ml-auto inline-flex items-center gap-3">
+                                                    <a
+                                                        href={item.url}
+                                                        target="_blank"
+                                                        rel="noopener noreferrer"
+                                                        className="inline-flex items-center gap-1 text-brand-accent hover:underline"
+                                                    >
+                                                        {t('viewOriginal')} <ExternalLink size={12} aria-hidden />
+                                                    </a>
+                                                    {item.sources?.slice(1).map((url, k) => (
+                                                        <a
+                                                            key={url}
+                                                            href={url}
+                                                            target="_blank"
+                                                            rel="noopener noreferrer"
+                                                            className="text-brand-accent hover:underline"
+                                                        >
+                                                            {t('extraSource', { n: k + 2 })}
+                                                        </a>
+                                                    ))}
+                                                </span>
                                             </div>
                                         </div>
                                     );

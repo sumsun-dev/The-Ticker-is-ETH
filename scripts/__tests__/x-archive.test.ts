@@ -115,7 +115,7 @@ describe('toInboxEntries', () => {
       rec('5', '2026-12-01T00:00:00Z', { author: 'vitalik', text: 'hi', conversationId: 'c1', quoted: { id: '4', author: 'x', text: 'orig' } }),
       rec('6', '2026-12-01T00:00:00Z', { author: 'bob', text: 'yo' }),
     ]);
-    expect(a).toEqual({ url: 'https://x.com/vitalik/status/5', author: 'vitalik', summary: 'hi\n[인용 @x: orig]', conversationId: 'c1' });
+    expect(a).toEqual({ url: 'https://x.com/vitalik/status/5', author: 'vitalik', summary: 'hi\n[인용 @x: orig]', conversationId: 'c1', quotedAuthor: 'x' });
     expect(b).toEqual({ url: 'https://x.com/bob/status/6', author: 'bob', summary: 'yo' });
   });
 });

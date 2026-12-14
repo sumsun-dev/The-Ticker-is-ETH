@@ -14,6 +14,7 @@
 import { runClaude } from './lib/claude';
 import { humanizeTexts, normalizeTerms } from './lib/humanize';
 import { factcheckDigest } from './lib/digest-factcheck';
+import { readArchive, toInboxEntries } from './lib/x-archive';
 import { z } from 'zod';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -75,6 +76,8 @@ const DigestSchema = z.object({
           summary: z.string(),
           why: z.string(),
           url: z.string(),
+          // 인용·근거로 쓴 원문 URL 전부 (첫째는 url). 모델이 6개를 넘기면 검사 단계에서 자른다
+          sources: z.array(z.string()).optional(),
           source: z.string(),
           date: z.string(),
         }),
@@ -175,10 +178,11 @@ const EDITOR_PROMPT = `당신은 ECK(Ethereum Collective Korea)의 시니어 리
   - summary: 주요 항목은 3~4문장(사실 + 기술 맥락 + 구체적 수치 + 달라지는 것), "그 밖의 소식"은 1~2문장
   - why: "왜 중요한가" 한 문장 — 이더리움 생태계 관점의 함의 (투자 조언 금지)
   - url, source 라벨(예: ethresear.ch, EF Blog, @handle), date(YYYY-MM-DD)
+  - sources: 항목에 인용·근거로 쓴 원문 URL 을 모두 담은 배열(1~6개, 첫째는 url 과 같음). 브리핑에 없는 URL 은 쓰지 않습니다
 - 중요도 순으로 배치: 프로토콜 변화 > 보안 > 생태계 > 시장.
 
 응답은 아래 형태의 JSON 하나만 출력하세요. 코드펜스·설명 없이 JSON만:
-{"title": "...", "shortTitle": "...", "subTitle": "...", "intro": "...", "sections": [{"heading": "...", "items": [{"title": "...", "summary": "...", "why": "...", "url": "...", "source": "...", "date": "YYYY-MM-DD"}]}]}`;
+{"title": "...", "shortTitle": "...", "subTitle": "...", "intro": "...", "sections": [{"heading": "...", "items": [{"title": "...", "summary": "...", "why": "...", "url": "...", "sources": ["..."], "source": "...", "date": "YYYY-MM-DD"}]}]}`;
 
 function todayKst(): string {
   return process.env.DIGEST_DATE ?? new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(new Date());
@@ -302,8 +306,13 @@ async function main() {
     console.log(`Fact-checking digest (${checkModel})...`);
     // 콜 일정: "목요일 콜"을 "12월 11일 ACDE"로 지어 쓴 것을 잡는 근거 (2026-12-13 호, 실제는 12-10 ACDC #193)
     const callsFile = path.resolve(process.cwd(), 'src/data/eth-calls.json');
-    const calls = fs.existsSync(callsFile) ? ((JSON.parse(fs.readFileSync(callsFile, 'utf-8')) as { calls?: { date: string; title: string }[] }).calls ?? []) : [];
-    const checked = factcheckDigest(parsed, inbox.items, (p) => runClaude(p, checkModel), calls);
+    const calls = fs.existsSync(callsFile) ? ((JSON.parse(fs.readFileSync(callsFile, 'utf-8')) as { calls?: { date: string; title: string; series?: string; number?: number }[] }).calls ?? []) : [];
+    // 트윗 저장소의 답글 상대·인용 정보까지 보태 sources 의 핸들 귀속을 대조한다. 이번 호 브리핑 입력(후보+저장소)에 없는 sources URL 은 빠진다
+    const archived = toInboxEntries(readArchive(path.resolve(process.cwd(), 'data/x'), new Date(cutoff - 86_400_000).toISOString()));
+    const checked = factcheckDigest(parsed, [...inbox.items, ...archived], (p) => runClaude(p, checkModel), calls, {
+      known: [...candidates.map((c) => c.url), ...archived.map((a) => a.url)],
+      today,
+    });
     parsed = checked.digest;
     const reportFile = path.resolve(process.cwd(), '.cache/digest-factcheck.txt');
     if (checked.report.length > 0) {

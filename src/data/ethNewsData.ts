@@ -54,6 +54,8 @@ export interface EthDigestItem {
     /** "왜 중요한가" 한 줄 — 초기 다이제스트에는 없을 수 있음 */
     why?: string;
     url: string;
+    /** 인용·근거로 쓴 원문 URL (첫째는 url). 없는 옛 항목은 url 하나만 */
+    sources?: string[];
     source: string;
     date: string;
 }
