@@ -93,7 +93,7 @@ function extractFirstSentence(text: string): string {
   const cleaned = text.replace(/\n+/g, ' ').trim();
   const match = cleaned.match(/^.+?[.!?]\s/);
   const sentence = match ? match[0].trim() : cleaned;
-  return sentence.length > 100 ? sentence.slice(0, 97) + '...' : sentence;
+  return [...sentence].length > 100 ? [...sentence].slice(0, 97).join('') + '...' : sentence;
 }
 
 function buildContributionMap(messages: { date: string }[]): Record<string, number> {
@@ -259,7 +259,7 @@ function main() {
       const tagMatch = text.match(/^\[([^\]]+)\]/);
       const derivedTitle = tagMatch
         ? tagMatch[1]
-        : text.split('\n')[0].slice(0, 80).replace(/\s+$/, '');
+        : [...text.split('\n')[0]].slice(0, 80).join('').replace(/\s+$/, '');
       // Image-only posts have no text to derive a title from; use a descriptive,
       // author-attributed fallback instead of a bare "Image" (better UX + alt/SEO).
       const title = derivedTitle || `${contributor.name}님이 공유한 이미지`;
@@ -267,7 +267,8 @@ function main() {
       const date = formatDate(msg.date);
 
       const category = msg.forwarded ? 'Forwarded' : 'Short';
-      const summary = text.slice(0, 200).replace(/\n+/g, ' ').trim();
+      // 코드 포인트 단위로 자른다 (UTF-16 단위로 자르면 이모지가 반쪽 남아 깨진 문자가 된다)
+      const summary = [...text].slice(0, 200).join('').replace(/\n+/g, ' ').trim();
 
       const entry: Omit<ResearchArticle, 'content'> = {
         id,
