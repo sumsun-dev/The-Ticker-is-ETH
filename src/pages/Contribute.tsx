@@ -9,12 +9,11 @@ import {
 } from '../utils/contributorForm';
 
 const trackInfo: Record<Track, { name: string }> = {
-    research: { name: T('리서치', 'Research') },
-    curation: { name: T('뉴스 큐레이션', 'News curation') },
-    factcheck: { name: T('사실 검수', 'Fact-checking') },
-    translation: { name: T('번역', 'Translation') },
-    events: { name: T('이벤트', 'Events') },
+    telegram: { name: T('텔레그램 콘텐츠 작성', 'Telegram content') },
+    research: { name: T('리서치 작성', 'Research writing') },
     dev: { name: T('개발', 'Development') },
+    events: { name: T('이벤트 개최', 'Hosting events') },
+    other: { name: T('기타', 'Other') },
 };
 
 const roles = [

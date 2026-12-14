@@ -1,4 +1,4 @@
-export const TRACKS = ['research', 'curation', 'factcheck', 'translation', 'events', 'dev'] as const;
+export const TRACKS = ['telegram', 'research', 'dev', 'events', 'other'] as const;
 export const CONFLICT_TYPES = ['none', 'project', 'token', 'investment', 'paid', 'other'] as const;
 export type Track = (typeof TRACKS)[number];
 export type ConflictType = (typeof CONFLICT_TYPES)[number];
