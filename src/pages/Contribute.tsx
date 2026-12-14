@@ -109,9 +109,10 @@ const Contribute: React.FC<{ apply?: boolean }> = ({ apply = false }) => {
         setServerErr('');
         const errs = validateContributorForm(f);
         setErrors(errs);
-        if (Object.keys(errs).length || fileErr) {
+        if (!file && !fileErr) setFileErr(T('프로필 이미지를 올려 주세요.', 'Please add a profile image.'));
+        if (Object.keys(errs).length || fileErr || !file) {
             const first = Object.keys(errs)[0];
-            document.getElementById(`f-${first}`)?.focus();
+            document.getElementById(first ? `f-${first}` : 'f-image')?.focus();
             return;
         }
         setBusy(true);
@@ -264,8 +265,8 @@ const Contribute: React.FC<{ apply?: boolean }> = ({ apply = false }) => {
                             <Field id="f-email" label={T('이메일 (선택)', 'Email (optional)')} error={msg('email', T('이메일 형식을 확인해 주세요.', 'Check the email format.'))}>
                                 <input id="f-email" type="email" className={input} maxLength={254} value={f.email} onChange={(e) => set('email', e.target.value)} aria-invalid={!!errors.email} aria-describedby={errors.email ? 'f-email-err' : undefined} autoComplete="email" />
                             </Field>
-                            <Field id="f-image" label={T('프로필 이미지 (선택)', 'Profile image (optional)')} hint={T('JPG, PNG, WebP, 2MB 이하. 브라우저에서 최대 512px 로 줄여 보냅니다.', 'JPG, PNG or WebP, up to 2MB. Resized in your browser to at most 512px before sending.')} error={fileErr || undefined}>
-                                <input id="f-image" type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => onFile(e.target.files?.[0])} className="block w-full text-sm text-theme-text-secondary file:mr-4 file:rounded-full file:border-0 file:bg-theme-surface-hover file:px-4 file:py-2 file:text-theme-text" />
+                            <Field id="f-image" label={T('프로필 이미지 *', 'Profile image *')} hint={T('JPG, PNG, WebP, 2MB 이하. 브라우저에서 최대 512px 로 줄여 보냅니다.', 'JPG, PNG or WebP, up to 2MB. Resized in your browser to at most 512px before sending.')} error={fileErr || undefined}>
+                                <input id="f-image" type="file" aria-invalid={!!fileErr} aria-describedby={`f-image-hint${fileErr ? ' f-image-err' : ''}`} accept="image/jpeg,image/png,image/webp" onChange={(e) => onFile(e.target.files?.[0])} className="block w-full text-sm text-theme-text-secondary file:mr-4 file:rounded-full file:border-0 file:bg-theme-surface-hover file:px-4 file:py-2 file:text-theme-text" />
                             </Field>
                             <Field id="f-bio" label={T('소개 *', 'About you *')} hint={`${f.bio.trim().length}/1000 · ${T('20자 이상', 'at least 20 characters')}`} error={msg('bio', T('20자 이상 1000자 이하로 적어 주세요.', 'Enter 20 to 1000 characters.'))}>
                                 <textarea id="f-bio" rows={5} className={input} maxLength={1000} value={f.bio} onChange={(e) => set('bio', e.target.value)} aria-invalid={!!errors.bio} aria-describedby={`f-bio-hint${errors.bio ? ' f-bio-err' : ''}`} />
