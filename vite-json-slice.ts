@@ -85,10 +85,11 @@ export default function jsonSlice(): Plugin {
       if (!m) return null
       const r = await this.resolve(m[1], importer, { skipSelf: true })
       // id 에 `.json?` 이 남으면 Vite 기본 JSON 플러그인이 결과를 다시 JSON 으로 읽으려 한다
-      return r && `${PREFIX}${r.id.split('?')[0]}#${m[2]}.js`
+      // `#` 는 개발 서버에서 주소(/@id/...)의 조각으로 잘려 404 가 나므로 `~` 로 잇고, `&en` 도 `.en` 으로 바꾼다
+      return r && `${PREFIX}${r.id.split('?')[0]}~${m[2].replace('&en', '.en')}.js`
     },
     async load(id) {
-      const m = id.match(/^\0json-slice:(.*?\.json)[^#]*#(lite|home|feed|list|avatars|digests|full|head=\d+)(&en)?\.js/)
+      const m = id.match(/^\0json-slice:(.*?\.json)[^~]*~(lite|home|feed|list|avatars|digests|full|head=\d+)(\.en)?\.js/)
       if (!m) return null
       const [, file, q, en] = m
       this.addWatchFile(file)
