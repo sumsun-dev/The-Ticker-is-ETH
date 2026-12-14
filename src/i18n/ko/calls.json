@@ -63,8 +63,6 @@
     "more": "{{count}}명 더 보기",
     "less": "접기",
     "unknownOrg": "소속 미확인",
-    "relatedDebates": "관련 논쟁",
-    "relatedDebatesHint": "이 콜의 EIP를 다루는 논쟁입니다.",
     "eips": "이 콜의 EIP {{count}}",
     "chat": "채팅에서",
     "glossary": "용어",

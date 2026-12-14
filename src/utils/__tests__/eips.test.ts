@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { debatesFor, inclusionLabel, inclusionOf, journeyOf, matchEip, sortByRecent } from '../eips';
+import { inclusionLabel, inclusionOf, journeyOf, matchEip, sortByRecent } from '../eips';
 import type { CallRecord } from '../../data/ethCallsData';
-import type { Debate } from '../../data/ethDebatesData';
 import type { EipRecord } from '../../data/eipsData';
 
 const dec = (eips: number[], status: string, text: string, original = '', fork?: string) => ({ label: '', text, original, eips, status, fork }) as CallRecord['decisions'][number];
@@ -28,12 +27,6 @@ describe('eips utils', () => {
             ['2026-08-27', 'ACDE #244', 'SFI', 'SFI로 올림'],
             ['2026-09-10', 'ACDE #245', '확정', '헤드라이너로 공식화'],
         ]);
-    });
-
-    it('debatesFor: 노출되는 논쟁 중 번호가 정확히 맞는 것', () => {
-        const d = (id: string, title: string, publish?: boolean) => ({ id, title, summary: '', lastActivity: '2026-10-01', holders: [], publish }) as unknown as Debate;
-        const out = debatesFor([d('a', 'EIP-8141 논쟁', true), d('b', 'EIP-81410 다른 번호', true), d('c', 'EIP-8141 숨김', false)], 8141);
-        expect(out.map((x) => x.id)).toEqual(['a']);
     });
 
     it('matchEip: 번호·제목·주제·포크', () => {

@@ -15,13 +15,11 @@ import path from 'path';
 import * as dotenv from 'dotenv';
 import { runClaude } from './lib/claude';
 import { inShard, parseShard, updateJsonLocked } from './lib/json-lock';
-import { extractJson } from './lib/eth-debates';
+import { extractJson } from './lib/text-utils';
 import { humanizeTexts, normalizeTerms } from './lib/humanize';
 import { callLabel } from './lib/eth-calls';
 import { EipDraftSchema, buildPrompt, eipsInCalls, orderAll, hashOf, metaOf, pickTargets, proseOf, refreshMeta, toRecord, upsertRecords, withProse, type EipContext } from './lib/eips';
 import type { EipMeta, EipsFile } from '../src/data/eipsData';
-import { isPublishable } from '../src/utils/debates';
-import type { Debate } from '../src/data/ethDebatesData';
 
 dotenv.config({ path: path.resolve(process.cwd(), '.env.local') });
 dotenv.config({ path: path.resolve(process.cwd(), '.env') });
@@ -53,7 +51,7 @@ type Call = { id: string; series: string; number: number; date: string; kind?: s
 const readJson = <T,>(file: string): T => JSON.parse(fs.readFileSync(file, 'utf-8')) as T;
 
 /**
- * 원문·논쟁은 남이 쓴 글이고 결과는 검수 없이 공개된다. 모델은 도구 없이 글만 쓰고(noTools),
+ * 원문은 남이 쓴 글이고 결과는 검수 없이 공개된다. 모델은 도구 없이 글만 쓰고(noTools),
  * 결과에 이 기계의 비밀값이 섞이면 버린다 (프롬프트 주입으로 .env를 읽게 하는 경우 대비)
  */
 const run = (prompt: string) => runClaude(prompt, MODEL, undefined, { noTools: true });
@@ -96,7 +94,7 @@ async function fetchSource(n: number): Promise<string | null> {
   return text || null;
 }
 
-function contextOf(n: number, markdown: string, calls: Call[], debates: Debate[]): EipContext {
+function contextOf(n: number, markdown: string, calls: Call[]): EipContext {
   const md = (d: string) => d.slice(5).replace('-', '.');
   const decisions = calls
     .filter((c) => c.kind === 'full' && ((c.eips ?? []).includes(n) || (c.decisions ?? []).some((d) => (d.eips ?? []).includes(n))))
@@ -106,19 +104,15 @@ function contextOf(n: number, markdown: string, calls: Call[], debates: Debate[]
       const label = `${md(c.date)} ${callLabel(c)}`;
       return ds.length ? ds.map((d) => `${label} [${d.status}${d.fork ? ` · ${d.fork}` : ''}] ${d.text}`) : [`${label} 논의 (결정 없음)`];
     });
-  const re = new RegExp(`EIP-?${n}(?!\\d)`);
   return {
     number: n,
     markdown,
     decisions,
-    // 사이트에 노출되는 논쟁만 (오너가 거른 논쟁 내용이 공개 해설로 새지 않게)
-    debates: debates.filter((d) => isPublishable(d) && re.test(`${d.title} ${d.summary}`)).map((d) => `${d.title}: ${d.summary.slice(0, 300)}`),
   };
 }
 
 async function main() {
   const calls = readJson<{ calls: Call[] }>(path.join(DATA, 'eth-calls.json')).calls;
-  const debates = readJson<{ debates: Debate[] }>(path.join(DATA, 'eth-debates.json')).debates;
   let file = readJson<EipsFile>(FILE);
 
   const callOrder = eipsInCalls(calls).map((x) => x.number);
@@ -142,7 +136,7 @@ async function main() {
   console.log(`[eips] 이번에 쓸 EIP: ${targets.length ? targets.map((n) => `EIP-${n}`).join(', ') : '없음'}`);
 
   for (const n of targets) {
-    const prompt = buildPrompt(contextOf(n, sources.get(n) as string, calls, debates));
+    const prompt = buildPrompt(contextOf(n, sources.get(n) as string, calls));
     if (DRY) {
       console.log(prompt.slice(0, 2500));
       continue;

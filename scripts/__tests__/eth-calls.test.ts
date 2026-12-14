@@ -173,10 +173,6 @@ function record(): CallRecord {
     chat: parseChat(CHAT),
     roster: ROSTER,
     avatars: { ben_a_adams: 'https://pbs.twimg.com/ben_400x400.jpg' },
-    debates: [
-      { id: 'aa-debate', title: '계정 검증 (EIP-8141 vs 8130)', summary: '...', keywords: ['EIP-8141'] },
-      { id: 'issuance', title: '발행 소각', summary: 'EIP-8363', keywords: [] },
-    ],
   });
 }
 
@@ -192,14 +188,13 @@ describe('buildRecord', () => {
     expect(r.durationMin).toBe(20);
   });
 
-  it('should flag agenda items with discussion and decision, and collect EIPs and related debates', () => {
+  it('should flag agenda items with discussion and decision, and collect EIPs', () => {
     const r = record();
     expect(r.agenda).toEqual([
       { timestamp: '00:10:15', heading: '데브넷 계획' },
       { timestamp: '00:20:23', heading: '예치 계약 PQ 대비', discussion: true },
     ]);
     expect(r.eips).toEqual([8141, 8304]);
-    expect(r.relatedDebates).toEqual(['aa-debate']);
   });
 
   it('should attach transcript excerpts, chat originals, speaker profiles and avatars', () => {
@@ -314,7 +309,6 @@ describe('AMA 브리프 길이', () => {
     chat: [],
     glossary: [],
     eips: [],
-    relatedDebates: [],
   };
 
   it('should carry the lead, the key lines and the site link in a single caption', () => {
@@ -349,7 +343,7 @@ describe('AMA 브리프 길이', () => {
 describe('채널 자동 게시 대상', () => {
   const call = (over: Partial<CallRecord> = {}): CallRecord => ({
     id: 'acde-245', series: 'acde', number: 245, date: '2026-09-10', title: '', forkcastUrl: '', kind: 'full',
-    decisions: [], targets: [], actions: [], agenda: [], topics: [], speakers: [], chat: [], glossary: [], eips: [], relatedDebates: [],
+    decisions: [], targets: [], actions: [], agenda: [], topics: [], speakers: [], chat: [], glossary: [], eips: [],
     ...over,
   });
 

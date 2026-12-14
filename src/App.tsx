@@ -22,8 +22,6 @@ const ContentsDetail = React.lazy(() => import('./pages/ContentsDetail'));
 const VideoDetail = React.lazy(() => import('./pages/VideoDetail'));
 const Ecosystem = React.lazy(() => import('./pages/Ecosystem'));
 const News = React.lazy(() => import('./pages/News'));
-const Debates = React.lazy(() => import('./pages/Debates'));
-const DebateDetail = React.lazy(() => import('./pages/DebateDetail'));
 const Calls = React.lazy(() => import('./pages/Calls'));
 const CallDetail = React.lazy(() => import('./pages/CallDetail'));
 const Eips = React.lazy(() => import('./pages/Eips'));
@@ -81,8 +79,8 @@ const AppRoutes: React.FC = () => {
           <Route path="/research/:id" element={<RedirectWithParams base="/contents" />} />
           <Route path="/news" element={<News />} />
           <Route path="/news/:id" element={<RedirectWithParams base="/contents" />} />
-          <Route path="/debates" element={<Debates />} />
-          <Route path="/debates/:id" element={<DebateDetail />} />
+          {/* 내린 「트위터 논쟁」: 사이트 안 옛 링크(주간 브리프 등)는 nginx 를 거치지 않으므로 여기서도 콘텐츠로 */}
+          <Route path="/debates/*" element={<Navigate to="/contents" replace />} />
           <Route path="/calls" element={<Calls />} />
           <Route path="/calls/:id" element={<CallDetail />} />
           <Route path="/eips" element={<Eips />} />

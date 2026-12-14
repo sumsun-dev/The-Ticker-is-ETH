@@ -24,7 +24,6 @@ import {
     SITE_URL,
 } from '../src/utils/structuredData';
 // 노출 판정은 사이트와 같은 함수를 써야 SEO와 화면이 어긋나지 않는다
-import { isPublishable, participantCount } from '../src/utils/debates';
 import { inclusionLabel, inclusionOf } from '../src/utils/eips';
 import type { EipsFile } from '../src/data/eipsData';
 import type { ErcsFile } from '../src/data/ercsData';
@@ -33,7 +32,6 @@ import { NORTH_STARS as NORTH_STARS_KO, ROADMAP_ITEMS as ROADMAP_ITEMS_KO, STRAW
 import type { RoadmapExplainersFile } from '../src/data/roadmapExplainers';
 import { ITEM_PILLAR, PILLARS as PILLARS_KO, ROADMAP_HISTORY as ROADMAP_HISTORY_KO } from '../src/data/roadmapHistory';
 import type { CallRecord } from '../src/data/ethCallsData';
-import type { Debate } from '../src/data/ethDebatesData';
 import {
     VIDEO_LANGS,
     embedUrl,
@@ -170,13 +168,6 @@ const newsItems: ContentItem[] = (newsFeed.items || []).map((n) => ({
     thumbnailUrl: '',
     html: n.content,
 }));
-// 논쟁 아카이브. 사이트에 노출되는 것만 shell·sitemap 대상으로 삼는다
-// (참여 인원 기준 또는 오너가 DM으로 정한 publish. src/utils/debates.ts의 isPublishable과 같은 판정)
-const allDebates = loc(readJson<{ debates: Debate[] }>(join(DATA, 'eth-debates.json')), 'eth-debates').debates;
-const debates = allDebates
-    .filter(isPublishable)
-    .sort((a, b) => (b.lastActivity || '').localeCompare(a.lastActivity || ''));
-
 // EIP 해설 (scripts/extract-eips.ts). 상태 배지는 화면처럼 콜 기록에서 계산한다
 const eips = loc(readJson<EipsFile>(join(DATA, 'eips.json')), 'eips').eips.sort((a, b) => b.number - a.number);
 const ethCalls = loc(readJson<{ calls: CallRecord[] }>(join(DATA, 'eth-calls.json')), 'eth-calls').calls;
@@ -227,7 +218,6 @@ const staticRoutes: SitemapEntry[] = [
     { loc: '/about', changefreq: 'monthly', priority: '0.8' },
     { loc: '/contents', changefreq: 'daily', priority: '0.9' },
     { loc: '/news', changefreq: 'daily', priority: '0.8' },
-    { loc: '/debates', changefreq: 'weekly', priority: '0.7' },
     { loc: '/calls', changefreq: 'weekly', priority: '0.7' },
     { loc: '/eips', changefreq: 'weekly', priority: '0.7' },
     { loc: '/ercs', changefreq: 'weekly', priority: '0.7' },
@@ -254,12 +244,6 @@ const memberEntries: SitemapEntry[] = members.map((m) => ({
     priority: '0.5',
 }));
 
-const debateEntries: SitemapEntry[] = debates.map((d) => ({
-    loc: `/debates/${d.id}`,
-    lastmod: toIso(d.lastActivity),
-    changefreq: 'weekly',
-    priority: '0.6',
-}));
 
 const videoEntries: SitemapEntry[] = videos.map((v) => ({
     loc: videoPagePath(v.id),
@@ -289,13 +273,12 @@ const topicEntries: SitemapEntry[] = topicItems.map((it) => ({ loc: `/roadmap/${
 const fullCalls = ethCalls.filter((c) => c.kind === 'full').sort((a, b) => b.date.localeCompare(a.date));
 const callTitle = (c: CallRecord) => `${callLabel(c)} · ${oneLine(c.headline ?? c.title)}`;
 const callEntries: SitemapEntry[] = fullCalls.map((c) => ({ loc: `/calls/${c.id}`, lastmod: toIso(c.date), changefreq: 'monthly', priority: '0.6' }));
-const allEntries = [...staticRoutes, ...contentEntries, ...videoEntries, ...memberEntries, ...debateEntries, ...callEntries, ...eipEntries, ...ercEntries, ...forkEntries, ...topicEntries];
+const allEntries = [...staticRoutes, ...contentEntries, ...videoEntries, ...memberEntries, ...callEntries, ...eipEntries, ...ercEntries, ...forkEntries, ...topicEntries];
 
 /** 영어 shell 이 있는 경로: 정적 페이지·영상(이미 두 언어)과, 글 전체가 번역된 상세 페이지 */
 const enPaths = new Set<string>([
     ...staticRoutes.map((r) => r.loc),
     ...videoEntries.map((v) => v.loc),
-    ...debates.filter((d) => enReady(d, 'eth-debates')).map((d) => `/debates/${d.id}`),
     ...eips.filter((e) => enReady(e, 'eips')).map((e) => `/eips/${e.number}`),
     ...ercs.filter((e) => enReady(e, 'ercs')).map((e) => `/ercs/${e.number}`),
     ...FORKS.filter((f) => enReady(f, 'forks') && enReady(roadmapEx.forks[f.slug], 'roadmap-explainers')).map((f) => `/forks/${f.slug}`),
@@ -434,62 +417,6 @@ for (const item of EN ? [] : contents) {
     });
     writePage(`contents/${item.id}`, html);
     contentPages++;
-}
-
-// 논쟁 상세
-let debatePages = 0;
-for (const d of debates) {
-    const ready = enPaths.has(`/debates/${d.id}`);
-    if (EN && !ready) continue;
-    const url = `${SITE_URL}/debates/${d.id}`;
-    const stanceLabel: Record<string, string> = { pro: T('찬성', 'For'), con: T('반대', 'Against'), neutral: T('중립', 'Neutral'), other: T('기타', 'Other') };
-    const bodyHtml =
-        `<article>` +
-        `<h1>${esc(d.title)}</h1>` +
-        `<p>${esc(d.category)} · ${T(`참여 ${participantCount(d)}명 · 인용 ${d.timeline.length}건`, `${participantCount(d)} participants · ${d.timeline.length} quotes`)} · ${esc(d.firstSeen)} ~ ${esc(d.lastActivity)}</p>` +
-        `<p>${esc(d.summary)}</p>` +
-        (d.background ? `<h2>${T('배경', 'Background')}</h2><p>${esc(d.background)}</p>` : '') +
-        (d.whyItMatters ? `<h2>${T('왜 중요한가', 'Why it matters')}</h2><p>${esc(d.whyItMatters)}</p>` : '') +
-        (d.resolution ? `<h2>${T('결론', 'Resolution')}</h2><p>${esc(d.resolution)}</p>` : '') +
-        (d.keyPoints.length ? `<h2>${T('쟁점', 'Key points')}</h2><ul>${d.keyPoints.map((k) => `<li>${esc(k)}</li>`).join('')}</ul>` : '') +
-        d.positions
-            .map(
-                (p) =>
-                    `<h2>${esc(stanceLabel[p.stance] ?? p.stance)} — ${esc(p.label)}</h2>` +
-                    `<p>${esc(p.holders.map((h) => h.name || h.handle || '').filter(Boolean).join(', '))}</p>` +
-                    `<ul>${p.points.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`,
-            )
-            .join('') +
-        `<p><a href="/debates">← Debates</a></p>` +
-        `</article>`;
-
-    const html = buildShell({
-        title: d.title,
-        description: d.summary || d.title,
-        url,
-        image: DEFAULT_IMAGE,
-        type: 'article',
-        en: ready,
-        publishedTime: toIso(d.firstSeen),
-        jsonLd: [
-            // 논쟁은 질문 하나에 입장이 갈리는 구조라 쟁점을 Q&A로 싣는다
-            faqLd([
-                { q: d.title, a: d.summary },
-                ...d.keyPoints.map((k) => ({
-                    q: k,
-                    a: d.positions.map((p) => `${stanceLabel[p.stance] ?? p.stance}(${p.label}): ${p.points[0] ?? ''}`).join(' / '),
-                })),
-            ]),
-            breadcrumbLd([
-                { name: 'Home', url: '/' },
-                { name: 'Debates', url: '/debates' },
-                { name: d.title, url: `/debates/${d.id}` },
-            ]),
-        ],
-        bodyHtml,
-    });
-    writePage(`debates/${d.id}`, html);
-    debatePages++;
 }
 
 // EIP 해설 상세
@@ -704,7 +631,7 @@ const ECK_FAQ = [
     },
     {
         q: T('어떤 콘텐츠를 제공하나요?', 'What does ECK publish?'),
-        a: T('이더리움 관련 리서치, 단신(Short), 주간 리포트, 큐레이션 뉴스를 제공합니다. 모든 콘텐츠는 /contents 에서 볼 수 있습니다.', 'Plain-language explainers of EIPs and ERCs, notes on core developer calls, a digest of Ethereum news and debates, and a guide to the roadmap and hard forks. Community research posts are at /contents.'),
+        a: T('이더리움 관련 리서치, 단신(Short), 주간 리포트, 큐레이션 뉴스를 제공합니다. 모든 콘텐츠는 /contents 에서 볼 수 있습니다.', 'Plain-language explainers of EIPs and ERCs, notes on core developer calls, a digest of Ethereum news, and a guide to the roadmap and hard forks. Community research posts are at /contents.'),
     },
     {
         q: T('누가 운영하나요?', 'Who runs it?'),
@@ -823,30 +750,6 @@ const staticPages: StaticPage[] = [
                 items: (ethDigests.digests[0]?.sections ?? [])
                     .flatMap((s) => s.items)
                     .map((it) => ({ name: it.title, url: it.url })),
-            }),
-        ],
-    },
-    {
-        path: 'debates',
-        title: 'Ethereum Debates',
-        description: T(`이더리움 코어 개발자와 리서처들이 공개적으로 갈린 쟁점 ${debates.length}건. 각 논쟁의 배경, 입장별 논거, 발언 타임라인을 한국어로 정리합니다.`, `${debates.length} issues on which Ethereum core developers and researchers have publicly disagreed, each with background, the arguments on every side and a timeline of statements.`),
-        bodyHtml:
-            `<h1>Ethereum Debates</h1>` +
-            `<p>${T('이더리움 코어 개발자와 리서처들이 X(트위터)와 포럼에서 공개적으로 갈린 쟁점을 추적합니다. 각 논쟁마다 무엇을 다투는지, 누가 어떤 논거로 어느 편에 섰는지, 발언이 어떻게 오갔는지를 한국어로 정리합니다.', 'We track the issues on which Ethereum core developers and researchers publicly disagree on X (Twitter) and the forums. For each debate we lay out what is contested, who stands where and on what grounds, and how the exchange unfolded.')}</p>` +
-            `<h2>${T('진행 중인 논쟁', 'Debates')}</h2><ul>` +
-            debates
-                .map(
-                    (d) =>
-                        `<li><a href="/debates/${escAttr(d.id)}">${esc(d.title)}</a> — ${esc(d.category)} · ${T(`참여 ${participantCount(d)}명`, `${participantCount(d)} participants`)} · ${esc(d.lastActivity)}<br>${esc(d.summary)}</li>`,
-                )
-                .join('') +
-            `</ul>`,
-        jsonLd: [
-            collectionPageLd({
-                name: 'Ethereum Debates',
-                url: '/debates',
-                description: T('이더리움 코어 개발자·리서처가 갈린 쟁점 아카이브', 'An archive of issues that divide Ethereum core developers and researchers'),
-                items: debates.map((d) => ({ name: d.title, url: `/debates/${d.id}` })),
             }),
         ],
     },
@@ -1212,7 +1115,6 @@ const llms =
     `- [Contents](${SITE_URL}/contents): 리서치·뉴스·주간 리포트 (${contents.length}건)\n` +
     `- [Videos](${SITE_URL}/contents): Ethereum Korea One Genesis 세션 영상 (${videos.length}개, Contents의 영상 탭, 한국어·영어 요약)\n` +
     `- [Ethereum News](${SITE_URL}/news): 이더리움 최신 소식 데일리 피드 (${ethNews.items.length}건)\n` +
-    `- [Ethereum Debates](${SITE_URL}/debates): 코어 개발자·리서처가 갈린 쟁점 (${debates.length}건)\n` +
     `- [EIPs](${SITE_URL}/eips): EIP 한국어 해설, 쉬운 설명과 심층 설명 (${eips.length}개)\n` +
     `- [ERCs](${SITE_URL}/ercs): ERC(토큰·NFT·지갑 등 앱 표준) 한국어 해설, 구현할 함수와 주의할 점 (${ercs.length}개)\n` +
     `- [Core Dev Calls](${SITE_URL}/calls): 코어 개발자 콜(ACDE·ACDC·ACDT 등)의 결정과 쟁점 한국어 정리 (${fullCalls.length}회)\n` +
@@ -1231,9 +1133,6 @@ const llms =
         )
         .join('\n') +
     '\n\n' +
-    `## Ethereum Debates\n` +
-    debates.map((d) => `- [${d.title}](${SITE_URL}/debates/${d.id}): ${head(oneLine(d.summary), 160)}`).join('\n') +
-    '\n\n' +
     `## Core Dev Calls (recent)\n` +
     fullCalls.slice(0, 12).map((c) => `- [${callTitle(c)}](${SITE_URL}/calls/${c.id}): ${c.date}. ${head(oneLine(c.summary ?? c.lead ?? ''), 160)}`).join('\n') +
     '\n\n' +
@@ -1249,19 +1148,17 @@ const line = (label: string, path: string, text: string) => `- [${label}](${EN_B
 const enEips = eips.filter((e) => written.has(`/eips/${e.number}`));
 const enErcs = ercs.filter((e) => written.has(`/ercs/${e.number}`));
 const enCalls = fullCalls.filter((c) => written.has(`/calls/${c.id}`));
-const enDebates = debates.filter((d) => written.has(`/debates/${d.id}`));
 const enTopics = topicItems.filter((it) => written.has(`/roadmap/${itemSlug(it)}`));
 const enForks = FORKS.filter((f) => written.has(`/forks/${f.slug}`));
 const llmsEn =
     `# ${SITE_NAME}\n\n` +
     `> ECK (Ethereum Collective Korea) is a nonprofit collective building public goods for the Ethereum ecosystem in Korea. ` +
-    `This is the English edition: plain-language explainers of EIPs and ERCs, notes on core developer calls, a digest of Ethereum news and debates, and a guide to the roadmap and hard forks.\n\n` +
+    `This is the English edition: plain-language explainers of EIPs and ERCs, notes on core developer calls, a digest of Ethereum news, and a guide to the roadmap and hard forks.\n\n` +
     `Site: ${EN_BASE}\nLanguage: English (en). Korean version: ${SITE_URL}/llms.txt\nFull index: ${EN_BASE}/llms-full.txt\n\n` +
     `## Sections\n` +
     `- [EIPs](${EN_BASE}/eips): explainers for Ethereum Improvement Proposals, an easy summary and an in-depth section each (${enEips.length})\n` +
     `- [ERCs](${EN_BASE}/ercs): explainers for application standards such as tokens, NFTs and wallets, with the functions to implement and pitfalls (${enErcs.length})\n` +
     `- [Core Dev Calls](${EN_BASE}/calls): decisions and points of contention from ACDE, ACDC and ACDT calls (${enCalls.length})\n` +
-    `- [Ethereum Debates](${EN_BASE}/debates): issues that divide core developers and researchers, with each side's arguments (${enDebates.length})\n` +
     `- [Ethereum News](${EN_BASE}/news): a digest of Ethereum news published every three days\n` +
     `- [Roadmap](${EN_BASE}/roadmap): the Ethereum Foundation protocol team's Strawmap, item by item\n` +
     `- [Hard Forks](${EN_BASE}/forks): what changed in each hard fork and which EIPs it included (${enForks.length})\n` +
@@ -1270,7 +1167,6 @@ const llmsEn =
     `- [Ecosystem](${EN_BASE}/ecosystem): a map of Ethereum tools and accounts worth following\n` +
     `- [About](${EN_BASE}/about) · [Team](${EN_BASE}/team)\n\n` +
     `## Core Dev Calls (recent)\n${enCalls.slice(0, 12).map((c) => line(callTitle(c), `/calls/${c.id}`, `${c.date}. ${c.summary ?? c.lead ?? ''}`)).join('\n')}\n\n` +
-    `## Ethereum Debates\n${enDebates.map((d) => line(d.title, `/debates/${d.id}`, d.summary)).join('\n')}\n\n` +
     `## Roadmap topics\n${enTopics.map((it) => line(roadmapEx.topics[itemSlug(it)].title, `/roadmap/${itemSlug(it)}`, roadmapEx.topics[itemSlug(it)].summary)).join('\n')}\n\n` +
     `## Hard forks\n${enForks.map((f) => line(f.name, `/forks/${f.slug}`, f.summary)).join('\n')}\n\n` +
     `## EIP explainers\n${enEips.map((e) => line(`EIP-${e.number} ${e.meta.title}`, `/eips/${e.number}`, e.summary)).join('\n')}\n\n` +
@@ -1404,5 +1300,5 @@ if (EN) rmSync(TEMPLATE_FILE);
 
 // ── 요약 출력 ───────────────────────────────────────────────
 console.log(
-    `[generate-seo:${LANG}] sitemap: ${sitemapEntries.length} urls · static: ${staticPagesCount} · content shells: ${contentPages} · debate shells: ${debatePages} · call shells: ${callPages} · eip shells: ${eipPages} · erc shells: ${ercPages} · member shells: ${memberPages} · video shells: ${videoPages} · llms.txt: ${recent.length} · llms-full: ${sortedContents.length} · rss: ${feedItems.length}`,
+    `[generate-seo:${LANG}] sitemap: ${sitemapEntries.length} urls · static: ${staticPagesCount} · content shells: ${contentPages} · call shells: ${callPages} · eip shells: ${eipPages} · erc shells: ${ercPages} · member shells: ${memberPages} · video shells: ${videoPages} · llms.txt: ${recent.length} · llms-full: ${sortedContents.length} · rss: ${feedItems.length}`,
 );

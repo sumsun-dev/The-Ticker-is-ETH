@@ -646,7 +646,6 @@
         8433,
         8483
       ],
-      "relatedDebates": [],
       "telegramMessageId": 1779
     },
     {
@@ -1242,14 +1241,6 @@
         8163,
         8298,
         8483
-      ],
-      "relatedDebates": [
-        "eip-8151-ecrecover-restriction",
-        "eip7702-binance-hack-blame",
-        "tornado-cash-anonset-obsolete",
-        "aa-validation-programmable-vs-bounded",
-        "gas-params-privacy-leak",
-        "tx-format-ship-first-vs-permissionless"
       ],
       "telegramMessageId": 1772
     },
@@ -1853,9 +1844,6 @@
         8298,
         8456
       ],
-      "relatedDebates": [
-        "eip-8151-ecrecover-restriction"
-      ],
       "telegramMessageId": 1767
     },
     {
@@ -2435,14 +2423,6 @@
         8360,
         8365
       ],
-      "relatedDebates": [
-        "smaller-frequent-forks-scope",
-        "glamsterdam-activate-now-or-cancel",
-        "where-to-document-invariants",
-        "l1-repricing-breaks-deployed-contracts",
-        "state-gas-repricing-growth",
-        "create2-factory-eip7997-worth"
-      ],
       "telegramMessageId": 1764
     },
     {
@@ -3016,15 +2996,6 @@
         8037,
         8288
       ],
-      "relatedDebates": [
-        "smaller-frequent-forks-scope",
-        "pqai2027-timeline-realism",
-        "glamsterdam-activate-now-or-cancel",
-        "where-to-document-invariants",
-        "l1-repricing-breaks-deployed-contracts",
-        "state-gas-repricing-growth",
-        "create2-factory-eip7997-worth"
-      ],
       "telegramMessageId": 1759
     },
     {
@@ -3489,20 +3460,6 @@
         8279,
         8288,
         8360
-      ],
-      "relatedDebates": [
-        "smaller-frequent-forks-scope",
-        "pqai2027-timeline-realism",
-        "glamsterdam-activate-now-or-cancel",
-        "where-to-document-invariants",
-        "eip7702-binance-hack-blame",
-        "l1-repricing-breaks-deployed-contracts",
-        "state-gas-repricing-growth",
-        "create2-factory-eip7997-worth",
-        "tornado-cash-anonset-obsolete",
-        "aa-validation-programmable-vs-bounded",
-        "gas-params-privacy-leak",
-        "tx-format-ship-first-vs-permissionless"
       ],
       "telegramMessageId": 1754
     },
@@ -4043,9 +4000,6 @@
         8151,
         8288
       ],
-      "relatedDebates": [
-        "pqai2027-timeline-realism"
-      ],
       "telegramMessageId": 1748
     },
     {
@@ -4496,13 +4450,6 @@
       "eips": [
         8037,
         8038
-      ],
-      "relatedDebates": [
-        "glamsterdam-activate-now-or-cancel",
-        "where-to-document-invariants",
-        "l1-repricing-breaks-deployed-contracts",
-        "state-gas-repricing-growth",
-        "create2-factory-eip7997-worth"
       ],
       "telegramMessageId": 1742
     },
@@ -5059,7 +5006,6 @@
         8198,
         8483
       ],
-      "relatedDebates": [],
       "telegramMessageId": 1737
     },
     {
@@ -5626,7 +5572,6 @@
         8383,
         8411
       ],
-      "relatedDebates": [],
       "telegramMessageId": 1707
     },
     {
@@ -6120,10 +6065,6 @@
       "eips": [
         8037,
         8038
-      ],
-      "relatedDebates": [
-        "state-gas-repricing-growth",
-        "create2-factory-eip7997-worth"
       ],
       "telegramMessageId": 1703
     },
@@ -6694,9 +6635,6 @@
         8253,
         8298
       ],
-      "relatedDebates": [
-        "create2-factory-eip7997-worth"
-      ],
       "telegramMessageId": 1697
     },
     {
@@ -7195,7 +7133,6 @@
       "eips": [
         8252
       ],
-      "relatedDebates": [],
       "telegramMessageId": 1688
     },
     {
@@ -7791,9 +7728,6 @@
         8365,
         8371
       ],
-      "relatedDebates": [
-        "rowdas-hegota-inclusion"
-      ],
       "telegramMessageId": 1669
     },
     {
@@ -8372,12 +8306,6 @@
         8279,
         8360,
         8365
-      ],
-      "relatedDebates": [
-        "tornado-cash-anonset-obsolete",
-        "aa-validation-programmable-vs-bounded",
-        "gas-params-privacy-leak",
-        "tx-format-ship-first-vs-permissionless"
       ],
       "telegramMessageId": 1662
     },
@@ -9003,7 +8931,6 @@
         8360,
         8374
       ],
-      "relatedDebates": [],
       "telegramMessageId": 1652
     },
     {
@@ -9459,7 +9386,6 @@
       "eips": [
         8037
       ],
-      "relatedDebates": [],
       "telegramMessageId": 1645
     },
     {
@@ -9949,9 +9875,6 @@
         8379,
         8383
       ],
-      "relatedDebates": [
-        "eip-8363-tapered-issuance-burn"
-      ],
       "telegramMessageId": 1637
     },
     {
@@ -10418,7 +10341,6 @@
         }
       ],
       "eips": [],
-      "relatedDebates": [],
       "telegramMessageId": 1624
     },
     {
@@ -11099,7 +11021,6 @@
         8372,
         8383
       ],
-      "relatedDebates": [],
       "telegramMessageId": 1619
     },
     {
@@ -11590,12 +11511,6 @@
         8142,
         8383,
         8411
-      ],
-      "relatedDebates": [
-        "tornado-cash-anonset-obsolete",
-        "aa-validation-programmable-vs-bounded",
-        "gas-params-privacy-leak",
-        "tx-format-ship-first-vs-permissionless"
       ],
       "telegramMessageId": 1608
     },
@@ -12228,9 +12143,6 @@
         8375,
         8411
       ],
-      "relatedDebates": [
-        "eip-8363-tapered-issuance-burn"
-      ],
       "telegramMessageId": 1589
     },
     {
@@ -12557,14 +12469,6 @@
         8297,
         8298,
         8363
-      ],
-      "relatedDebates": [
-        "tornado-cash-anonset-obsolete",
-        "aa-validation-programmable-vs-bounded",
-        "gas-params-privacy-leak",
-        "ethereum-zcash-privacy-competitor",
-        "tx-format-ship-first-vs-permissionless",
-        "eip-8363-tapered-issuance-burn"
       ],
       "telegramMessageId": 1595
     },
@@ -13042,7 +12946,6 @@
         8038,
         8253
       ],
-      "relatedDebates": [],
       "telegramMessageId": 1582
     },
     {
@@ -13744,12 +13647,6 @@
         8372,
         8411
       ],
-      "relatedDebates": [
-        "gas-params-privacy-leak",
-        "ethereum-zcash-privacy-competitor",
-        "aa-validation-programmable-vs-bounded",
-        "tx-format-ship-first-vs-permissionless"
-      ],
       "telegramMessageId": 1567
     },
     {
@@ -14208,7 +14105,6 @@
         8252,
         8253
       ],
-      "relatedDebates": [],
       "telegramMessageId": 1562
     },
     {
@@ -14693,8 +14589,7 @@
         8037,
         8148,
         8205
-      ],
-      "relatedDebates": []
+      ]
     },
     {
       "id": "acdt-94",
@@ -15217,8 +15112,7 @@
       ],
       "eips": [
         8037
-      ],
-      "relatedDebates": []
+      ]
     },
     {
       "id": "acde-244",
@@ -15817,10 +15711,6 @@
         8141,
         8304,
         8360
-      ],
-      "relatedDebates": [
-        "aa-validation-programmable-vs-bounded",
-        "tx-format-ship-first-vs-permissionless"
       ]
     },
     {
@@ -16287,8 +16177,7 @@
           "def": "격주 목요일에 열리는 실행 계층(EL) 코어 개발자 콜. 이번 트렁크 마감의 기준일이다"
         }
       ],
-      "eips": [],
-      "relatedDebates": []
+      "eips": []
     },
     {
       "id": "acdc-185",
@@ -16787,8 +16676,7 @@
         8333,
         8379,
         8383
-      ],
-      "relatedDebates": []
+      ]
     },
     {
       "id": "acdt-92",
@@ -17108,8 +16996,7 @@
       "eips": [
         7610,
         8253
-      ],
-      "relatedDebates": []
+      ]
     },
     {
       "id": "acde-243",
@@ -17869,10 +17756,6 @@
         8372,
         8374,
         8375
-      ],
-      "relatedDebates": [
-        "aa-validation-programmable-vs-bounded",
-        "tx-format-ship-first-vs-permissionless"
       ]
     },
     {
@@ -18402,8 +18285,7 @@
         8070,
         8136,
         8189
-      ],
-      "relatedDebates": []
+      ]
     },
     {
       "id": "acdc-184",
@@ -18971,9 +18853,6 @@
         8367,
         8369,
         8371
-      ],
-      "relatedDebates": [
-        "eip-8363-tapered-issuance-burn"
       ]
     },
     {
@@ -19484,8 +19363,7 @@
         8037,
         8038,
         8189
-      ],
-      "relatedDebates": []
+      ]
     },
     {
       "id": "acde-242",
@@ -20101,8 +19979,7 @@
         8116,
         8200,
         8304
-      ],
-      "relatedDebates": []
+      ]
     },
     {
       "id": "acdt-89",
@@ -20653,8 +20530,7 @@
         7997,
         8037,
         8070
-      ],
-      "relatedDebates": []
+      ]
     },
     {
       "id": "acdc-183",
@@ -21223,8 +21099,7 @@
         8321,
         8334,
         8341
-      ],
-      "relatedDebates": []
+      ]
     },
     {
       "id": "acdt-88",
@@ -21656,8 +21531,7 @@
         7723,
         7773,
         7997
-      ],
-      "relatedDebates": []
+      ]
     },
     {
       "id": "acde-241",
@@ -21950,8 +21824,7 @@
       "eips": [
         8081,
         8268
-      ],
-      "relatedDebates": []
+      ]
     },
     {
       "id": "acdt-87",
@@ -22298,8 +22171,7 @@
       "eips": [
         8037,
         8282
-      ],
-      "relatedDebates": []
+      ]
     },
     {
       "id": "acdc-182",
@@ -22788,8 +22660,7 @@
         7723,
         7928,
         8282
-      ],
-      "relatedDebates": []
+      ]
     },
     {
       "id": "acdt-86",
@@ -23183,8 +23054,7 @@
         8037,
         8038,
         8282
-      ],
-      "relatedDebates": []
+      ]
     },
     {
       "id": "acde-240",
@@ -23680,8 +23550,7 @@
         8272,
         8282,
         8298
-      ],
-      "relatedDebates": []
+      ]
     },
     {
       "id": "ama-14",
@@ -24129,8 +23998,7 @@
         7886,
         7938,
         7951
-      ],
-      "relatedDebates": []
+      ]
     }
   ],
   "status": {

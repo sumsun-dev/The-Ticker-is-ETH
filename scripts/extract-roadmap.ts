@@ -12,7 +12,7 @@ import { ZodError } from 'zod';
 import * as dotenv from 'dotenv';
 import { runClaude } from './lib/claude';
 import { inShard, parseShard, updateJsonLocked } from './lib/json-lock';
-import { extractJson } from './lib/eth-debates';
+import { extractJson } from './lib/text-utils';
 import { humanizeTexts, normalizeTerms } from './lib/humanize';
 import { callLabel } from './lib/eth-calls';
 import { ForkDraftSchema, TopicDraftSchema, forkProse, forkPrompt, topicProse, topicPrompt, withForkProse, withTopicProse } from './lib/roadmap';

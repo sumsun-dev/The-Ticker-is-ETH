@@ -55,7 +55,6 @@
     "journey": "Journey through the core dev calls",
     "journeyIntro": "Collected automatically from {{count}} ECK call records",
     "discussed": "Discussed on this call.",
-    "debates": "Debates around this EIP",
     "facts": "Details",
     "type": "Type",
     "status": "Spec status",

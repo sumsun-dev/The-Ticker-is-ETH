@@ -16,10 +16,6 @@ function formatDigestDate(date: string, locale: string): string {
     });
 }
 
-function isDebateSection(section: EthDigestSection): boolean {
-    return /논쟁|debate/i.test(section.heading);
-}
-
 function isInsightSection(section: EthDigestSection): boolean {
     return /인사이트|insight/i.test(section.heading);
 }
@@ -162,12 +158,9 @@ const News: React.FC = () => {
                         >
                             {currentDigest.sections.map((s, i) => {
                                 const active = i === activeSection;
-                                const debate = isDebateSection(s);
                                 const insight = isInsightSection(s);
                                 const activeClass = insight
                                     ? 'bg-eth-purple text-white'
-                                    : debate
-                                    ? 'bg-brand-accent text-brand-dark'
                                     : 'bg-brand-primary text-white';
                                 return (
                                     <button
@@ -192,15 +185,12 @@ const News: React.FC = () => {
                             <div role="tabpanel" aria-label={section.heading} className="space-y-4">
                                 {section.items.map((item) => {
                                     const insight = isInsightSection(section);
-                                    const debate = isDebateSection(section);
                                     return (
                                         <div
                                             key={item.url}
                                             className={`rounded-2xl p-5 transition-colors border ${
                                                 insight
                                                     ? 'bg-eth-purple/[.05] border-eth-purple/20 hover:border-eth-purple/40'
-                                                    : debate
-                                                    ? 'bg-brand-accent/[.04] border-brand-accent/20 hover:border-brand-accent/40'
                                                     : 'bg-theme-surface border-theme-border hover:border-brand-primary/40'
                                             }`}
                                         >

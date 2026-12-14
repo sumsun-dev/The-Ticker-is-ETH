@@ -4,7 +4,7 @@
  * 타입은 src/data/ethCallsData.ts에 같은 모양으로 다시 적혀 있다 (src는 scripts를 import하지 않는다).
  */
 import { z } from 'zod';
-import { extractEipNumbers } from './eth-debates';
+import { extractEipNumbers } from './text-utils';
 
 export const CALL_SERIES: Record<string, { pill: string; name: string; ko: string }> = {
   acde: { pill: 'ACDE', name: 'All Core Devs · Execution', ko: '실행 계층(EL) 클라이언트 개발자 격주 콜' },
@@ -119,7 +119,6 @@ export interface CallRecord {
   chat: CallChatLine[];
   glossary: CallGlossaryItem[];
   eips: number[];
-  relatedDebates: string[];
   /** 채널(@thetickeriseth)에 올린 브리프 커버 메시지 id. 있으면 자동 게시에서 제외 */
   telegramMessageId?: number;
 }
@@ -420,7 +419,6 @@ export function buildRecord(args: {
   chat: CallChatLine[];
   roster: Record<string, SpeakerInfo>;
   avatars: Record<string, string | undefined>;
-  debates: ReadonlyArray<{ id: string; title: string; summary: string; keywords?: string[] }>;
 }): CallRecord {
   const { draft, decisions: fd, tldr, notes, config, cues, roster } = args;
   const blocks = mergeBlocks(cues);
@@ -497,9 +495,6 @@ export function buildRecord(args: {
 
   const eipText = [...fd.map((d) => d.original_text), ...Object.values(tldr.highlights ?? {}).flat().map((h) => h.highlight), ...sections.map((s) => s.heading)].join('\n');
   const eips = [...new Set([...decisions.flatMap((d) => d.eips), ...extractEipNumbers(eipText)])].sort((a, b) => a - b);
-  const relatedDebates = args.debates
-    .filter((d) => extractEipNumbers(`${d.title}\n${d.summary}\n${(d.keywords ?? []).join(' ')}`).some((n) => eips.includes(n)))
-    .map((d) => d.id);
 
   return {
     ...args.meta,
@@ -521,13 +516,12 @@ export function buildRecord(args: {
     chat: draft.chat,
     glossary: draft.glossary,
     eips,
-    relatedDebates,
   };
 }
 
 /** 제목·링크만 있는 레코드 (결정 기록을 정리하지 않는 시리즈) */
 export function recordOnly(meta: { id: string; series: string; number: number; date: string; title: string; forkcastUrl: string }): CallRecord {
-  return { ...meta, kind: 'record', decisions: [], targets: [], actions: [], agenda: [], topics: [], speakers: [], chat: [], glossary: [], eips: [], relatedDebates: [] };
+  return { ...meta, kind: 'record', decisions: [], targets: [], actions: [], agenda: [], topics: [], speakers: [], chat: [], glossary: [], eips: [] };
 }
 
 /** 번역을 positions에 붙인다 (n은 originals 목록의 순번) */

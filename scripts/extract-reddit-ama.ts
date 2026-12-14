@@ -13,7 +13,7 @@ import fs from 'fs';
 import path from 'path';
 import * as dotenv from 'dotenv';
 import { runClaude } from './lib/claude';
-import { extractJson } from './lib/eth-debates';
+import { extractJson } from './lib/text-utils';
 import { AmaDraftSchema, amaInput, amaSpeakers, buildAmaRecord, parseAmaFeed, type RosterEntry } from './lib/reddit-ama';
 import type { CallsFile } from './lib/eth-calls';
 
@@ -23,7 +23,6 @@ dotenv.config({ path: path.resolve(process.cwd(), '.env') });
 const FILE = path.resolve(process.cwd(), 'src/data/eth-calls.json');
 const SPEAKERS = path.resolve(process.cwd(), 'src/data/call-speakers.json');
 const PROFILES = path.resolve(process.cwd(), 'src/data/x-profiles.json');
-const DEBATES = path.resolve(process.cwd(), 'src/data/eth-debates.json');
 const USER_AGENT = 'eck-news-bot/1.0 (+https://ethcollective.xyz)';
 const MODEL = process.env.AMA_MODEL ?? 'sonnet';
 const MAX_BYTES = Number(process.env.AMA_MAX_BYTES ?? 90_000);
@@ -159,8 +158,7 @@ async function main() {
     throw new Error(`모델 출력이 스키마에 맞지 않습니다 (원문 ${RAW_DUMP}): ${parsed.error.issues.slice(0, 5).map((i) => `${i.path.join('.')} ${i.message}`).join(' / ')}`);
   }
   const draft = parsed.data;
-  const debates = (JSON.parse(fs.readFileSync(DEBATES, 'utf-8')) as { debates: Array<{ id: string; title: string; summary: string; keywords?: string[] }> }).debates;
-  const record = buildAmaRecord({ meta, draft, items, roster: buildRoster(), debates });
+  const record = buildAmaRecord({ meta, draft, items, roster: buildRoster() });
 
   const file = JSON.parse(fs.readFileSync(FILE, 'utf-8')) as CallsFile;
   const calls = [record, ...file.calls.filter((c) => c.id !== record.id)].sort((a, b) => b.date.localeCompare(a.date));

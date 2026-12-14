@@ -10,7 +10,7 @@ import fs from 'fs';
 import path from 'path';
 import * as dotenv from 'dotenv';
 import { forkcastArtifactBase, parseForkcastFeed, type ForkcastCall } from './lib/eth-news';
-import { extractJson } from './lib/eth-debates';
+import { extractJson } from './lib/text-utils';
 import { runClaude } from './lib/claude';
 import { humanizeTexts, normalizeTerms } from './lib/humanize';
 import {
@@ -43,7 +43,6 @@ dotenv.config({ path: path.resolve(process.cwd(), '.env') });
 const FILE = path.resolve(process.cwd(), 'src/data/eth-calls.json');
 const SPEAKERS = path.resolve(process.cwd(), 'src/data/call-speakers.json');
 const PROFILES = path.resolve(process.cwd(), 'src/data/x-profiles.json');
-const DEBATES = path.resolve(process.cwd(), 'src/data/eth-debates.json');
 const CACHE_DIR = path.resolve(process.cwd(), '.cache/forkcast');
 const USER_AGENT = 'eck-news-bot/1.0 (+https://ethcollective.xyz)';
 const MODEL = process.env.CALLS_MODEL ?? 'sonnet';
@@ -159,7 +158,7 @@ function humanizeDraft(draft: CallDraft): CallDraft {
 
 async function processCall(
   call: ForkcastCall,
-  ctx: { roster: Record<string, SpeakerInfo>; avatars: Record<string, string | undefined>; debates: Array<{ id: string; title: string; summary: string; keywords?: string[] }> },
+  ctx: { roster: Record<string, SpeakerInfo>; avatars: Record<string, string | undefined> },
 ): Promise<CallRecord> {
   const id = `${call.series}-${call.number}`;
   const meta = { id, series: call.series, number: call.number, date: call.date, title: call.title, forkcastUrl: call.url };
@@ -228,7 +227,6 @@ async function main() {
   const roster = readJson<{ speakers: Record<string, SpeakerInfo> }>(SPEAKERS, { speakers: {} }).speakers;
   const profiles = readJson<Record<string, { avatar?: string }>>(PROFILES, {});
   const avatars = Object.fromEntries(Object.entries(profiles).map(([h, p]) => [h.toLowerCase(), p.avatar]));
-  const debates = readJson<{ debates: Array<{ id: string; title: string; summary: string; keywords?: string[] }> }>(DEBATES, { debates: [] }).debates;
 
   if (process.env.CALLS_REAPPLY) {
     // 명단(call-speakers.json)이나 아바타가 바뀐 뒤: 레코드의 발언자 정보만 다시 입힌다
@@ -265,7 +263,7 @@ async function main() {
   let calls = [...file.calls];
   let processedFull = false;
   for (const call of targets) {
-    const record = await processCall(call, { roster, avatars, debates });
+    const record = await processCall(call, { roster, avatars });
     if (process.env.CALLS_DRY_RUN) continue;
     calls = [...calls.filter((c) => c.id !== record.id), record];
     if (record.kind === 'full') processedFull = true;

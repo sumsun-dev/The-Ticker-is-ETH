@@ -4,7 +4,6 @@
     "team": "Team",
     "contents": "Contents",
     "news": "News",
-    "debates": "Debates",
     "calls": "Core Dev Calls",
     "eips": "EIPs",
     "events": "Events",
@@ -20,7 +19,6 @@
     },
     "desc": {
       "news": "Daily Ethereum news and digests",
-      "debates": "Open debates in the community",
       "contents": "Research and videos by ECK",
       "calls": "What core devs decided each week",
       "eips": "Protocol changes, explained simply and in depth",

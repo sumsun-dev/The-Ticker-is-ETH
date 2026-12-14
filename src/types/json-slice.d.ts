@@ -23,10 +23,6 @@ declare module '*.json?avatars' {
   const data: unknown
   export default data
 }
-declare module '*.json?debates' {
-  const data: unknown
-  export default data
-}
 declare module '*.json?digests' {
   const data: unknown
   export default data
@@ -41,10 +37,6 @@ declare module '*.json?home&en' {
   export default data
 }
 declare module '*.json?list&en' {
-  const data: unknown
-  export default data
-}
-declare module '*.json?debates&en' {
   const data: unknown
   export default data
 }

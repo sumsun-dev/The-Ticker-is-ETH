@@ -7,7 +7,7 @@
  * 모델이 인용한 항목을 번호로 되짚을 수 있게 한다 (코어 개발자 콜 추출과 같은 방식).
  */
 import { z } from 'zod';
-import { extractEipNumbers } from './eth-debates';
+import { extractEipNumbers } from './text-utils';
 import type { CallPosition, CallRecord, CallSpeaker, CallTopic } from './eth-calls';
 
 /** 피드 항목 하나. kind: post(게시물 본문) · question(운영 계정이 옮긴 사전 질문) · comment(그 외 댓글, 답변과 현장 질문이 섞여 있다) */
@@ -156,7 +156,6 @@ export function buildAmaRecord(args: {
   draft: AmaDraft;
   items: ReadonlyArray<AmaItem>;
   roster: Record<string, RosterEntry>;
-  debates: ReadonlyArray<{ id: string; title: string; summary: string; keywords?: string[] }>;
 }): CallRecord {
   const byN = new Map(args.items.map((i) => [i.n, i]));
   const topics: CallTopic[] = args.draft.topics.map((t) => ({
@@ -187,8 +186,5 @@ export function buildAmaRecord(args: {
     chat: [],
     glossary: args.draft.glossary,
     eips,
-    relatedDebates: args.debates
-      .filter((d) => extractEipNumbers(`${d.title}\n${d.summary}\n${(d.keywords ?? []).join(' ')}`).some((n) => eips.includes(n)))
-      .map((d) => d.id),
   };
 }

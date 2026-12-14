@@ -18,6 +18,7 @@ const REDIRECTS = [
     [/^(\/en)?\/(research|contents)\/write\/?$/, (m) => `${m[1] ?? ''}/admin/write`],
     [/^(\/en)?\/contents\/videos\/?$/, (m) => `${m[1] ?? ''}/contents?category=Video`],
     [/^(\/en)?\/(research|news)\/([^/]+)\/?$/, (m) => `${m[1] ?? ''}/contents/${m[3]}`],
+    [/^(\/en)?\/debates(\/.*)?$/, (m) => `${m[1] ?? ''}/contents`],
 ];
 
 // try_files $uri $uri/index.html [$1/index.html] 흉내. $uri 가 / 로 끝나면 디렉터리 검사
@@ -80,6 +81,8 @@ const cases = [
     ['/contents/videos', { status: 301, to: '/contents?category=Video' }], ['/news/abc', { status: 301, to: '/contents/abc' }],
     ['/research/abc', { status: 301, to: '/contents/abc' }], ['/en/contributors', { status: 301, to: '/en/team' }],
     ['/news', { status: 200 }],
+    ['/debates', { status: 301, to: '/contents' }], ['/debates/abc', { status: 301, to: '/contents' }],
+    ['/en/debates', { status: 301, to: '/en/contents' }], ['/en/debates/abc', { status: 301, to: '/en/contents' }],
 ];
 for (const [p, want] of cases) expect(p, resolve(p), want);
 

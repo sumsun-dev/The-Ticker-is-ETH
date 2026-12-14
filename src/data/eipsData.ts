@@ -1,6 +1,6 @@
 /**
  * EIP 해설 (scripts/extract-eips.ts가 EIP 원문과 콜 기록으로 쓰고 im-not-ai 룰북으로 윤문해 eips.json에 쌓는다).
- * 콜 여정·포크 포함 상태·관련 논쟁은 저장하지 않고 화면에서 eth-calls.json·eth-debates.json으로 계산한다 (src/utils/eips.ts).
+ * 콜 여정·포크 포함 상태는 저장하지 않고 화면에서 eth-calls.json으로 계산한다 (src/utils/eips.ts).
  */
 import { IS_EN, LT } from '../utils/lang';
 

@@ -5,11 +5,9 @@ import { LT } from '../utils/lang';
 import { useTranslation } from 'react-i18next';
 import usePageMeta from '../hooks/usePageMeta';
 import { loadEthCallsFull, type CallRecord, type CallSpeaker } from '../data/ethCallsData';
-import { loadEthDebateList, type Debate } from '../data/ethDebatesData';
 import { eipUrl, loadEipList } from '../data/eipsData';
-import Avatar from '../components/debates/Avatar';
+import Avatar from '../components/calls/Avatar';
 import RemarkModal from '../components/calls/RemarkModal';
-import { STATUS_DOT as DEBATE_STATUS_DOT, participantCount } from '../utils/debates';
 import { STATUS_DOT, STATUS_TEXT, callLabel, dotDate, holderOfSpeaker, laterTargetUpdates, nextCallEstimate, remarksOf, seriesInfo, speakerOf, splitDuration, videoAt, type Remark } from '../utils/calls';
 
 interface ModalState {
@@ -80,14 +78,12 @@ const CallDetail: React.FC = () => {
     const { id } = useParams();
     const { t } = useTranslation('calls');
     const [calls, setCalls] = useState<CallRecord[] | null>(null);
-    const [debates, setDebates] = useState<Debate[]>([]);
     const [explained, setExplained] = useState<Set<number>>(() => new Set());
     const [modal, setModal] = useState<ModalState | null>(null);
     const [openQuotes, setOpenQuotes] = useState<Set<number>>(new Set());
 
     useEffect(() => {
         loadEthCallsFull().then((file) => setCalls(file.calls)).catch(() => setCalls([]));
-        loadEthDebateList().then(setDebates).catch(() => undefined);
         loadEipList()
             .then((f) => setExplained(new Set(f.eips.map((e) => e.number))))
             .catch(() => undefined);
@@ -104,7 +100,6 @@ const CallDetail: React.FC = () => {
     });
 
     const updates = useMemo(() => (call && calls ? laterTargetUpdates(call, calls) : {}), [call, calls]);
-    const related = useMemo(() => (call ? debates.filter((d) => call.relatedDebates.includes(d.id)) : []), [call, debates]);
     const nextCall = useMemo(() => {
         if (!call || !calls) return undefined;
         const later = calls.filter((c) => c.series === call.series && c.date > call.date).sort((a, b) => a.date.localeCompare(b.date))[0];
@@ -135,10 +130,9 @@ const CallDetail: React.FC = () => {
         if (call.agenda.length) items.push({ id: 'agenda', label: t('detail.agendaShort') });
         call.topics.forEach((tp, i) => items.push({ id: `topic-${i + 1}`, label: `${t('detail.topicShort', { n: i + 1 })} · ${tp.title}`, sub: true }));
         if (call.chat.length) items.push({ id: 'chat', label: t('detail.chat') });
-        if (related.length) items.push({ id: 'related', label: t('detail.relatedDebates') });
         if (call.glossary.length) items.push({ id: 'glossary', label: t('detail.glossary') });
         return items;
-    }, [call, related.length, t]);
+    }, [call, t]);
     const tocIds = useMemo(() => toc.map((x) => x.id), [toc]);
     const active = useActiveSection(tocIds);
 
@@ -529,29 +523,6 @@ const CallDetail: React.FC = () => {
                                         <span className="text-xs text-theme-text-muted">
                                             {speakerOf(call, c.speaker).name} · {c.timestamp}
                                         </span>
-                                    </li>
-                                ))}
-                            </ul>
-                        </section>
-                    )}
-
-                    {/* 관련 논쟁 */}
-                    {isFull && related.length > 0 && (
-                        <section id="related" className={SECTION}>
-                            <div className="flex flex-wrap items-baseline gap-3">
-                                <span className={KICKER}>{t('detail.relatedDebates')}</span>
-                                <span className="text-xs text-theme-text-muted">{t('detail.relatedDebatesHint')}</span>
-                            </div>
-                            <ul className="grid md:grid-cols-2 gap-x-8 gap-y-3">
-                                {related.map((d) => (
-                                    <li key={d.id}>
-                                        <Link to={`/debates/${d.id}`} className="group flex flex-col gap-1">
-                                            <span className="text-sm font-semibold leading-snug group-hover:text-brand-accent transition-colors">{d.title}</span>
-                                            <span className="text-xs text-theme-text-muted inline-flex items-center gap-1.5">
-                                                <span className={`w-1.5 h-1.5 rounded-full ${DEBATE_STATUS_DOT[d.status]}`} aria-hidden />
-                                                {d.category} · {participantCount(d)}
-                                            </span>
-                                        </Link>
                                     </li>
                                 ))}
                             </ul>

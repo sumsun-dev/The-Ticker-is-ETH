@@ -1,7 +1,21 @@
 /**
- * twitter-api45(RapidAPI) 클라이언트와 프로필 조회. 논쟁 추출(extract-eth-debates)과 프로필 동기화(sync-x-profiles)가 같이 쓴다.
+ * twitter-api45(RapidAPI) 클라이언트와 프로필 조회. 콜 추출과 프로필 동기화(sync-x-profiles)가 같이 쓴다.
  */
-import { avatarLarge, type XProfile } from './eth-debates';
+
+/** X 프로필 캐시 항목 (screenname.php / user_info) */
+export interface XProfile {
+  handle: string;
+  name: string;
+  avatar?: string;
+  followers?: number;
+  /** X 프로필 소개글 — 소속·직책 판단 근거 */
+  bio?: string;
+}
+
+/** pbs.twimg.com 아바타는 48px `_normal`로 오므로 400px 변형으로 바꾼다 */
+export function avatarLarge(url: string | undefined): string | undefined {
+  return url?.replace(/_normal(\.\w+)$/, '_400x400$1');
+}
 
 export const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
