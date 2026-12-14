@@ -1,7 +1,7 @@
 import React, { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
-import { Send, Linkedin, Mail, Twitter } from 'lucide-react';
+import { Send, Linkedin, Twitter } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import MemberAvatarFlow from './MemberAvatarFlow';
 
@@ -54,8 +54,7 @@ const Hero: React.FC = () => {
                         {[
                             { icon: Send, href: "https://t.me/thetickeriseth", label: "Telegram" },
                             { icon: Twitter, href: "https://x.com/TickerisETH_kr", label: "Twitter" },
-                            { icon: Linkedin, href: "https://linkedin.com/company/the-ticker-is-eth/", label: "LinkedIn" },
-                            { icon: Mail, href: "https://substack.com/@tickeriseth", label: "Newsletter" }
+                            { icon: Linkedin, href: "https://linkedin.com/company/the-ticker-is-eth/", label: "LinkedIn" }
                         ].map((sns, idx) => (
                             <motion.a
                                 key={idx}
