@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { applyDir, clientIp, IMAGE_EXT, limiter } from '../_lib/applications.js';
 
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
-const TRACKS = ['research', 'curation', 'factcheck', 'translation', 'events', 'dev'] as const;
+const TRACKS = ['telegram', 'research', 'dev', 'events', 'other'] as const;
 const CONFLICTS = ['none', 'project', 'token', 'investment', 'paid', 'other'] as const;
 
 const oneLine = (label: string) => [(v: string) => !/[\r\n]/.test(v), `${label}은(는) 한 줄로 써 주세요.`] as const;
@@ -110,7 +110,7 @@ async function todayCount(dir: string, d: Date): Promise<number> {
 
 type Input = z.infer<typeof schema>;
 
-const TRACK_KO: Record<string, string> = { research: '리서치', curation: '큐레이션', factcheck: '팩트체크', translation: '번역', events: '행사', dev: '개발' };
+const TRACK_KO: Record<string, string> = { telegram: '텔레그램 콘텐츠 작성', research: '리서치 작성', dev: '개발', events: '이벤트 개최', other: '기타' };
 const CONFLICT_KO: Record<string, string> = { none: '없음', project: '프로젝트', token: '토큰', investment: '투자', paid: '유상 활동', other: '기타' };
 
 export function telegramText(a: Input): string {
@@ -121,7 +121,7 @@ export function telegramText(a: Input): string {
     `텔레그램: @${a.sns.telegram}`,
     ...(a.sns.x ? [`X: @${a.sns.x}`] : []),
     ...(a.email ? [`이메일: ${a.email}`] : []),
-    `트랙: ${a.tracks.map((t) => TRACK_KO[t]).join(', ')}`,
+    `활동: ${a.tracks.map((t) => TRACK_KO[t]).join(', ')}`,
     `역할: ${a.role || '-'}`,
     `링크: ${sns}`,
     `이해관계: ${a.conflicts.types.map((t) => CONFLICT_KO[t]).join(', ')}${a.conflicts.detail ? ` (${a.conflicts.detail.slice(0, 200)})` : ''}`,

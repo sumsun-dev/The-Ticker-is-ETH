@@ -19,7 +19,7 @@ interface Application {
 }
 
 const STATUS_KO: Record<Status, string> = { new: '새 지원', reviewing: '검토 중', accepted: '수락', declined: '거절' };
-const TRACK_KO: Record<string, string> = { research: '리서치', curation: '큐레이션', factcheck: '팩트체크', translation: '번역', events: '행사', dev: '개발' };
+const TRACK_KO: Record<string, string> = { telegram: '텔레그램 콘텐츠 작성', research: '리서치 작성', dev: '개발', events: '이벤트 개최', other: '기타' };
 const CONFLICT_KO: Record<string, string> = { none: '없음', project: '프로젝트', token: '토큰', investment: '투자', paid: '유상 활동', other: '기타' };
 
 /** 지원서 전용 비밀번호(APPLICATIONS_PASSWORD)가 따로 있을 수 있어 다른 관리자 화면과 키를 나눈다 */
