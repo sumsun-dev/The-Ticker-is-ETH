@@ -1,6 +1,463 @@
 {
-  "updatedAt": "2026-12-11T00:51:13.288Z",
+  "updatedAt": "2026-12-15T00:47:24.138Z",
   "calls": [
+    {
+      "id": "acdt-107",
+      "series": "acdt",
+      "number": 107,
+      "date": "2026-12-14",
+      "title": "AllCoreDevs - Testing #107",
+      "forkcastUrl": "https://forkcast.org/calls/acdt/107/",
+      "videoUrl": "https://www.youtube.com/watch?v=qFiHODLv-yQ",
+      "issueUrl": "https://github.com/ethereum/pm/issues/2342",
+      "kind": "full",
+      "durationMin": 54,
+      "headline": "서명 보안 160비트로\n새 표준 제안",
+      "lead": "서명 보안 수준을 144비트에서 160비트로 올리는 제안이 논의됐다.",
+      "intro": "이더리움 코어 개발자들이 테스팅 현황과 포크 일정을 점검하는 격주 콜이다.",
+      "summary": "글램스테르담 후디 포크는 다음날로, 메인넷은 2027년 1월 26일로 재확인됐고, 헤고타(Hegota) 데브넷0 가동과 함께 서명 보안 수준을 144비트에서 160비트로 올리는 제안이 논의됐다.",
+      "whyItMatters": "보안 수준 상향은 지갑과 스마트 컨트랙트가 다뤄야 할 서명 크기·가스 비용을 바꾸는 사안이라 지갑 개발자와 컨트랙트 개발자 모두에게 영향을 준다. 후디와 메인넷 날짜가 예정대로 유지되면서 글램스테르담(Glamsterdam) 업그레이드 일정이 미뤄지지 않는다는 점도 운영자들에게 중요하다.",
+      "decisions": [],
+      "targets": [
+        {
+          "key": "hoodi-glamsterdam-fork",
+          "text": "2026년 12월 15일 19:12 UTC(epoch 143,616) 글램스테르담 후디 포크, 확정",
+          "timestamp": "00:17:55"
+        },
+        {
+          "key": "glamsterdam-mainnet-fork",
+          "text": "2027년 1월 26일 14:40 UTC(epoch 505,600, slot 16,179,200) 글램스테르담 메인넷 업그레이드, 확정",
+          "timestamp": "00:20:49"
+        },
+        {
+          "key": "consensus-specs-stable-release",
+          "text": "다음날 후디 업그레이드 성공 후 consensus-specs 안정판(메인넷 일정 포함)을 배포할 예정",
+          "timestamp": "00:21:54"
+        },
+        {
+          "key": "hegota-devnet-1",
+          "text": "워크숍 종료 후 12월 18일(금)을 목표로 헤고타 데브넷1 출시, 범위는 워크숍에서 확정 예정",
+          "timestamp": "00:34:05"
+        },
+        {
+          "key": "hegota-devnet-2",
+          "text": "최종 프레임 스펙과 벤치마크된 가스 값을 담을 헤고타 데브넷2, 시점은 미정",
+          "timestamp": "01:01:38"
+        }
+      ],
+      "actions": [
+        {
+          "owner": "Prysm",
+          "text": "포크 전환 시 서명 도메인 오류와 싱크 커미티 오류를 고친 릴리스를 최대한 빨리 배포한다.",
+          "timestamp": "00:19:07"
+        },
+        {
+          "owner": "Justin Traglia",
+          "text": "CL 브레이크아웃 이후 EIP-8483 확장 대 EIP-8148 중 PQ 검증자 등록 방식 논의 결과를, 결정 여부와 무관하게 ETH R&D 디스코드에 공유한다.",
+          "timestamp": "00:37:18"
+        },
+        {
+          "owner": "Kevaundray Wedderburn",
+          "text": "160비트 보안 상향을 반영한 새 leanVM 릴리스 시점을 Emil과 확인한다.",
+          "timestamp": "00:31:14"
+        }
+      ],
+      "agenda": [
+        {
+          "timestamp": "00:14:20",
+          "heading": "다가오는 콜과 일정 변경"
+        },
+        {
+          "timestamp": "00:17:48",
+          "heading": "글램스테르담 후디·메인넷 업그레이드"
+        },
+        {
+          "timestamp": "00:21:12",
+          "heading": "헤고타 데브넷0 현황"
+        },
+        {
+          "timestamp": "00:23:01",
+          "heading": "leanSPHINCS·leanXMSS 보안 160비트 상향",
+          "discussion": true
+        },
+        {
+          "timestamp": "00:33:32",
+          "heading": "헤고타 데브넷1 범위와 시점"
+        },
+        {
+          "timestamp": "00:35:04",
+          "heading": "PQ 검증자 등록: EIP-8483 확장 대 EIP-8148",
+          "discussion": true
+        },
+        {
+          "timestamp": "00:38:39",
+          "heading": "헤고타용 SSZ 프레임 트랜잭션",
+          "discussion": true
+        },
+        {
+          "timestamp": "00:55:07",
+          "heading": "EIP-8151과 프레임 트랜잭션 벤치마킹",
+          "discussion": true
+        }
+      ],
+      "topics": [
+        {
+          "title": "leanSPHINCS·leanXMSS 서명 보안 수준 144비트에서 160비트로 상향",
+          "intro": "양자내성(post-quantum) 서명 스킴의 보안 강도를 영구 표준으로 삼을 수준까지 올릴지를 둔 논의다.",
+          "positions": [
+            {
+              "speaker": "Kevaundray Wedderburn",
+              "text": "144비트에서 160비트로 올리는 것이 이더리움의 새 표준이 될 것이며, leanSPHINCS 서명은 약 6.7KB, leanXMSS는 약 2.2KB, 공개키는 모두 40바이트가 된다고 설명했다.",
+              "timestamp": "00:23:07",
+              "original": "Yeah, sure, I wanna paste… in… Vitalik's post. So this post gives a lot of the context as to what the change is. essentially, we're moving from 144 to 160 bits of security, and this will sort of be the new standard for the Ethereum protocol. With this standard, it means the two signature schemes need to be bumped up slightly. And I can paste in the link… Or… SPHINCS, and then… I'll paste in the link for XMSS, which I think wasn't announced before. So yeah, this is the main change, going from 144 bits to 160 bits. What this means for leanSPHINCS in particular is that the signature size is 6007… basically 6.7 kilobytes. The public key is 40 bytes. If people are sort of wondering about ledger signing times, it's still around 15 seconds. KeyGen is around 1.8 minutes. to verified on-chain, minus the call data, is around 92,000 gas, so that's for a leanSPHINCS. It's roughly the same, it's just the signature size has grown. For leanXMSS, it's 2,200 bytes, so roughly 2.2 kilobytes, also 40 bytes for the public key. And yeah, the message is also, 40 bytes. So this is the rough changes… Why does Ledger signing speed… Do you mean Ledger versus… Trezor? Or… Ledger was the slowest one. We… it was the Nano S+, so everything else should be faster than that. It was, like, 5,000 Keccak permutations per second, or something like this. At least the older models of Ledger. how many bytes does it have now? What do you mean, Stefan? On the EL side, it's around 6.7KB, and on the CL side, it's 2.2…",
+              "translation": "네, 그럼 비탈릭(Vitalik)의 게시물을 붙여넣겠습니다. 이 게시물이 이번 변경 사항의 배경 맥락을 많이 설명해 줍니다. 본질적으로 우리는 144비트에서 160비트 보안으로 이동하는 것이고, 이것이 이더리움 프로토콜의 새로운 표준이 될 것입니다. 이 표준에 따라 두 개의 서명 방식(signature scheme)을 약간 올려야 한다는 의미입니다. 링크를 붙여넣을 수 있는데, SPHINCS 쪽이고, 그다음 XMSS 링크도 붙여넣겠습니다. 이건 전에 공지된 적이 없었던 것 같습니다. 그래서 이것이 주요 변경 사항이고, 144비트에서 160비트로 가는 것입니다. 특히 leanSPHINCS의 경우 이것이 의미하는 바는 서명 크기가 6007... 기본적으로 6.7킬로바이트라는 것입니다. 공개키(public key)는 40바이트입니다. 혹시 Ledger 서명 시간이 궁금하신 분들을 위해 말씀드리면 여전히 약 15초 정도입니다. 키 생성(KeyGen)은 약 1.8분입니다. 온체인 검증은, 콜데이터(call data)를 제외하고, 약 92,000 가스(gas)입니다. 이것이 leanSPHINCS에 대한 수치입니다. 거의 동일하고, 다만 서명 크기만 커졌습니다. leanXMSS의 경우 2,200바이트, 그러니까 대략 2.2킬로바이트이고, 공개키도 마찬가지로 40바이트입니다. 그리고 메시지도 40바이트입니다. 그래서 이것이 대략적인 변경 사항입니다. Ledger 서명 속도가 왜... Ledger 대 Trezor를 말씀하시는 건가요? Ledger가 가장 느렸습니다. Nano S+였는데, 그래서 다른 것들은 전부 이것보다 빠를 것입니다. 초당 Keccak 순열(permutation) 5,000회 정도였습니다. 적어도 구형 Ledger 모델은 그랬습니다. 지금은 바이트 수가 얼마나 되나요? Stefan, 무슨 말씀이신가요? EL 쪽에서는 약 6.7KB이고, CL 쪽에서는 2.2..."
+            },
+            {
+              "speaker": "Barnabas",
+              "text": "지난 몇 주간 매번 '이번이 최종'이라고 해왔던 점을 지적하며, 160비트가 진짜 최종인지 100% 장담할 수 없다고 우려했다.",
+              "timestamp": "00:28:20",
+              "original": "Yeah, I mean, that has been the theme for the past 3 weeks, that this shouldn't change. Like, even 2 days ago, we said that the… 0.23.0 bindings will be the final, so… I'm not sure if we can… 100% say that, you know, the 160-bit security will be the final, final, final.",
+              "translation": "네, 그러니까 지난 3주 동안 계속 이 주제였습니다, 이게 바뀌면 안 된다는 것이요. 사실 이틀 전에도 0.23.0 바인딩(bindings)이 최종본이 될 것이라고 말했습니다. 그래서 160비트 보안이 최종, 최종, 최종이 될 것이라고 100% 말할 수 있을지는 잘 모르겠습니다."
+            },
+            {
+              "speaker": "Vitalik [laptop]",
+              "text": "지금이 160비트를 목표 보안 수준으로 정할 수 있는 가장 좋은 시점이며, 프로토콜 일부를 새로 만들 때마다 160비트를 적용하되 기존 128비트 부분을 안전하지 않다고 취급하지는 않겠다고 말했다.",
+              "timestamp": "00:27:29",
+              "viaChat": true,
+              "original": "Highlighting on the 160 thing, this is not just about this one piece of the protocol, I'm arguing that this is as good a time as we'll get, and it's a good decision, to make 160 as our target security level So we don't treat any 128-bit parts of ethereum as insecure, but whenever we overturn a piece of the protocol, the new thing we make 160",
+              "translation": "160 건을 강조하자면, 이것은 프로토콜의 이 한 부분에만 관한 것이 아닙니다. 제가 주장하는 바는 지금이 우리가 얻을 수 있는 가장 좋은 시점이고, 160을 우리의 목표 보안 수준(target security level)으로 삼는 것이 좋은 결정이라는 것입니다. 그래서 우리는 이더리움의 어떤 128비트 부분도 안전하지 않다고 취급하지는 않지만, 프로토콜의 한 부분을 뒤집을 때마다 새로 만드는 것은 160으로 만듭니다."
+            },
+            {
+              "speaker": "Etan (Nimbus)",
+              "text": "보안 수준이 올라갔는데 왜 여전히 Keccak-256을 쓰는지, 그리고 왜 Keccak-256과 SHAKE-256을 동시에 쓰는지 물었다.",
+              "timestamp": "00:28:42",
+              "viaChat": true,
+              "original": "https://github.com/ethereum/lean-sphincs/blob/main/formal/Scheme/Spec.lean why is there still keccak-256? if security went up? 00:28:43\tWill Corcoran:\tFinal final 00:28:47\tcayman:\tReacted to \"final v2\" with 🤣 00:28:50\tStefan Starflinger:\tReacted to \"final v2\" with 🤣 00:28:50\tEtan (Nimbus):\tand why is there both keccak-256 AND shake-256? 00:28:52\tNico Flaig:\tReacted to \"final v2\" with 🤣 00:29:03\tGeorge Kadianakis:\tReacted to \"final v2\" with 🥴",
+              "translation": "https://github.com/ethereum/lean-sphincs/blob/main/formal/Scheme/Spec.lean 왜 아직도 keccak-256이 있나요? 보안이 올라갔는데도? 00:28:43 Will Corcoran: 최종의 최종 00:28:47 cayman: \"최종 v2\"에 🤣로 반응함 00:28:50 Stefan Starflinger: \"최종 v2\"에 🤣로 반응함 00:28:50 Etan (Nimbus): 그리고 왜 keccak-256과 shake-256이 둘 다 있나요? 00:28:52 Nico Flaig: \"최종 v2\"에 🤣로 반응함 00:29:03 George Kadianakis: \"최종 v2\"에 🥴로 반응함"
+            },
+            {
+              "speaker": "Justin Traglia",
+              "text": "보안 비트 수를 올릴 거라면 지금이 적기이니 바로 하자고 지지했다.",
+              "timestamp": "00:25:30",
+              "viaChat": true,
+              "original": "For leanXMSS, it was 1894 bytes. 00:26:27\tWill Corcoran:\tReacted to \"If we're going to raise the bits of security, now is the time. I say do it.\" with 👍 00:26:38\tDima Gusakov | Lido:\tReacted to \"For leanXMSS, it was 1894 bytes.\" with 💯",
+              "translation": "leanXMSS의 경우 1894바이트였습니다. 00:26:27 Will Corcoran: \"비트 수를 올릴 거라면, 지금이 바로 그때입니다. 저는 하자고 봅니다.\"에 👍로 반응함 00:26:38 Dima Gusakov | Lido: \"leanXMSS의 경우 1894바이트였습니다.\"에 💯로 반응함"
+            }
+          ],
+          "quote": {
+            "text": "가장 큰 이유는 leanSPHINCS를 EVM 안에서 실행 가능하게 만들고 싶기 때문이다. H스타 이전에 완전히 형식검증된 leanSPHINCS 스마트 컨트랙트 지갑을 내놓고 싶은데, 그 지갑과 프레임, leanSPHINCS 기반 지갑이 정확히 같은 함수를 실행하면 훨씬 낫다.",
+            "original": "Probably the biggest reason is basically that we want leanSPHINCS to be runnable inside of the EVM, and one of the reasons why is that we want to get fully formally verified functioning leanSPHINCS smart contract wallets out significantly before H-star, and it would be much nicer if those wallets and the frames and leanSPHINCS-based wallets are executing the exact same function.",
+            "speaker": "Vitalik",
+            "timestamp": "00:29:55"
+          }
+        },
+        {
+          "title": "PQ 검증자 등록 방식: EIP-8483 확장이냐 EIP-8148이냐",
+          "intro": "양자내성 검증자 등록을 위해 기존 계약을 확장할지 새 계약을 쓸지를 둔 논의로, 결정은 CL 브레이크아웃으로 넘겨졌다.",
+          "positions": [
+            {
+              "speaker": "Toni Wahrstaetter",
+              "text": "실행 계층(EL) 쪽은 이미 통합·스윕 임계값 두 필드를 추가하는 PR이 준비돼 있어 방향만 정해지면 바로 병합할 수 있다고 말했다.",
+              "timestamp": "00:35:59",
+              "original": "Yeah, I think on the EL side, things are fine, and there are RPRs to add, like, those two new fields, the What was it, the additional public consolidation and the sweep threshold? Ignacio is not on the call today, so if there are any questions. Regarding the DIPO, if you want to change something, then please just let me know. I'm happy to… to merge that PR, for example, but I will probably be at the EL record later.",
+              "translation": "네, EL 쪽은 괜찮다고 생각하고, 추가해야 할 RPR들이 있습니다. 그 두 개의 새로운 필드 말인데, 그게 뭐였죠, 추가 공개 통합(additional public consolidation)과 스윕 임계값(sweep threshold) 아니었나요? Ignacio가 오늘 콜에 없으니, 질문이 있으시면... DIPO와 관련해서, 뭔가 바꾸고 싶으시면 그냥 알려주시기 바랍니다. 예를 들어 그 PR을 기꺼이 머지하겠습니다만, 저는 아마 나중에 EL record에 가 있을 것 같습니다."
+            },
+            {
+              "speaker": "Barnabas",
+              "text": "어느 접근을 택할지 결정하기 전에는 아무 PR도 병합하지 않는 쪽을 선호하며, 내일 PQ-CL 브레이크아웃 10회차가 더 나은 자리라고 제안했다.",
+              "timestamp": "00:36:34",
+              "original": "Yeah, so I would prefer not to merge in anything till we make a decision which approach we're gonna be going with. I'm not sure if we can have… the decision today. I think, tomorrow, this PQCL breakout would be a better place for it. But if we could, direct a decision today, then, yeah, that's even better. If I have enough people here today. I do see we have 84 people, so that's probably an all-time high.",
+              "translation": "네, 그래서 저는 어떤 접근 방식으로 갈지 결정을 내리기 전까지는 아무것도 머지하지 않는 쪽을 선호합니다. 오늘 결정을 내릴 수 있을지는 잘 모르겠습니다. 제 생각에는 내일 이 PQCL 브레이크아웃(breakout)이 그걸 다루기에 더 나은 자리일 것 같습니다. 하지만 오늘 바로 결정을 내릴 수 있다면, 그것도 더 좋겠습니다. 오늘 여기에 충분한 인원이 있다면요. 지금 보니 84명이 있는데, 이는 아마 역대 최다일 것 같습니다."
+            },
+            {
+              "speaker": "Barnabas",
+              "text": "EL 입장에서 8148은 비교적 가벼운 실행 요청(execution request)이 될 것이라고 채팅으로 덧붙였다.",
+              "timestamp": "00:36:24",
+              "viaChat": true
+            },
+            {
+              "speaker": "Toni Wahrstaetter",
+              "text": "그조차 아니라며, 둘 다 같은 요청이고 8148 쪽은 새 필드를 추가할 필요도 없다고 반박했다.",
+              "timestamp": "00:37:59",
+              "viaChat": true,
+              "original": "not even. would be the same request, and for that one we don't even need to add new fields 00:38:11\tGreg K:\tReacted to \"for the EL - 8148 would be a minor execution request\" with 💯 00:38:17\tdanceratopz:\t🚪 CL breakout Zoom (EL breakout stays in this room): https://ethereumfoundation.zoom.us/j/89441658268?pwd=yjqf4TheEb1R7ZSuesCdOAy5tdyVk7.1",
+              "translation": "심지어 아니고요. 같은 요청이 될 것이고, 그것에 대해서는 새로운 필드를 추가할 필요도 없습니다. 00:38:11 Greg K: \"EL의 경우 8148은 경미한 실행 요청(minor execution request)이 될 것입니다\"에 💯로 반응함 00:38:17 danceratopz: 🚪 CL 브레이크아웃 Zoom (EL 브레이크아웃은 이 방에 남습니다): https://ethereumfoundation.zoom.us/j/89441658268?pwd=yjqf4TheEb1R7ZSuesCdOAy5tdyVk7.1"
+            },
+            {
+              "speaker": "Justin Traglia",
+              "text": "이 논의를 오늘 CL 브레이크아웃으로 가져가겠다고 답했다.",
+              "timestamp": "00:37:18",
+              "original": "Yes, I will. Yep, I can do that.",
+              "translation": "네, 하겠습니다. 네, 그렇게 할 수 있습니다."
+            }
+          ],
+          "quote": {
+            "text": "그조차 아니다. 어차피 같은 요청이고, 그쪽은 새 필드를 추가할 필요도 없다.",
+            "original": "not even. would be the same request, and for that one we don't even need to add new fields",
+            "speaker": "Toni Wahrstaetter",
+            "timestamp": "00:37:59"
+          }
+        },
+        {
+          "title": "헤고타 프레임 트랜잭션의 해시 방식: RLP냐 SSZ냐",
+          "intro": "프레임(Frames) 트랜잭션의 서명·트랜잭션 해시를 기존 RLP로 둘지, 트리 구조인 SSZ로 바꿀지, 바꾼다면 어떤 해시 함수와 폭을 쓸지를 둔 논의로 결론은 나지 않았다.",
+          "positions": [
+            {
+              "speaker": "Etan (Nimbus)",
+              "text": "프레임을 트리 해시로 전환하는 PR과 디스코드 투표를 소개했고, 반대 의견은 대체로 '괜찮지만 꼭 필요하지는 않다'는 중립적 톤이라고 전했다.",
+              "timestamp": "00:38:39",
+              "original": "Yeah, so last week we… Like, this PR was open to transition frames to tree hashes. And there was a vote in Discord on whether we should do it conceptually. Just want to highlight if someone still has any feedback or opposition there, it would be great to have that there. So far, it seems that the opposition is mostly neutral, like, hey. It's acceptable, but it's not really necessary, while, the plus sides are a bit more strong. There are also a couple detailed questions, about… how exactly we want to structure the frames, whether we want to use the union, or whether we just want to, like. trade, some… some flexibility with a simpler shape, like to encode different parts into the data field, rather than, for example, a claims field that was only used by proofs. By proof frames. Anyway, those additional questions we can discuss, offline, I guess. But just generally. If there is still, like, anything larger, whether we should do it or not do it, just add it to the Discord, and then the rest we'll finalize throughout the week. Including the hash function. Changes. If any. There is one question here, from lightclient. If we go to 40 byte hashes, do we get the benefits of the progressive containers right now? Yes, so the progressive container, what it does is it assigns an address, like a generalized index to every field, which is just, like, the location in the tree where each field is located. So, for example, the nonce would be, like, if you go in the tree, like, left, right,…",
+              "translation": "네, 그래서 지난주에 프레임(frames)을 트리 해시(tree hash)로 전환하는 이 PR이 열려 있었습니다. 그리고 이것을 개념적으로 할지 말지에 대해 Discord에서 투표가 있었습니다. 혹시 아직 피드백이나 반대 의견이 있으신 분이 있다면 그곳에 남겨주시면 좋겠다는 점을 강조하고 싶습니다. 지금까지 보면 반대 의견은 대체로 중립적인 것 같습니다, 그러니까, 받아들일 만하지만 꼭 필요하지는 않다는 식이고, 반면 찬성 쪽 이유가 조금 더 강합니다. 몇 가지 세부적인 질문들도 있는데, 프레임을 정확히 어떻게 구조화할 것인가, 유니언(union)을 사용할 것인가, 아니면 그냥 좀 더 유연성을 단순한 형태와 맞바꿀 것인가, 예를 들어 증명(proof)에서만, 즉 증명 프레임(proof frames)에서만 쓰이던 클레임 필드(claims field) 같은 것 대신 서로 다른 부분들을 데이터 필드(data field)에 인코딩하는 방식 같은 것입니다. 아무튼 이런 추가적인 질문들은 오프라인에서 논의할 수 있을 것 같습니다. 하지만 일반적으로, 할지 말지에 관해 더 큰 사안이 아직 남아 있다면 그냥 Discord에 추가해 주시면, 나머지는 이번 주 내내 마무리하겠습니다. 해시 함수 변경 사항도 포함해서요, 만약 있다면요. 여기 lightclient로부터 질문이 하나 있습니다. 40바이트 해시로 가면 지금 당장 프로그레시브 컨테이너(progressive container)의 이점을 얻을 수 있나요? 네, 프로그레시브 컨테이너가 하는 일은 모든 필드에 주소, 그러니까 일반화된 인덱스(generalized index)를 할당하는 것인데, 이는 각 필드가 트리에서 위치한 장소일 뿐입니다. 예를 들어 논스(nonce)는, 트리에서 왼쪽, 오른쪽으로 들어가면..."
+            },
+            {
+              "speaker": "lightclient",
+              "text": "SSZ 해시 함수와 폭을 나중에 또 바꿀 수 있다면 지금 SSZ를 도입하는 가치가 약해진다며, 어차피 나중에 프레임 인코딩을 크게 바꿔야 할 수 있어 지금 얻는 게 무엇인지 모르겠다고 말했다.",
+              "timestamp": "00:46:30",
+              "viaChat": true,
+              "original": "i guess it depends exactly how we update ssz",
+              "translation": "정확히 SSZ를 어떻게 업데이트하느냐에 따라 달라질 것 같습니다."
+            },
+            {
+              "speaker": "Luis Pinto",
+              "text": "프레임에 지금 꼭 이 변경이 필요한지, 아니면 엔진 API(Engine API)까지 포함해 나중에 한 번에 SSZ로 전환하는 게 낫지 않은지 물었다.",
+              "timestamp": "00:42:56",
+              "original": "Yeah, yeah, so I wanted to ask, because… does frames, need this change into SSZ? Because as far as I've checked, this would be really nice for future, features that are coming out that have been… discarded from Hegota, and I wonder if it is worth doing it right now, and not just, like, doing SSZ across the board with, With frames and also the Engine API, in one go at a later stage? Like, what's… what would be the benefit added just right now for Hegota? Yeah, yeah, but as of now, how, like… how would the… how would it look like migrating into an SSZ scheme? Like, from what I see, would it be possible as well? Probably a new transaction type, or maybe the final transaction type at that point, but it could also be changed, right, later. That's a good point. Yeah, so we will have to support RLP and SSZ in these two transaction types. Okay, I see. Makes sense.",
+              "translation": "네, 네, 그래서 여쭤보고 싶었던 게, 프레임이 SSZ로의 이 변경이 필요한가요? 제가 확인한 바로는 이것이 앞으로 나올, Hegota에서 제외된 기능들에 정말 좋을 것 같은데, 지금 당장 이걸 하는 것이 그만한 가치가 있는지, 아니면 나중 단계에서 프레임과 Engine API까지 포함해서 SSZ를 전면적으로 한 번에 하는 것이 낫지 않을지 궁금합니다. 그러니까, 지금 당장 Hegota를 위해 이것을 추가함으로써 얻는 이점이 무엇일까요? 네, 네, 하지만 지금 시점에서, SSZ 방식으로 마이그레이션한다면 어떤 모습이 될까요? 제가 보기엔, 그것도 가능할까요? 아마 새로운 트랜잭션 타입이거나, 혹은 그 시점의 최종 트랜잭션 타입이 될 수도 있겠지만, 나중에 또 바뀔 수도 있지 않을까요? 좋은 지적입니다. 네, 그래서 우리는 이 두 트랜잭션 타입에서 RLP와 SSZ를 모두 지원해야 할 것입니다. 네, 알겠습니다. 말이 되네요."
+            },
+            {
+              "speaker": "Vitalik",
+              "text": "RLP 그대로, SHA-256 기반 SSZ, 또는 Keccak/SHAKE와 40바이트(320비트) 워드 기반 SSZ라는 세 가지 대안이 있다며, 세 번째 안이 프레임 트랜잭션 해시의 '사실상 최종형'이 될 수 있지만 본인도 완전히 결정한 것은 아니라고 말했다.",
+              "timestamp": "00:52:06",
+              "original": "Yeah, I mean, basically, I think the three… like, now we do have exactly three alternatives on the table, right? I think, where one alternative is, kind of RLP status quo, and, like, this is purely sigHash and, TX hash, right? Like, I think everything else should basically just continue to be as is. And, so one is, is RLP exactly as it is. Then, the second is, the SSZ tree hashing using SHA-256 using CL libraries, and the third is, basically using, SSZ hashing, and swapping out SHA-256 for shake, and swapping out the number 32 from the number 40. M… Yes. That's fair.",
+              "translation": "네, 그러니까 기본적으로 지금 테이블 위에 정확히 세 가지 대안이 있다고 생각합니다, 맞죠? 하나의 대안은 일종의 RLP 현상 유지(status quo)인데, 이것은 순전히 sigHash와 TX 해시에 관한 것이고, 그 외 나머지는 기본적으로 그대로 유지되어야 한다고 생각합니다. 그래서 하나는 RLP를 지금 그대로 두는 것입니다. 그다음 두 번째는 CL 라이브러리를 사용해서 SHA-256을 이용한 SSZ 트리 해싱(tree hashing)이고, 세 번째는 기본적으로 SSZ 해싱을 사용하되 SHA-256을 shake로 바꾸고, 숫자 32를 숫자 40으로 바꾸는 것입니다. 음... 네. 그거 타당하네요."
+            },
+            {
+              "speaker": "pk910",
+              "text": "320비트로 청크 크기를 늘리면 패킹된 uint64 리스트의 일반화 인덱스가 바뀌는지 물었다.",
+              "timestamp": "00:44:26",
+              "viaChat": true
+            }
+          ],
+          "quote": {
+            "text": "지금 우리에게는 정확히 세 가지 대안이 있다. 하나는 RLP를 그대로 두는 것, 둘째는 SHA-256을 쓰는 SSZ 트리 해싱, 셋째는 SHA-256 대신 SHAKE를 쓰고 32라는 숫자를 40으로 바꾸는 SSZ 해싱이다.",
+            "original": "I think now we do have exactly three alternatives on the table: one is RLP exactly as it is, the second is SSZ tree hashing using SHA-256, and the third is SSZ hashing but swapping out SHA-256 for Shake and swapping the number 32 for 40.",
+            "speaker": "Vitalik",
+            "timestamp": "00:52:06"
+          }
+        },
+        {
+          "title": "EIP-8151 ecRecover 가스 비용 재조정과 벤치마킹",
+          "intro": "ecRecover 동작 변경에 따른 가스 비용 인상을 얼마나 줄일 수 있는지를 벤치마크로 검증하는 논의다.",
+          "positions": [
+            {
+              "speaker": "Maria Silva",
+              "text": "ecRecover 동작 변경으로 상태 읽기가 추가로 필요해 비용이 오르는데, 기본 비용을 3,000에서 2,800으로 낮추면 주소가 워밍된 경우 총비용이 그대로 3,000이 되는 안을 Jochem이 제안했고, 더 나아가 비용을 아예 바꾸지 않는 방안도 검토 중이라고 설명했다.",
+              "timestamp": "00:55:30",
+              "original": "Hi, yes, so I can give a quick update. So there, I think we are, looking at two main EIPs, so the first one is 8151, that is changing the behavior of ecRecover. The current EIP, essentially, because of this change in behavior, requires an additional read or a set of additional reads to the state, and these means that now the opcode will likely need to be more expensive, and so the EIP already made those changes. The issue with that is that changing the gas costs will break, some contracts, and if we can avoid, or if we can soften that, then we should do it. So there's a proposal by Jochem to lower the base cost from 3,000 to 2,800, and this would mean that if the addresses are already warmed, then the cost of ecRecover will remain at 3,000, and this would already solve a couple of issues. There's even the more radical option of maybe we could just keep the costs as they are. And I'll change anything. But this requires benchmarking, and so from the benchmarking we already did before, ecRecover should be able to be lowered to 2,800. Of course, we should still double check, but I'm fairly certain that should be doable, but now the question is, like, could we even go further and just make it no change at all? And so this is what we are doing. So, the repo that, Dan shared, essentially, I have, two docs there. One of them goes through what we are doing for benchmarking on this EIP, and Louis already has a PR that implements the benchmarks. So the idea is once we have stable…",
+              "translation": "안녕하세요, 네, 간단히 업데이트를 드리겠습니다. 지금 저희가 보고 있는 것은 주요 EIP 두 개인데, 첫 번째는 8151로, ecRecover의 동작을 변경하는 것입니다. 현재 EIP는 기본적으로 이 동작 변경 때문에 상태(state)에 대한 추가 읽기 혹은 일련의 추가 읽기가 필요하고, 이는 이제 이 옵코드(opcode)가 아마 더 비싸져야 한다는 것을 의미하며, 그래서 EIP에서는 이미 그런 변경을 했습니다. 문제는 가스 비용(gas cost)을 바꾸면 일부 컨트랙트가 깨진다는 것이고, 만약 그것을 피하거나 완화할 수 있다면 그렇게 해야 합니다. 그래서 Jochem이 기본 비용을 3,000에서 2,800으로 낮추자는 제안을 했는데, 이는 주소가 이미 워밍(warmed)되어 있는 경우 ecRecover의 비용이 3,000으로 유지된다는 의미이고, 이것만으로도 몇 가지 문제가 해결될 것입니다. 더 급진적인 선택지로는 비용을 아예 지금 그대로 유지하는 것도 있습니다. 그러면 아무것도 바꾸지 않는 것이죠. 하지만 이것은 벤치마킹(benchmarking)이 필요하고, 저희가 이전에 이미 수행한 벤치마킹에 따르면 ecRecover는 2,800으로 낮출 수 있어야 합니다. 물론 다시 한번 확인은 해봐야겠지만, 그것이 가능하다고 상당히 확신하고 있습니다. 하지만 이제 질문은, 한발 더 나아가서 아예 변경을 하지 않을 수는 없는가 하는 것입니다. 그래서 이것이 저희가 지금 하고 있는 일입니다. Dan이 공유한 저장소(repo)에, 기본적으로 문서가 두 개 있습니다. 그중 하나는 이 EIP에 대해 저희가 진행 중인 벤치마킹 작업을 설명하고, Louis는 이미 벤치마크를 구현하는 PR을 올렸습니다. 그래서 아이디어는 일단 안정적인 것이 확보되면..."
+            },
+            {
+              "speaker": "Toni Wahrstaetter",
+              "text": "EIP-8151의 보증(vouching) 메커니즘도 벤치마크에 포함되는지 물었다.",
+              "timestamp": "00:59:11",
+              "original": "And maybe, maybe just one point regarding the ecRecover benchmarks. So 8151 today has, like, the vouching mechanism. Should this also be… Part of the benchmark here. Awesome, thank you very much.",
+              "translation": "그리고 혹시, ecRecover 벤치마크와 관련해서 한 가지만 말씀드리자면, 오늘 기준 8151에는 바우칭 메커니즘(vouching mechanism) 같은 것이 있습니다. 이것도 여기 벤치마크에 포함되어야 할까요? 좋습니다, 대단히 감사합니다."
+            },
+            {
+              "speaker": "Maria Silva",
+              "text": "이미 그 시나리오를 테스트하는 벤치마크가 있다고 답했다.",
+              "timestamp": "00:59:26",
+              "original": "Yes, so for the benchmarks, we already have a scenario that will test that.",
+              "translation": "네, 그래서 벤치마크의 경우 이미 그것을 테스트할 시나리오가 있습니다."
+            },
+            {
+              "speaker": "Louis",
+              "text": "Carlos를 포함해 벤치마크 PR에 추가 리뷰를 받고 싶다고 요청했다.",
+              "timestamp": "01:00:03",
+              "original": "I would appreciate another review from Carlos, and anyone else interested in the benchmark, feel free to drop comments.",
+              "translation": "Carlos의 추가 리뷰를 받을 수 있다면 감사하겠고, 벤치마크에 관심 있으신 다른 분들도 편하게 코멘트를 남겨주시기 바랍니다."
+            }
+          ],
+          "quote": {
+            "text": "ecRecover의 최종 가스 비용을 빨리 확정할수록, 컨트랙트 개발자들에게 이 비용이 최종이고 어떤 계약이 깨질지를 더 빨리 알려줄 수 있다.",
+            "original": "the sooner we freeze the final gas costs of ecRecover, the sooner we can already communicate to contracts and say, okay, these are the final costs, and so this will break and this will not work",
+            "speaker": "Maria Silva",
+            "timestamp": "00:55:30"
+          }
+        }
+      ],
+      "speakers": [
+        {
+          "label": "danceratopz",
+          "name": "danceratopz",
+          "org": "EF",
+          "role": "테스팅",
+          "handle": "danceratopz",
+          "avatar": "https://pbs.twimg.com/profile_images/1478357444132839427/sxWspbwH_400x400.jpg",
+          "share": 0.344
+        },
+        {
+          "label": "Etan (Nimbus)",
+          "name": "Etan",
+          "share": 0.188
+        },
+        {
+          "label": "Barnabas",
+          "name": "Barnabas Busa",
+          "org": "EF DevOps",
+          "handle": "BarnabasBusa",
+          "avatar": "https://pbs.twimg.com/profile_images/534855342300352514/m-C5ReWq_400x400.jpeg",
+          "share": 0.119
+        },
+        {
+          "label": "Kevaundray Wedderburn",
+          "name": "Kevaundray Wedderburn",
+          "org": "EF",
+          "role": "응용 리서치",
+          "handle": "kevaundray",
+          "avatar": "https://pbs.twimg.com/profile_images/1658523090467315712/a3xJ6ySn_400x400.jpg",
+          "share": 0.1
+        },
+        {
+          "label": "Vitalik",
+          "name": "Vitalik",
+          "share": 0.074
+        },
+        {
+          "label": "Maria Silva",
+          "name": "Maria Silva",
+          "role": "EIP-8037 제1저자",
+          "handle": "misilva73",
+          "avatar": "https://pbs.twimg.com/profile_images/1551690804594458624/elGlKFpy_400x400.jpg",
+          "share": 0.056
+        },
+        {
+          "label": "Stefan Starflinger",
+          "name": "Stefan Starflinger",
+          "org": "EF DevOps",
+          "share": 0.04
+        },
+        {
+          "label": "Toni Wahrstaetter",
+          "name": "Toni Wahrstaetter",
+          "share": 0.023
+        },
+        {
+          "label": "Luis Pinto",
+          "name": "Luis Pinto",
+          "org": "Besu",
+          "share": 0.021
+        },
+        {
+          "label": "marc | wolovim",
+          "name": "marc",
+          "org": "wolovim",
+          "share": 0.016
+        },
+        {
+          "label": "Justin Traglia",
+          "name": "Justin Traglia",
+          "org": "EF",
+          "role": "보안",
+          "handle": "JustinTraglia",
+          "avatar": "https://pbs.twimg.com/profile_images/1648459994256543744/fn_SnKW5_400x400.jpg",
+          "share": 0.007
+        },
+        {
+          "label": "Luca | Vero",
+          "name": "Luca",
+          "org": "Vero",
+          "share": 0.007
+        },
+        {
+          "label": "Louis",
+          "name": "Louis",
+          "share": 0.005
+        },
+        {
+          "label": "Vitalik [laptop]",
+          "name": "Vitalik Buterin",
+          "org": "EF",
+          "handle": "VitalikButerin",
+          "avatar": "https://pbs.twimg.com/profile_images/2042521108067352576/3rv2_9m1_400x400.jpg",
+          "share": 0
+        },
+        {
+          "label": "lightclient",
+          "name": "lightclient (Matt Garnett)",
+          "org": "EF",
+          "role": "geth",
+          "handle": "lightclients",
+          "avatar": "https://pbs.twimg.com/profile_images/1554130973935030274/wHWuxuTT_400x400.jpg",
+          "share": 0
+        },
+        {
+          "label": "pk910",
+          "name": "pk910",
+          "org": "EF DevOps",
+          "handle": "_pk910_",
+          "avatar": "https://pbs.twimg.com/profile_images/1778392621032898560/hneq3NpH_400x400.jpg",
+          "share": 0
+        }
+      ],
+      "chat": [
+        {
+          "speaker": "Francesco Risitano (Tau)",
+          "text": "앞으로 PQ 블롭(pq blobs)을 위한 별도 콜을 마련하면 좋겠다고 제안했다.",
+          "timestamp": "00:16:48"
+        },
+        {
+          "speaker": "Justin Traglia",
+          "text": "보안 비트 수를 올릴 거라면 지금이 적기이니 바로 하자고 말했다.",
+          "timestamp": "00:25:30"
+        },
+        {
+          "speaker": "Nico",
+          "text": "하드웨어 앱 개발, 스마트 월렛 개발, 프레임 스펙 동결과 감사를 위해 이 파라미터들이 최종 확정될 필요가 있다고 설명했다.",
+          "timestamp": "00:30:53"
+        }
+      ],
+      "glossary": [
+        {
+          "term": "ACDT",
+          "def": "All Core Devs Testing, 테스팅을 전담하는 코어 개발자 콜"
+        },
+        {
+          "term": "후디(Hoodi)",
+          "def": "글램스테르담 업그레이드를 먼저 적용해 보는 공개 테스트넷"
+        },
+        {
+          "term": "글램스테르담(Glamsterdam)",
+          "def": "다음 이더리움 메인넷 하드포크 이름"
+        },
+        {
+          "term": "헤고타(Hegota)",
+          "def": "양자내성 전환을 다루는 다음 단계 포크·데브넷 트랙 이름"
+        },
+        {
+          "term": "프레임(Frames)",
+          "def": "양자내성 전환을 위해 새로 도입되는 트랜잭션 포맷"
+        },
+        {
+          "term": "SSZ",
+          "def": "SimpleSerialize, 합의 계층에서 쓰이는 트리 구조 직렬화 방식"
+        },
+        {
+          "term": "leanSPHINCS·leanXMSS",
+          "def": "양자내성 해시 기반 서명 스킴 두 가지로, 각각 실행 계층과 합의 계층에 쓰인다"
+        },
+        {
+          "term": "PQ",
+          "def": "Post-Quantum, 양자내성"
+        }
+      ],
+      "eips": [
+        8148,
+        8151,
+        8483
+      ],
+      "telegramMessageId": 1782
+    },
     {
       "id": "acdc-193",
       "series": "acdc",
@@ -24004,14 +24461,14 @@
   "status": {
     "currentFork": {
       "name": "글램스테르담",
-      "stage": "후디 테스트넷 단계",
-      "line": "후디 12월15일 확정 · 메인넷 1월26일 확정"
+      "stage": "후디 포크 단계",
+      "line": "후디 12월15일 19:12 UTC 확정 · 메인넷 1월26일 확정"
     },
     "nextFork": {
       "name": "헤고타",
-      "stage": "데브넷 단계",
-      "line": "데브넷0 12월11일 가동 · FOCIL 등 4건 제외 확정"
+      "stage": "범위 확정 중",
+      "line": "데브넷0 가동 · 데브넷1 12월18일 목표 · 범위 워크숍서 확정"
     },
-    "basis": "acdc-193"
+    "basis": "acdt-107"
   }
 }
