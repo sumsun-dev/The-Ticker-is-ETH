@@ -55,6 +55,13 @@ describe('ContributionGraph', () => {
     expect(cells.length).toBe(14)
   })
 
+  it('labels months when dates are full ISO strings', () => {
+    const data = generateContributions(60).map((c) => ({ ...c, date: `${c.date}T05:00:00.000Z` }))
+    const { container } = render(<ContributionGraph data={data} />)
+    expect(container.textContent).not.toMatch(/undefined|NaN/)
+    expect(screen.getByText("Apr '25")).toBeInTheDocument()
+  })
+
   it('handles empty data', () => {
     const { container } = render(<ContributionGraph data={[]} />)
     expect(container.firstChild).toBeTruthy()
