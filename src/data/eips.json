@@ -40462,14 +40462,15 @@
         }
       ],
       "meta": {
-        "title": "SSZ transaction signature scheme",
-        "description": "Signature scheme for native SSZ transactions",
+        "title": "SSZ signature scheme",
+        "description": "Signature scheme for SSZ objects",
         "status": "Draft",
         "type": "Standards Track",
         "category": "Core",
         "created": "2023-02-24",
         "authors": [
           "Etan Kissling",
+          "Ben Adams",
           "Gajinder Singh",
           "Matt Garnett",
           "Vitalik Buterin"
@@ -40477,7 +40478,7 @@
         "requires": [
           8526
         ],
-        "discussionsTo": "https://ethereum-magicians.org/t/eip-6493-ssz-transaction-signature-scheme/13050"
+        "discussionsTo": "https://ethereum-magicians.org/t/eip-6493-signature-scheme-for-ssz-objects/13050"
       },
       "sourceHash": "f23e499319c607d7",
       "model": "sonnet",
@@ -91237,8 +91238,8 @@
         }
       ],
       "meta": {
-        "title": "SSZ Keccak Merkleization",
-        "description": "Keccak-256 based Merkleization for SSZ types",
+        "title": "SSZ SHAKE256/320 Merkleization",
+        "description": "SHAKE256 based Merkleization with 40-byte nodes for SSZ types",
         "status": "Draft",
         "type": "Standards Track",
         "category": "Core",
@@ -91246,6 +91247,7 @@
         "authors": [
           "Etan Kissling",
           "Ben Adams",
+          "Ivan Litteri",
           "Tamaghna Choudhuri",
           "Kevaundray Wedderburn"
         ],
@@ -91254,7 +91256,7 @@
           7916,
           8016
         ],
-        "discussionsTo": "https://ethereum-magicians.org/t/eip-8526-ssz-keccak-merkleization/30554"
+        "discussionsTo": "https://ethereum-magicians.org/t/ssz-shake256-320-merkleization/30554"
       },
       "sourceHash": "19ea17a9fb39a0d4",
       "model": "sonnet",
@@ -92068,8 +92070,8 @@
         }
       ],
       "meta": {
-        "title": "Limit Attester Slashing Size",
-        "description": "Rejects blocks with an attester slashing in which either attestation lists more than one attesting index",
+        "title": "Temporarily Disable Attester Slashings",
+        "description": "Reject blocks that contain an attester slashing and ignore attester slashings received outside a block",
         "status": "Draft",
         "type": "Informational",
         "created": "2026-12-16",
@@ -92079,7 +92081,7 @@
           "Potuz"
         ],
         "requires": [],
-        "discussionsTo": "https://ethereum-magicians.org/t/eip-8560-limit-attester-slashing-size/30800"
+        "discussionsTo": "https://ethereum-magicians.org/t/eip-8560-temporarily-disable-attester-slashings/30800"
       },
       "sourceHash": "7cc3d6eec55f4966",
       "model": "sonnet",

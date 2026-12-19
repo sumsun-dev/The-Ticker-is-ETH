@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-18T14:00:24.150Z",
+  "updatedAt": "2026-12-19T14:00:22.438Z",
   "ercs": [
     {
       "number": 20,
@@ -6489,7 +6489,7 @@
     },
     {
       "number": 8499,
-      "title": "Hash-Based Key Derivation from BIP-39",
+      "title": "Post-Quantum Key Paths for Ethereum Wallets",
       "status": "Draft",
       "created": "2026-11-13",
       "requires": []
