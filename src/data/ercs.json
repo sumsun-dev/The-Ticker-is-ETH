@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-19T14:12:48.341Z",
+  "updatedAt": "2026-12-20T14:12:14.674Z",
   "ercs": [
     {
       "number": 20,
@@ -99172,161 +99172,155 @@
       "number": 8049,
       "titleKo": "컨트랙트 온체인 메타데이터",
       "topic": "이름·메타데이터",
-      "summary": "어떤 컨트랙트든 자기 자신에 대한 정보를 키-값 형태로 온체인에 직접 저장하고 조회할 수 있게 하는 표준입니다.",
-      "why": "지금까지 컨트랙트에 대한 설명, 이름, 협업자 같은 정보는 보통 URL이나 IPFS 같은 오프체인 저장소에 둡니다. 그런데 이런 방식은 서버가 다운되거나 도메인이 만료되면 정보를 영영 읽을 수 없고, 악의적인 주체가 온체인에 기록을 남기지 않고 몰래 값을 바꿔도 아무도 알 수 없습니다. 지갑이나 블록 탐색기는 이런 외부 서비스를 그대로 신뢰해야만 정보를 보여줄 수 있어, 컨트랙트 자체의 신뢰성과는 별개로 외부 인프라에 의존하는 구조가 생깁니다. 이 표준은 메타데이터를 컨트랙트 안에 직접 저장해 이런 검열 위험과 가용성 문제를 없애려 합니다.",
+      "summary": "컨트랙트가 자기 자신의 정보를 키-값 쌍으로 온체인에 저장하고 지갑이나 앱이 이를 직접 읽어 신뢰할 수 있게 표시하게 해주는 표준입니다.",
+      "why": "현재 컨트랙트 메타데이터는 보통 URL이나 IPFS 같은 오프체인 저장소에 의존합니다. 이 경우 서버가 다운되거나 도메인이 만료되면 메타데이터 자체에 접근할 수 없게 되고 악의적인 운영자가 온체인에 아무 기록도 남기지 않고 몰래 데이터를 바꿔도 알아챌 방법이 없습니다. 결국 메타데이터의 신뢰성과 가용성이 컨트랙트 자체가 아니라 그 바깥에 있는 서버나 운영자의 선의에 달려 있게 됩니다. 이 표준은 메타데이터를 컨트랙트 안에 키-값 쌍으로 직접 저장하고 값이 바뀔 때마다 이벤트를 반드시 발생시켜 변경 이력을 남기게 합니다. 그 결과 지갑과 블록 탐색기는 외부 서비스를 신뢰하지 않고도 검열에 강한 방식으로 컨트랙트 정보를 확인하고 표시할 수 있습니다.",
       "before": [
-        "메타데이터가 URL이나 IPFS 같은 오프체인 저장소에 있어 서버가 꺼지면 사라집니다.",
-        "도메인이 만료되면 메타데이터에 접근할 방법이 없어집니다.",
-        "악의적인 주체가 온체인 기록 없이 데이터를 몰래 바꿀 수 있습니다.",
-        "지갑과 탐색기가 외부 서비스를 그대로 신뢰해야만 정보를 표시할 수 있습니다."
+        "메타데이터가 URL이나 IPFS 같은 오프체인 저장소에 있어 서버가 꺼지면 사라질 수 있습니다",
+        "운영자가 온체인 기록 없이 데이터를 바꿔도 알아챌 방법이 없습니다",
+        "지갑·탐색기가 외부 서비스를 신뢰해야만 정보를 보여줄 수 있습니다"
       ],
       "after": [
-        "metadata(key) 함수를 호출해 컨트랙트에서 직접 검증 가능한 값을 읽습니다.",
-        "값이 바뀔 때마다 MetadataSet 이벤트가 발생해 변경 내역이 투명하게 남습니다.",
-        "ERC-165로 이 표준 지원 여부를 미리 확인할 수 있습니다.",
-        "이미 배포된 컨트랙트도 metadata_contract 확장으로 별도 컨트랙트를 통해 온체인 메타데이터를 쓸 수 있습니다."
+        "메타데이터가 컨트랙트 안에 직접 저장되어 컨트랙트 자체만 있으면 읽을 수 있습니다",
+        "값이 바뀔 때마다 MetadataSet 이벤트가 발생해 변경 이력을 추적할 수 있습니다",
+        "이미 배포된 컨트랙트도 별도 metadata_contract를 연결해 같은 방식으로 지원할 수 있습니다"
       ],
       "impact": [
         {
           "who": "지갑·블록 탐색기",
-          "text": "외부 서버를 신뢰하지 않고 컨트랙트에서 직접 검증된 메타데이터를 읽어 사용자에게 보여줄 수 있습니다."
+          "text": "metadata(key) 함수를 호출해 컨트랙트 이름, 설명 같은 정보를 외부 서비스 없이 바로 보여줄 수 있습니다."
         },
         {
           "who": "컨트랙트 개발자",
-          "text": "metadata와 선택적 setMetadata 함수, MetadataSet 이벤트만 구현하면 자신의 컨트랙트에 임의의 메타데이터를 저장할 수 있습니다."
+          "text": "setMetadata 같은 쓰기 함수와 접근 정책을 직접 설계해 메타데이터 갱신 방식을 정할 수 있습니다."
         },
         {
-          "who": "토큰 발행자",
-          "text": "ERC-20Agent 프로필을 써서 토큰 컨트랙트에 AI 에이전트의 컨텍스트, 엔드포인트, 체인별 계정 주소를 표준화된 키로 기록할 수 있습니다."
+          "who": "AI 에이전트·토큰 발행자",
+          "text": "ERC-20 토큰에 에이전트의 연락 엔드포인트와 체인별 주소를 표준 키로 등록해 발견 가능하게 만들 수 있습니다."
         },
         {
-          "who": "인덱서",
-          "text": "indexedKey와 고유한 topic0 값으로 ERC-8048의 토큰별 메타데이터 이벤트와 구분해 변경 내역을 추적할 수 있습니다."
+          "who": "인덱서·데이터 서비스",
+          "text": "MetadataSet 이벤트의 topic0과 indexedKey로 ERC-8048(토큰별 메타데이터)의 이벤트와 구분해 필터링할 수 있습니다."
         }
       ],
       "iface": [
         {
           "sig": "function metadata(string calldata key) external view returns (bytes memory);",
-          "ko": "주어진 키에 해당하는 컨트랙트 레벨 메타데이터 값을 조회합니다."
+          "ko": "키에 해당하는 컨트랙트 전체 메타데이터 값을 조회합니다."
         },
         {
           "sig": "event MetadataSet(string indexed indexedKey, string key, bytes value);",
           "ko": "metadata(key)가 반환하는 값이 바뀔 때마다 발생하는 이벤트입니다."
         },
         {
-          "sig": "setMetadata(string calldata key, bytes calldata value)",
-          "ko": "컨트랙트가 선택적으로 제공할 수 있는, 메타데이터 값을 설정하는 함수입니다."
+          "sig": "function setMetadata(string calldata key, bytes calldata value) external;",
+          "ko": "메타데이터 값을 설정하는 선택적 함수로, 쓰기 정책은 컨트랙트가 정합니다."
         },
         {
           "sig": "function metadataAuthority() external view returns (address);",
-          "ko": "현재 메타데이터 쓰기 권한을 가진 계정이나 컨트랙트의 주소를 반환합니다."
+          "ko": "현재 설정된 메타데이터 권한자 주소를 조회합니다(선택적 확장)."
         },
         {
           "sig": "event MetadataAuthoritySet(address indexed authority);",
-          "ko": "메타데이터 권한자가 설정되거나 변경되거나 해제될 때 발생하는 이벤트입니다."
+          "ko": "메타데이터 권한자가 설정, 변경, 해제될 때마다 발생하는 이벤트입니다."
         }
       ],
       "flow": {
-        "title": "메타데이터 설정과 조회",
+        "title": "메타데이터 기록과 조회 흐름",
         "steps": [
           {
             "label": "컨트랙트 소유자",
-            "title": "메타데이터 쓰기",
-            "body": "생성자나 setMetadata에서 key와 value를 기록하면 MetadataSet 이벤트가 발생합니다."
+            "title": "메타데이터 설정",
+            "body": "setMetadata로 \"name\", \"description\" 같은 키에 값을 저장합니다."
           },
           {
-            "label": "인덱서",
-            "title": "이벤트 수집",
-            "body": "indexedKey로 필터링해 어떤 키가 언제 바뀌었는지 추적합니다."
-          },
-          {
-            "label": "클라이언트",
-            "title": "지원 여부 확인",
-            "body": "supportsInterface(0x80a6dfa0)를 호출해 이 표준 구현 여부를 먼저 확인합니다."
+            "label": "컨트랙트",
+            "title": "이벤트 발생",
+            "body": "값이 바뀔 때마다 MetadataSet 이벤트를 발생시켜 변경을 기록합니다."
           },
           {
             "label": "지갑·탐색기",
             "title": "값 조회",
-            "body": "metadata(key)를 호출해 외부 서버 없이 컨트랙트에서 직접 값을 읽습니다."
+            "body": "metadata(key)를 호출해 컨트랙트가 저장한 값을 직접 읽습니다."
+          },
+          {
+            "label": "사용자",
+            "title": "정보 확인",
+            "body": "외부 서버 없이 컨트랙트 자체에서 나온 신뢰할 수 있는 정보를 확인합니다."
           }
         ]
       },
       "deep": [
         {
-          "title": "필수 인터페이스와 이벤트",
-          "body": "컨트랙트는 IERC8049Metadata의 metadata(string) 함수를 반드시 구현해야 합니다. setMetadata(string,bytes)는 선택이며, 쓰기 정책은 컨트랙트가 정합니다. metadata(key)가 반환하는 값이 바뀔 때마다 예외 없이 MetadataSet을 emit해야 하며, 이 규칙은 생성자에서의 쓰기나 setMetadata가 아닌 다른 함수를 통한 쓰기에도 똑같이 적용됩니다.",
+          "title": "메타데이터 함수와 이벤트",
+          "body": "필수 인터페이스는 metadata(string) 뷰 함수 하나로, 주어진 키의 값을 bytes로 반환합니다. 한 번도 설정된 적 없는 키는 빈 bytes를 반환해야 합니다. metadata(key)가 반환하는 값이 바뀔 때마다 예외 없이 MetadataSet 이벤트를 발생시켜야 하며 이는 생성자에서 쓰든 setMetadata가 아닌 다른 함수를 통해 쓰든 똑같이 적용됩니다. setMetadata(string,bytes)는 선택적 함수로, 쓰기 정책(누가 쓸 수 있는지)은 구현 컨트랙트가 정합니다.",
           "ref": "원문: Required Metadata Function and Event"
         },
         {
           "title": "인터페이스 ID와 ERC-165",
-          "body": "인터페이스 ID는 metadata(string)의 셀렉터인 0x80a6dfa0입니다. IERC8049Metadata를 구현하는 컨트랙트는 ERC-165를 함께 구현해야 하고, supportsInterface가 0x80a6dfa0(이 표준)과 0x01ffc9a7(ERC-165 자체) 모두에 대해 true를 반환해야 합니다. 이를 통해 호출자는 값을 읽기 전에 지원 여부를 먼저 확인할 수 있습니다.",
+          "body": "이 ERC의 인터페이스 ID는 metadata(string)의 셀렉터인 0x80a6dfa0입니다. IERC8049Metadata를 구현하는 컨트랙트는 ERC-165도 구현해야 하고 supportsInterface가 0x80a6dfa0(이 인터페이스)과 0x01ffc9a7(ERC-165 자체) 둘 다에 대해 true를 반환해야 합니다. 이를 통해 호출자는 값을 읽기 전에 해당 컨트랙트가 이 표준을 지원하는지 먼저 확인할 수 있습니다.",
           "ref": "원문: Interface ID"
         },
         {
-          "title": "키·값 규칙, 미설정 키, 오버로드 구분",
-          "body": "키는 string, 값은 bytes입니다. 값이 빈 바이트인 키는 미설정 상태로 간주되며, 한 번도 설정되지 않은 키와 빈 바이트로 설정된 키를 클라이언트는 동일하게 취급해야 합니다. 삭제는 값을 빈 바이트로 설정하는 것이며 이때도 MetadataSet(key, key, \"\")을 emit해야 합니다. 이 ERC의 metadata(string), setMetadata(string,bytes)는 ERC-8048의 토큰별 함수 metadata(uint256,string), setMetadata(uint256,string,bytes)와 이름이 같은 오버로드로, 셀렉터는 서로 다릅니다. 두 형태를 모두 가진 ABI를 다룰 때 일부 라이브러리는 인자만으로 오버로드를 제대로 구분하지 못하므로, 클라이언트는 전체 시그니처로 호출해야 합니다.",
-          "ref": "원문: Key/Value Pairs, Unset Keys, Required Metadata Function and Event"
+          "title": "키·값 규칙과 키 삭제",
+          "body": "키는 string, 값은 bytes 타입입니다. 한 번도 설정된 적 없는 키와 빈 bytes 값으로 설정된 키는 클라이언트 입장에서 동일하게 취급해야 하며 둘 다 metadata(key) 호출 시 빈 bytes를 반환합니다. 키를 삭제한다는 것은 값을 빈 bytes로 설정하는 것을 의미하고 이 경우에도 MetadataSet(key, key, \"\")를 반드시 발생시켜야 합니다. 값에 대해 별도로 명시된 표준이 없으면 클라이언트는 그 값을 UTF-8 문자열로 가정할 수 있습니다.",
+          "ref": "원문: Unset Keys / Value Interpretation"
         },
         {
-          "title": "값 해석과 키 파라미터",
-          "body": "값에 대해 별도로 지정된 표준이 없으면 클라이언트는 그 값을 UTF-8 문자열로 가정할 수 있습니다. 키는 \"registration: 1\"이나 \"name: Maria\"처럼 파라미터를 포함해 메타데이터 종류의 변형이나 인스턴스를 나타낼 수 있으며, 이는 ERC-8119의 키 파라미터 규칙을 따릅니다.",
-          "ref": "원문: Value Interpretation, Optional Key Parameters"
+          "title": "ERC-8048과의 함수명 공유, 오버로드",
+          "body": "이 ERC의 metadata(string)/setMetadata(string,bytes)는 토큰별 메타데이터를 다루는 ERC-8048의 metadata(uint256,string)/setMetadata(uint256,string,bytes)와 이름을 공유하지만 인자 타입이 달라 셀렉터가 서로 다른 솔리디티 오버로드입니다. 한 컨트랙트가 둘 다 구현할 수 있습니다. 일부 라이브러리는 인자만으로 오버로드된 이름을 제대로 구분하지 못하므로, 클라이언트는 metadata(string)처럼 전체 시그니처로 호출해야 합니다(SHOULD). 이벤트도 MetadataSet(string,string,bytes)와 ERC-8048의 MetadataSet(uint256,string,string,bytes)는 topic0이 서로 달라 구분됩니다.",
+          "ref": "원문: Specification"
         },
         {
           "title": "AI 에이전트 메타데이터 프로필(ERC-20Agent)",
-          "body": "ERC-20 토큰 컨트랙트 하나를 AI 에이전트 하나와 연결하는 예약된 키 집합입니다. context(에이전트 설명, 마크다운 권장), endpoint[<type>](mcp, a2a, web, x402, ens 등 프로토콜별 엔드포인트), address[<chain-id>](해당 체인에서 쓰는 에이전트 주 계정), account[<chain-id>][<index>](같은 체인의 추가 계정)로 구성됩니다. <chain-id>는 ERC-7930 체인 식별자이고, 저장되는 값은 그 체인에 대한 ERC-7930 상호운용 주소 중 Address 부분만입니다. 키는 대소문자를 구분하므로 이 프로필이 예약한 타입은 반드시 소문자로 써야 합니다. address[<chain-id>]가 자금을 보낼 주 계정이고, account[...][...]는 결제용으로 가정하면 안 됩니다. 이 값들은 반드시 온체인에만 있어야 하고 contractURI 같은 JSON에 같은 이름의 필드가 있어도 무시해야 하며, context와 엔드포인트는 신뢰할 수 없는 입력으로 다뤄야 합니다.",
+          "body": "이 ERC의 키-값 인터페이스를 그대로 사용해 ERC-20 토큰 컨트랙트 하나를 AI 에이전트 하나와 연결하는 예약 키 묶음으로, 새 Solidity 인터페이스나 ERC-165 ID, 함수, 이벤트를 추가하지 않습니다. 예약 키는 context(에이전트 설명, 마크다운 권장), endpoint[<type>](mcp, a2a, web, x402, ens 등 프로토콜별 엔드포인트, 반드시 소문자로 표기), address[<chain-id>](ERC-7930 체인 식별자로 지정한 체인에서 에이전트의 기본 계정), account[<chain-id>][<index>](선택적 추가 계정)입니다. 에이전트는 토큰 컨트랙트 전체에 속하며 특정 보유자나 잔액에 속하지 않습니다. 클라이언트는 자금을 보낼 때 address[<chain-id>]만 사용해야 하고 account[...]가 결제를 받는다고 가정해서는 안 됩니다.",
           "ref": "원문: AI Agent Metadata Profile"
         },
         {
-          "title": "메타데이터 권한자 확장(선택)",
-          "body": "IERC8049MetadataAuthority(인터페이스 ID 0xa3703af1)는 쓰기 권한을 가진 계정이나 컨트랙트를 metadataAuthority()로 노출합니다. 이 값이 제로 주소가 아니면 setMetadata는 오직 그 주소만 허용해야 하고, 제로 주소이면 컨트랙트 자체의 쓰기 정책이 적용되며 아예 수정이 불가능할 수도 있습니다. 권한 검증에 실패한 호출은 반드시 되돌려지고 MetadataSet을 emit하지 않아야 합니다. 권한자가 설정, 변경, 해제될 때마다 MetadataAuthoritySet을 emit해야 하며 해제 시에는 제로 주소로 emit합니다.",
+          "title": "클라이언트의 신뢰 경계",
+          "body": "이 프로필의 키들은 반드시 온체인(이 컨트랙트 또는 metadata_contract)에 저장되어야 하고 contractURI 같은 JSON 안에 들어가서는 안 됩니다. 클라이언트는 이 값들을 metadata(string)로 읽어야 하고 같은 이름의 JSON 필드가 있어도 무시해야 하며 context와 엔드포인트 값은 신뢰할 수 없는 입력으로 취급해야 합니다.",
+          "ref": "원문: Client expectations"
+        },
+        {
+          "title": "메타데이터 권한자(Authority) 확장",
+          "body": "선택적 확장으로, 메타데이터를 쓸 수 있는 주체(계정 또는 컨트랙트)를 metadataAuthority()로 지정합니다. 이 값이 0 주소가 아니면 setMetadata는 반드시 그 정확한 주소만 허용해야 하고 0 주소면 컨트랙트 자체의 쓰기 정책이 적용되며 아예 갱신이 불가능할 수도 있습니다. 인가에 실패한 호출은 반드시 되돌려야(revert) 하고 MetadataSet을 발생시키면 안 됩니다. 권한자가 설정, 변경, 해제될 때마다 MetadataAuthoritySet 이벤트를 발생시켜야 하며 해제 시 값은 0 주소입니다. 이 확장을 구현하면 ERC-165에서 0xa3703af1에 대해 true를 반환해야 합니다.",
           "ref": "원문: Optional Metadata Authority Extension"
         },
         {
-          "title": "온체인 메타데이터 컨트랙트 참조 확장(선택)",
-          "body": "이미 배포되어 metadata 함수를 추가할 업그레이드 경로가 없는 컨트랙트를 위한 확장입니다. contractURI 등이 가리키는 JSON 문서에 \"metadata_contract\" 최상위 문자열 필드를 둘 수 있고, 값은 0x 접두사 뒤 40자리 16진수 주소여야 합니다. 클라이언트는 대소문자를 가리지 않고 받아들이되 형식에 맞지 않는 값은 무시해야 합니다. 이 확장을 지원하는 클라이언트는 그 메타데이터 컨트랙트에서 metadata(string)을 읽으며, 그 컨트랙트는 IERC8049Metadata와 ERC-165 요건을 구현해야 하지만 JSON을 반환한 원래 컨트랙트는 그럴 필요가 없습니다.",
+          "title": "이미 배포된 컨트랙트를 위한 metadata_contract 확장",
+          "body": "metadata 함수 없이 이미 배포된 컨트랙트를 위한 선택적 확장입니다. contractURI 등이 반환하는 JSON 문서에 metadata_contract라는 최상위 문자열 속성으로 별도 메타데이터 컨트랙트의 주소(0x 뒤 40자리 16진수)를 넣을 수 있습니다. 이 메타데이터 컨트랙트는 IERC8049Metadata와 ERC-165를 구현해야 하지만 JSON을 반환한 원래 컨트랙트 자체는 이 ERC를 구현할 필요가 없습니다. 이 제안은 현재 Draft 상태로, 세부 내용이 앞으로 바뀌거나 중단될 수 있습니다.",
           "ref": "원문: Onchain Metadata Contract Reference"
-        },
-        {
-          "title": "draft 상태와 이전 리비전 비호환",
-          "body": "이 제안은 현재 Draft 상태로, 아직 바뀌거나 멈출 수 있는 초안입니다. 이전 초안 리비전에서는 함수 이름이 contractMetadata(string), setContractMetadata(string,bytes), 이벤트가 ContractMetadataUpdated, 인터페이스 ID가 0x8ec3f882였는데, 그 리비전으로 구현된 컨트랙트는 현재 버전과 호환되지 않으므로 재배포하거나 업그레이드해야 합니다.",
-          "ref": "원문: Backwards Compatibility, status"
         }
       ],
       "safety": [
         {
-          "title": "온체인 저장 자체의 보안 이점",
-          "body": "메타데이터를 온체인에 두는 설계는 오프체인 저장 방식보다 보안상 이점이 있습니다."
-        },
-        {
-          "title": "metadata_contract는 신뢰할 수 없는 입력",
-          "body": "metadata_contract 주소는 JSON 문서가 지정하는 값이므로 그 컨트랙트가 반환하는 바이트는 신뢰할 수 없는 입력이며, 클라이언트는 새로운 컨트랙트와 상호작용할 때처럼 그 주소를 검증해야 합니다."
+          "title": "metadata_contract 주소의 신뢰 문제",
+          "body": "metadata_contract는 JSON 문서가 지정하는 주소이므로 그 컨트랙트가 반환하는 bytes는 신뢰할 수 없는 값입니다. 클라이언트는 처음 상호작용하는 새 컨트랙트를 다룰 때와 마찬가지로 이 주소를 검증해야 합니다."
         }
       ],
       "glossary": [
         {
-          "term": "셀렉터(selector)",
-          "def": "함수 이름과 매개변수 타입으로 계산되는 4바이트 식별자로, 어떤 함수를 호출할지 구분합니다."
+          "term": "온체인(On-chain)",
+          "def": "블록체인 네트워크 안에 데이터가 직접 저장되어 누구나 검증할 수 있는 상태."
         },
         {
           "term": "ERC-165",
-          "def": "컨트랙트가 특정 인터페이스를 지원하는지 질의로 확인할 수 있게 하는 표준입니다."
+          "def": "컨트랙트가 어떤 인터페이스를 지원하는지 스스로 알려주는 표준."
+        },
+        {
+          "term": "셀렉터(selector)",
+          "def": "함수 시그니처를 해시해 만든 4바이트 식별자로, 어떤 함수를 호출할지 구분하는 값."
         },
         {
           "term": "ERC-7930 체인 식별자",
-          "def": "여러 체인에서 계정 주소를 공통 형식으로 표현하는 상호운용 주소 표준에서, 특정 체인 자체를 가리키는 부분입니다."
+          "def": "여러 체인의 주소를 하나의 표준 형식으로 표현하는 ERC-7930에서, 특정 체인 자체를 가리키는 코드."
+        },
+        {
+          "term": "MCP(Model Context Protocol)",
+          "def": "AI 에이전트가 외부 도구나 데이터에 접근할 때 쓰는 프로토콜."
         },
         {
           "term": "오버로드(overload)",
-          "def": "이름은 같지만 매개변수 타입이 달라 서로 다른 셀렉터를 갖는 함수들입니다."
-        },
-        {
-          "term": "topic0",
-          "def": "이벤트 로그에서 어떤 이벤트 서명인지 식별하는 첫 번째 토픽 값입니다."
-        },
-        {
-          "term": "메타데이터 권한자(metadata authority)",
-          "def": "메타데이터 쓰기 권한을 부여받은 계정이나 컨트랙트입니다."
+          "def": "이름은 같지만 매개변수 타입이 달라 서로 다른 함수로 구분되는 선언."
         }
       ],
       "meta": {
@@ -99347,9 +99341,9 @@
         ],
         "discussionsTo": "https://ethereum-magicians.org/t/erc-8049-contract-level-metadata-with-diamond-storage/25819"
       },
-      "sourceHash": "0a63aa216ca024e7",
+      "sourceHash": "5ff5116fcddd33c5",
       "model": "sonnet",
-      "generatedAt": "2026-12-06T14:22:13.904Z"
+      "generatedAt": "2026-12-20T14:12:14.550Z"
     },
     {
       "number": 8054,
@@ -106491,176 +106485,194 @@
       "number": 8226,
       "titleKo": "규제 자산 에이전트 위임 표준",
       "topic": "계정·지갑",
-      "summary": "검증된 투자자가 AI 에이전트에게 규제 토큰 거래 권한을 기간, 금액 한도로 위임하고 토큰 계약이나 전용 실행 계약이 이를 즉시 확인하게 하는 표준입니다.",
-      "why": "토큰화된 증권이나 펀드 같은 규제 자산을 AI 에이전트가 대신 거래하는 서비스가 이미 만들어지고 있지만 이를 뒷받침할 표준이 없습니다. 에이전트가 거래를 실행하려면 그 뒤에 있는 투자자가 신원이 검증된 사람인지, 에이전트가 받은 권한이 언제까지 얼마까지인지, 그리고 토큰 계약이 이 권한을 거래 순간에 즉시 확인할 수 있는지가 모두 충족되어야 합니다. ERC-7943이나 ERC-3643 같은 규제 토큰 표준은 누가 토큰을 가질 수 있는지는 정하지만 에이전트에게 권한을 위임하는 방법은 정하지 않고 ERC-8004 같은 에이전트 신원 표준은 에이전트를 찾고 신뢰도를 보는 방법은 제공하지만 위임장 체계는 없습니다. 그 결과 에이전트의 권한 범위가 법적으로 추적되지 않고 거래소나 플랫폼마다 다른 방식으로 임시 처리하게 됩니다.",
+      "summary": "AI 에이전트가 규제된 토큰화 자산을 대신 거래할 때, 신원이 검증된 본인이 범위·기간·금액을 제한한 위임장을 온체인에 기록하고 토큰 컨트랙트가 매 실행마다 이를 즉시 검증하게 합니다.",
+      "why": "토큰화된 증권형 자산을 AI 에이전트가 자동으로 사고파는 사례가 이미 나오고 있지만 이를 법적으로 방어할 수 있는 표준이 없습니다. 에이전트가 투자자를 대신해 거래하려면 세 가지가 동시에 충족되어야 합니다. 첫째 본인이 단순한 이더리움 주소가 아니라 KYC를 거친 검증된 신원이어야 하고 둘째 에이전트에게 준 권한이 전통 금융의 위임장처럼 추적 가능하고 기간과 금액이 제한되어야 하며 셋째 자산 컨트랙트가 오프체인 조율 없이 실행 시점에 그 권한을 즉시 검증해야 합니다. ERC-7943이나 ERC-3643 같은 규제 토큰 표준은 누가 토큰을 보유·거래할 자격이 있는지만 다루고 ERC-8004 같은 에이전트 신원 표준은 에이전트를 찾고 신뢰하는 방법만 제공할 뿐, 셋을 함께 다루는 위임 모델은 없었습니다.",
       "before": [
-        "AI 에이전트가 투자자 신원을 증명할 표준 방법이 없어 임의 주소로 거래를 실행합니다.",
-        "위임 권한의 기간, 금액 한도를 계약마다 다르게 구현해 감사가 어렵습니다.",
-        "규제 토큰 계약이 에이전트 호출을 자동으로 검증할 방법이 없어 수동 승인에 의존합니다.",
-        "에이전트 권한을 급히 정지할 표준 수단이 없어 사고 대응이 늦어집니다."
+        "에이전트가 대신 거래해도 권한의 범위·기간·금액을 증명할 표준 방법이 없음",
+        "토큰 컨트랙트가 오프체인 조율 없이 에이전트 권한을 즉시 검증할 수 없음",
+        "본인이 단순 주소인지 KYC된 신원인지 토큰이 알 방법이 없음",
+        "위임 남용이 의심될 때 즉시 멈출 표준 메커니즘이 없음"
       ],
       "after": [
-        "컴플라이언스 제공자가 KYC를 통과한 투자자만 위임장을 받을 수 있게 미리 검증합니다.",
-        "위임장에 기간, 거래 한도, 누적 한도, 시간에 따라 충전되는 레이트리밋을 서명으로 기록합니다.",
-        "토큰, 투자자 계정, 전용 실행 계약 중 어디서든 canExecute 한 번으로 권한을 검증합니다.",
-        "담당자가 에이전트나 투자자를 즉시 동결해 추가 실행을 막을 수 있습니다."
+        "본인이 서명한 위임장에 대상 컨트랙트, 허용 행동, 금액 한도, 유효 기간이 온체인에 명시됨",
+        "토큰·계정·실행기가 매 호출마다 canExecute로 권한을 즉시 검증함",
+        "컴플라이언스 제공자가 본인의 자격을 확인하고 위임 기간이 그 자격 기간을 넘지 못하게 제한함",
+        "문제가 생기면 담당자가 에이전트나 본인을 즉시 동결할 수 있고 철회는 본인만 할 수 있음"
       ],
       "impact": [
         {
-          "who": "투자자(위임인)",
-          "text": "자신이 서명한 범위와 한도 안에서만 에이전트가 움직이고 신원 검증 결과도 투명하게 기록됩니다."
+          "who": "본인(투자자)",
+          "text": "에이전트에게 줄 권한의 범위와 한도를 직접 서명해 정하고 철회 권한을 계속 보유합니다."
         },
         {
-          "who": "AI 에이전트 운영자",
-          "text": "정해진 액션과 한도를 벗어나면 표준화된 사유 코드로 거부되므로 어떤 거래가 왜 막혔는지 알 수 있습니다."
+          "who": "지갑·계정 개발자",
+          "text": "EIP-7702 실행기나 스마트계정 모듈로 에이전트 호출을 중계하고 자금 흐름을 측정·기록해야 합니다."
         },
         {
-          "who": "규제 토큰·플랫폼 개발자",
-          "text": "자체 토큰 함수에 canExecute 호출을 추가해 에이전트 거래를 검증할 수 있습니다."
+          "who": "규제 토큰 발행사·컨트랙트 개발자",
+          "text": "자사 함수에 위임장 검증 게이트를 걸어 에이전트가 시작한 거래를 걸러야 합니다."
         },
         {
-          "who": "컴플라이언스 제공자·감사자",
-          "text": "투자자 자격 변경과 위임장 사용 내역이 이벤트 로그로 남아 추적할 수 있습니다."
+          "who": "컴플라이언스 제공자·플랫폼",
+          "text": "본인의 자격을 부여·철회하고 그 기록을 로그로 추적 가능하게 관리합니다."
         }
       ],
       "iface": [
         {
+          "sig": "function checkPrincipal(address principal, bytes32 identityRef) external view returns (bool eligible, ReasonCode reason, uint48 expiresAt);",
+          "ko": "본인이 현재 자격이 있는지, 이유 코드와 자격 만료 시각을 함께 반환합니다."
+        },
+        {
           "sig": "function grantPrincipal(address principal, bytes32 identityRef, uint48 expiresAt) external;",
-          "ko": "투자자에게 신원 참조값과 만료 시각을 지정해 자격을 부여합니다."
+          "ko": "본인에게 자격을 부여하고 만료 시각을 설정합니다."
         },
         {
           "sig": "function revokePrincipal(address principal, ReasonCode reason) external;",
-          "ko": "투자자의 자격을 사유와 함께 철회합니다."
-        },
-        {
-          "sig": "function checkPrincipal(address principal, bytes32 identityRef) external view returns (bool eligible, ReasonCode reason, uint48 expiresAt);",
-          "ko": "투자자가 지금 자격이 있는지, 사유와 만료 시각을 함께 조회합니다."
+          "ko": "이전에 자격이 있던 본인의 자격을 이유와 함께 취소합니다."
         },
         {
           "sig": "function grantMandate(GrantMandateParams calldata params, bytes calldata signature) external;",
-          "ko": "투자자가 에이전트에게 액션과 한도, 유효기간을 정해 위임장을 부여합니다."
+          "ko": "본인이 에이전트, 대상, 허용 행동, 한도, 유효 기간을 담아 새 위임장을 발급합니다."
         },
         {
           "sig": "function revokeMandate(address agent, address principal, address target, uint256 deadline, bytes calldata signature) external;",
-          "ko": "지정한 에이전트, 투자자, 대상 계약의 활성 위임장을 철회합니다."
+          "ko": "특정 에이전트·본인·대상 조합의 활성 위임장을 철회합니다."
         },
         {
           "sig": "function updateRateLimit(UpdateRateLimitParams calldata params, bytes calldata signature) external;",
-          "ko": "위임장 한도 중 레이트리밋(충전 속도) 설정만 바꿉니다."
+          "ko": "한도 하나의 재충전 속도만 바꾸고 총 한도는 그대로 둡니다."
         },
         {
           "sig": "function freezeAgent(address agent) external;",
-          "ko": "담당 enforcer가 해당 에이전트가 가진 모든 위임장의 실행을 일시 정지합니다."
+          "ko": "담당자가 해당 에이전트의 모든 위임장 실행을 즉시 멈춥니다."
         },
         {
           "sig": "function freezePrincipal(address principal) external;",
-          "ko": "담당 enforcer가 해당 투자자가 부여한 모든 위임장의 실행을 일시 정지합니다."
+          "ko": "담당자가 해당 본인이 내준 모든 위임장의 실행을 즉시 멈춥니다."
         },
         {
           "sig": "function setOperator(address principal, address operator, bool approved, uint256 deadline, bytes calldata signature) external;",
-          "ko": "투자자가 자신의 위임장을 대신 관리할 운영자를 승인하거나 해제합니다."
-        },
-        {
-          "sig": "function execute(address target, bytes calldata data) external returns (bytes memory);",
-          "ko": "투자자 계정이나 전용 실행 계약이 에이전트의 호출을 대신 전달하고 자산 변화를 측정해 기록합니다."
+          "ko": "본인이 자신의 위임장을 대신 관리할 운영자를 승인하거나 해제합니다."
         },
         {
           "sig": "error MandateBlocked(MandateReason reason);",
-          "ko": "recordExecution이나 게이트가 검사를 통과하지 못했을 때 그 사유와 함께 되돌립니다."
+          "ko": "기록 또는 게이트 통과 중 검사를 실패한 이유를 담아 되돌립니다."
+        },
+        {
+          "sig": "event AgentFrozen(address indexed agent, address indexed enforcer);",
+          "ko": "어떤 담당자가 어떤 에이전트를 동결했는지 기록합니다."
+        },
+        {
+          "sig": "event PrincipalFrozen(address indexed principal, address indexed enforcer);",
+          "ko": "어떤 담당자가 어떤 본인을 동결했는지 기록합니다."
+        },
+        {
+          "sig": "function execute(address target, bytes calldata data) external returns (bytes memory);",
+          "ko": "에이전트의 호출을 본인 계정을 대신해 대상 컨트랙트로 전달하고 자금 흐름을 측정·기록합니다."
         }
       ],
       "flow": {
-        "title": "위임부터 실행까지",
+        "title": "에이전트 위임 승인과 실행 흐름",
         "steps": [
           {
-            "label": "투자자",
-            "title": "신원 검증받기",
-            "body": "투자자가 컴플라이언스 제공자에게 KYC 등 자격 검증을 받아 grantPrincipal로 등록됩니다."
+            "label": "컴플라이언스 제공자",
+            "title": "본인 자격 확인",
+            "body": "컴플라이언스 제공자가 KYC 등 신원 검증을 거쳐 본인에게 자격을 부여합니다."
           },
           {
-            "label": "투자자",
+            "label": "본인(투자자)",
             "title": "위임장 서명",
-            "body": "투자자가 에이전트에게 줄 액션, 한도, 유효기간을 정해 grantMandate를 직접 호출하거나 EIP-712 서명으로 위임합니다."
+            "body": "본인이 에이전트, 대상 컨트랙트, 허용 행동, 금액 한도, 유효 기간을 담아 위임장에 서명합니다."
+          },
+          {
+            "label": "레지스트리",
+            "title": "위임장 기록",
+            "body": "RAMS 레지스트리가 서명을 검증하고 본인의 자격 기간 안에서 위임장을 온체인에 저장합니다."
           },
           {
             "label": "에이전트",
-            "title": "거래 요청",
-            "body": "에이전트가 토큰이나 투자자 계정에 거래를 요청합니다."
+            "title": "거래 시도",
+            "body": "에이전트가 규제 토큰이나 실행기를 통해 본인을 대신해 거래를 요청합니다."
           },
           {
-            "label": "대상 계약",
-            "title": "권한 확인과 기록",
-            "body": "토큰이나 실행 계약이 canExecute로 위임장을 확인한 뒤 거래를 실행하고 recordExecution으로 사용량을 기록합니다."
+            "label": "토큰·실행기",
+            "title": "권한 검증",
+            "body": "대상 컨트랙트가 동결 여부, 유효 기간, 허용 행동, 한도를 확인하고 통과하면 사용량을 기록합니다."
+          },
+          {
+            "label": "담당자·본인",
+            "title": "동결 또는 철회",
+            "body": "이상 징후가 있으면 담당자가 즉시 동결하거나, 본인이 직접 위임장을 철회할 수 있습니다."
           }
         ]
       },
       "deep": [
         {
-          "title": "세 레이어로 나뉜 컴플라이언스 책임",
-          "body": "RAMS는 규제 자산 거래의 컴플라이언스를 세 층으로 나눕니다. 토큰 컴플라이언스는 이 자산을 누가 보유하고 거래할 수 있는지를 ERC-7943, ERC-3643 같은 토큰 표준이 맡고 위임장 컴플라이언스는 이 투자자가 이 에이전트에게 이 범위의 권한을 줬는지를 이 ERC가 맡으며 에이전트 신원은 에이전트가 실제로 존재하고 등록되어 있는지를 ERC-8004 같은 레지스트리가 맡습니다. RAMS는 이 세 층 중 가운데 층만 표준화하고 나머지 두 층이 어떤 구현을 쓰든 함께 동작하도록 설계되었습니다.",
-          "ref": "원문: Motivation"
+          "title": "위임장의 키와 범위",
+          "body": "위임장은 (에이전트, 본인, 대상 컨트랙트) 조합으로 저장되며 같은 조합에는 언제나 활성 위임장이 최대 하나만 존재합니다. 한 에이전트는 본인 하나에 대해 여러 대상마다 별도 위임장을 가질 수 있고 각 위임장은 허용된 행동 목록과 자산별 한도라는 두 요소로 구성됩니다. 키를 호출 시점에 agent, principal, target으로 직접 계산하기 때문에 토큰이 별도 식별자를 주고받을 필요가 없습니다.",
+          "ref": "원문: Specification - IAgentMandate"
         },
         {
-          "title": "컴플라이언스 제공자가 투자자 자격을 검증하는 방법",
-          "body": "IComplianceProvider는 KYC 제공자나 온체인 신원 레지스트리 같은 주체가 구현합니다. checkPrincipal 함수는 eligible(자격 여부), reason(사유 코드), expiresAt(만료 시각)을 함께 반환해야 하고 identityRef가 유효하고 철회되지 않은 증명을 가리키는지 확인해야 합니다. eligible이 true일 때 expiresAt은 0(무기한) 또는 미래 시각이어야 합니다. 평가 자체가 불가능하면 반드시 revert해야 하며 평가 실패를 자격 없음으로 보고해서는 안 됩니다. grantPrincipal과 revokePrincipal은 각각 PrincipalGranted, PrincipalRevoked 이벤트를 내보내 자격 변경 내역이 로그만으로 재구성되게 합니다.",
-          "ref": "원문: IComplianceProvider"
+          "title": "행동과 제약조건",
+          "body": "각 행동은 bytes32 라벨 하나와 그에 딸린 제약조건 목록으로 정의됩니다. 제약조건은 calldata의 특정 32바이트 워드를 EQUALS, NOT_EQUALS, AT_MOST, AT_LEAST로 비교하며 같은 위치에 EQUALS가 여러 개면 그중 하나만 맞아도 통과하는 허용목록으로 동작합니다. 그 외 제약조건은 전부 통과해야 하며 워드가 calldata 범위를 벗어나면 그 제약조건은 실패합니다.",
+          "ref": "원문: Specification - 제약조건"
         },
         {
-          "title": "위임장의 구성: 액션, 제약, 한도",
-          "body": "위임장은 (에이전트, 투자자, 대상 계약) 세 값으로 저장되며 이 조합마다 활성 위임장은 하나뿐입니다. 범위는 두 부분입니다. 액션은 bytes32 라벨이고 각 액션에는 제약(constraint) 목록이 붙습니다. 제약은 호출 데이터의 특정 워드(index)를 EQUALS, NOT_EQUALS, AT_MOST, AT_LEAST 중 하나로 비교하며 같은 index에 여러 EQUALS 제약이 있으면 허용 목록처럼 하나만 맞아도 통과합니다. 한도(limit)는 자산별, 방향별(OUTFLOW 유출 또는 INFLOW 유입) 예산으로, 1회 한도(maxTransactionValue), 총 누적 한도(maxCumulativeValue), 레이트리밋을 함께 가지며 위임장의 모든 액션이 이 한도를 공유합니다.",
-          "ref": "원문: IAgentMandate"
+          "title": "한도와 재충전 속도",
+          "body": "한도는 자산 하나, 방향(OUTFLOW 또는 INFLOW) 하나에 대한 예산입니다. 1회 최대 이동량(maxTransactionValue), 총 누적 한도(maxCumulativeValue), 그리고 시간이 지나며 서서히 다시 채워지는 재충전 한도(capacity, refillAmount, refillPeriod, available)로 구성됩니다. 현재 사용 가능량은 min(capacity, available + 경과시간 × refillAmount / refillPeriod)로 계산되며 누적 한도는 위임장이 끝날 때까지 다시 채워지지 않습니다.",
+          "ref": "원문: Specification - Limits"
         },
         {
-          "title": "레이트리밋이 시간에 따라 충전되는 방식",
-          "body": "레이트리밋은 capacity(최대 보유량), refillAmount(충전량), refillPeriod(충전 주기, 초)로 정의됩니다. 현재 사용 가능한 양은 min(capacity, available + (now - refilledAt) * refillAmount / refillPeriod)로 계산되며 refillAmount가 0이면 충전되지 않습니다. 실행이 기록될 때마다 사용된 만큼 available이 줄고 충전된 시간만큼만 refilledAt이 올라가 남은 시간이 다음 호출로 넘어갑니다. maxCumulativeValue는 위임장이 존재하는 동안 절대 충전되지 않는 총 누적 한도이고 레이트리밋은 한 번에 또 얼마나 빠르게 움직일 수 있는지를 제한하는 역할로 서로 다릅니다.",
-          "ref": "원문: IAgentMandate"
+          "title": "서명된 위임 관리 절차",
+          "body": "grantMandate, revokeMandate, extendMandate, updateRateLimit은 본인이나 승인된 운영자가 직접 호출하거나, 누구든 EIP-712 서명을 들고 대신 제출할 수 있습니다. 서명에는 매번 현재 nonce와 만료 시각(deadline)이 포함되어야 하고 본인의 서명은 코드가 없는 계정이면 ECDSA로, 멀티시그나 스마트계정이면 ERC-1271로 검증합니다.",
+          "ref": "원문: Specification - Signed lifecycle operations"
         },
         {
-          "title": "EIP-712 서명으로 위임장을 관리하는 방법",
-          "body": "grantMandate, revokeMandate, extendMandate, updateRateLimit, setOperator는 투자자나 투자자가 승인한 운영자(operator)가 직접 호출하거나, 이들의 EIP-712 서명을 담아 제3자가 대신 제출할 수 있습니다. 서명은 투자자별 nonce와 deadline을 포함해야 하고 계약이 서명을 받아들이면 nonce를 올립니다. 투자자가 코드 없는 계정이면 ECDSA로, 멀티시그나 EIP-7702로 위임된 계정처럼 코드가 있는 계정이면 ERC-1271로 서명을 검증합니다. 운영자는 투자자의 위임장에 대해 투자자와 같은 권한을 갖지만 다른 운영자를 지정할 수는 없습니다.",
-          "ref": "원문: Signed lifecycle operations"
+          "title": "canExecute 검사 순서",
+          "body": "canExecute는 존재 여부, 에이전트 동결, 본인 동결, 시작 전 여부, 만료, 철회 여부, 행동 허용 여부, 제약조건, 그리고 각 흐름의 한도를 정해진 순서대로 검사하고 가장 먼저 실패한 이유(MandateReason)를 돌려줍니다. 흐름 목록에 같은 자산·방향이 중복되면 그 자체로 되돌아갑니다.",
+          "ref": "원문: Specification - Authorization check"
         },
         {
-          "title": "canExecute의 검사 순서와 실패 사유",
-          "body": "canExecute는 정해진 순서로 검사합니다. 위임장 존재 여부, 에이전트 동결, 투자자 동결, 유효 시작 전, 만료, 철회, 액션 활성화 여부, 제약 통과, 그리고 흐름별로 한도 존재 여부와 1회 한도, 누적 한도, 레이트리밋을 차례로 봅니다. 가장 먼저 실패한 검사의 사유가 MandateReason으로 반환되며 OK는 성공을 뜻합니다. 같은 자산과 방향이 요청한 흐름 목록에 두 번 나오면 한도를 여러 번에 나눠 우회하지 못하도록 그 자체로 거부됩니다. recordExecution도 같은 검사를 거친 뒤에만 사용량을 누적하고 실패하면 MandateBlocked(reason)로 revert합니다.",
-          "ref": "원문: Authorization check"
-        },
-        {
-          "title": "규제 토큰에 연동하는 세 가지 방식",
-          "body": "에이전트의 권한을 실제로 확인하는 지점은 세 가지입니다. 새로 만들거나 업그레이드 가능한 토큰이 자기 함수에 직접 게이트를 거는 방식, 투자자의 계정이 IAgentExecutor를 실행해 에이전트의 호출을 대신 전달하는 방식(EOA는 EIP-7702로, 스마트 계정은 모듈로), 그리고 EIP-7702가 없는 체인에서 투자자 한 명을 위해 따로 배포하는 전용 실행 계약 방식입니다. 세 방식 모두 같은 위임장을 조회하므로 에이전트의 권한은 어느 방식을 쓰든 동일하게 적용되지만 서로 섞이지는 않습니다. 토큰 게이트는 msg.sender를 평가하므로, 실행 계약을 거친 호출은 에이전트가 아니라 실행 계약이나 투자자 기준으로 평가됩니다.",
+          "title": "규제 토큰과의 연동",
+          "body": "규제 토큰은 에이전트가 호출할 수 있는 함수마다 위임장 검증 게이트를 걸어야 합니다. 게이트는 호출자(msg.sender)를 에이전트로, from을 본인으로 보고 (에이전트, 본인, 토큰 자신) 위임장을 확인합니다. 행동 라벨은 함수 셀렉터를 32바이트로 좌측 정렬한 값 등으로 정하며 위임장이 있어도 ERC-20 승인(allowance)이나 ERC-721·ERC-1155 운영자 승인 같은 토큰 자체의 소유권 규칙은 별도로 충족해야 합니다.",
           "ref": "원문: Integration with Regulated Token Contracts"
         },
         {
-          "title": "동결과 철회는 다르고, 이 표준은 아직 초안입니다",
-          "body": "동결(freeze)과 철회(revoke)는 다른 권한입니다. freezeAgent나 freezePrincipal은 담당 enforcer 역할만 실행할 수 있고 가역적이어서 문제가 해소되면 다시 풀 수 있습니다. 반면 철회는 투자자 본인만 할 수 있고 되돌릴 수 없어 레지스트리 관리자가 투자자의 위임을 영구히 무효화할 권한을 갖지 못하게 막는 장치입니다. 이 설계로 조사 중에는 동결로 멈추고 위임 자체를 끝낼지는 투자자가 결정합니다. 이 제안은 현재 Draft 상태로, 아직 확정되지 않았으며 세부 내용이 바뀌거나 논의가 멈출 수 있습니다.",
-          "ref": "원문: Rationale"
+          "title": "세 가지 집행 지점",
+          "body": "위임장은 세 곳 중 하나에서 검증됩니다. 새로 만들거나 업그레이드 가능한 토큰이 자체 게이트를 두는 방식, 본인 계정이 EIP-7702로 위임받은 실행기 코드나 스마트계정 모듈을 통해 호출을 중계하는 방식, 또는 EIP-7702가 없는 체인에서 본인 전용의 독립 실행기를 따로 배포하는 방식입니다. 세 방식 모두 같은 위임장을 읽으므로 에이전트의 권한은 집행 지점과 무관하게 동일합니다.",
+          "ref": "원문: Integration - 집행 지점"
+        },
+        {
+          "title": "제안 상태",
+          "body": "이 ERC는 현재 Draft 상태입니다. 아직 커뮤니티 논의와 수정이 진행 중인 초안이므로, 여기 설명한 인터페이스와 수치는 앞으로 바뀌거나 제안 자체가 중단될 수 있습니다.",
+          "ref": "원문: Preamble"
         }
       ],
       "safety": [],
       "glossary": [
         {
           "term": "프린시펄(principal)",
-          "def": "에이전트에게 권한을 위임하는 투자자 본인입니다."
+          "def": "에이전트에게 권한을 위임하는 본인, 즉 자산의 실제 소유자입니다."
         },
         {
           "term": "위임장(mandate)",
-          "def": "투자자가 에이전트에게 준 범위, 기간, 한도가 담긴 온체인 권한 기록입니다."
+          "def": "본인이 에이전트에게 내준, 범위·기간·금액이 제한된 권한 기록입니다."
         },
         {
-          "term": "컴플라이언스 제공자",
-          "def": "투자자의 KYC나 신원 자격을 검증하고 보증하는 외부 계약입니다."
+          "term": "컴플라이언스 제공자(compliance provider)",
+          "def": "본인의 KYC 등 법적 자격을 확인하고 관리하는 주체입니다."
         },
         {
-          "term": "레이트리밋",
-          "def": "일정 주기로 조금씩 다시 채워지는 속도 제한형 예산입니다."
+          "term": "레이트리밋(rate limit)",
+          "def": "한 번에 다 쓰면 줄어들고 시간이 지나며 서서히 다시 채워지는 사용 한도입니다."
         },
         {
-          "term": "EIP-7702",
-          "def": "일반 계정(EOA)이 스마트 계정처럼 코드를 위임받아 실행할 수 있게 하는 표준입니다."
+          "term": "EIP-712",
+          "def": "사람이 읽을 수 있는 구조화된 데이터에 서명하는 표준 방식입니다."
         },
         {
           "term": "ERC-1271",
-          "def": "코드가 있는 계약 계정이 서명을 검증하는 방법을 정의한 표준입니다."
+          "def": "멀티시그 등 스마트컨트랙트 계정이 서명을 검증할 수 있게 하는 표준입니다."
         }
       ],
       "meta": {
@@ -106683,9 +106695,9 @@
         ],
         "discussionsTo": "https://ethereum-magicians.org/t/erc-8226-regulated-agent-mandate/28208"
       },
-      "sourceHash": "e92e70805a40db28",
+      "sourceHash": "44b02c5c9e2b6461",
       "model": "sonnet",
-      "generatedAt": "2026-12-06T14:47:34.083Z"
+      "generatedAt": "2026-12-20T14:05:52.497Z"
     },
     {
       "number": 8234,
@@ -117214,215 +117226,200 @@
     },
     {
       "number": 8436,
-      "titleKo": "에이전트 집단결정 프레임워크",
+      "titleKo": "에이전트 집단 의사결정 프레임워크",
       "topic": "기타",
-      "summary": "에이전트나 사람, 컨트랙트가 투표 규칙(정책)을 미리 고정해 두고, 그 결과를 받아들이겠다고 사전에 약속한 컨트랙트에만 효력이 생기는 집단 의사결정 레지스트리 표준입니다.",
-      "why": "자동으로 움직이는 에이전트들이 서로를 대신해 자산을 옮기거나 멤버를 승인하는 일이 늘고 있지만, 이런 집단 결정을 처리할 공통 틀이 없습니다. 토큰 기반 거버넌스는 하나의 유권자 집단만 가정하고, 멀티시그 지갑은 K-of-N 승인은 가능하지만 어떤 질문을 결정했는지 기록을 남기지 않으며, 중재 표준은 분쟁을 한 명의 중재자에게만 넘기고, 에스크로 표준은 평가자를 단일 신뢰 주소로 고정합니다. 그 결과 어떤 규칙이 어떤 질문을 결정했는지, 누가 투표 전에 그 결과를 받아들이기로 약속했는지, 절차가 아직 진행 중인지 끝났는지, 결정이 나기는 했는지를 공통된 방식으로 남길 수단이 없습니다. 이런 틀이 없으면 모든 컨트랙트가 자체 투표 방식을 직접 만들거나 단일 주소를 그냥 신뢰하는 수밖에 없습니다.",
+      "summary": "여러 에이전트·컨트랙트가 미리 정한 규칙(정책)에 따라 투표로 집단 결정을 내리고 그 결과를 받아들이기로 사전에 약속한 컨트랙트만 집행하게 하는 표준입니다.",
+      "why": "에이전트들이 서로를 대신해 자원을 움직이는 일이 늘고 있습니다. 작업 위탁 에스크로가 결과물을 승인하면 대금을 치르고 마켓플레이스가 회원을 받아들이거나 제외하고 스웜이 모두가 따르는 파라미터를 바꾸는 식입니다. 그런데 토큰 투표형 거버넌스는 하나의 유권자 집합과 가중치만 가정하고 멀티시그는 고정 명단의 K-of-N 문턱만 줄 뿐 질문이나 결과 기록, 결정 없이 끝나는 절차라는 개념이 없으며 중재 표준은 분쟁을 한 명의 중재자에게 넘길 뿐이고 에스크로·에이전트 상거래 표준은 평가자를 의도적으로 단일 신뢰 주소로 남겨 다자간 투표를 배제합니다. 그 결과 컨트랙트마다 투표 방식을 직접 하드코딩하거나 단일 주소를 신뢰해야 하고 어떤 규칙이 어떤 질문을 결정했는지, 누가 미리 그 결과를 받아들이기로 했는지, 절차가 아직 열려 있는지 잠정적인지 최종인지, 애초에 결정이 나긴 났는지를 서로 다른 시스템 간에 비교할 표준화된 기록이 없습니다.",
       "before": [
-        "각 프로젝트가 투표 방식을 따로 구현해 서로 호환되지 않음",
-        "멀티시그는 질문이나 결과 기록 없이 K-of-N 승인만 처리함",
-        "중재·에스크로 표준은 평가 권한을 단일 주소에만 맡김",
-        "절차가 끝났는지, 결정이 났는지, 집행됐는지가 한 데 뒤섞여 기록됨"
+        "각 컨트랙트가 자체적으로 투표 방식을 하드코딩하거나 단일 신뢰 주소에 의존합니다.",
+        "결정이 어떤 효력을 갖는지, 절차가 끝났는지 아직 진행 중인지 표준화된 방법으로 알 수 없습니다.",
+        "투표가 결정 없이 끝나도 그것을 '거부'와 구분할 표준이 없어 누가 기본값을 정하는지 불명확합니다.",
+        "투표 규칙을 나중에 바꿔치기해도 배포된 그대로임을 증명할 마땅한 방법이 없습니다."
       ],
       "after": [
-        "투표 규칙(정책)을 해시로 고정해 투표 전에 모두가 같은 규칙을 확인함",
-        "결과를 받아들이기로 사전에 약속한 컨트랙트에만 구속력이 생김",
-        "절차 상태, 결정 유무, 집행 상태를 세 축으로 분리해 기록함",
-        "여러 위원회 조합(AND/OR/K-of-M/거부권)과 항소 절차를 표준화함"
+        "정책(투표 규칙)이 해시로 고정되어 레지스트리가 배포된 그대로 실행함을 증명할 수 있습니다.",
+        "결과를 적용할 컨트랙트(소비자)가 사전에 수락을 약속한 범위 안에서만 결정이 구속력을 가집니다.",
+        "절차 상태, 결정 유형(결정됨/결정 없음), 집행 상태를 분리해 기록해 '최종이지만 결정 없음' 같은 경우도 정확히 남습니다.",
+        "K-of-N 투표부터 위원회 조합(ALL/ANY/K-of-M/VETO), 이의제기까지 같은 틀 안에서 조합할 수 있습니다."
       ],
       "impact": [
         {
-          "who": "사용자",
-          "text": "자신이 맺은 계약이나 작업 인도에 대한 분쟁 처리 과정이 투명하게 기록됩니다."
+          "who": "에이전트·자동화 시스템 개발자",
+          "text": "직접 투표 로직을 짜지 않고도 표준화된 레지스트리로 다자간 합의를 받을 수 있습니다."
         },
         {
-          "who": "에이전트·지갑 개발자",
-          "text": "표준 레지스트리를 붙여 집단 의사결정 로직을 직접 설계할 필요가 없어집니다."
+          "who": "에스크로·마켓플레이스 등 소비자 컨트랙트 개발자",
+          "text": "자신이 사전에 수락을 약속한 범위 안에서만 결정을 받아들이면 되므로 신뢰 범위를 스스로 통제할 수 있습니다."
         },
         {
-          "who": "컨트랙트(소비자) 개발자",
-          "text": "어떤 정책의 어떤 결과를 받아들일지 미리 약속하고, 결과에 따라 자기 권한 안에서 실행합니다."
+          "who": "투표에 참여하는 패널·위원회 구성원",
+          "text": "온체인 투표뿐 아니라 EIP-712 서명으로 표를 던지거나 승인된 제출자 역할로도 참여할 수 있습니다."
         },
         {
-          "who": "마켓플레이스·에이전트 군집",
-          "text": "회원 승인·정지나 파라미터 변경 같은 결정에 검증 가능한 절차를 적용할 수 있습니다."
+          "who": "레지스트리 배포·운영자",
+          "text": "정책과 이슈, 투표, 결과를 정규 기록으로 남기되 실제 자금 이동이나 효과 집행은 직접 하지 않습니다."
         }
       ],
       "iface": [
         {
           "sig": "function registerPolicy(ACDFTypes.PolicySpec calldata spec) external returns (bytes32 policyId);",
-          "ko": "새 의사결정 정책을 등록하고 그 정책의 고유 식별자(policyId)를 돌려줍니다."
-        },
-        {
-          "sig": "event PolicyRegistered(bytes32 indexed policyId, bytes32 indexed family, uint32 version, address indexed by);",
-          "ko": "정책이 등록되었음을 알리는 이벤트입니다."
+          "ko": "정책 명세를 등록해 policyId를 발급받습니다. 같은 패밀리의 다음 버전은 그 패밀리의 update authority만 등록할 수 있습니다."
         },
         {
           "sig": "function policyIdOf(ACDFTypes.PolicySpec calldata spec) external pure returns (bytes32);",
-          "ko": "주어진 정책 내용으로부터 policyId를 계산해 돌려줍니다."
-        },
-        {
-          "sig": "function familyAuthority(bytes32 family) external view returns (address);",
-          "ko": "정책 계열(family)의 다음 버전을 발행할 수 있는 갱신 권한자를 조회합니다."
+          "ko": "주어진 정책 명세로부터 policyId(keccak256 해시)를 미리 계산해 봅니다."
         },
         {
           "sig": "function file(ACDFTypes.IssueInput calldata input) external returns (bytes32 issueId);",
-          "ko": "구체적인 질문과 대상을 정책에 묶어 새 이슈를 접수합니다."
+          "ko": "구체적인 주제와 질문을 정책 버전에 묶어 새 이슈를 접수합니다."
         },
         {
           "sig": "function acknowledge(bytes32 issueId, bytes32 effectYes, bytes32 effectNo, bytes32 disposition, bytes32 obligationId, uint64 consumerDeadline) external;",
-          "ko": "POST_ACK 방식에서 소비자 컨트랙트가 결과를 받아들이겠다고 확정하며 이슈를 접수시킵니다."
+          "ko": "POST_ACK 모드에서 지목된 소비자가 자신이 수락할 효과와 의무를 확정해 이슈를 구속력 있는 상태로 받아들입니다."
         },
         {
           "sig": "function castBallot(bytes32 issueId, uint32 round, uint32 body, bool approve) external;",
-          "ko": "특정 라운드의 특정 위원회(body)에 온체인으로 찬성/반대 표를 던집니다."
+          "ko": "온체인 집계 방식의 바디에 대해 특정 라운드·바디에 찬성 또는 반대 표를 던집니다."
         },
         {
           "sig": "function submitSignedBallots(bytes32 issueId, uint32 body, address[] calldata voters, bool[] calldata approves, bytes[] calldata signatures) external;",
-          "ko": "서명으로 모은 여러 표를 한 번에 제출하고 검증합니다."
-        },
-        {
-          "sig": "function submitBodyResult(bytes32 issueId, uint32 round, uint32 body, ACDFTypes.NodeStatus status) external;",
-          "ko": "권한을 가진 단일 제출자가 해당 위원회의 결과를 직접 보고합니다."
+          "ko": "EIP-712로 서명된 여러 표를 한 번에 제출합니다(서명된 표 프로필)."
         },
         {
           "sig": "function settleRound(bytes32 issueId) external;",
-          "ko": "현재 라운드의 결과값이 확정되면 그 상태를 기록합니다."
+          "ko": "현재 라운드의 결과(루트 값)가 확정되면 라운드를 매듭짓고 절차 상태를 Provisional이나 Final로 전환합니다."
         },
         {
           "sig": "function appeal(bytes32 issueId) external;",
-          "ko": "항소 가능 기간 안에 새 라운드를 열어 모든 위원회를 다시 작동시킵니다."
+          "ko": "Provisional 상태에서 이의제기 기간 안에 새 라운드를 열어 모든 바디를 다시 돌립니다."
         },
         {
           "sig": "function finalize(bytes32 issueId) external;",
-          "ko": "항소 기간이 끝난 뒤 이슈를 최종(Final) 상태로 확정합니다."
+          "ko": "이의제기 기간이 지난 Provisional 이슈를 Final로 확정합니다."
         },
         {
           "sig": "function enforceHardDeadline(bytes32 issueId) external;",
-          "ko": "절대 마감 시한이 지나면 미결 상태를 강제로 '결정 없음'으로 종료합니다."
+          "ko": "하드 데드라인이 지났는데도 끝나지 않은 라운드를 TOTAL_TIMEOUT 사유의 결정 없음으로 강제 종료합니다."
         },
         {
           "sig": "function recordEnactment(bytes32 issueId, bytes32 effectId, ACDFTypes.EnactmentStatus status, bytes32 ref) external;",
-          "ko": "소비자 컨트랙트가 결과를 실제로 집행했는지 여부를 레지스트리에 참고용으로 기록합니다."
+          "ko": "Final이 된 이슈에 대해 소비자가 실제로 효과를 집행했는지 여부를 정보성으로 기록합니다."
         },
         {
           "sig": "function getResult(bytes32 issueId) external view returns (ACDFTypes.Result memory);",
-          "ko": "이슈의 절차 상태, 결정 유형, 효과 식별자 등 전체 결과 레코드를 조회합니다."
-        },
-        {
-          "sig": "event IssueFiled(bytes32 indexed issueId, bytes32 indexed policyId, ACDFTypes.AcceptanceMode mode, address indexed filer, address consumer);",
-          "ko": "새 이슈가 접수되었음을 알리는 이벤트입니다."
+          "ko": "절차 상태, 결정 유형, 결과값 등 이슈의 결과를 세 가지 차원으로 분리해 반환합니다."
         },
         {
           "sig": "event RoundSettled(bytes32 indexed issueId, uint32 indexed round, ACDFTypes.NodeStatus status, ACDFTypes.Reason reason, uint64 at, uint64 appealOpenUntil);",
-          "ko": "한 라운드가 확정된 시점과 결과, 항소 가능 기한을 알리는 이벤트입니다."
+          "ko": "한 라운드가 어떤 상태·사유·시각으로 매듭지어졌고 이의제기 가능 기한이 언제까지인지 알립니다."
         },
         {
           "sig": "event Finalized(bytes32 indexed issueId, ACDFTypes.OutcomeType outcomeType, bool outcomeYes, ACDFTypes.Reason reason, uint32 sourceRound);",
-          "ko": "이슈가 최종 확정되었음과 그 최종 결과를 알리는 이벤트입니다."
-        },
-        {
-          "sig": "event EnactmentRecorded(bytes32 indexed issueId, address indexed consumer, bytes32 indexed effectId, ACDFTypes.EnactmentStatus status, address reporter, bytes32 ref);",
-          "ko": "소비자 컨트랙트의 집행 시도 결과가 기록되었음을 알리는 이벤트입니다."
+          "ko": "이슈가 최종적으로 어떤 결정 유형과 결과로 끝났는지, 어느 라운드에서 비롯됐는지 알립니다."
         }
       ],
       "flow": {
-        "title": "작업 인도 분쟁 처리 예시",
+        "title": "작업 납품 승인 예시 흐름(원문 예시)",
         "steps": [
           {
-            "label": "제출자",
-            "title": "결과물 제출",
-            "body": "작업 결과물이 제출되면 누구나 그 제출 건에 대한 이슈를 열 수 있습니다."
+            "label": "에스크로 계약",
+            "title": "수락 권한자 등록",
+            "body": "작업 위탁 에스크로가 특정 어댑터 컨트랙트를 자신의 수락 권한자로 미리 지정해 둡니다."
+          },
+          {
+            "label": "제출자(누구나)",
+            "title": "이슈 접수",
+            "body": "납품물이 제출되면 누구나 그 제출 결과에 묶인 이슈를 열어 3-of-5 로스터에 결정을 맡깁니다."
+          },
+          {
+            "label": "패널(5명 중 3표)",
+            "title": "투표",
+            "body": "정해진 창(window) 안에서 각자 승인 또는 거부 표를 던집니다."
+          },
+          {
+            "label": "누구나",
+            "title": "라운드 매듭·확정",
+            "body": "표가 임계값에 도달하면 라운드를 매듭짓고 이의제기 없이 기간이 지나면 이슈가 Final이 됩니다."
           },
           {
             "label": "어댑터(소비자)",
-            "title": "이슈 접수와 수락 약속",
-            "body": "발주 컨트랙트를 대신하는 어댑터가 정책을 지정해 이슈를 접수하고, 그 결과를 받아들여 집행하겠다고 미리 약속합니다."
+            "title": "결과 집행",
+            "body": "Final 결과를 읽어 에스크로의 실제 승인/거부 함수를 호출하고 집행 여부를 기록합니다."
           },
           {
-            "label": "위원회(바디)",
-            "title": "투표",
-            "body": "정해진 명단 중 일정 수 이상이 찬성(또는 반대)하면 그 위원회의 결정이 내려집니다."
-          },
-          {
-            "label": "레지스트리",
-            "title": "라운드 확정과 항소 창",
-            "body": "라운드 결과가 확정되고, 항소 기간이 지나면 이슈가 최종(Final) 상태가 됩니다."
-          },
-          {
-            "label": "어댑터",
-            "title": "효과 집행",
-            "body": "어댑터가 최종 결과를 읽어 발주 컨트랙트의 승인 또는 거부 함수를 호출하고, 집행 성공·실패를 기록합니다."
+            "label": "에스크로",
+            "title": "결정 없음 시 기본값",
+            "body": "라운드가 결정 없이 끝나면 어댑터는 아무 것도 집행하지 않고 에스크로 자체의 기본 처리(예: 침묵 시 지급)가 그대로 적용됩니다."
           }
         ]
       },
       "deep": [
         {
           "title": "정책(Decision Policy)과 policyId",
-          "body": "정책은 위원회 구성, 조합 방식, 각 단계의 기간, 항소 규칙을 담은 PolicySpec 구조체이며, policyId는 이 구조체 전체를 keccak256으로 해시한 값입니다. 프록시 컨트랙트가 코드 해시는 그대로 두고 저장소의 구현 주소만 바꿀 수 있는 문제와 달리, 레지스트리가 실행하는 값 자체가 식별자이므로 공표된 규칙과 실제 적용되는 규칙 사이에 틈이 생기지 않습니다. 정책은 family(계열)와 version으로 관리되며, 한 계열의 새 버전은 그 계열의 현재 갱신 권한자만 등록할 수 있고 기존 버전이나 거기에 묶인 이슈에는 영향을 주지 않습니다.",
-          "ref": "원문: Specification 3, Rationale"
+          "body": "정책은 PolicySpec 구조체로, 투표 바디 목록(bodies), 조합 트리(nodes), 이의제기 횟수와 창, 하드 데드라인, POST_ACK 확인 창 등을 모두 담습니다. policyId는 keccak256(abi.encode(spec))로 계산되어 명세 전체가 식별자에 들어가므로, 레지스트리가 실제로 실행하는 파라미터와 식별자 사이에 틈이 없습니다. 정책은 family(계보)에 속하고 같은 family의 다음 버전은 오직 그 family의 update authority만 등록할 수 있으며 previous 필드로 직전 policyId를 가리켜야 합니다. 새 버전을 등록해도 이미 존재하는 정책이나 그 정책에 묶인 이슈, 수락 약속은 전혀 바뀌지 않습니다.",
+          "ref": "원문: Specification 3 (Decision Policy)"
         },
         {
-          "title": "세 가지 수락 모드",
-          "body": "이슈가 구속력(Binding)을 가지려면 소비자 컨트랙트가 결과를 받아들이겠다고 약속해야 합니다. CONSUMER_FILED는 소비자 자신이 직접 이슈를 접수하는 방식, STANDING_ACCEPTANCE는 소비자가 미리 등록해 둔 수락 조건(정책, 대상, 질문, 신청 가능자 제한)에 맞으면 누구나 접수할 수 있는 방식, POST_ACK는 제3자가 먼저 이슈를 올리고 지정된 소비자가 확인 기간 안에 직접 승인(acknowledge)해야 구속력이 생기는 방식입니다. 확인 기간이 지나도록 승인하지 않으면 정책에 따라 비구속적(Advisory) 기록으로 넘어가거나 이슈 자체가 철회됩니다.",
-          "ref": "원문: Specification 5.2"
+          "title": "세 가지 수락 모드와 의무(obligation) 규칙",
+          "body": "이슈가 구속력(Binding)을 가지려면 소비자가 결과를 받아들이겠다고 약속해야 하며 방법은 세 가지입니다. CONSUMER_FILED는 소비자 자신이 직접 접수해 즉시 효력이 생기고 STANDING_ACCEPTANCE는 소비자가 미리 등록해 둔 수락 조건(정책 버전, 주제, 질문, 허용 접수자 등)에 맞으면 누구나 접수할 수 있고 POST_ACK는 먼저 접수된 뒤 창(ackWindow) 안에 지목된 소비자가 승인해야 비로소 구속력이 생기며 승인 없이 창이 지나면 Advisory로 전환되거나(allowAdvisory) 철회됩니다. 구속력 있는 이슈는 obligationId로 정해지는 '의무' 범위 안에서 동시에 하나만 끝나지 않은 채 존재할 수 있어, 같은 건을 여러 패널에 보내 유리한 결과만 골라 쓰는 것을 막습니다.",
+          "ref": "원문: Specification 5 (Issues and authorization)"
         },
         {
-          "title": "의무(Obligation)와 한 건 제한",
-          "body": "의무는 소비자가 지정한 opaque한 obligationId와 consumer, question을 묶어 만든 obligationKey로 식별되며, 같은 의무 아래에서는 아직 끝나지 않은 구속적 이슈가 동시에 하나만 존재할 수 있습니다. 이는 같은 평가 대상을 여러 위원회에 동시에 올려 유리한 결과만 집행하는 것을 막기 위한 규칙입니다. subject(무엇을 평가하는가)와 obligation(소비자의 어떤 의무를 해소하는가)은 서로 다른 개념이며, 레지스트리는 둘을 자동으로 같다고 간주하지 않고 소비자가 명시적으로 obligation 범위를 정합니다.",
-          "ref": "원문: Specification 5.1, Rationale"
+          "title": "절차 상태와 세 가지 분리된 차원",
+          "body": "이슈는 Filed, Deciding, Provisional, Final, Withdrawn 중 하나의 절차 상태를 가집니다. 이와 별개로 결정이 났는지(outcomeType: None/Decided/NoDecision)와, 소비자가 실제로 그 효과를 집행했는지(enactment status: NotEnacted/Enacted/Failed)는 독립된 차원으로 기록됩니다. 그래서 '최종 상태이지만 결정은 나지 않음'이나 '같은 최종 결정을 한쪽 소비자는 집행에 성공하고 다른 쪽은 거부함' 같은 경우가 결정 자체를 건드리지 않고도 정확히 표현됩니다. Final과 Withdrawn은 종결 상태로, Final이 된 이슈는 더 이상 표를 받거나 라운드를 열 수 없고 채택된 결과는 바뀌지 않습니다.",
+          "ref": "원문: Specification 6 (Procedure state machine)"
         },
         {
-          "title": "절차 상태, 결정 유형, 집행 상태의 분리",
-          "body": "이슈는 Filed, Deciding, Provisional, Final, Withdrawn의 절차 상태를 가지며, 이와 별도로 결과는 None, Decided, NoDecision의 결정 유형을 갖고, 소비자가 실제로 효과를 집행했는지는 NotEnacted, Enacted, Failed로 따로 기록됩니다. 즉 이슈가 Final이면서도 결정이 나지 않았을(NoDecision) 수 있고, 같은 최종 결정을 한 소비자는 성공적으로 집행했는데 다른 소비자는 집행에 실패하는 일이 가능합니다. 소비자 컨트랙트는 효과를 적용하기 전 state가 Final인지, outcomeType이 Decided인지를 각각 확인해야 합니다.",
-          "ref": "원문: Specification 6, 10.1"
+          "title": "바디(body)와 투표 방식",
+          "body": "ROSTER_KOFN 바디는 고정 명단 N명 중 k명의 승인 조건을 둡니다. 창이 열려 있는 동안 승인표가 k표에 도달하면 Yes, 반대표가 N-k+1표에 도달하면 No, 둘 다 아닌 채 창이 닫히면 QUORUM_NOT_MET 사유의 NoDecision이 됩니다. 온체인 집계(ON_CHAIN_TALLY)는 castBallot으로, 서명된 표(SIGNED_BALLOTS, 선택 프로필)는 EIP-712 서명과 ERC-1271 검증을 거쳐 submitSignedBallots로 일괄 제출하며 논스가 없어도 유권자별 1인 1표 규칙과 라운드 번호가 중복·재사용을 막습니다. AUTHORIZED_SUBMITTER 바디(선택 프로필)는 지정된 단일 제출자가 submitBodyResult로 Yes/No/NoDecision 중 하나를 보고하며 레지스트리는 그 판단 과정을 재검증하지 않고 누가 언제 무엇을 제출했는지만 기록합니다.",
+          "ref": "원문: Specification 7 (Bodies and ballots)"
         },
         {
-          "title": "위원회(바디)와 K-of-N 투표",
-          "body": "ROSTER_KOFN 바디는 고정된 명단(members)과 임계값 k를 가지며, 한 라운드에서 찬성 표가 k개 이상이면 Yes, 반대 표가 N-k+1개 이상이면 No, 창(window)이 닫힐 때까지 둘 다 못 채우면 NoDecision(QUORUM_NOT_MET)이 됩니다. AUTHORIZED_SUBMITTER 바디는 명단 대신 지정된 단 한 명이 결과를 직접 보고하는 방식입니다. 투표는 EIP-712 서명(ERC-1271 지원)으로도 제출할 수 있으며, 서명에는 별도 nonce가 없고 투표자 신원 자체가 중복 방지 키입니다.",
-          "ref": "원문: Specification 7"
+          "title": "조합(Composition): ALL·ANY·K-of-M·VETO",
+          "body": "여러 바디의 결과는 Pending/Yes/No/NoDecision 네 값으로 표현되는 트리로 조합됩니다(선택 프로필). ALL은 모든 자식이, ANY는 하나라도, K-of-M은 지정된 수의 자식이 Yes여야 그 노드가 Yes가 되고 그렇지 못할 조건이 충족되면 No, 아직 진행 중인 자식이 있으면 Pending, 그 외에는 NOT_REACHED 사유의 NoDecision이 됩니다. VETO 노드는 거부권 바디가 승인(=거부권 행사)하면 대상 노드를 No(VETOED)로 덮어쓰고 거부권 바디가 아직 Pending이면 대상이 무엇이든 전체가 Pending으로 남아 거부권이 조기 확정으로 무력화되지 않게 하며 거부권 바디가 NoDecision이고 silence가 REQUIRE_CLEARANCE면 NO_CLEARANCE 사유의 NoDecision이 됩니다. 한 바디는 정책 안에서 오직 한 가지 역할(BODY 노드이거나 veto 바디)만 맡을 수 있습니다.",
+          "ref": "원문: Specification 8 (Composition)"
         },
         {
-          "title": "위원회 조합과 거부권",
-          "body": "여러 바디의 결과는 ALL, ANY, K-of-M, VETO 네 가지 결합자로 트리 형태로 묶이며, 각 노드의 값은 Pending, Yes, No, NoDecision의 네 가지로만 평가됩니다. 서로 다른 위원회의 표를 합산하지 않고 논리로 결합하기 때문에 큰 위원회가 작은 위원회를 수로 압도하지 못합니다. VETO 노드는 지정된 바디가 찬성(거부권 행사)하면 대상 노드를 No로 만들고, 그 바디의 창이 열려 있는 동안은 대상이 이미 결정됐더라도 Pending으로 남아 거부권이 무력화되지 않습니다.",
-          "ref": "원문: Specification 8"
+          "title": "라운드·이의제기·최종성",
+          "body": "라운드의 루트 값이 Pending이 아니게 되면 누구나 settleRound를 호출해 상태를 기록합니다. 이의제기가 가능하면(남은 횟수와 appealable 비트, 이의제기 창이 조건을 만족하면) 이슈는 Provisional이 되고 appealOpenUntil까지 appeal을 호출해 새 라운드를 열 수 있습니다. 이의제기 창은 정산 트랜잭션이 아니라 '포메이션 인스턴트'(값이 확정된 시각)부터 계산됩니다. 이의제기가 결정 없이 끝났을 때의 처리는 정책의 appealMode가 정하는데, PRESERVE_UNLESS_OVERTURNED는 뒤집히지 않은 한 이전 결정을 그대로 채택하고 REQUIRE_FRESH_DECISION은 이의제기를 여는 순간 이전 결정을 무효화하고 새 라운드 자체의 결과만 채택합니다. 하드 데드라인이 지나면 enforceHardDeadline이 남은 Pending 라운드를 TOTAL_TIMEOUT으로 강제 종료합니다.",
+          "ref": "원문: Specification 9 (Rounds, appeals and finality)"
         },
         {
-          "title": "라운드, 항소, 최종성",
-          "body": "한 라운드의 루트 값이 확정되면 settleRound로 기록되고, 정책이 허용하는 범위 안에서 appeal로 새 라운드를 열 수 있습니다. 항소가 결정 없이 끝났을 때 이전 결정을 어떻게 취급할지는 정책의 appealMode가 정하는데, PRESERVE_UNLESS_OVERTURNED는 뒤집히지 않은 이전 결정을 그대로 채택하고, REQUIRE_FRESH_DECISION은 항소가 열리는 순간 이전 결정을 무효화하고 마지막 라운드 자체의 결과만 채택합니다. 절대 마감 시한(hardDeadline)이 지나면 enforceHardDeadline으로 강제 종료됩니다.",
-          "ref": "원문: Specification 9"
+          "title": "결과 기록과 집행은 소비자의 몫",
+          "body": "레지스트리는 Result 구조체로 절차 상태, 결정 유형, outcomeYes, 사유, 라운드 수, 효과 식별자(effectYes/effectNo), 처분(disposition), 의무 식별자 등을 보관하지만 어떤 자산도 직접 옮기지 않습니다. 소비자 컨트랙트는 반드시 state가 Final인지 확인한 뒤에야 돌이킬 수 없는 효과를 적용해야 하고 outcomeType이 Decided일 때만 효과를 적용해야 하며 NoDecision일 때는 그 순간 임의로 정한 기본값이 아니라 미리 약속한 disposition을 따라야 합니다. recordEnactment는 Final이 된 구속력 있는 이슈에 대해 소비자만 호출할 수 있는 정보성 로그로, 실제 집행 성패의 권위는 소비자 쪽에 있고 레지스트리는 집행 실패를 이유로 결정 자체를 바꾸지 않습니다.",
+          "ref": "원문: Specification 10 (Results, enactment and evidence)"
         },
         {
-          "title": "제안 상태에 대한 안내",
-          "body": "이 ERC는 2026년 10월 작성되어 현재 Review 상태입니다. 아직 최종 확정되지 않았으며, 세부 규정이나 인터페이스가 앞으로 바뀌거나 논의가 멈출 수 있습니다.",
-          "ref": "원문: 헤더(status: Review)"
+          "title": "아직 검토 중인 제안",
+          "body": "이 ERC는 현재 Review 상태입니다. 세부 파라미터나 조합 방식, 오류 문자열 등은 논의 과정에서 바뀌거나 제안 자체가 더 진행되지 않을 수 있습니다.",
+          "ref": "원문: 메타데이터(status: Review)"
         }
       ],
       "safety": [],
       "glossary": [
         {
-          "term": "정책(Decision Policy)",
-          "def": "누가 투표할 수 있는지, 어떻게 집계하는지, 절차가 얼마나 걸리는지를 고정해 둔, 해시로 식별되는 불변의 규칙 묶음입니다."
+          "term": "컨슈머(소비자, consumer)",
+          "def": "결과를 받아들이고 자신의 권한 안에서 효과를 집행하기로 약속한 컨트랙트나 계정입니다."
         },
         {
-          "term": "바디(Body)",
-          "def": "하나의 결정을 내리는 단위로, 고정 명단의 K-of-N 투표단이거나 단일 권한 제출자입니다."
+          "term": "바디(body)",
+          "def": "하나의 정책 안에서 결정을 내리는 단위로, 고정 명단 투표(K-of-N)나 단일 제출자로 구성됩니다."
         },
         {
-          "term": "의무(Obligation)",
-          "def": "소비자 컨트랙트가 지정한, 동시에 하나의 구속적 이슈만 진행될 수 있는 책임 범위입니다."
+          "term": "포메이션 인스턴트(formation instant)",
+          "def": "투표와 시계에 의해 바디나 노드의 값이 확정된 시각으로, 이의제기 기간은 이 시각부터 계산됩니다."
         },
         {
-          "term": "거부권(VETO)",
-          "def": "지정된 바디가 찬성하면 대상 결정을 무효(No)로 만드는 조합 방식입니다."
+          "term": "의무(obligation)",
+          "def": "소비자가 미리 정한 범위로, 이 범위 안에서는 아직 끝나지 않은 구속력 있는 이슈가 동시에 하나만 존재할 수 있습니다."
         },
         {
-          "term": "항소(Appeal)",
-          "def": "확정 전 잠정(Provisional) 상태에서 새 라운드를 열어 결정을 다시 다투는 절차입니다."
+          "term": "EIP-712 / ERC-1271",
+          "def": "서명할 데이터를 구조화해 서명하는 표준(EIP-712)과 컨트랙트 계정의 서명을 검증하는 표준(ERC-1271)입니다."
         },
         {
-          "term": "집행(Enactment)",
-          "def": "소비자 컨트랙트가 최종 결과에 따라 실제로 효과(승인·거부 등)를 실행한 기록입니다."
+          "term": "VETO 노드",
+          "def": "거부권을 쥔 바디가 승인하면 대상 노드의 결과를 No로 덮어쓰는 조합 규칙입니다."
         }
       ],
       "meta": {
@@ -117442,9 +117439,9 @@
         ],
         "discussionsTo": "https://ethereum-magicians.org/t/erc-8436-agent-collective-decision-framework/29850"
       },
-      "sourceHash": "d48838c6417f5603",
+      "sourceHash": "e561cdd02227a086",
       "model": "sonnet",
-      "generatedAt": "2026-12-06T14:18:16.510Z"
+      "generatedAt": "2026-12-20T14:07:23.456Z"
     },
     {
       "number": 8439,

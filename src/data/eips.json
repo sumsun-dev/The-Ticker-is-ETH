@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-20T00:45:01.726Z",
+  "updatedAt": "2026-12-20T14:07:20.512Z",
   "eips": [
     {
       "number": 1,
@@ -40335,130 +40335,135 @@
     },
     {
       "number": 6493,
-      "titleKo": "SSZ 트랜잭션 서명 방식",
-      "topic": "EVM·실행",
-      "summary": "SSZ(Simple Serialize) 형식으로 인코딩되는 새 트랜잭션의 서명 해시를 어떻게 계산하는지 정의합니다. 직렬화 바이트열 대신 hash_tree_root를 기반으로 서명 해시를 만듭니다.",
-      "why": "지금 이더리움 트랜잭션은 RLP로 인코딩되는데, 서명용 해시(sig_hash), RPC 조회용 고유 식별자(tx_hash), 블록 헤더의 트랜잭션 트리(MPT)용 해시, 컨센서스 ExecutionPayload 안 SSZ ByteList로서의 표현까지 트랜잭션을 여러 다른 방식으로 해시합니다. 이더리움은 향후 트랜잭션을 SSZ로 직렬화하는 방향(네이티브 SSZ 트랜잭션)을 검토하고 있는데, SSZ는 트리 구조 해시인 hash_tree_root를 표준으로 쓰므로 서명도 이 방식에 맞춰야 중복 해싱을 없애고 SSZ ProgressiveContainer가 주는 하위호환 확장성을 그대로 활용할 수 있습니다. 이 EIP는 그 서명 해시 계산 규칙을 정의합니다.",
+      "titleKo": "SSZ 객체 서명 방식",
+      "topic": "보안·프라이버시",
+      "summary": "SSZ(Simple Serialize)로 표현된 객체의 서명 해시를 트리 루트(hash_tree_root) 기반으로 계산하는 방식을 정의합니다. 기존 RLP 트랜잭션과 겹치지 않도록 전용 프리픽스와 도메인을 섞습니다.",
+      "why": "지금 이더리움 트랜잭션은 RLP로 직렬화된 바이트열을 그대로 해시해서 서명합니다. 그런데 SSZ(합의 계층에서 쓰는 직렬화 방식)로 표현된 객체는 트리 구조로 되어 있어서 바이트열을 그대로 해시하는 대신 트리의 루트 해시(hash_tree_root)를 쓰는 편이 자연스럽습니다. 트리 루트 기반 해시를 쓰면 전방 호환 구조의 이점도 그대로 가져갈 수 있습니다. ProgressiveContainer 같은 구조는 나중에 필드가 추가되거나 구조가 바뀌어도 서명 체계를 유지할 수 있습니다. 이렇게 만든 서명 해시는 기존 RLP 트랜잭션이나 일반 메시지의 해시와 겹치면 안 됩니다. 같은 바이트열이 서로 다른 의미로 해석되면 한쪽 서명을 다른 쪽에 재사용하는 공격이 가능해지기 때문입니다. 이 EIP는 이런 충돌을 막는 구체적인 해시 계산 규칙을 정의합니다.",
       "before": [
-        "RLP 트랜잭션은 직렬화 바이트열을 해시해 서명 해시를 만듭니다",
-        "트랜잭션에는 서명용, RPC 식별자용, MPT용 등 여러 다른 해시 표현이 있습니다",
-        "SSZ 기반 트랜잭션에 쓸 표준 서명 방식이 없습니다"
+        "트랜잭션 서명 해시는 RLP로 직렬화된 바이트열을 그대로 해시해서 만듭니다.",
+        "SSZ로 표현되는 객체(예: 합의 계층 데이터)를 서명하는 표준 방식이 정의돼 있지 않습니다.",
+        "SSZ 객체와 RLP 트랜잭션, 일반 메시지의 서명 해시가 같은 해시 공간에서 우연히 겹칠 위험을 막는 공통 규칙이 없습니다."
       ],
       "after": [
-        "네이티브 SSZ 트랜잭션은 hash_tree_root를 기반으로 서명 해시(sig_hash)를 계산합니다",
-        "서명 해시에 도메인(domain) 정보를 섞어 다른 서명 종류와 충돌하지 않게 합니다",
-        "Keccak-256을 쓸 때는 0x81 프리픽스를 붙여 기존 RLP 해시와 구분합니다"
+        "SSZ 객체는 바이트열이 아니라 hash_tree_root(트리 구조 해시)를 기반으로 서명 해시를 계산합니다.",
+        "서명 해시 계산에 domain(용도를 구분하는 값)을 섞어 같은 객체라도 용도별로 다른 해시가 나오게 합니다.",
+        "해시 함수로 SHAKE256/320(EIP-8526에서 정의)을 쓰고 맨 앞에 0x81 프리픽스를 붙여 RLP 트랜잭션(0x00~0x7f, 0xc0~0xff)이나 0x19 메시지와 절대 겹치지 않게 합니다."
       ],
       "impact": [
         {
-          "who": "사용자",
-          "text": "직접 체감하는 변화는 없고 트랜잭션 처리 방식이 내부적으로 더 일관되게 바뀝니다"
+          "who": "클라이언트 팀",
+          "text": "합의 계층이 SHAKE256/320 기반 서명으로 옮겨갈 경우 compute_signing_root 대신 이 EIP의 compute_signing_hash를 그대로 쓸 수 있습니다."
+        },
+        {
+          "who": "개발자·리서처",
+          "text": "SSZ 기반 트랜잭션이나 메시지를 설계할 때 이 EIP가 정의한 프리픽스와 도메인 규칙을 따라야 다른 서명 체계와 충돌을 피할 수 있습니다."
         },
         {
           "who": "지갑·앱 개발자",
-          "text": "SSZ 트랜잭션을 지원하려면 새 서명 해시 계산 규칙(sig_hash)을 구현해야 합니다"
-        },
-        {
-          "who": "클라이언트 팀",
-          "text": "새 EIP-2718 봉투 타입과 서명 검증 로직을 추가해야 합니다"
-        },
-        {
-          "who": "검증자",
-          "text": "트랜잭션 서명 검증 로직이 어떤 해시 함수(H)를 쓰는지에 따라 분기됩니다"
+          "text": "지금 당장 영향은 없습니다. 기존 RLP 트랜잭션과 일반 메시지의 서명 방식은 그대로입니다."
         }
       ],
       "example": {
-        "title": "서명 해시(sig_hash) 계산 순서",
+        "title": "서명 해시 계산 순서",
         "steps": [
           {
             "label": "1",
-            "title": "객체 해시 만들기",
-            "body": "서명할 SSZ 객체의 hash_tree_root를 구해 object_root로 둡니다."
+            "title": "트리 루트 구하기",
+            "body": "서명할 SSZ 객체의 hash_tree_root를 SHAKE256/320 해시 함수로 계산합니다."
           },
           {
             "label": "2",
-            "title": "서명 데이터 구성",
-            "body": "object_root와 domain(서명 종류를 구분하는 32바이트 값)을 합쳐 SigningData 컨테이너를 만듭니다."
+            "title": "도메인 만들기",
+            "body": "서명 용도를 나타내는 domain_type(4바이트) 뒤에 36바이트의 0을 붙여 40바이트 domain을 만듭니다."
           },
           {
             "label": "3",
-            "title": "해시 함수 선택",
-            "body": "SHA-256을 쓰면 프리픽스 없이, Keccak-256을 쓰면 맨 앞에 0x81(KECCAK256_SSZ_SIGNING_PREFIX)을 붙입니다."
+            "title": "SigningData 구성",
+            "body": "object_root와 domain을 담은 SigningData 컨테이너를 만듭니다."
           },
           {
             "label": "4",
-            "title": "최종 서명 해시",
-            "body": "프리픽스(있다면)와 SigningData 직렬화 결과를 해시 함수 H로 해시해 sig_hash를 얻습니다."
+            "title": "최종 해시",
+            "body": "0x81 프리픽스와 SigningData를 이어 붙여 SHAKE256/320으로 해시하면 서명 해시가 나옵니다."
           }
         ]
       },
       "deep": [
         {
-          "title": "서명 해시 계산 구조 (compute_signing_hash)",
-          "body": "SigningData는 object_root(Root)와 domain(Domain) 두 필드로 구성된 컨테이너입니다. 서명 대상 SSZ 객체의 hash_tree_root를 object_root에 넣고 domain과 함께 SigningData를 만들어 인코딩한 뒤 해시 함수 H로 해시하면 서명 해시가 나옵니다. SHA-256을 쓸 때는 프리픽스가 없고 Keccak-256을 쓸 때는 KECCAK256_SSZ_SIGNING_PREFIX(0x81)를 맨 앞에 붙입니다. 이 구조는 트랜잭션뿐 아니라 인증(authorization)의 auth_hash에도 동일하게 적용됩니다.",
-          "ref": "원문: Specification · Transaction signature scheme"
+          "title": "서명 해시 계산 방법",
+          "body": "이 EIP는 먼저 SigningData라는 컨테이너를 정의합니다. 이 컨테이너는 서명 대상 객체의 트리 루트 해시인 object_root와, 서명 용도를 구분하는 domain 두 필드로 이루어집니다. compute_signing_hash 함수는 SSZ 객체와 domain을 입력받아, object_root(hash_tree_root를 SHAKE256/320으로 계산한 값)와 domain을 담은 SigningData를 만들고 그 앞에 SHAKE256_320_SSZ_SIGNING_PREFIX(0x81)를 붙여 SHAKE256/320으로 다시 해시한 값을 최종 서명 해시로 돌려줍니다.",
+          "ref": "원문: Specification · Signature scheme"
         },
         {
-          "title": "도메인(domain)으로 서명 종류 구분",
-          "body": "compute_ssz_sig_hash는 DomainType(Bytes4)을 받아 뒤에 28바이트의 0을 채워 32바이트 Domain을 만듭니다. 이 도메인 값은 서명이 어떤 명세, 어떤 종류의 트랜잭션·인증에 속하는지 식별하는 역할을 해서 서로 다른 서명 대상이 같은 해시를 내는 충돌을 막습니다. 원문은 벤더가 독자적인 트랜잭션·인증 타입에 서명할 때 반드시 다른 DomainType을 쓰도록 요구합니다.",
-          "ref": "원문: Specification · Transaction signature scheme"
+          "title": "두 단계 함수 구조",
+          "body": "compute_signing_hash는 domain(40바이트)을 직접 받는 범용 함수입니다. 실제로 쓸 때는 compute_ssz_sig_hash를 쓰는데, 이 함수는 domain_type(4바이트)만 받아서 뒤에 36바이트의 0을 붙여 40바이트 domain을 만든 뒤 compute_signing_hash를 호출합니다. domain_type 값 자체가 서명 용도(어떤 종류의 SSZ 객체인지)를 구분하는 역할을 합니다.",
+          "ref": "원문: Specification · Signature scheme"
         },
         {
-          "title": "Keccak-256 프리픽스가 필요한 이유",
-          "body": "기존 RLP 트랜잭션과 메시지는 전부 Keccak-256으로 해시됩니다. SSZ 서명 해시도 Keccak-256으로 계산하면서 구분자가 없다면 RLP 해시와 겹치는 네임스페이스 충돌이 생길 수 있습니다. 그래서 Keccak-256을 쓸 때만 맨 앞에 0x81(KECCAK256_SSZ_SIGNING_PREFIX)을 붙이고 어떤 RLP 트랜잭션·메시지도 이 바이트로 시작하지 않도록 강제합니다. 반대로 SHA-256은 RLP 쪽에서 쓰지 않는 완전히 다른 해시 계열이라 프리픽스가 필요 없습니다.",
-          "ref": "원문: Rationale · Why a prefix with Keccak-256 and none with SHA-256?"
+          "title": "0x81 프리픽스를 쓰는 이유",
+          "body": "서명 대상 데이터의 종류는 첫 바이트로 구분됩니다. 트랜잭션 타입은 0x00~0x7f, EIP-191 메시지는 0x19, RLP 리스트는 0xc0~0xff로 시작합니다. 이 EIP는 이 중 어느 것도 쓰지 않는 0x81을 SHAKE256으로 해시되는 SSZ 서명 데이터의 첫 바이트로 예약합니다. SHAKE256으로 해싱되는 다른 어떤 데이터 형식도 첫 바이트로 0x81을 쓸 수 없습니다.",
+          "ref": "원문: Rationale · Why a prefix?"
         },
         {
-          "title": "SHA-256 선택 시 컨센서스 레이어와 호환",
-          "body": "Hasher.sha256을 쓰면 compute_signing_hash는 컨센서스 레이어의 compute_signing_root와 동일하게 동작합니다. SigningData가 32바이트 필드 두 개로만 구성돼 있어서 직렬화 결과의 SHA-256 해시가 곧 hash_tree_root와 같기 때문입니다. 원문은 이 성질 덕분에 향후 컨센서스 레이어가 Keccak-256 기반 서명으로 옮기더라도 같은 함수를 Hasher.keccak256으로 호출해 재사용할 수 있다고 설명합니다.",
-          "ref": "원문: Rationale · Why match the consensus compute_signing_root?"
+          "title": "합의 계층 compute_signing_root와의 관계",
+          "body": "compute_signing_hash는 합의 계층(beacon chain)의 기존 compute_signing_root와 같은 인자(객체, domain)를 받고 객체 루트와 domain을 같은 순서로 해시합니다. 그래서 합의 계층이 나중에 SHAKE256/320 기반 서명으로 옮겨가면, 40바이트 domain과 함께 compute_signing_root 자리에 compute_signing_hash를 그대로 끼워 넣을 수 있습니다.",
+          "ref": "원문: Rationale · Why follow the consensus compute_signing_root?"
         },
         {
-          "title": "RLP 트랜잭션의 다중 해시 문제를 하나로",
-          "body": "원문 Rationale에 따르면 기존 RLP 트랜잭션은 서명용 해시(sig_hash), RPC 조회용 고유 식별자(tx_hash), 실행 블록 헤더의 transactions_root를 구성하는 MPT용 해시, 그리고 컨센서스 ExecutionPayload 안 SSZ ByteList로서의 표현까지 트랜잭션을 여러 다른 방식으로 해시합니다. 이 SSZ 서명 체계는 트랜잭션을 한 가지 표현(hash_tree_root 기반)으로만 해시하게 만들어 중복을 없애고 추후 트랜잭션 기능 확장의 기반이 됩니다.",
-          "ref": "원문: Rationale"
+          "title": "체인·포크 간 재생 공격 방지",
+          "body": "여러 체인이나 포크에서 재사용되면 안 되는 서명이라면, 서명 대상 객체 안에 체인 ID나 포크 데이터 루트를 직접 넣거나, domain_type 뒤에 숨겨서 domain 안에 섞어 넣어야 합니다(MUST). 이렇게 하지 않으면 한 체인·포크에서 만든 서명이 다른 체인·포크에서 그대로 재생될 위험이 있습니다.",
+          "ref": "원문: Specification"
         },
         {
-          "title": "EIP-8526에 대한 의존, EIP-7495와의 연결",
-          "body": "이 EIP는 서명 해시를 계산할 해시 함수 H의 정의를 EIP-8526에서 가져다 씁니다(requires: 8526). 또한 Motivation에서는 hash_tree_root 기반 서명이 SSZ ProgressiveContainer(EIP-7495)의 하위호환 확장성 이점을 그대로 활용할 수 있다고 밝힙니다. 이 EIP 자체는 서명 해시 계산 규칙만 정의하고 실제 해시 함수 선택이나 필드 확장성은 다른 EIP들에 의존합니다.",
-          "ref": "원문: requires, Motivation"
+          "title": "기존 트랜잭션·메시지에는 영향 없음",
+          "body": "이 서명 방식은 SSZ 객체에만 적용됩니다. 기존 RLP로 직렬화되는 트랜잭션이나 EIP-191 메시지의 서명 방식은 전혀 바뀌지 않습니다.",
+          "ref": "원문: Backwards Compatibility"
         },
         {
-          "title": "하위 호환성과 상태",
-          "body": "새 서명 방식은 네이티브 SSZ 트랜잭션에만 쓰이며 기존 RLP 트랜잭션과는 다른 EIP-2718 봉투 타입 프리픽스로 구분되어 공존합니다. 기존 RLP 트랜잭션의 서명 방식은 바뀌지 않습니다. 이 EIP는 현재 Draft 상태로, 아직 최종 확정되지 않았으며 세부 내용이 바뀔 수 있습니다.",
-          "ref": "원문: Backwards Compatibility, status: Draft"
+          "title": "해시 충돌을 막는 구조적 장치",
+          "body": "SSZ 서명 데이터를 해시하기 전의 원본(preimage)은 0x81 || object_root || domain으로, 길이가 항상 81바이트입니다. 반면 SHAKE256/320을 쓰는 머클 트리의 부모 노드 해시 원본은 길이가 80바이트입니다. 길이 자체가 다르기 때문에 서명 해시와 트리 내부 해시가 우연히 같은 입력값을 가질 수 없습니다. 또한 SHAKE256과 트랜잭션 해시에 쓰이는 Keccak-256은 서로 다른 도메인 분리 방식을 쓰므로 두 해시 함수의 출력도 겹치지 않습니다.",
+          "ref": "원문: Security Considerations"
+        },
+        {
+          "title": "현재 상태",
+          "body": "이 EIP는 상태가 Draft로, 아직 확정되지 않았습니다. EIP-8526에서 정의하는 SHAKE256/320 해시 함수가 있어야 성립하는 EIP라서 requires로 EIP-8526을 명시합니다. 수치나 함수 이름이 Draft 단계에서 바뀔 수 있습니다.",
+          "ref": "원문: Preamble"
         }
       ],
       "glossary": [
         {
-          "term": "SSZ (Simple Serialize)",
-          "def": "이더리움 컨센서스 레이어에서 쓰는 데이터 직렬화 방식으로, 트리 구조 해시(hash_tree_root)를 표준으로 계산합니다."
+          "term": "SSZ",
+          "def": "Simple Serialize. 이더리움 합의 계층에서 쓰는 직렬화 형식입니다."
         },
         {
           "term": "hash_tree_root",
-          "def": "SSZ로 인코딩된 객체를 머클 트리 형태로 해시한 루트 값."
-        },
-        {
-          "term": "RLP (Recursive Length Prefix)",
-          "def": "현재 이더리움 실행 레이어 트랜잭션이 쓰는 직렬화 방식."
+          "def": "SSZ 객체를 트리 구조로 머클화해서 얻는 루트 해시입니다."
         },
         {
           "term": "도메인(Domain)",
-          "def": "서명 대상의 종류를 구분하기 위해 서명 해시 계산에 섞어 넣는 32바이트 값."
+          "def": "같은 데이터라도 용도에 따라 다른 해시가 나오게 섞어 주는 구분자 값입니다."
         },
         {
-          "term": "EIP-2718 봉투 타입",
-          "def": "트랜잭션 종류를 구분하는 첫 바이트(타입 프리픽스) 규격."
+          "term": "SHAKE256",
+          "def": "가변 길이 출력을 만들 수 있는 해시 함수입니다. 이 EIP는 320비트 출력 버전인 SHAKE256/320을 씁니다."
+        },
+        {
+          "term": "프리픽스(prefix)",
+          "def": "해시할 데이터 맨 앞에 붙여 다른 서명 형식과 구분하는 식별 바이트입니다."
+        },
+        {
+          "term": "ProgressiveContainer",
+          "def": "필드가 나중에 추가돼도 기존 구조와 호환되게 설계된 SSZ 컨테이너 형식입니다(EIP-7495)."
         }
       ],
       "related": [
         {
           "number": 8526,
-          "note": "서명 해시 계산에 쓰는 해시 함수 H의 정의를 제공, requires 관계"
+          "note": "이 EIP가 쓰는 SHAKE256/320 해시 함수(Hasher.shake256_320)를 정의하며, requires로 명시된 선행 EIP입니다."
         },
         {
           "number": 7495,
-          "note": "SSZ ProgressiveContainer, 네이티브 SSZ 트랜잭션의 하위호환 확장성 근거로 Motivation에서 언급"
+          "note": "서명 해시를 트리 루트 기반으로 만들면 ProgressiveContainer의 전방 호환 이점을 그대로 쓸 수 있다고 Motivation에서 언급합니다."
         }
       ],
       "meta": {
@@ -40480,9 +40485,9 @@
         ],
         "discussionsTo": "https://ethereum-magicians.org/t/eip-6493-signature-scheme-for-ssz-objects/13050"
       },
-      "sourceHash": "f23e499319c607d7",
+      "sourceHash": "1cec2ae69618a49e",
       "model": "sonnet",
-      "generatedAt": "2026-12-06T14:07:29.512Z"
+      "generatedAt": "2026-12-20T14:07:11.075Z"
     },
     {
       "number": 6690,
@@ -83680,158 +83685,153 @@
     },
     {
       "number": 8317,
-      "titleKo": "컨트랙트 스토리지 레이아웃 서술 형식",
+      "titleKo": "컨트랙트 스토리지 레이아웃 서술 포맷",
       "topic": "보안·프라이버시",
-      "summary": "EVM 컨트랙트의 상태 변수가 실제로 어느 스토리지 슬롯에 저장되는지를 특정 언어나 컴파일러에 묶이지 않는 표준 JSON 형식으로 설명합니다.",
-      "why": "지금은 블록 탐색기, 디버거, 트랜잭션 시뮬레이션이나 클리어 사이닝을 하는 지갑마다 스토리지 슬롯을 해석하는 방식이 제각각입니다. Solidity 컴파일러가 내놓는 storageLayout 출력이 사실상 표준처럼 쓰이지만, 이는 Solidity 내부 타입 이름(t_uint256 등)에 묶여 있어 다른 언어 컨트랙트에는 쓸 수 없고, 문서 스스로도 실험적이라 언제든 바뀔 수 있다고 밝히고 있습니다. 또한 ERC-7201 네임스페이스드 스토리지나 ERC-8042 다이아몬드 스토리지처럼 keccak256으로 베이스 슬롯을 계산하는 레이아웃은 컴파일러가 알지 못해 애초에 설명을 만들어내지 못합니다. 그 결과 지갑이 트랜잭션 시뮬레이션에서 (컨트랙트, 슬롯, 이전값, 새값) 같은 원시 정보만 보여주고, 사용자는 그것이 실제로 어떤 변수의 변화인지 알 수 없습니다.",
+      "summary": "EVM 컨트랙트의 상태 변수가 실제로 어느 스토리지 슬롯에 저장되는지를 컴파일러나 언어와 무관하게 표현하는 JSON 포맷을 정의합니다.",
+      "why": "지갑이 트랜잭션을 미리 보여주거나(클리어 사이닝), 블록 탐색기나 디버거가 스토리지 변경을 해석하려면 '이 슬롯이 어떤 변수인지' 알아야 합니다. 지금은 Solidity 컴파일러가 출력하는 storageLayout이 사실상 표준처럼 쓰이지만, 이는 t_uint256 같은 Solidity 내부 타입 이름을 쓰는 Solidity 전용 포맷이고 공식 문서 자체가 실험적이라 언제든 바뀔 수 있다고 적혀 있습니다. 또한 ERC-7201 네임스페이스드 스토리지나 ERC-8042 다이아몬드 스토리지처럼 keccak256으로 슬롯을 유도하는 방식, 프록시나 EIP-7702 델리게이트처럼 컴파일러 출력 자체가 없는 수기 작성 슬롯은 아예 표현하지 못합니다. 이 EIP는 Solidity·Vyper·수기 작성을 모두 아우르고 슬롯 유도 공식을 검증 가능하게 명시하는 공통 포맷을 제안합니다.",
       "before": [
-        "도구마다 자체적인 스토리지 레이아웃 해석 로직을 따로 구현합니다",
-        "Solidity의 storageLayout이 사실상 표준이지만 Solidity 전용이고 실험적(experimental) 상태라 언제든 바뀔 수 있습니다",
-        "ERC-7201, ERC-8042처럼 keccak256으로 베이스 슬롯을 계산하는 레이아웃은 컴파일러가 인식하지 못해 설명할 수 없습니다",
-        "지갑이 트랜잭션 시뮬레이션에서 원시 슬롯 변경만 보여주고 어떤 변수인지는 알려주지 못합니다"
+        "Solidity storageLayout 출력에만 의존, 다른 언어·컴파일러와 호환 안 됨",
+        "공식 문서 자체가 '실험적'이라 비파괴적 릴리스에서도 언제든 바뀔 수 있음",
+        "ERC-7201 네임스페이스드 스토리지, ERC-8042 다이아몬드 스토리지는 컴파일러가 인식하지 못해 레이아웃을 만들 수 없음",
+        "프록시, EIP-7702 델리게이트처럼 컴파일러 출력 자체가 없는 수기 작성 슬롯은 설명 불가"
       ],
       "after": [
-        "언어·컴파일러에 중립적인 공통 JSON 스키마로 스토리지 레이아웃을 설명합니다",
-        "네임스페이스드·다이아몬드 스토리지의 베이스 슬롯도 baseSlotDerivation으로 검증 가능하게 기술합니다",
-        "컴파일러가 만든 항목(compiler)과 사람이 직접 선언한 항목(manual)을 구분해 프록시, 다이아몬드, EIP-7702 델리게이트처럼 컴파일러 출력이 없는 경우도 표현합니다",
-        "ERC-7730 표시 어휘를 재사용한 display 주석으로 지갑이 사람이 읽을 수 있는 변경 문구를 보여줄 수 있습니다"
+        "컴파일러에 묶이지 않는 타입·인코딩 어휘로 Solidity, Vyper, 수기 작성(manual) 모두 기술",
+        "ERC-1967, ERC-7201, keccak256 슬롯을 소비자가 직접 공식으로 계산하게 해 상수 오기 위험 제거",
+        "컴파일러 출력이 없는 수기 작성 슬롯도 baseSlotDerivation custom과 손으로 적은 slot으로 기술",
+        "ERC-7730 표시 어휘를 따르는 display 주석으로 지갑이 변경 내용을 사람이 읽을 수 있게 표현"
       ],
       "impact": [
         {
-          "who": "지갑 개발자",
-          "text": "클리어 사이닝과 트랜잭션 시뮬레이션에서 원시 슬롯 변경을 사람이 읽을 수 있는 변수 설명으로 보여줄 수 있습니다."
+          "who": "지갑·앱 개발자",
+          "text": "트랜잭션 시뮬레이션이나 클리어 사이닝 화면에서 원시 슬롯 변경을 변수명과 사람이 읽을 수 있는 값으로 보여줄 수 있습니다."
         },
         {
-          "who": "블록 탐색기·디버거 운영자",
-          "text": "컴파일러에 의존하지 않는 공통 스키마로 어떤 언어로 작성된 컨트랙트든 스토리지 변경을 해석할 수 있습니다."
+          "who": "블록 탐색기·디버거",
+          "text": "언어나 컴파일러에 상관없이 하나의 공통 스키마로 컨트랙트 스토리지를 해석할 수 있습니다."
         },
         {
-          "who": "보안 툴링·소스 검증 서비스",
-          "text": "네임스페이스드·다이아몬드 스토리지 같은 비표준 레이아웃도 검증 가능한 형태로 받을 수 있습니다."
+          "who": "보안 툴·트랜잭션 어설션 작성자",
+          "text": "바뀐 슬롯이 어떤 변수인지 검증 가능한 방식으로 특정해 어설션이나 경고 로직을 세울 수 있습니다."
         },
         {
-          "who": "컨트랙트 개발자",
-          "text": "업그레이드 가능 프록시, EIP-7702 델리게이트처럼 컴파일러 출력이 없는 레이아웃도 manual 소스로 직접 기술할 수 있습니다."
+          "who": "Solidity·Vyper 등 언어·컴파일러 팀",
+          "text": "현재 Solidity 전용 실험적 출력을 대체할 표준화된 레이아웃 출력 대상이 생깁니다."
         }
       ],
       "example": {
-        "title": "지갑이 vaults[Alice].lockedAmount 변경을 해석하는 과정",
+        "title": "한 슬롯에 패킹된 변수 중 하나만 바뀐 경우",
         "steps": [
           {
             "label": "1",
-            "title": "원시 슬롯 변경 수신",
-            "body": "트랜잭션 시뮬레이션 결과로 (컨트랙트, 슬롯 10, 이전값, 새값) 같은 원시 튜플을 받습니다."
+            "title": "슬롯 값 비교",
+            "body": "uint8 a; uint8 b; uint16 c; 세 변수가 한 슬롯에 있고, 트랜잭션 전후로 슬롯 전체 32바이트 값이 바뀐 것을 확인합니다."
           },
           {
             "label": "2",
-            "title": "타입 조회",
-            "body": "storage 배열에서 slot이 \"10\"인 항목을 찾아 type이 mapping(address => VaultInfo)임을 확인합니다."
+            "title": "레이아웃에서 해당 슬롯의 항목 찾기",
+            "body": "레이아웃 파일에서 같은 slot을 가진 항목들을 찾습니다. a는 offset 0, b는 offset 1, c는 offset 2입니다."
           },
           {
             "label": "3",
-            "title": "베이스 슬롯 계산",
-            "body": "keccak256(abi.encode(key, baseSlot)) 공식에 Alice의 주소를 key로 넣어 실제 슬롯이 일치하는지 재계산합니다."
+            "title": "offset·numberOfBytes로 개별 추출",
+            "body": "각 항목의 offset과 numberOfBytes로 바이트를 잘라내 a, b, c 각각의 이전 값과 이후 값을 따로 복원합니다."
           },
           {
             "label": "4",
-            "title": "구조체 멤버 해석",
-            "body": "값 타입이 encoding: inplace_struct인 VaultInfo이므로 members의 lockedAmount 상대 slot 0을 baseSlot에 더합니다."
-          },
-          {
-            "label": "5",
-            "title": "표시 문구 생성",
-            "body": "display.label과 template을 적용해 \"Vault belonging to Alice.eth\"와 \"Locked Amount increased from {oldValue} to {newValue}\" 문구를 만듭니다."
+            "title": "실제로 바뀐 변수만 표시",
+            "body": "값이 같은 변수는 표시하지 않고, 값이 달라진 변수만 예를 들어 'a: 1 → 5'처럼 지갑 화면에 보여줍니다."
           }
         ]
       },
       "deep": [
         {
-          "title": "파일 구조와 compiler 객체",
-          "body": "최상위 필드는 $schema(선택), $comment(선택), compiler(필수), storage(필수, 최상위 storage entry 배열), types(필수, type identifier를 type definition에 매핑)입니다. compiler 객체의 language는 이 EIP가 지원하는 \"Solidity\", \"Vyper\", \"manual\" 중 하나이며, version과 settings는 선택입니다. 한 파일 안에서 compiler가 할당한 슬롯과 수동으로 정의한 슬롯을 함께 쓸 수 있고, Huff나 raw Yul, 수작업 어셈블리처럼 컴파일러가 레이아웃의 어떤 부분도 만들지 않았다면 language는 반드시 \"manual\"이어야 합니다.",
-          "ref": "원문: Specification · File structure, Compiler object"
+          "title": "파일 구조와 최상위 필드",
+          "body": "스토리지 레이아웃 파일은 JSON 객체 하나이며 $schema, $comment, compiler, context, storage, types 여섯 개의 최상위 필드가 있습니다. compiler는 소스 언어와 컴파일러를 식별하고 context는 이 파일이 어떤 계정에 적용되는지를 밝히며 storage는 최상위 스토리지 항목의 순서 있는 배열, types는 항목들이 참조하는 타입 식별자 목록입니다. 각 storage 항목은 label(소스 변수명), slot(슬롯 번호, 일부 스킴에서는 생략), offset(슬롯 내 바이트 오프셋), type(types 참조), baseSlotDerivation(대안적 슬롯 계산 방식), display(지갑 표시용 주석)로 구성됩니다.",
+          "ref": "원문: Specification · File structure"
         },
         {
-          "title": "스토리지 엔트리 필드",
-          "body": "top-level storage 배열과 struct 타입의 members 배열의 각 원소는 storage entry입니다. label(소스 변수명), slot(슬롯을 나타내는 10진 문자열), offset(슬롯 내 바이트 오프셋, 전체 슬롯 이상을 차지하면 0), type(types 객체 참조)은 필수입니다. path는 생략 시 label을 top-level부터 struct member까지 이어 붙여 계산해야 하고, source는 \"compiler\"(기본값, 컴파일러가 검증 가능한 소스에서 생성)와 \"manual\"(작성자가 직접 선언) 중 하나이며, baseSlotDerivation과 display는 선택 필드입니다.",
-          "ref": "원문: Specification · Storage entry"
+          "title": "compiler.language와 manual의 제약",
+          "body": "language는 Solidity, Vyper, manual 중 하나입니다. manual은 어떤 컴파일러나 프로그래밍 언어도 레이아웃의 일부를 정의하지 않을 때, 예를 들어 손으로 작성한 어셈블리로 스토리지를 쓰는 경우에 씁니다. 슬롯 유도 공식은 Solidity와 Vyper에만 정의되어 있으므로, language가 manual인 파일은 inplace_array, mapping, dynamic_array, bytes 같은 유도된 슬롯 타입의 인코딩을 쓸 수 없습니다. 즉 이 EIP만으로는 독자적인 레이아웃 스킴을 쓰는 수기 작성 컨트랙트의 복잡한 타입을 표현할 수 없습니다.",
+          "ref": "원문: Specification · Compiler object"
         },
         {
-          "title": "타입 정의와 인코딩 종류",
-          "body": "types 객체의 각 값은 encoding(inplace, inplace_struct, inplace_array, mapping, dynamic_array, bytes 중 하나), label(소스 언어 상의 타입명, 예: \"uint256\"), numberOfBytes(차지하는 바이트 수의 10진 문자열)가 필수입니다. key는 mapping에서만, value는 mapping·inplace_array·dynamic_array에서만, members는 inplace_struct에서만 쓰이며 각각 매핑 키 타입, 값/원소 타입, struct 멤버들의 storage entry 배열을 가리킵니다.",
-          "ref": "원문: Specification · Type definition"
+          "title": "context: 이 파일이 적용되는 계정",
+          "body": "context는 deployments(체인ID와 주소 배열), factory(배포 이벤트와 배포 목록), codeHashes(계정 코드의 keccak256 해시 배열) 중 최소 하나를 반드시 포함해야 합니다. codeHashes만으로 매칭되는 파일은 특정 배포 하나가 아니라 그 코드를 가진 모든 계정에 적용되므로, 그 코드로부터 참임이 보장되는 사실만 적어야 하고 특정 배포에 대한 주장(예: 인식된 이름이나 통제 자산)을 해서는 안 됩니다. 동일 코드를 가진 유니스왑 V2 페어들이 대표적인 예입니다. 코드 해시는 컴파일러 메타데이터나 immutable 값이 바뀌면 함께 바뀌므로, 그런 컨트랙트는 deployments나 factory로 바인딩해야 합니다.",
+          "ref": "원문: Specification · Context"
         },
         {
-          "title": "베이스 슬롯 파생(baseSlotDerivation)",
-          "body": "baseSlotDerivation의 scheme은 \"erc7201\", \"erc8042\", \"custom\" 중 하나입니다. erc7201은 namespaceId를 써서 keccak256(abi.encode(uint256(keccak256(bytes(namespaceId))) - 1)) & ~bytes32(uint256(0xff))로 slot을 재계산해 검증할 수 있고, erc8042는 keccak256(bytes(namespaceId))로 재계산합니다. custom은 아직 ERC로 표준화되지 않은 방식을 위한 것으로 formula 필드에 자유 서술되며 기계적으로 검증되지 않습니다. 순차적으로 컴파일러가 할당한 슬롯(Solidity의 layout at 구문으로 이동된 슬롯 포함)에는 baseSlotDerivation을 쓰지 않습니다.",
+          "title": "슬롯 유도 스킴: erc1967, erc7201, keccak256, custom",
+          "body": "baseSlotDerivation.scheme은 erc1967(ERC-1967 role: implementation/admin/beacon), erc7201(ERC-7201 네임스페이스드 스토리지), keccak256(고정 문자열의 keccak256, ERC-8042 다이아몬드 스토리지와 동일 방식), custom 중 하나입니다. 앞의 세 스킴은 slot 필드를 생략해야 하며 소비자가 공식대로 직접 계산합니다. custom은 아직 EIP로 표준화되지 않은 스킴을 위한 것으로 slot을 반드시 손으로 적어야 합니다. 이렇게 공식으로 슬롯을 계산하게 하면 77자리 10진수 상수를 손으로 옮기다 한 자리 틀리는 오류를 원천적으로 막을 수 있습니다.",
           "ref": "원문: Specification · Base Slot Derivation"
         },
         {
-          "title": "패킹된 변수 처리",
-          "body": "Solidity와 Vyper는 작은 변수 여러 개를 하나의 32바이트 슬롯에 패킹할 수 있습니다. 패킹된 슬롯이 바뀌면 소비자는 slot이 일치하는 모든 entry를 검사해 각 entry의 type에 있는 offset과 numberOfBytes로 어떤 변수가 바뀌었는지 식별해야 합니다. 값 추출은 슬롯 내 byte offset부터 numberOfBytes 바이트를 읽는 방식이며, 지갑은 추출한 이전값과 새값이 동일한 변수는 표시에서 생략해도 됩니다.",
-          "ref": "원문: Specification · Packed Variables"
+          "title": "패킹된 변수와 비트필드",
+          "body": "Solidity는 작은 변수 여러 개를 한 슬롯에 패킹하지만 Vyper는 패킹을 하지 않고 모든 변수·배열 원소·구조체 멤버가 각자 전체 슬롯을 씁니다. 패킹된 슬롯이 바뀌면 소비자는 slot이 같은 모든 항목을 offset과 numberOfBytes로 각각 잘라내 어떤 변수가 실제로 바뀌었는지 개별 판단해야 합니다. 한 워드 안에서 잔액과 플래그처럼 비트 단위로 의미가 나뉘는 값은 encoding이 bitfield인 타입으로 표현하며 bitranges 배열에 각 범위의 label, type, [hi, lo] 비트 구간을 적습니다. USDC는 하위 255비트를 잔액, 최상위 1비트를 블랙리스트 플래그로 쓰는 식입니다.",
+          "ref": "원문: Specification · Packed Variables, Bitfields"
         },
         {
-          "title": "언어별 슬롯 파생 공식",
-          "body": "이 표는 이 EIP가 정의하는 파생 공식의 규범적 출처입니다. inplace_struct는 Solidity·Vyper 모두 baseSlot + member.slot입니다. inplace_array는 Solidity의 경우 elementBytes가 32 이하면 perSlot = floor(32 / elementBytes)로 패킹해 baseSlot + floor(index / perSlot)의 (index % perSlot) * elementBytes 오프셋에 저장되고, 그 외에는 baseSlot + index * elementSlots이며, Vyper는 원소를 절대 패킹하지 않아 항상 baseSlot + index * elementSlots입니다. mapping은 둘 다 keccak256(abi.encode(key, baseSlot))이지만 Vyper 0.3.0 미만은 순서가 반대인 keccak256(abi.encode(baseSlot, key))입니다. dynamic_array는 Solidity가 keccak256(baseSlot)을 새 baseSlot으로 쓰는 inplace_array 공식, Vyper는 baseSlot + 1 + index * elementSlots입니다. bytes는 Solidity가 31바이트 이하면 baseSlot에 inline, 그 이상이면 keccak256(baseSlot)에 데이터를 두고 길이는 baseSlot의 하위 바이트에 저장하는 반면, Vyper는 항상 baseSlot부터 ceil(length / 32) 슬롯에 순차적으로 inline 저장하고 keccak256 간접참조로 옮기지 않습니다. 이 표에 없는 compiler.language 값을 지원하려면 이 EIP 자체를 갱신해야 합니다.",
+          "title": "언어별 슬롯 유도 공식의 차이",
+          "body": "복합 타입의 자식 값 위치는 언어마다 다른 공식으로 계산됩니다. Solidity는 mapping을 keccak256(h(key) ‖ baseSlot)로, 32바이트 이하 원소의 배열은 슬롯 안에서 패킹합니다. Vyper 0.2.13 이상은 mapping을 keccak256(baseSlot ‖ h(key))로 순서가 반대이고 배열 원소는 패킹하지 않습니다. Vyper 0.2.13 이전 버전은 구조체·배열·변수 모두가 선언된 위치에서 한 슬롯씩 차지하며 구조체와 배열은 keccak256(baseSlot)에서 시작합니다. 이 세 공식만 이 EIP가 정의하며, 다른 compiler.language를 지원하려면 이 EIP의 개정이 필요합니다.",
           "ref": "원문: Specification · Slot Derivation Formulas"
         },
         {
-          "title": "표시 주석(Display Annotations)과 JSON Logic",
-          "body": "display 객체는 ERC-7730의 표시 어휘를 재사용합니다. label은 {key[N]}, {index[N]} 플레이스홀더를 지원하고 keyFormats로 각 키·인덱스 단계를 포맷할 수 있으며, format/params는 ERC-7730과 같은 tokenAmount, addressName, raw, date 등의 포매터입니다. description은 참고용일 뿐 추가적인 진위 보증 없이 보안 판단에 의존해서는 안 됩니다(MUST NOT). template은 문자열 하나거나, value와 선택적 condition을 가진 항목들의 배열로, 지갑은 순서대로 평가해 조건이 만족되는 첫 항목을 쓰고 condition이 없는 항목은 마지막에 두는 기본값(fallback) 역할을 합니다. 조건은 이 EIP가 그 자체로 정의하는 JSON Logic 부분집합이며 ==, !=, >, >=, <, <=, !, and, or, var 연산자와 oldValue, newValue, key, index 컨텍스트만 지원되고 외부 JSON Logic 명세에 의존하지 않습니다.",
-          "ref": "원문: Specification · Display Annotations, JSON Logic"
+          "title": "모든 바뀐 비트는 정확히 하나의 값으로 설명돼야 함",
+          "body": "이 EIP가 적용되는 계정이라면 트랜잭션 전후로 바뀐 모든 비트는 파일 안의 innermost value(더 이상 쪼개지지 않는 inplace/bytes 타입 값, 비트 범위, 또는 동적 배열의 길이) 정확히 하나로 설명되어야 합니다. 설명되지 않거나 둘 이상의 값으로 겹쳐 설명되면 그 파일은 해당 트랜잭션을 기술하지 못하는 것으로 간주되어 무효입니다. 사용자가 서명을 승인하는 맥락이라면 지갑은 그 트랜잭션을 승인 화면에 띄워서는 안 되고 어설션도 실패해야 합니다. 바뀌지 않은 값은 같은 슬롯을 공유하는 다른 값이 바뀌었더라도 변경 사항으로 표시해서는 안 됩니다.",
+          "ref": "원문: Specification · Written Slots"
         },
         {
-          "title": "범위 제외와 신뢰 모델, 현재 상태",
-          "body": "transient storage는 트랜잭션이 끝나면 지워지고 트랜잭션 결과에 영향을 주지 않으므로 이 EIP의 범위 밖입니다(Rationale). 이 EIP는 레이아웃 파일 자체의 신뢰·배포 메커니즘을 정의하지 않으며, ERC-7730처럼 이를 참조하는 표준이 보안에 쓰기 전 파일의 진위를 어떻게 확인할지 책임지도록 합니다(Security Considerations). slot의 type이나 path를 잘못 기재한 레이아웃 파일은 실제 스토리지 변경에 대해 오해를 일으키는 변수명이나 값을 보여줄 위험이 있습니다. 현재 status는 Draft이므로 세부 내용이 바뀔 수 있습니다.",
-          "ref": "원문: Rationale · Transient storage is out of scope; Security Considerations"
+          "title": "표시 주석, 스토리지 참조, 그리고 현재 상태",
+          "body": "display 주석은 ERC-7730의 표시 어휘를 그대로 따르며, label의 {key[N]}/{index[N]} 플레이스홀더, format, keyFormats, 그리고 %.경로 형태의 스토리지 참조(같은 파일 안 다른 inplace 항목의 값을 읽어와 포맷팅에 쓰는 것)를 지원합니다. template은 JSON Logic 조건을 써서 같은 변수의 변화를 상황에 따라 다르게 설명할 수 있게 합니다(예: 무제한 승인 vs 승인 취소). 이 EIP는 1967, 7201, 7730, 8042를 requires로 명시하며 현재 상태는 Draft로, 세부 필드와 공식이 앞으로 바뀔 수 있습니다.",
+          "ref": "원문: Specification · Display Annotations; Rationale · Conditional templates"
         }
       ],
       "glossary": [
         {
-          "term": "스토리지 슬롯 (storage slot)",
-          "def": "EVM 컨트랙트가 상태 변수를 저장하는 32바이트 단위 공간입니다."
+          "term": "스토리지 레이아웃",
+          "def": "소스 코드의 상태 변수가 EVM 스토리지의 어느 슬롯·오프셋에 저장되는지를 나타내는 매핑입니다."
         },
         {
-          "term": "클리어 사이닝 (clear signing)",
-          "def": "지갑이 서명 전 트랜잭션 내용을 사람이 이해할 수 있는 형태로 보여주는 것입니다."
+          "term": "클리어 사이닝",
+          "def": "지갑이 사용자가 서명하기 전에 트랜잭션이 실제로 무엇을 바꾸는지 사람이 읽을 수 있게 보여주는 것입니다."
         },
         {
-          "term": "네임스페이스드 스토리지 (namespaced storage, ERC-7201)",
-          "def": "문자열 식별자를 keccak256으로 해시해 충돌 없는 베이스 슬롯을 만드는 방식입니다."
+          "term": "네임스페이스드 스토리지",
+          "def": "ERC-7201처럼 식별 문자열을 해시해 충돌을 피하는 고정 슬롯에 구조체를 두는 스토리지 배치 방식입니다."
         },
         {
-          "term": "다이아몬드 스토리지 (diamond storage, ERC-8042)",
-          "def": "여러 구현 컨트랙트가 공유하는 프록시에서 각 모듈의 상태를 분리 저장하는 방식입니다."
+          "term": "다이아몬드 스토리지",
+          "def": "ERC-8042처럼 keccak256 해시로 계산한 슬롯에 구조체를 두어 여러 모듈(facet)이 상태를 공유하는 패턴입니다."
         },
         {
-          "term": "패킹 (packing)",
-          "def": "여러 작은 변수를 하나의 32바이트 슬롯에 같이 담는 것입니다."
+          "term": "코드 해시",
+          "def": "계정의 바이트코드를 keccak256으로 해시한 값으로, 같은 코드를 가진 모든 계정이 같은 해시를 가집니다."
         },
         {
-          "term": "JSON Logic",
-          "def": "조건을 JSON 객체로 표현하는 작은 표현식 언어입니다."
+          "term": "비트필드",
+          "def": "한 슬롯 안에서 여러 비트 구간이 각각 독립적인 의미(잔액, 플래그 등)를 가지는 타입입니다."
         }
       ],
       "related": [
         {
+          "number": 1967,
+          "note": "프록시의 implementation/admin/beacon 슬롯 역할을 이 EIP의 erc1967 스킴이 그대로 참조합니다."
+        },
+        {
           "number": 7201,
-          "note": "네임스페이스드 스토리지의 베이스 슬롯 공식을 정의하며 baseSlotDerivation의 erc7201 scheme이 그대로 사용합니다."
+          "note": "네임스페이스드 스토리지의 슬롯 유도 공식을 erc7201 스킴이 그대로 씁니다."
         },
         {
           "number": 7730,
-          "note": "지갑의 클리어 사이닝 표시 어휘(label, format, template 등)를 정의하며 이 EIP의 display 주석이 그 어휘를 재사용합니다."
+          "note": "display 주석과 context 구조가 ERC-7730의 표시 어휘와 contract 바인딩을 그대로 따릅니다."
         },
         {
           "number": 8042,
-          "note": "다이아몬드 스토리지의 베이스 슬롯 공식 keccak256(namespaceId)을 정의하며 baseSlotDerivation의 erc8042 scheme이 이를 사용합니다."
+          "note": "다이아몬드 스토리지의 keccak256 슬롯 유도 방식을 이 EIP가 기술 대상으로 포함합니다."
         },
         {
           "number": 7702,
-          "note": "컴파일러 출력이 없는 위임 컨트랙트 사례로 언급되며 source: manual 항목으로 레이아웃을 수동 기술할 수 있습니다."
-        },
-        {
-          "number": 7906,
-          "note": "트랜잭션 어서션에서 나온 원시 슬롯 변경을 의미 있는 변수 설명으로 변환하는 대상 사례로 언급됩니다."
+          "note": "컴파일러 출력이 없는 위임 지정자(delegation designator) 계정의 코드 해시 매칭을 다룹니다."
         }
       ],
       "meta": {
@@ -83852,9 +83852,9 @@
         ],
         "discussionsTo": "https://ethereum-magicians.org/t/erc-8317-contract-storage-layout-descriptor-format/28864"
       },
-      "sourceHash": "2f44f2aaf37a52e0",
+      "sourceHash": "6d7aba9d050daf7c",
       "model": "sonnet",
-      "generatedAt": "2026-12-06T14:11:48.706Z"
+      "generatedAt": "2026-12-20T14:07:20.459Z"
     },
     {
       "number": 8321,
