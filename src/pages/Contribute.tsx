@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, CalendarDays, ChevronDown, Code2, Landmark, Linkedin, MessagesSquare, Monitor, Network, PenLine, Send, Sparkles, Globe, Twitter } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CalendarDays, ChevronDown, Code2, Landmark, Linkedin, Monitor, Network, PenLine, Send, Sparkles, Globe, Twitter } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import usePageMeta from '../hooks/usePageMeta';
 import { T } from '../utils/lang';
@@ -41,7 +41,6 @@ const benefits = [
 const channels = [
     { icon: Monitor, name: 'ethcollective.xyz', d: T('리서치, EIP 해설, 데일리 다이제스트', 'Research, EIP explainers, daily digests'), to: '/' },
     { icon: Send, name: T('텔레그램 채널 The Ticker is ETH', 'Telegram channel The Ticker is ETH'), d: T('매일 전하는 이더리움 소식', 'Ethereum news, every day'), href: 'https://t.me/thetickeriseth' },
-    { icon: MessagesSquare, name: T('텔레그램 채팅방', 'Telegram chat'), d: T('커뮤니티 대화와 질문', 'Community talk and questions'), href: 'https://t.me/thetickerisethchat' },
     { icon: Twitter, name: 'X @TickerisETH_kr', d: T('소식과 스레드', 'News and threads'), href: 'https://x.com/TickerisETH_kr' },
     { icon: Linkedin, name: 'LinkedIn', d: 'The Ticker is ETH', href: 'https://linkedin.com/company/the-ticker-is-eth/' },
 ];
