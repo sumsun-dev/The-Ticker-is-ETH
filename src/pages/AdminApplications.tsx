@@ -21,12 +21,28 @@ interface Application {
     hasImage: boolean;
 }
 
+const STATUS_CLS: Record<Status, string> = {
+    new: 'bg-[#10163A]/10 text-[#10163A]',
+    reviewing: 'bg-amber-100 text-amber-900',
+    accepted: 'bg-green-100 text-green-800',
+    declined: 'bg-zinc-200 text-zinc-700',
+};
+/** 결과를 알리는 DM 이 나가는 상태는 누르면 한 번 더 묻는다 */
+const NEEDS_CONFIRM: Status[] = ['accepted', 'declined'];
+
 const STATUS_KO: Record<Status, string> = { new: '새 지원', reviewing: '검토 중', accepted: '수락', declined: '거절' };
 const TRACK_KO: Record<string, string> = { telegram: '텔레그램 콘텐츠 작성', research: '리서치 작성', dev: '개발', events: '이벤트 개최', other: '기타' };
 const CONFLICT_KO: Record<string, string> = { none: '없음', project: '프로젝트', token: '토큰', investment: '투자', paid: '유상 활동', other: '기타' };
 
 /** 지원서 전용 비밀번호(APPLICATIONS_PASSWORD)가 따로 있을 수 있어 다른 관리자 화면과 키를 나눈다 */
 const KEY = 'applicationsKey';
+
+const StatusBadge: React.FC<{ status: Status }> = ({ status }) => (
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_CLS[status] ?? STATUS_CLS.declined}`}>
+        {status === 'new' && <span className="h-1.5 w-1.5 rounded-full bg-[#10163A]" aria-hidden="true" />}
+        {STATUS_KO[status] ?? status}
+    </span>
+);
 
 const HANDLE_RE = /^[A-Za-z0-9_]+$/;
 const fmtTime = (iso: string) => new Date(iso).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' });
@@ -82,10 +98,13 @@ const Row: React.FC<{ label: string; children: React.ReactNode }> = ({ label, ch
 
 const Item: React.FC<{ a: Application; pw: string; open: boolean; onToggle: () => void; onChanged: () => void; onError: (m: string) => void }> = ({ a, pw, open, onToggle, onChanged, onError }) => {
     const [dmFailed, setDmFailed] = useState(false);
-    const act = (path: string, body: unknown) =>
+    const [ask, setAsk] = useState<Status | null>(null);
+    const [done, setDone] = useState('');
+    const act = (path: string, body: unknown, doneMsg?: string) =>
         api(pw, path, body)
             .then(async (r) => {
                 setDmFailed(((await r.json().catch(() => ({}))) as { notified?: boolean }).notified === false);
+                if (doneMsg) setDone(doneMsg);
                 onChanged();
             })
             .catch( (e: unknown) => onError(e instanceof Error ? e.message : '요청 실패'));
@@ -95,8 +114,16 @@ const Item: React.FC<{ a: Application; pw: string; open: boolean; onToggle: () =
                 <span className="order-1 min-w-0 truncate font-semibold text-theme-text lg:order-none">{a.name}</span>
                 <span className="order-5 col-span-2 truncate text-xs text-theme-text-secondary lg:order-none lg:col-span-1 lg:text-sm">{[a.sns.telegram ? `@${a.sns.telegram}` : '', a.email ?? ''].filter(Boolean).join(' · ')}</span>
                 <span className="order-3 min-w-0 truncate text-theme-text-secondary lg:order-none">{a.tracks.map((t) => TRACK_KO[t] ?? t).join(', ')}</span>
-                <span className={`order-6 col-span-2 text-xs lg:order-none lg:col-span-1 lg:text-sm ${a.conflicts.types.includes('none') ? 'text-theme-text-muted' : 'font-medium text-red-600'}`}>{a.conflicts.types.map((t) => CONFLICT_KO[t] ?? t).join(', ')}</span>
-                <span className="order-2 font-medium lg:order-none">{STATUS_KO[a.status] ?? a.status}</span>
+                <span className="order-6 col-span-2 text-xs lg:order-none lg:col-span-1">
+                    {a.conflicts.types.includes('none') ? (
+                        <span className="text-theme-text-muted">이해관계 없음</span>
+                    ) : (
+                        <span className="inline-flex items-center rounded border border-red-200 bg-red-50 px-1.5 py-0.5 font-medium text-red-700">이해관계 {a.conflicts.types.map((t) => CONFLICT_KO[t] ?? t).join(', ')}</span>
+                    )}
+                </span>
+                <span className="order-2 justify-self-end lg:order-none lg:justify-self-start">
+                    <StatusBadge status={a.status} />
+                </span>
                 <span className="order-4 text-theme-text-muted lg:order-none">{new Date(a.createdAt).toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul' })}</span>
             </button>
             {open && (
@@ -130,7 +157,16 @@ const Item: React.FC<{ a: Application; pw: string; open: boolean; onToggle: () =
                     </dl>
                     <div className="flex flex-wrap items-center gap-2">
                         {(Object.keys(STATUS_KO) as Status[]).map((s) => (
-                            <button key={s} disabled={s === a.status} onClick={() => act('/api/admin/applications/status', { id: a.id, status: s })} className="rounded-md border border-theme-border px-3 py-1.5 text-[13px] hover:bg-zinc-100 disabled:bg-zinc-100 disabled:font-semibold">
+                            <button
+                                key={s}
+                                disabled={s === a.status}
+                                onClick={() => {
+                                    setDone('');
+                                    if (NEEDS_CONFIRM.includes(s)) setAsk(s);
+                                    else void act('/api/admin/applications/status', { id: a.id, status: s }, `상태를 '${STATUS_KO[s]}'으로 바꿨습니다.`);
+                                }}
+                                className="rounded-md border border-theme-border px-3 py-1.5 text-[13px] hover:bg-zinc-100 disabled:bg-zinc-100 disabled:font-semibold"
+                            >
                                 {STATUS_KO[s]}
                             </button>
                         ))}
@@ -141,6 +177,29 @@ const Item: React.FC<{ a: Application; pw: string; open: boolean; onToggle: () =
                             삭제
                         </button>
                     </div>
+                    {ask && (
+                        <div className="flex flex-wrap items-center gap-2 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-[13px] text-amber-900">
+                            <span>정말 {ask === 'accepted' ? '수락' : '거절'}할까요? 텔레그램 알림이 갑니다.</span>
+                            <button
+                                onClick={() => {
+                                    const s = ask;
+                                    setAsk(null);
+                                    void act('/api/admin/applications/status', { id: a.id, status: s }, `${STATUS_KO[s]} 처리했습니다.`);
+                                }}
+                                className="rounded-md bg-[#10163A] px-3 py-1 font-medium text-white hover:opacity-90"
+                            >
+                                확인
+                            </button>
+                            <button onClick={() => setAsk(null)} className="rounded-md border border-amber-300 bg-white px-3 py-1 hover:bg-amber-100">
+                                취소
+                            </button>
+                        </div>
+                    )}
+                    {done && (
+                        <p role="status" className="text-[13px] text-green-800">
+                            {done}
+                        </p>
+                    )}
                     {dmFailed && <p className="text-sm text-red-600">텔레그램 알림을 보내지 못했습니다. 지원자에게 직접 안내해 주세요.</p>}
                     {a.status === 'declined' && <p className="text-xs text-theme-text-muted">결과 처리 1년 뒤 자동 삭제</p>}
                 </div>
@@ -181,7 +240,11 @@ const AdminApplications: React.FC = () => {
                 <>
                     <h1 className="mb-1 text-lg font-semibold text-theme-text">컨트리뷰터 지원</h1>
                     <p className="mb-4 text-theme-text-muted">총 {load.items.length}건</p>
-                    {notice && <p className="mb-3 text-sm text-red-600">{notice}</p>}
+                    {notice && (
+                        <p role="alert" className="mb-3 text-sm text-red-600">
+                            {notice}
+                        </p>
+                    )}
                     {load.items.length === 0 ? (
                         <p className="text-theme-text-muted">아직 접수된 지원서가 없습니다.</p>
                     ) : (
