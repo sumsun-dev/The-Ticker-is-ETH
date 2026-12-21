@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { teamAvatars } from '../data/teamAvatars';
 import AdminShell, { AdminLogin } from '../components/admin/AdminShell';
@@ -95,7 +95,17 @@ const Row: React.FC<{ label: string; children: React.ReactNode }> = ({ label, ch
 
 const Item: React.FC<{ a: Application; pw: string; open: boolean; onToggle: () => void; onChanged: () => void; onToast: (t: ToastMsg) => void; onError: (e: unknown) => void }> = ({ a, pw, open, onToggle, onChanged, onToast, onError }) => {
     const [dmFailed, setDmFailed] = useState(false);
-    const [ask, setAsk] = useState<Status | null>(null);
+    const [ask, setAsk] = useState<Status | 'delete' | null>(null);
+    const headRef = useRef<HTMLButtonElement>(null);
+    const okRef = useRef<HTMLButtonElement>(null);
+    useEffect(() => {
+        if (ask) okRef.current?.focus();
+    }, [ask]);
+    /** 확인 바를 닫고 포커스를 이 행의 머리 버튼으로 돌린다 */
+    const closeAsk = () => {
+        setAsk(null);
+        headRef.current?.focus();
+    };
     const act = (path: string, body: unknown, doneMsg?: string) =>
         api(pw, path, body)
             .then(async (r) => {
@@ -106,7 +116,7 @@ const Item: React.FC<{ a: Application; pw: string; open: boolean; onToggle: () =
             .catch(onError);
     return (
         <li className="rounded-md border border-theme-border bg-theme-bg">
-            <button onClick={onToggle} aria-expanded={open} className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-700 grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 py-3 text-left lg:grid-cols-[110px_1fr_1fr_120px_90px_110px]">
+            <button ref={headRef} onClick={onToggle} aria-expanded={open} className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-700 grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 py-3 text-left lg:grid-cols-[110px_1fr_1fr_120px_90px_110px]">
                 <span className="order-1 min-w-0 truncate font-semibold text-theme-text lg:order-none">{a.name}</span>
                 <span className="order-5 col-span-2 truncate text-xs text-theme-text-secondary lg:order-none lg:col-span-1 lg:text-sm">{[a.sns.telegram ? `@${a.sns.telegram}` : '', a.email ?? ''].filter(Boolean).join(' · ')}</span>
                 <span className="order-3 min-w-0 truncate text-theme-text-secondary lg:order-none">{a.tracks.map((t) => TRACK_KO[t] ?? t).join(', ')}</span>
@@ -166,26 +176,42 @@ const Item: React.FC<{ a: Application; pw: string; open: boolean; onToggle: () =
                             </button>
                         ))}
                         <button
-                            onClick={() => window.confirm(`${a.name} 님의 지원서와 사진을 완전히 삭제할까요? 되돌릴 수 없습니다.`) && act('/api/admin/applications/delete', { id: a.id })}
+                            onClick={() => setAsk('delete')}
                             className={`${btnCls('danger')} ml-auto`}
                         >
                             삭제
                         </button>
                     </div>
                     {ask && (
-                        <div className="flex flex-wrap items-center gap-2 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-[13px] text-amber-900">
-                            <span>정말 {ask === 'accepted' ? '수락' : '거절'}할까요? 텔레그램 알림이 갑니다.</span>
+                        <div
+                            role="alertdialog"
+                            aria-label={ask === 'delete' ? `${a.name} 지원서 삭제 확인` : `${a.name} 지원서 ${STATUS_KO[ask]} 확인`}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Escape') {
+                                    e.stopPropagation();
+                                    closeAsk();
+                                }
+                            }}
+                            className="flex flex-wrap items-center gap-2 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-[13px] text-amber-900"
+                        >
+                            <span>
+                                {ask === 'delete'
+                                    ? `${a.name} 님의 지원서와 사진을 완전히 삭제할까요? 되돌릴 수 없습니다.`
+                                    : `정말 ${ask === 'accepted' ? '수락' : '거절'}할까요? 지원자에게 텔레그램 알림이 갑니다.`}
+                            </span>
                             <button
+                                ref={okRef}
                                 onClick={() => {
                                     const s = ask;
-                                    setAsk(null);
-                                    void act('/api/admin/applications/status', { id: a.id, status: s }, `${STATUS_KO[s]} 처리했습니다.`);
+                                    closeAsk();
+                                    if (s === 'delete') void act('/api/admin/applications/delete', { id: a.id });
+                                    else void act('/api/admin/applications/status', { id: a.id, status: s }, `${STATUS_KO[s]} 처리했습니다.`);
                                 }}
-                                className={btnCls('primary')}
+                                className={btnCls(ask === 'delete' ? 'danger' : 'primary')}
                             >
                                 확인
                             </button>
-                            <button onClick={() => setAsk(null)} className={btnCls()}>
+                            <button onClick={closeAsk} className={btnCls()}>
                                 취소
                             </button>
                         </div>

@@ -15,7 +15,7 @@ describe('AdminApplications 수락 확인', () => {
         renderWithProviders(<AdminApplications />);
         fireEvent.click(await screen.findByRole('button', { name: /김하늘/ }));
         fireEvent.click(screen.getByRole('button', { name: '수락' }));
-        expect(screen.getByText(/정말 수락할까요\? 텔레그램 알림이 갑니다/)).toBeInTheDocument();
+        expect(screen.getByText(/정말 수락할까요\? 지원자에게 텔레그램 알림이 갑니다/)).toBeInTheDocument();
         expect(fetchMock.mock.calls.some(([u]) => String(u).includes('/status'))).toBe(false);
         fireEvent.click(screen.getByRole('button', { name: '확인' }));
         await waitFor(() => expect(fetchMock.mock.calls.some(([u]) => String(u).includes('/status'))).toBe(true));
@@ -78,5 +78,38 @@ describe('AdminApplications 만료', () => {
         expect(screen.queryByText('-')).not.toBeInTheDocument();
         expect(screen.getByText('관심 분야')).toBeInTheDocument();
         expect(screen.getByText(/2026\. 12\. 20\. 오후 12:00$/)).toBeInTheDocument();
+    });
+});
+
+describe('AdminApplications 확인 바 접근성', () => {
+    beforeEach(() => sessionStorage.setItem('applicationsKey', 'pw'));
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('열리면 확인 버튼에 포커스, Esc 로 닫으면 행 머리 버튼으로 돌아간다', async () => {
+        vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ items: [item] }) }));
+        renderWithProviders(<AdminApplications />);
+        const head = await screen.findByRole('button', { name: /김하늘/ });
+        fireEvent.click(head);
+        fireEvent.click(screen.getByRole('button', { name: '거절' }));
+        const dlg = screen.getByRole('alertdialog', { name: /거절 확인/ });
+        expect(screen.getByRole('button', { name: '확인' })).toHaveFocus();
+        fireEvent.keyDown(dlg, { key: 'Escape' });
+        expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+        expect(head).toHaveFocus();
+    });
+
+    it('삭제도 같은 확인 바를 거치고 window.confirm 은 쓰지 않는다', async () => {
+        const confirmSpy = vi.fn();
+        vi.stubGlobal('confirm', confirmSpy);
+        const fetchMock = vi.fn().mockImplementation(async (url: string) => ({ ok: true, status: 200, json: async () => (String(url).includes('delete') ? { success: true } : { items: [item] }) }));
+        vi.stubGlobal('fetch', fetchMock);
+        renderWithProviders(<AdminApplications />);
+        fireEvent.click(await screen.findByRole('button', { name: /김하늘/ }));
+        fireEvent.click(screen.getByRole('button', { name: '삭제' }));
+        expect(screen.getByText(/완전히 삭제할까요/)).toBeInTheDocument();
+        expect(fetchMock.mock.calls.some(([u]) => String(u).includes('/delete'))).toBe(false);
+        fireEvent.click(screen.getByRole('button', { name: '확인' }));
+        await waitFor(() => expect(fetchMock.mock.calls.some(([u]) => String(u).includes('/delete'))).toBe(true));
+        expect(confirmSpy).not.toHaveBeenCalled();
     });
 });
