@@ -72,6 +72,22 @@ export const Toast: React.FC<{ toast: ToastMsg | null; onClose: () => void }> = 
   );
 };
 
+/** 좁은 화면에서 가로로 밀리는 표 틀. 더 밀 수 있는 쪽 가장자리에 옅은 그림자로 알린다 */
+export const ScrollX: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <div
+    className="overflow-x-auto"
+    style={{
+      background:
+        'linear-gradient(to right, #fff 30%, transparent) left / 24px 100% no-repeat local, linear-gradient(to left, #fff 30%, transparent) right / 24px 100% no-repeat local, radial-gradient(farthest-side at 0 50%, rgba(0,0,0,.16), transparent) left / 10px 100% no-repeat scroll, radial-gradient(farthest-side at 100% 50%, rgba(0,0,0,.16), transparent) right / 10px 100% no-repeat scroll',
+    }}
+  >
+    {children}
+  </div>
+);
+
+/** 표 첫 열 고정용: 뒤가 비치지 않게 불투명 배경 */
+export const STICKY_COL = 'sticky left-0 z-[1] bg-theme-bg pr-3';
+
 /** 탭 안의 차트·목록 하나. 테두리 없이 제목 줄만 */
 export const Panel: React.FC<{ title: string; hint?: string; className?: string; children: React.ReactNode }> = ({ title, hint, className = '', children }) => (
   <section className={`min-w-0 ${className}`}>
@@ -197,12 +213,12 @@ export const MemberTable: React.FC<{ rows: MemberRow[]; color: string; topHref: 
   if (!rows.length) return <p className="text-sm text-theme-text-muted">이 기간에 작성자가 확인된 글이 없습니다</p>;
   const max = Math.max(1, ...rows.map((r) => r.views));
   return (
-    <div className="overflow-x-auto">
+    <ScrollX>
       <table className="w-full min-w-[40rem] text-[13.5px]">
         <thead>
           <tr className="border-b border-theme-border text-left text-xs text-theme-text-muted">
-            <th scope="col" className="pb-2 font-medium">기여자</th>
-            <th scope="col" className="pb-2 text-right font-medium">글</th>
+            <th scope="col" className={`${STICKY_COL} pb-2 font-medium`}>기여자</th>
+            <th scope="col" className="pb-2 pl-3 text-right font-medium leading-tight">글</th>
             <th scope="col" className="w-[30%] pb-2 pl-8 font-medium">조회 합</th>
             <th scope="col" className="pb-2 text-right font-medium">글당 평균</th>
             <th scope="col" className="pb-2 pl-8 font-medium">가장 많이 본 글</th>
@@ -211,7 +227,7 @@ export const MemberTable: React.FC<{ rows: MemberRow[]; color: string; topHref: 
         <tbody>
           {rows.map((r) => (
             <tr key={r.name} className="border-b border-theme-border">
-              <td className="whitespace-nowrap py-2.5">
+              <td className={`${STICKY_COL} whitespace-nowrap py-2.5`}>
                 <span className="flex items-center gap-2">
                   <Avatar name={r.name} src={r.avatar} />
                   <span className="text-theme-text">{r.name}</span>
@@ -236,7 +252,7 @@ export const MemberTable: React.FC<{ rows: MemberRow[]; color: string; topHref: 
           ))}
         </tbody>
       </table>
-    </div>
+    </ScrollX>
   );
 };
 
@@ -278,13 +294,13 @@ export interface Column<T> {
 export function PeriodTable<T>({ rows, columns, color, selected }: { rows: Array<{ key: string; label: string; partial?: boolean; data: T }>; columns: Array<Column<T>>; color: string; selected?: string }) {
   const max = columns.map((c) => Math.max(1, ...rows.map((r) => c.get(r.data) ?? 0)));
   return (
-    <div className="overflow-x-auto">
+    <ScrollX>
       <table className="w-full min-w-[36rem] text-[13px]">
         <thead>
           <tr className="border-b border-theme-border text-xs text-theme-text-muted">
-            <th scope="col" className="pb-2 text-left font-medium">기간</th>
+            <th scope="col" className={`${STICKY_COL} pb-2 text-left font-medium`}>기간</th>
             {columns.map((c) => (
-              <th key={c.label} scope="col" className="pb-2 pl-4 text-right font-medium">
+              <th key={c.label} scope="col" className="pb-2 pl-4 text-right font-medium leading-tight">
                 {c.label}
               </th>
             ))}
@@ -293,7 +309,7 @@ export function PeriodTable<T>({ rows, columns, color, selected }: { rows: Array
         <tbody>
           {rows.map((r) => (
             <tr key={r.key} className={`border-b border-theme-border ${r.key === selected ? 'bg-theme-bg-secondary font-semibold' : ''}`}>
-              <th scope="row" className="whitespace-nowrap py-1.5 text-left font-normal text-theme-text-secondary">
+              <th scope="row" className={`sticky left-0 z-[1] whitespace-nowrap py-1.5 pr-3 text-left font-normal text-theme-text-secondary ${r.key === selected ? 'bg-theme-bg-secondary' : 'bg-theme-bg'}`}>
                 {r.label}
                 {r.partial && <span className="ml-1 text-[11px] text-theme-text-muted">진행 중</span>}
               </th>
@@ -310,6 +326,6 @@ export function PeriodTable<T>({ rows, columns, color, selected }: { rows: Array
           ))}
         </tbody>
       </table>
-    </div>
+    </ScrollX>
   );
 }

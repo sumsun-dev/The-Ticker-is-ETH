@@ -20,7 +20,7 @@ import {
 } from '../../utils/adminInsights';
 import { liThumb, pageThumb, tgThumb, type ThumbIndex } from '../../utils/adminMedia';
 import { HBars, Heatmap, Scatter, StackedBars, TrendChart } from './charts';
-import { FactGrid, MediaList, MemberTable, Panel, PeriodTable } from './ui';
+import { FactGrid, MediaList, MemberTable, Panel, PeriodTable, ScrollX, STICKY_COL } from './ui';
 import { CHANNEL, n } from './theme';
 
 /** 기간 하나의 요약. 오래된 것부터 */
@@ -331,11 +331,11 @@ const AeoSection: React.FC<{ aeo: AeoWeek | undefined; titles: Record<string, st
           </Row>
           <Panel title="AI 답변이 읽은 페이지" hint="검색 색인·실시간 답변 봇 요청 (학습 수집 제외) · 사람 첫 진입과 비교">
             {aeo.pages.length ? (
-              <div className="overflow-x-auto">
+              <ScrollX>
                 <table className="w-full min-w-[30rem] text-[13px]">
                   <thead>
                     <tr className="border-b border-theme-border text-xs text-theme-text-muted">
-                      <th scope="col" className="pb-2 text-left font-medium">페이지</th>
+                      <th scope="col" className={`${STICKY_COL} pb-2 text-left font-medium`}>페이지</th>
                       <th scope="col" className="pb-2 pl-4 text-right font-medium">AI 답변·색인</th>
                       <th scope="col" className="pb-2 pl-4 text-right font-medium">사람 첫 진입</th>
                     </tr>
@@ -343,7 +343,7 @@ const AeoSection: React.FC<{ aeo: AeoWeek | undefined; titles: Record<string, st
                   <tbody>
                     {aeo.pages.map(([p, ai, human]) => (
                       <tr key={p} className="border-b border-theme-border">
-                        <td className="max-w-0 py-1.5">
+                        <td className={`${STICKY_COL} max-w-[11rem] py-1.5 md:max-w-0`}>
                           <a href={siteUrl(p)} target="_blank" rel="noreferrer" className="block truncate focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-700 text-theme-text hover:underline" title={p}>
                             {titles[p] ?? (p === '/' ? '홈' : p)}
                           </a>
@@ -354,7 +354,7 @@ const AeoSection: React.FC<{ aeo: AeoWeek | undefined; titles: Record<string, st
                     ))}
                   </tbody>
                 </table>
-              </div>
+              </ScrollX>
             ) : (
               <Empty>답변·색인 봇이 읽은 페이지 없음</Empty>
             )}
