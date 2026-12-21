@@ -20,7 +20,7 @@ const CallsSection: React.FC = () => {
     if (calls.length === 0) return null;
 
     return (
-        <section className="py-24 bg-theme-bg-secondary">
+        <section className="py-20 bg-theme-bg-secondary">
             <div className="container mx-auto px-6">
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 gap-6">
                     <div>

@@ -32,8 +32,8 @@ const Home: React.FC = () => {
             >
                 <MissionSection />
                 <InitiativesSection />
-                {/* min-h placeholder keeps layout stable while lazy chunks load (CLS) */}
-                <Suspense fallback={<div className="min-h-[60rem]" aria-hidden />}>
+                {/* min-h placeholder ≈ 실제 세 섹션 높이(390: 4390px, 768: 2560px, 1440+: 2270px)라 lazy 로드 때 아래 내용이 밀리지 않는다 */}
+                <Suspense fallback={<div className="min-h-[274rem] md:min-h-[160rem] lg:min-h-[142rem]" aria-hidden />}>
                     <UpdatesSection />
                     <CallsSection />
                     <EcosystemSection />
