@@ -64,9 +64,13 @@ const api = (pw: string, path: string, body?: unknown) => adminFetch(KEY, pw, pa
 
 const fetchList = async (pw: string) => ((await (await api(pw, '/api/admin/applications')).json()) as { items: Application[] }).items;
 
-/** 이미지는 인증 헤더가 필요해 fetch 로 받아 blob URL 로 보여 준다 */
-const Photo: React.FC<{ id: string; pw: string }> = ({ id, pw }) => {
+/** 이미지는 인증 헤더가 필요해 fetch 로 받아 blob URL 로 보여 준다. 실패하면 다시 시도 버튼, 클릭하면 큰 화면 */
+const Photo: React.FC<{ id: string; pw: string; name: string; onAuthError: (e: unknown) => void }> = ({ id, pw, name, onAuthError }) => {
     const [url, setUrl] = useState('');
+    const [failed, setFailed] = useState(false);
+    const [tries, setTries] = useState(0);
+    const dlg = useRef<HTMLDialogElement>(null);
+    const thumb = useRef<HTMLButtonElement>(null);
     useEffect(() => {
         let made = '';
         let alive = true;
@@ -74,15 +78,53 @@ const Photo: React.FC<{ id: string; pw: string }> = ({ id, pw }) => {
             .then((r) => r.blob())
             .then((b) => {
                 made = URL.createObjectURL(b);
-                if (alive) setUrl(made);
+                if (alive) {
+                    setUrl(made);
+                    setFailed(false);
+                }
             })
-            .catch(() => undefined);
+            .catch((e: unknown) => {
+                if (!alive) return;
+                if (e instanceof AuthError) onAuthError(e);
+                else setFailed(true);
+            });
         return () => {
             alive = false;
             if (made) URL.revokeObjectURL(made);
         };
-    }, [id, pw]);
-    return url ? <img src={url} alt="프로필 사진" className="h-28 w-28 rounded-md object-cover" /> : <div className="h-28 w-28 rounded-md bg-zinc-200" />;
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- onAuthError 는 매 렌더 새로 만들어진다
+    }, [id, pw, tries]);
+    if (failed)
+        return (
+            <div className="flex flex-wrap items-center gap-2 text-sm text-red-600">
+                <span role="alert">사진을 불러오지 못했습니다</span>
+                <button
+                    type="button"
+                    onClick={() => {
+                        setFailed(false);
+                        setTries((n) => n + 1);
+                    }}
+                    className={btnCls()}
+                >
+                    다시 시도
+                </button>
+            </div>
+        );
+    if (!url) return <div className="h-28 w-28 rounded-md bg-zinc-200" />;
+    return (
+        <>
+            <button ref={thumb} type="button" onClick={() => dlg.current?.showModal()} aria-label={`${name} 사진 크게 보기`} className="block rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-700">
+                <img src={url} alt={`${name} 사진`} className="h-28 w-28 rounded-md object-cover" />
+            </button>
+            {/* 네이티브 dialog: Esc 로 닫히고 포커스는 열었던 버튼으로 돌아온다 */}
+            <dialog ref={dlg} onClose={() => thumb.current?.focus()} aria-label={`${name} 사진`} className="max-h-[90vh] max-w-[92vw] rounded-md p-2 backdrop:bg-black/60">
+                <img src={url} alt={`${name} 사진`} className="max-h-[80vh] max-w-full object-contain" />
+                <button type="button" onClick={() => dlg.current?.close()} className={`${btnCls()} mt-2 w-full`}>
+                    닫기
+                </button>
+            </dialog>
+        </>
+    );
 };
 
 const Row: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) =>
@@ -164,7 +206,7 @@ const Item: React.FC<{ a: Application; pw: string; open: boolean; onToggle: () =
             </button>
             {open && (
                 <div className="space-y-3 border-t border-theme-border px-4 py-3">
-                    {a.hasImage && <Photo id={a.id} pw={pw} />}
+                    {a.hasImage && <Photo id={a.id} pw={pw} name={a.name} onAuthError={onError} />}
                     {a.status !== 'accepted' && teamAvatars.some((m) => m.name.toLowerCase() === a.name.trim().toLowerCase()) && (
                         <p role="alert" className="text-xs font-medium text-red-600">팀 페이지의 기존 기여자 '{a.name}' 과 합쳐집니다. 같은 사람이 아니면 수락 전에 확인하세요.</p>
                     )}

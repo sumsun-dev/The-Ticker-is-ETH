@@ -166,3 +166,24 @@ describe('AdminApplications 오류 안내', () => {
         await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
     });
 });
+
+describe('AdminApplications 사진', () => {
+    beforeEach(() => sessionStorage.setItem('applicationsKey', 'pw'));
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('불러오기 실패는 안내와 다시 시도 버튼, 성공하면 사진이 보인다', async () => {
+        let imgOk = false;
+        vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: () => 'blob:x', revokeObjectURL: () => undefined }));
+        vi.stubGlobal('fetch', vi.fn().mockImplementation(async (url: string) => {
+            if (String(url).includes('/image')) return imgOk ? { ok: true, status: 200, blob: async () => new Blob(['x']) } : { ok: false, status: 500, json: async () => ({}) };
+            return { ok: true, status: 200, json: async () => ({ items: [{ ...item, hasImage: true }] }) };
+        }));
+        renderWithProviders(<AdminApplications />);
+        fireEvent.click(await screen.findByRole('button', { name: /김하늘/ }));
+        expect(await screen.findByText('사진을 불러오지 못했습니다')).toBeInTheDocument();
+        imgOk = true;
+        fireEvent.click(screen.getByRole('button', { name: '다시 시도' }));
+        expect(await screen.findByRole('img', { name: '김하늘 사진' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: '김하늘 사진 크게 보기' })).toBeInTheDocument();
+    });
+});
