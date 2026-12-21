@@ -52,7 +52,7 @@ const fmtTime = (iso: string) => new Date(iso).toLocaleString('ko-KR', { timeZon
 /** 핸들 정규식을 통과한 값으로만 링크를 만든다 */
 const HandleLink: React.FC<{ label: string; base: string; handle: string }> = ({ label, base, handle }) =>
     HANDLE_RE.test(handle) ? (
-        <a href={`${base}${handle}`} target="_blank" rel="noopener noreferrer" className="inline-block py-2.5 underline md:py-0">
+        <a href={`${base}${handle}`} target="_blank" rel="noopener noreferrer" className="inline-block py-2.5 underline md:py-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-700">
             {label} @{handle}
         </a>
     ) : (
@@ -112,7 +112,7 @@ const Item: React.FC<{ a: Application; pw: string; open: boolean; onToggle: () =
             .catch( (e: unknown) => onError(e instanceof Error ? e.message : '요청 실패'));
     return (
         <li className="rounded-md border border-theme-border bg-theme-bg">
-            <button onClick={onToggle} aria-expanded={open} className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 py-3 text-left lg:grid-cols-[110px_1fr_1fr_120px_90px_110px]">
+            <button onClick={onToggle} aria-expanded={open} className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-700 grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 py-3 text-left lg:grid-cols-[110px_1fr_1fr_120px_90px_110px]">
                 <span className="order-1 min-w-0 truncate font-semibold text-theme-text lg:order-none">{a.name}</span>
                 <span className="order-5 col-span-2 truncate text-xs text-theme-text-secondary lg:order-none lg:col-span-1 lg:text-sm">{[a.sns.telegram ? `@${a.sns.telegram}` : '', a.email ?? ''].filter(Boolean).join(' · ')}</span>
                 <span className="order-3 min-w-0 truncate text-theme-text-secondary lg:order-none">{a.tracks.map((t) => TRACK_KO[t] ?? t).join(', ')}</span>
@@ -150,7 +150,7 @@ const Item: React.FC<{ a: Application; pw: string; open: boolean; onToggle: () =
                         )}
                         {a.sns.github && <Row label="GitHub">{a.sns.github}</Row>}
                         {a.sns.website && <Row label="웹사이트">{a.sns.website}</Row>}
-                        {a.sns.linkedin && <Row label="LinkedIn">{/^https:\/\/(www\.)?linkedin\.com\//.test(a.sns.linkedin) ? <a href={a.sns.linkedin} target="_blank" rel="noopener noreferrer" className="text-brand-accent hover:underline">{a.sns.linkedin}</a> : a.sns.linkedin}</Row>}
+                        {a.sns.linkedin && <Row label="LinkedIn">{/^https:\/\/(www\.)?linkedin\.com\//.test(a.sns.linkedin) ? <a href={a.sns.linkedin} target="_blank" rel="noopener noreferrer" className="text-brand-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-700">{a.sns.linkedin}</a> : a.sns.linkedin}</Row>}
                         {a.referrer && <Row label="추천인">{a.referrer}</Row>}
                         {a.email && <Row label="이메일">{a.email}</Row>}
                         <Row label="이해관계 설명">{a.conflicts.detail}</Row>

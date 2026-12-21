@@ -6,14 +6,14 @@ import { CHANNEL, NAVY_CLS, n, type ChannelKey } from './theme';
 import type { Fact, MemberRow } from '../../utils/adminInsights';
 
 /** 입력 칸 공통 모양 */
-export const inputCls = 'min-h-[44px] w-full min-w-0 rounded-md border border-theme-border bg-theme-bg px-3 py-2 text-sm text-theme-text focus:border-zinc-400 focus:outline-none md:min-h-0';
+export const inputCls = 'min-h-[44px] w-full min-w-0 rounded-md border border-theme-border bg-theme-bg px-3 py-2 text-sm text-theme-text focus:border-zinc-400 focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-700 md:min-h-0';
 
 /** 선택된 토글·탭에 덧붙이는 모양 */
 export const btnOnCls = 'border-zinc-300 font-semibold text-theme-text';
 
 /** 버튼 공통 모양: 주요(남색 채움) / 보조(테두리) / 위험(빨강 테두리) */
 export const btnCls = (variant: 'primary' | 'secondary' | 'danger' = 'secondary') =>
-  `inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] transition-colors disabled:opacity-50 md:min-h-0 md:min-w-0 ${
+  `inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] transition-colors disabled:opacity-50 md:min-h-0 md:min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-700 ${
     variant === 'primary'
       ? `${NAVY_CLS.bg} font-medium text-white hover:opacity-90 disabled:opacity-60`
       : variant === 'danger'

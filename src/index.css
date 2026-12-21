@@ -26,7 +26,7 @@
     --bg-surface-hover: #f4f4f5;
     --text-primary: #18181b;
     --text-secondary: #52525b;
-    --text-muted: #8e8e96;
+    --text-muted: #6b6b73; /* 흰 바탕에서 4.5:1 이상 */
     --border-primary: #e8e8eb;
     --border-secondary: #f0f0f2;
     --scrollbar-track: #ffffff;

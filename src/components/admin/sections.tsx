@@ -228,7 +228,7 @@ export const SitePane: React.FC<{ data: StatsHistory; cur: Summary; prev: Summar
                     type="button"
                     aria-pressed={allVisits === all}
                     onClick={() => setAllVisits(all)}
-                    className={`min-h-[44px] rounded-full border px-2.5 py-0.5 text-[11px] md:min-h-0 ${allVisits === all ? 'border-theme-text bg-theme-text text-theme-bg' : 'border-theme-border text-theme-text-secondary'}`}
+                    className={`min-h-[44px] rounded-full border px-2.5 py-0.5 text-[11px] md:min-h-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-700 ${allVisits === all ? 'border-theme-text bg-theme-text text-theme-bg' : 'border-theme-border text-theme-text-secondary'}`}
                   >
                     {all ? '자동 방문 포함' : '사람(추정)만'}
                   </button>
@@ -344,7 +344,7 @@ const AeoSection: React.FC<{ aeo: AeoWeek | undefined; titles: Record<string, st
                     {aeo.pages.map(([p, ai, human]) => (
                       <tr key={p} className="border-b border-theme-border">
                         <td className="max-w-0 py-1.5">
-                          <a href={siteUrl(p)} target="_blank" rel="noreferrer" className="block truncate text-theme-text hover:underline" title={p}>
+                          <a href={siteUrl(p)} target="_blank" rel="noreferrer" className="block truncate focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-700 text-theme-text hover:underline" title={p}>
                             {titles[p] ?? (p === '/' ? '홈' : p)}
                           </a>
                         </td>

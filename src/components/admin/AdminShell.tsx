@@ -26,7 +26,7 @@ const NavLinks: React.FC<{ active?: AdminPage; compact?: boolean }> = ({ active,
           to={to}
           aria-current={on ? 'page' : undefined}
           aria-label={compact ? label : undefined}
-          className={`relative flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-md text-sm transition-colors ${compact ? 'min-h-[44px] min-w-[44px] justify-center px-2.5 py-1.5' : 'px-3 py-2'} ${on ? 'bg-white/10 font-semibold text-white' : 'text-white/60 hover:bg-white/5 hover:text-white'}`}
+          className={`relative flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-md text-sm transition-colors ${compact ? 'min-h-[44px] min-w-[44px] justify-center px-2.5 py-1.5' : 'px-3 py-2'} ${on ? 'bg-white/10 font-semibold text-white' : 'text-white/70 hover:bg-white/5 hover:text-white'} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white`}
         >
           {on && !compact && <span className="absolute inset-y-1.5 left-0 w-[3px] rounded-full" style={{ background: RED }} aria-hidden="true" />}
           <Icon size={15} aria-hidden="true" />
@@ -47,23 +47,23 @@ const AdminShell: React.FC<{ active?: AdminPage; footnote?: React.ReactNode; chi
   return (
     <div className="admin-light min-h-screen text-sm md:grid md:grid-cols-[232px_minmax(0,1fr)]">
       <aside className="sticky top-0 hidden h-screen flex-col px-4 py-6 md:flex" style={{ background: NAVY }}>
-        <Link to="/" className="mb-1 block px-2" aria-label="ECK 홈">
+        <Link to="/" className="mb-1 block px-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white" aria-label="ECK 홈">
           <img src="/assets/eck-lockup-on-dark.svg" alt="ECK" className="h-8 w-auto" />
         </Link>
-        <p className="mb-8 px-2 text-[11px] font-medium tracking-wide text-white/40">Admin</p>
+        <p className="mb-8 px-2 text-[11px] font-medium tracking-wide text-white/65">Admin</p>
         <nav className="space-y-1" aria-label="관리자 메뉴">
           <NavLinks active={active} />
         </nav>
         <div className="mt-auto space-y-4 px-2">
-          {footnote && <div className="text-xs leading-relaxed text-white/45">{footnote}</div>}
-          <Link to="/" className="flex items-center gap-1.5 text-xs text-white/55 hover:text-white">
+          {footnote && <div className="text-xs leading-relaxed text-white/70">{footnote}</div>}
+          <Link to="/" className="flex items-center gap-1.5 text-xs text-white/70 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
             <ExternalLink size={12} aria-hidden="true" />
             사이트로 돌아가기
           </Link>
         </div>
       </aside>
       <header className="sticky top-0 z-10 flex items-center gap-3 px-4 py-2.5 md:hidden" style={{ background: NAVY }}>
-        <Link to="/" aria-label="ECK 홈" className="flex min-h-[44px] shrink-0 items-center">
+        <Link to="/" aria-label="ECK 홈" className="flex min-h-[44px] shrink-0 items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
           <img src="/assets/eck-lockup-on-dark.svg" alt="ECK" className="h-6 w-auto max-w-none shrink-0" />
         </Link>
         <nav className="ml-auto flex min-w-0 gap-1 overflow-x-auto" aria-label="관리자 메뉴">

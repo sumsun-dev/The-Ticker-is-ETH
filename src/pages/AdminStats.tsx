@@ -204,7 +204,7 @@ const Dashboard: React.FC<{ data: StatsHistory; updated: string }> = ({ data, up
                         role="tab"
                         aria-selected={tab === t.key}
                         onClick={() => setTab(t.key)}
-                        className={`-mb-px min-h-[44px] whitespace-nowrap border-b-2 py-2.5 text-sm md:min-h-0 transition-colors ${tab === t.key ? 'border-theme-text font-semibold text-theme-text' : 'border-transparent text-theme-text-muted hover:text-theme-text'}`}
+                        className={`-mb-px min-h-[44px] whitespace-nowrap border-b-2 py-2.5 text-sm md:min-h-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-700 ${tab === t.key ? 'border-theme-text font-semibold text-theme-text' : 'border-transparent text-theme-text-muted hover:text-theme-text'}`}
                     >
                         {t.label}
                     </button>
