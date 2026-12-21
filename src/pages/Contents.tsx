@@ -287,6 +287,8 @@ const Contents: React.FC = () => {
                                     <Link
                                         to={`/contents/${item.id}`}
                                         className="text-brand-primary hover:text-theme-text transition-colors p-2"
+                                        aria-hidden="true"
+                                        tabIndex={-1}
                                     >
                                         <ArrowRight size={20} />
                                     </Link>
