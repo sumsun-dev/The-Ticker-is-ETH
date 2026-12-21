@@ -64,6 +64,21 @@ function mergeS(a: Social, p: Social = {}): Social {
 const handleOf = (v: string) => v.trim().replace(/^https?:\/\/(www\.)?(x\.com|twitter\.com|github\.com)\//i, '').replace(/^@/, '').replace(/\/+$/, '');
 /** 멤버 키(slug): 저장과 사진 업로드가 같은 규칙을 쓴다 */
 const slugOf = (name: string) => name.trim().toLowerCase().replace(/[^a-z0-9가-힣 ._-]/g, '-').replace(/^[^a-z0-9가-힣]+/, '').slice(0, 50);
+/** LinkedIn 주소는 한글이 %XX 로 저장돼 있어도 사람이 읽는 모양으로 보여 주고, 저장할 때 다시 인코딩한다 */
+const decodeLi = (v: string) => {
+  try {
+    return decodeURIComponent(v);
+  } catch {
+    return v;
+  }
+};
+const encodeLi = (v: string) => {
+  try {
+    return encodeURI(decodeURIComponent(v));
+  } catch {
+    return v;
+  }
+};
 const api = (pw: string, path: string, body?: unknown) => adminFetch(KEY, pw, path, body);
 const fetchTeam = async (pw: string) => (await (await api(pw, '/api/admin/team')).json()) as { sha: string; overrides: TeamOverrides };
 
@@ -146,7 +161,10 @@ const Editor: React.FC<{ init: FormState; isNew: boolean; pw: string; busy: bool
         <Field label="X (핸들 또는 주소)"><input value={f.x} onChange={(e) => set('x', e.target.value)} className={inputCls} /></Field>
         <Field label="GitHub (핸들 또는 주소)"><input value={f.github} onChange={(e) => set('github', e.target.value)} className={inputCls} /></Field>
         <Field label="웹사이트 (https)"><input value={f.website} onChange={(e) => set('website', e.target.value)} className={inputCls} /></Field>
-        <Field label="LinkedIn (https)"><input value={f.linkedin} onChange={(e) => set('linkedin', e.target.value)} className={inputCls} /></Field>
+        <div className="flex min-w-0 items-end gap-2">
+          <div className="min-w-0 flex-1"><Field label="LinkedIn (https)"><input value={f.linkedin} onChange={(e) => set('linkedin', e.target.value)} className={inputCls} /></Field></div>
+          {/^https?:\/\//i.test(f.linkedin.trim()) && <a href={encodeLi(f.linkedin.trim())} target="_blank" rel="noreferrer" className={`${btn} shrink-0`}>열기</a>}
+        </div>
       </div>
       <div>
         <span className="mb-1 block text-xs text-theme-text-muted">주요 활동 (최대 20개)</span>
@@ -274,7 +292,7 @@ const AdminTeam: React.FC = () => {
 
   const formOf = (r: Row): FormState => {
     const e = eff(r);
-    return { name: e.name, role: e.role, bio: e.bio, avatarUrl: e.avatarUrl, x: handleOf(e.social.twitter ?? ''), github: handleOf(e.social.github ?? ''), website: e.social.website ?? '', linkedin: e.social.linkedin ?? '', highlights: e.highlights, memberType: r.memberType };
+    return { name: e.name, role: e.role, bio: e.bio, avatarUrl: e.avatarUrl, x: handleOf(e.social.twitter ?? ''), github: handleOf(e.social.github ?? ''), website: e.social.website ?? '', linkedin: decodeLi(e.social.linkedin ?? ''), highlights: e.highlights, memberType: r.memberType };
   };
 
   const socialOf = (f: FormState, prior: Social): Social => {
@@ -285,7 +303,8 @@ const AdminTeam: React.FC = () => {
     set('twitter', x ? `https://x.com/${x}` : '');
     set('github', gh ? `https://github.com/${gh}` : '');
     set('website', f.website.trim());
-    set('linkedin', f.linkedin.trim());
+    const li = f.linkedin.trim();
+    set('linkedin', li === decodeLi(prior.linkedin ?? '') ? (prior.linkedin ?? '') : encodeLi(li));
     return out;
   };
 

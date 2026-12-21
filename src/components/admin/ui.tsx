@@ -76,17 +76,22 @@ export interface ToastMsg {
   tone?: 'ok' | 'error';
 }
 
-/** 화면 오른쪽 아래(모바일은 아래 가운데) 알림. 4초 뒤 사라지고, 새 객체가 오면 다시 센다 */
+/** 화면 오른쪽 아래(모바일은 아래 가운데) 알림. 성공은 4초 뒤 사라지고(호버·포커스 중에는 멈춤), 오류는 닫기 버튼으로만 닫힌다 */
 export const Toast: React.FC<{ toast: ToastMsg | null; onClose: () => void }> = ({ toast, onClose }) => {
+  const [paused, setPaused] = useState(false);
+  const error = toast?.tone === 'error';
   useEffect(() => {
-    if (!toast) return;
+    if (!toast || error || paused) return;
     const t = setTimeout(onClose, 4000);
     return () => clearTimeout(t);
-  }, [toast, onClose]);
+  }, [toast, error, paused, onClose]);
   if (!toast) return null;
-  const error = toast.tone === 'error';
   return (
     <div
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
       role={error ? 'alert' : 'status'}
       className={`fixed bottom-4 left-1/2 z-50 flex w-[min(92vw,24rem)] -translate-x-1/2 items-center gap-2 rounded-md border py-1 pl-3 pr-1 text-sm shadow-lg md:left-auto md:right-6 md:translate-x-0 ${error ? 'border-red-300 bg-red-50 text-red-800' : 'border-green-300 bg-green-50 text-green-900'}`}
     >

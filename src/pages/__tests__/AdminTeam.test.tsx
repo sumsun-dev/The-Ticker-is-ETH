@@ -79,3 +79,26 @@ describe('AdminTeam 저장 뒤 재조회 실패', () => {
         await waitFor(() => expect(screen.queryByText(/목록을 새로 불러오지 못했습니다/)).not.toBeInTheDocument());
     });
 });
+
+describe('AdminTeam LinkedIn', () => {
+    beforeEach(() => sessionStorage.setItem('applicationsKey', 'pw'));
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('인코딩된 주소는 읽기 좋게 보이고, 그대로 두면 원문으로 저장한다', async () => {
+        const enc = 'https://www.linkedin.com/in/%ED%95%98%EB%8A%98';
+        const t = { sha: 's', overrides: { members: {}, added: [{ key: 'ha', memberType: 'contributor', name: '하늘', role: '', bio: '', social: { linkedin: enc }, highlights: [] }] } };
+        const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => t });
+        vi.stubGlobal('fetch', fetchMock);
+        renderWithProviders(<AdminTeam />);
+        fireEvent.click(await screen.findByRole('button', { name: /^컨트리뷰터/ }));
+        fireEvent.change(screen.getByLabelText('검색'), { target: { value: '하늘' } });
+        fireEvent.click(screen.getByRole('button', { name: '수정' }));
+        expect(screen.getByLabelText(/LinkedIn/)).toHaveValue('https://www.linkedin.com/in/하늘');
+        expect(screen.getByRole('link', { name: '열기' })).toHaveAttribute('href', enc);
+        const form = screen.getByLabelText('이름').closest('form') as HTMLElement;
+        fireEvent.click(within(form).getByRole('button', { name: '저장' }));
+        await waitFor(() => expect(fetchMock.mock.calls.some(([, i]) => i?.method === 'POST')).toBe(true));
+        const post = fetchMock.mock.calls.find(([, i]) => i?.method === 'POST') as [string, { body: string }];
+        expect(JSON.parse(post[1].body).overrides.added[0].social.linkedin).toBe(enc);
+    });
+});
