@@ -77,7 +77,7 @@ const EventGenesis: React.FC = () => {
     return (
         <div className="min-h-screen pt-20 pb-20">
             <header className="border-b border-theme-border-secondary">
-                <img src={GENESIS_BANNER} alt={t('genesis.bannerAlt')} className="block h-auto w-full" />
+                <img src={GENESIS_BANNER} alt={t('genesis.bannerAlt')} fetchPriority="high" decoding="async" className="block h-auto w-full" />
                 <div className="container mx-auto max-w-5xl px-6 pt-7 pb-8">
                     <Link to="/events" className="mb-5 inline-flex items-center gap-1.5 text-sm text-theme-text-muted hover:text-theme-text">
                         <ArrowLeft size={14} /> {T('행사', 'Events')}

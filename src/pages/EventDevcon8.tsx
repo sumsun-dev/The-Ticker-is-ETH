@@ -190,7 +190,7 @@ const EventDevcon8: React.FC = () => {
     return (
         <div className="min-h-screen pt-20 pb-20">
             <header className="relative overflow-hidden border-b border-theme-border-secondary">
-                <img src={DEVCON8_IMAGES.keyVisual} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover opacity-45" />
+                <img src={DEVCON8_IMAGES.keyVisual} alt="" aria-hidden fetchPriority="high" decoding="async" className="absolute inset-0 h-full w-full object-cover opacity-45" />
                 <div className="absolute inset-0 bg-gradient-to-r from-theme-bg via-theme-bg/80 to-theme-bg/30" />
                 <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-theme-bg" />
                 <div className="container relative mx-auto grid max-w-5xl items-center gap-10 px-6 pt-10 pb-12 md:grid-cols-[1.15fr_0.85fr]">
