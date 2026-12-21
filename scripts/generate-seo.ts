@@ -240,7 +240,7 @@ const contentEntries: SitemapEntry[] = contents.map((c) => ({
 }));
 
 const memberEntries: SitemapEntry[] = members.map((m) => ({
-    loc: `/${m.memberType === 'core' ? 'team' : 'contributors'}/${m.id}`,
+    loc: `/team/${m.id}`,
     changefreq: 'monthly',
     priority: '0.5',
 }));
@@ -579,8 +579,9 @@ for (const it of topicItems) {
 
 // 멤버 상세
 let memberPages = 0;
-for (const m of EN ? [] : members) {
-    const base = m.memberType === 'core' ? 'team' : 'contributors';
+// 기여자 상세도 앱이 쓰는 /team/<id> 에 만든다 (예전 /contributors/<id> 링크는 같은 껍데기를 한 벌 더 둔다)
+for (const m of members) {
+    const base = 'team';
     const url = `${SITE_URL}/${base}/${m.id}`;
     const desc = `${m.role} · ${(m.bio ?? '').toString()}`.trim().slice(0, 200);
     const bodyHtml =
@@ -597,7 +598,6 @@ for (const m of EN ? [] : members) {
         url,
         image: m.avatarUrl ? (/^https?:/.test(m.avatarUrl) ? m.avatarUrl : `${SITE_URL}${m.avatarUrl}`) : DEFAULT_IMAGE,
         type: 'profile',
-        en: false,
         jsonLd: [
             personLd(m),
             breadcrumbLd([
@@ -609,6 +609,7 @@ for (const m of EN ? [] : members) {
         bodyHtml,
     });
     writePage(`${base}/${m.id}`, html);
+    if (m.memberType !== 'core') writePage(`contributors/${m.id}`, html);
     memberPages++;
 }
 
@@ -623,7 +624,7 @@ const recentLinks = EN
     ? ul(ethDigests.digests.slice(0, 12).map((d) => liLink('/news', `${d.date} · ${d.title}`)))
     : ul(sortedContents.slice(0, 24).map((c) => liLink(`/contents/${c.id}`, c.title)));
 const coreLinks = ul(mockMembers.map((m) => liLink(`/team/${m.id}`, m.name)));
-const contribLinks = ul(mockContributors.slice(0, 40).map((m) => liLink(`/contributors/${m.id}`, m.name)));
+const contribLinks = ul(mockContributors.slice(0, 40).map((m) => liLink(`/team/${m.id}`, m.name)));
 
 const ECK_FAQ = [
     {
@@ -841,7 +842,7 @@ const staticPages: StaticPage[] = [
                 description: T('ECK 코어팀과 기여자', 'ECK core team and contributors'),
                 items: [
                     ...mockMembers.map((m) => ({ name: m.name, url: `/team/${m.id}` })),
-                    ...mockContributors.slice(0, 100).map((m) => ({ name: m.name, url: `/contributors/${m.id}` })),
+                    ...mockContributors.slice(0, 100).map((m) => ({ name: m.name, url: `/team/${m.id}` })),
                 ],
             }),
         ],

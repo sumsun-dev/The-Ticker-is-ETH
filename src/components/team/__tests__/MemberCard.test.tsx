@@ -59,7 +59,7 @@ describe('MemberCard', () => {
     const contributor = createMockMember({ memberType: 'contributor' })
     renderWithProviders(<MemberCard member={contributor} />)
     const profileLink = screen.getByRole('link', { name: /view profile|프로필/i })
-    expect(profileLink).toHaveAttribute('href', '/contributors/test-member')
+    expect(profileLink).toHaveAttribute('href', '/team/test-member')
   })
 
   it('shows contribution count', () => {
