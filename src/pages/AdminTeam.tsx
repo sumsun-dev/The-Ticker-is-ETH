@@ -4,6 +4,7 @@ import { baseMembers, baseContributors } from '../data/mockData';
 import { extraContributors } from '../data/extraContributors';
 import rawAccepted from '../data/accepted-contributors.json';
 import { overrideOf, type AddedMember, type Highlight, type MemberOverride, type Social, type TeamOverrides } from '../data/teamOverrides';
+import usePageMeta from '../hooks/usePageMeta';
 import AdminShell, { AdminLogin } from '../components/admin/AdminShell';
 import { adminFetch, AuthError, loginCheck } from '../components/admin/adminApi';
 import { btnCls, btnOnCls, inputCls, LoadError, PageHeader, Toast, type ToastMsg } from '../components/admin/ui';
@@ -174,6 +175,7 @@ const Editor: React.FC<{ init: FormState; isNew: boolean; pw: string; busy: bool
 };
 
 const AdminTeam: React.FC = () => {
+  usePageMeta({ title: '멤버 관리', description: 'ECK 멤버 관리', noindex: true });
   const [pw, setPw] = useState(() => sessionStorage.getItem(KEY) ?? '');
   const [state, setState] = useState<'idle' | 'loading' | 'ok' | 'error'>(() => (sessionStorage.getItem(KEY) ? 'loading' : 'idle'));
   const [loadErr, setLoadErr] = useState('');

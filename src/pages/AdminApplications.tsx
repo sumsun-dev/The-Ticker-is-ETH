@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Copy, Loader2, X } from 'lucide-react';
 import { teamAvatars } from '../data/teamAvatars';
+import usePageMeta from '../hooks/usePageMeta';
 import AdminShell, { AdminLogin } from '../components/admin/AdminShell';
 import { btnCls, btnOnCls, inputCls, LoadError, PageHeader, Toast, type ToastMsg } from '../components/admin/ui';
 import { NAVY_CLS } from '../components/admin/theme';
@@ -308,6 +309,7 @@ const Item: React.FC<{ a: Application; pw: string; open: boolean; onToggle: () =
 type Load = { state: 'idle' } | { state: 'loading' } | { state: 'error'; message: string } | { state: 'ok'; items: Application[] };
 
 const AdminApplications: React.FC = () => {
+    usePageMeta({ title: '컨트리뷰터 지원', description: 'ECK 컨트리뷰터 지원 관리', noindex: true });
     const [pw, setPw] = useState(() => sessionStorage.getItem(KEY) ?? '');
     const [load, setLoad] = useState<Load>(() => (sessionStorage.getItem(KEY) ? { state: 'loading' } : { state: 'idle' }));
     const [openId, setOpenId] = useState('');
