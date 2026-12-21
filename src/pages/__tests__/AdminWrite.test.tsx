@@ -39,6 +39,9 @@ describe('AdminWrite', () => {
         fireEvent.change(screen.getByLabelText(/요약/), { target: { value: '한 줄 요약' } });
         fireEvent.change(screen.getByLabelText('본문 입력'), { target: { value: '# 본문' } });
         fireEvent.click(screen.getByRole('button', { name: '발행' }));
+        expect(screen.getByText(/GitHub에 바로 올라가고 사이트에는 10분 안에 반영됩니다/)).toBeInTheDocument();
+        expect(fetchMock).not.toHaveBeenCalled();
+        fireEvent.click(screen.getByText('올리기'));
         expect(await screen.findByText('발행했습니다')).toBeInTheDocument();
         const [url, init] = fetchMock.mock.calls[0];
         expect(url).toBe('/api/research/publish');
@@ -91,6 +94,7 @@ describe('AdminWrite', () => {
         fireEvent.change(screen.getByLabelText(/요약/), { target: { value: '요약' } });
         fireEvent.change(screen.getByLabelText('본문 입력'), { target: { value: '본문' } });
         fireEvent.click(screen.getByRole('button', { name: '발행' }));
+        fireEvent.click(screen.getByText('올리기'));
         expect(await screen.findByText(/로그인이 만료됐습니다/)).toBeInTheDocument();
         expect(screen.getByLabelText('제목')).toHaveValue('긴 글');
         fireEvent.change(screen.getByLabelText('관리자 비밀번호'), { target: { value: 'new' } });

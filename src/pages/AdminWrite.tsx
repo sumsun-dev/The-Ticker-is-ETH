@@ -217,13 +217,27 @@ const Editor: React.FC = () => {
 
     const missing = [!form.title.trim() && '제목', !form.summary.trim() && '요약', !form.content.trim() && '본문'].filter(Boolean) as string[];
 
-    const publish = async () => {
+    // 발행 버튼은 확인 창만 연다. 실제 발행은 「올리기」에서
+    const confirmRef = useRef<HTMLDialogElement>(null);
+    const requestPublish = () => {
         if (state.kind === 'publishing') return;
         if (missing.length) {
             setSubmitted(true);
             setState({ kind: 'error', message: `${missing.join(', ')}을(를) 채워 주세요` });
             return;
         }
+        const d = confirmRef.current;
+        if (d && typeof d.showModal === 'function') d.showModal();
+        else d?.setAttribute('open', '');
+    };
+    const closeConfirm = () => {
+        const d = confirmRef.current;
+        if (d && typeof d.close === 'function') d.close();
+        else d?.removeAttribute('open');
+    };
+
+    const publish = async () => {
+        if (state.kind === 'publishing') return;
         const password = sessionStorage.getItem('publishKey');
         if (!password) return setNeedAuth(true);
         setState({ kind: 'publishing' });
@@ -285,13 +299,44 @@ const Editor: React.FC = () => {
                             {preview ? <PenLine size={14} aria-hidden="true" /> : <Eye size={14} aria-hidden="true" />}
                             {preview ? '편집' : '미리보기'}
                         </button>
-                        <button onClick={publish} disabled={state.kind === 'publishing'} className={btnCls('primary')}>
+                        <button onClick={requestPublish} disabled={state.kind === 'publishing'} className={btnCls('primary')}>
                             {state.kind === 'publishing' ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : <Send size={14} aria-hidden="true" />}
                             {state.kind === 'publishing' ? '발행 중' : '발행'}
                         </button>
                     </>
                 }
             />
+
+            <dialog ref={confirmRef} aria-labelledby="w-confirm-title" className="w-[min(92vw,26rem)] rounded-lg border border-theme-border bg-theme-bg p-5 text-theme-text backdrop:bg-black/40">
+                <h2 id="w-confirm-title" className="text-base font-bold">
+                    이 글을 올릴까요?
+                </h2>
+                <div className="mt-3 flex items-start gap-3">
+                    <img src={thumbSrc(thumb)} alt="" className="aspect-video w-24 shrink-0 rounded border border-theme-border object-cover" />
+                    <dl className="min-w-0 text-sm">
+                        <dt className="sr-only">제목</dt>
+                        <dd className="break-words font-semibold">{form.title.trim()}</dd>
+                        <dt className="sr-only">작성자</dt>
+                        <dd className="mt-0.5 text-xs text-theme-text-secondary">작성자 {author.name}</dd>
+                    </dl>
+                </div>
+                <p className="mt-3 text-sm text-theme-text-secondary">GitHub에 바로 올라가고 사이트에는 10분 안에 반영됩니다.</p>
+                <div className="mt-4 flex justify-end gap-2">
+                    <button type="button" onClick={closeConfirm} className={btnCls()}>
+                        취소
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => {
+                            closeConfirm();
+                            void publish();
+                        }}
+                        className={btnCls('primary')}
+                    >
+                        올리기
+                    </button>
+                </div>
+            </dialog>
 
             {restored && (
                 <p role="status" className="mb-5 flex flex-wrap items-center gap-x-3 rounded-md border border-theme-border bg-theme-bg-secondary px-3 py-1 text-sm text-theme-text-secondary">
