@@ -5,6 +5,7 @@ import { extraContributors } from '../data/extraContributors';
 import rawAccepted from '../data/accepted-contributors.json';
 import { overrideOf, type AddedMember, type Highlight, type MemberOverride, type Social, type TeamOverrides } from '../data/teamOverrides';
 import AdminShell, { AdminLogin } from '../components/admin/AdminShell';
+import { adminFetch, AuthError } from '../components/admin/adminApi';
 import { btnCls, btnOnCls, inputCls, PageHeader } from '../components/admin/ui';
 
 // ponytail: 관리자에서 고친 문구는 영어 사전에 없어 /en 에서도 한국어 그대로 보인다
@@ -60,18 +61,7 @@ function mergeS(a: Social, p: Social = {}): Social {
 
 /** @·주소를 떼고 핸들만 남긴다 */
 const handleOf = (v: string) => v.trim().replace(/^https?:\/\/(www\.)?(x\.com|twitter\.com|github\.com)\//i, '').replace(/^@/, '').replace(/\/+$/, '');
-const authHeader = (pw: string) => ({ Authorization: `Bearer ${pw}` });
-
-async function api(pw: string, path: string, body?: unknown): Promise<Response> {
-  const res = await fetch(path, body === undefined ? { headers: authHeader(pw) } : { method: 'POST', headers: { ...authHeader(pw), 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-  if (res.status === 401) throw new Error('비밀번호가 맞지 않습니다');
-  if (res.status === 409) throw new Error('다른 곳에서 먼저 바뀌었습니다. 새로고침 후 다시 시도해 주세요.');
-  if (!res.ok) {
-    const msg = ((await res.json().catch(() => ({}))) as { error?: string }).error;
-    throw new Error(msg && /[가-힣]/.test(msg) ? msg : `요청 실패 (${res.status})`);
-  }
-  return res;
-}
+const api = (pw: string, path: string, body?: unknown) => adminFetch(KEY, pw, path, body);
 const fetchTeam = async (pw: string) => (await (await api(pw, '/api/admin/team')).json()) as { sha: string; overrides: TeamOverrides };
 
 const btn = btnCls();
@@ -182,6 +172,7 @@ const AdminTeam: React.FC = () => {
   const [pw, setPw] = useState(() => sessionStorage.getItem(KEY) ?? '');
   const [state, setState] = useState<'idle' | 'loading' | 'ok'>(() => (sessionStorage.getItem(KEY) ? 'loading' : 'idle'));
   const [loadErr, setLoadErr] = useState('');
+  const [expired, setExpired] = useState('');
   const [data, setData] = useState<{ sha: string; overrides: TeamOverrides }>({ sha: '', overrides: { members: {}, added: [] } });
   const [tab, setTab] = useState<Tab>('core');
   const [q, setQ] = useState('');
@@ -198,14 +189,23 @@ const AdminTeam: React.FC = () => {
       setState('ok');
     });
 
+  /** 401 이면 로그인 화면으로(만료 안내), 그 밖의 실패는 목록 위 안내로 */
+  const fail = (e: unknown) => {
+    if (e instanceof AuthError) {
+      setPw('');
+      setExpired(e.message);
+      setState('idle');
+    } else if (state === 'ok') setNotice({ ok: false, text: e instanceof Error ? e.message : '요청 실패' });
+    else {
+      setLoadErr(e instanceof Error ? e.message : '불러오기 실패');
+      setState('idle');
+    }
+  };
+
   useEffect(() => {
     const saved = sessionStorage.getItem(KEY);
     if (saved)
-      open(saved).catch((e: unknown) => {
-        if (e instanceof Error && e.message.includes('비밀번호')) sessionStorage.removeItem(KEY);
-        setLoadErr(e instanceof Error ? e.message : '불러오기 실패');
-        setState('idle');
-      });
+      open(saved).catch(fail);
   }, []);
 
   const rows = useMemo(() => buildRows(data.overrides), [data]);
@@ -227,7 +227,8 @@ const AdminTeam: React.FC = () => {
       if (doneEditing) setEditing('');
       setConfirmDel('');
     } catch (e) {
-      setNotice({ ok: false, text: e instanceof Error ? e.message : '저장 실패' });
+      if (e instanceof AuthError) fail(e);
+      else setNotice({ ok: false, text: e instanceof Error ? e.message : '저장 실패' });
     } finally {
       setBusy(false);
     }
@@ -311,7 +312,7 @@ const AdminTeam: React.FC = () => {
         ) : (
           <>
             {loadErr && <p className="mx-auto mt-6 max-w-xs text-sm text-red-600">{loadErr}</p>}
-            <AdminLogin title="멤버 관리" check={open} />
+            <AdminLogin title="멤버 관리" notice={expired} check={open} />
           </>
         )}
       </AdminShell>

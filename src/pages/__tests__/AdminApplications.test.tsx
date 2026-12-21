@@ -33,3 +33,16 @@ describe('AdminApplications 수락 확인', () => {
         expect(fetchMock).toHaveBeenCalledTimes(1);
     });
 });
+
+describe('AdminApplications 만료', () => {
+    beforeEach(() => sessionStorage.setItem('applicationsKey', 'pw'));
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('401 이면 만료 안내와 함께 로그인 화면으로 간다', async () => {
+        vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 401, json: async () => ({}) }));
+        renderWithProviders(<AdminApplications />);
+        expect(await screen.findByText(/로그인이 만료됐습니다/)).toBeInTheDocument();
+        expect(screen.getByLabelText('관리자 비밀번호')).toBeInTheDocument();
+        expect(sessionStorage.getItem('applicationsKey')).toBeNull();
+    });
+});

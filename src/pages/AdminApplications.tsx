@@ -4,6 +4,7 @@ import { teamAvatars } from '../data/teamAvatars';
 import AdminShell, { AdminLogin } from '../components/admin/AdminShell';
 import { btnCls, PageHeader } from '../components/admin/ui';
 import { NAVY_CLS } from '../components/admin/theme';
+import { adminFetch, AuthError } from '../components/admin/adminApi';
 
 type Status = 'new' | 'reviewing' | 'accepted' | 'declined';
 interface Application {
@@ -59,14 +60,7 @@ const HandleLink: React.FC<{ label: string; base: string; handle: string }> = ({
         <>{label} @{handle}</>
     );
 
-const authHeader = (pw: string) => ({ Authorization: `Bearer ${pw}` });
-
-async function api(pw: string, path: string, body?: unknown): Promise<Response> {
-    const res = await fetch(path, body === undefined ? { headers: authHeader(pw) } : { method: 'POST', headers: { ...authHeader(pw), 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-    if (res.status === 401) throw new Error('비밀번호가 맞지 않습니다');
-    if (!res.ok) throw new Error(`요청 실패 (${res.status})`);
-    return res;
-}
+const api = (pw: string, path: string, body?: unknown) => adminFetch(KEY, pw, path, body);
 
 const fetchList = async (pw: string) => ((await (await api(pw, '/api/admin/applications')).json()) as { items: Application[] }).items;
 
@@ -98,7 +92,7 @@ const Row: React.FC<{ label: string; children: React.ReactNode }> = ({ label, ch
     </div>
 );
 
-const Item: React.FC<{ a: Application; pw: string; open: boolean; onToggle: () => void; onChanged: () => void; onError: (m: string) => void }> = ({ a, pw, open, onToggle, onChanged, onError }) => {
+const Item: React.FC<{ a: Application; pw: string; open: boolean; onToggle: () => void; onChanged: () => void; onError: (e: unknown) => void }> = ({ a, pw, open, onToggle, onChanged, onError }) => {
     const [dmFailed, setDmFailed] = useState(false);
     const [ask, setAsk] = useState<Status | null>(null);
     const [done, setDone] = useState('');
@@ -109,7 +103,7 @@ const Item: React.FC<{ a: Application; pw: string; open: boolean; onToggle: () =
                 if (doneMsg) setDone(doneMsg);
                 onChanged();
             })
-            .catch( (e: unknown) => onError(e instanceof Error ? e.message : '요청 실패'));
+            .catch(onError);
     return (
         <li className="rounded-md border border-theme-border bg-theme-bg">
             <button onClick={onToggle} aria-expanded={open} className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-700 grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 py-3 text-left lg:grid-cols-[110px_1fr_1fr_120px_90px_110px]">
@@ -217,6 +211,7 @@ const AdminApplications: React.FC = () => {
     const [load, setLoad] = useState<Load>(() => (sessionStorage.getItem(KEY) ? { state: 'loading' } : { state: 'idle' }));
     const [openId, setOpenId] = useState('');
     const [notice, setNotice] = useState('');
+    const [expired, setExpired] = useState('');
 
     const open = (password: string) =>
         fetchList(password).then((items) => {
@@ -225,16 +220,23 @@ const AdminApplications: React.FC = () => {
             setLoad({ state: 'ok', items });
         });
 
+    /** 401 이면 로그인 화면으로(안내 문구와 함께), 그 밖의 실패는 화면 위 안내로 */
+    const fail = (e: unknown) => {
+        if (e instanceof AuthError) {
+            setPw('');
+            setLoad({ state: 'idle' });
+            setExpired(e.message);
+        } else if (load.state === 'ok') setNotice(e instanceof Error ? e.message : '요청 실패');
+        else setLoad({ state: 'error', message: e instanceof Error ? e.message : '불러오기 실패' });
+    };
+
     useEffect(() => {
         const saved = sessionStorage.getItem(KEY);
         if (saved)
-            open(saved).catch((e: unknown) => {
-                if (e instanceof Error && e.message.includes('비밀번호')) sessionStorage.removeItem(KEY);
-                setLoad({ state: 'error', message: e instanceof Error ? e.message : '불러오기 실패' });
-            });
+            open(saved).catch(fail);
     }, []);
 
-    const reload = () => open(pw).catch((e: unknown) => setNotice(e instanceof Error ? e.message : '불러오기 실패'));
+    const reload = () => open(pw).catch(fail);
 
     return (
         <AdminShell active="applications" width="list">
@@ -251,7 +253,7 @@ const AdminApplications: React.FC = () => {
                     ) : (
                         <ul className="space-y-2">
                             {load.items.map((a) => (
-                                <Item key={a.id} a={a} pw={pw} open={openId === a.id} onToggle={() => setOpenId(openId === a.id ? '' : a.id)} onChanged={() => void reload()} onError={setNotice} />
+                                <Item key={a.id} a={a} pw={pw} open={openId === a.id} onToggle={() => setOpenId(openId === a.id ? '' : a.id)} onChanged={() => void reload()} onError={fail} />
                             ))}
                         </ul>
                     )}
@@ -263,7 +265,7 @@ const AdminApplications: React.FC = () => {
             ) : (
                 <>
                     {load.state === 'error' && <p className="mx-auto mt-6 max-w-xs text-sm text-red-600">{load.message}</p>}
-                    <AdminLogin title="컨트리뷰터 지원" check={open} />
+                    <AdminLogin title="컨트리뷰터 지원" notice={expired} check={open} />
                 </>
             )}
         </AdminShell>
