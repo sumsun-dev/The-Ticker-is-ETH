@@ -66,7 +66,7 @@ const Ecosystem: React.FC = () => {
   );
 
   return (
-    <div className="min-h-screen pt-28 pb-20 px-6">
+    <div className="relative overflow-x-clip min-h-screen pt-28 pb-20 px-6">
       <div className="container mx-auto relative z-10">
         {/* Page Header */}
         <div className="max-w-4xl mx-auto text-center mb-16">
