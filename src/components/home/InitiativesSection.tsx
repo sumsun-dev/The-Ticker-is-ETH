@@ -57,7 +57,7 @@ const InitiativesSection: React.FC = () => {
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}
                         transition={{ duration: 0.8 }}
-                        className="text-3xl md:text-5xl font-bold mb-8 leading-tight"
+                        className="text-3xl md:text-5xl font-bold mb-8 leading-tight text-balance"
                     >
                         <Trans
                             i18nKey="home:initiatives.title"
@@ -79,7 +79,7 @@ const InitiativesSection: React.FC = () => {
                                     {v.icon}
                                 </div>
                                 <h3 className="text-xl font-bold text-theme-text mb-4">{v.title}</h3>
-                                <p className="text-theme-text-muted leading-relaxed text-sm font-light">
+                                <p className="text-theme-text-muted leading-relaxed text-sm font-light text-pretty">
                                     {v.description}
                                 </p>
                             </>

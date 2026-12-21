@@ -63,27 +63,27 @@ const MemberCard: React.FC<MemberCardProps> = ({ member }) => {
                 </div>
                 <div className="flex gap-2">
                     {member.social.github && (
-                        <a href={member.social.github} target="_blank" rel="noopener noreferrer" className="text-theme-text-secondary hover:text-theme-text transition-colors">
+                        <a href={member.social.github} aria-label={`${member.name} GitHub`} target="_blank" rel="noopener noreferrer" className="text-theme-text-secondary hover:text-theme-text transition-colors">
                             <Github size={18} />
                         </a>
                     )}
                     {member.social.twitter && (
-                        <a href={member.social.twitter} target="_blank" rel="noopener noreferrer" className="text-theme-text-secondary hover:text-theme-text transition-colors">
+                        <a href={member.social.twitter} aria-label={`${member.name} X`} target="_blank" rel="noopener noreferrer" className="text-theme-text-secondary hover:text-theme-text transition-colors">
                             <Twitter size={18} />
                         </a>
                     )}
                     {member.social.telegram && (
-                        <a href={member.social.telegram} target="_blank" rel="noopener noreferrer" className="text-theme-text-secondary hover:text-social-telegram transition-colors">
+                        <a href={member.social.telegram} aria-label={`${member.name} Telegram`} target="_blank" rel="noopener noreferrer" className="text-theme-text-secondary hover:text-social-telegram transition-colors">
                             <Send size={18} />
                         </a>
                     )}
                     {member.social.linkedin && (
-                        <a href={member.social.linkedin} target="_blank" rel="noopener noreferrer" className="text-theme-text-secondary hover:text-theme-text transition-colors">
+                        <a href={member.social.linkedin} aria-label={`${member.name} LinkedIn`} target="_blank" rel="noopener noreferrer" className="text-theme-text-secondary hover:text-theme-text transition-colors">
                             <Linkedin size={18} />
                         </a>
                     )}
                     {member.social.website && (
-                        <a href={member.social.website} target="_blank" rel="noopener noreferrer" className="text-theme-text-secondary hover:text-theme-text transition-colors">
+                        <a href={member.social.website} aria-label={`${member.name} Website`} target="_blank" rel="noopener noreferrer" className="text-theme-text-secondary hover:text-theme-text transition-colors">
                             <Globe size={18} />
                         </a>
                     )}

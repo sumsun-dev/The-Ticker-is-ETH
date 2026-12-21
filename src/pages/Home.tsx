@@ -16,7 +16,7 @@ import { T } from '../utils/lang';
 
 const Home: React.FC = () => {
     const { t } = useTranslation('home');
-    usePageMeta({ title: '', description: T('ECK(Ethereum Collective Korea) — 한국 이더리움 생태계 공공재 콜렉티브', 'ECK (Ethereum Collective Korea): a nonprofit collective building public goods for the Ethereum ecosystem in Korea') });
+    usePageMeta({ title: '', description: T('ECK(Ethereum Collective Korea): 한국 이더리움 생태계 공공재 콜렉티브', 'ECK (Ethereum Collective Korea): a nonprofit collective building public goods for the Ethereum ecosystem in Korea') });
 
     const allMembers = teamAvatars.slice(0, 20);
 
@@ -32,14 +32,14 @@ const Home: React.FC = () => {
             >
                 <MissionSection />
                 <InitiativesSection />
-                {/* min-h placeholder keeps layout stable while lazy chunks load (CLS) */}
-                <Suspense fallback={<div className="min-h-[60rem]" aria-hidden />}>
+                {/* min-h placeholder ≈ 실제 세 섹션 높이(390: 4390px, 768: 2560px, 1440+: 2270px)라 lazy 로드 때 아래 내용이 밀리지 않는다 */}
+                <Suspense fallback={<div className="min-h-[274rem] md:min-h-[160rem] lg:min-h-[142rem]" aria-hidden />}>
                     <UpdatesSection />
                     <CallsSection />
                     <EcosystemSection />
                 </Suspense>
 
-                {/* CTA Section — Team Preview Style */}
+                {/* CTA Section, Team Preview Style */}
                 <section className="py-24 px-6 relative overflow-hidden">
                     <div className="absolute top-1/2 left-0 -translate-y-1/2 w-64 h-64 bg-brand-primary/5 rounded-full blur-[100px]" />
                     <div className="container mx-auto max-w-3xl relative z-10 text-center">
@@ -47,7 +47,7 @@ const Home: React.FC = () => {
                             initial={{ opacity: 0, y: 20 }}
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: true }}
-                            className="text-3xl md:text-4xl font-bold text-theme-text mb-4 tracking-tight"
+                            className="text-3xl md:text-4xl font-bold text-theme-text mb-4 tracking-tight text-balance"
                         >
                             {t('cta.title')}
                         </motion.h2>

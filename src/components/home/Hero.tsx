@@ -26,7 +26,7 @@ const Hero: React.FC = () => {
                 <div className="absolute inset-0 opacity-[0.02] bg-grid-pattern" />
             </div>
 
-            <div className="container mx-auto px-6 relative z-10 flex flex-col items-center text-center">
+            <div className="container mx-auto px-6 relative z-30 flex flex-col items-center text-center">
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -64,6 +64,7 @@ const Hero: React.FC = () => {
                                 whileHover={{ y: -4, scale: 1.1 }}
                                 className="p-2.5 rounded-full bg-theme-surface border border-theme-border text-theme-text-muted hover:text-theme-text hover:border-white/30 hover:bg-theme-surface-hover transition-all duration-300 group"
                                 title={sns.label}
+                                aria-label={sns.label}
                             >
                                 <sns.icon size={16} strokeWidth={1.5} />
                             </motion.a>
@@ -71,7 +72,7 @@ const Hero: React.FC = () => {
                     </div>
 
                     <div className="flex justify-center mb-0">
-                        <Link to="/about" className="group relative px-12 py-4 bg-transparent border border-theme-border rounded-full overflow-hidden transition-all duration-500 hover:border-white/40 inline-block">
+                        <Link to="/about" className="group relative px-12 py-4 bg-theme-bg border border-theme-border rounded-full overflow-hidden transition-all duration-500 hover:border-white/40 inline-block">
                             <span className="relative z-10 text-xs font-bold tracking-[0.3em] uppercase transition-colors duration-500 group-hover:text-theme-text">
                                 {t('hero.learnMore')}
                             </span>

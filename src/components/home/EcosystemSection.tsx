@@ -64,7 +64,7 @@ const EcosystemSection: React.FC = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8 }}
-            className="text-3xl md:text-5xl font-bold mb-6 leading-tight"
+            className="text-3xl md:text-5xl font-bold mb-6 leading-tight text-balance"
           >
             <Trans
               i18nKey="home:ecosystem.title"
@@ -128,7 +128,7 @@ const EcosystemSection: React.FC = () => {
                 href={tool.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={`${tool.name} — ${t(tool.descriptionKey, { ns: 'ecosystem' })}`}
+                aria-label={`${tool.name}: ${t(tool.descriptionKey, { ns: 'ecosystem' })}`}
                 layout
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -154,10 +154,10 @@ const EcosystemSection: React.FC = () => {
                     className="text-theme-text-muted group-hover:text-brand-primary transition-colors mt-1"
                   />
                 </div>
-                <h3 className="text-theme-text font-semibold text-sm md:text-base mb-1.5">
+                <h3 className="text-theme-text font-semibold text-sm md:text-base mb-1.5 text-balance">
                   {tool.name}
                 </h3>
-                <p className="text-theme-text-muted text-xs md:text-sm leading-relaxed line-clamp-2 font-light">
+                <p className="text-theme-text-muted text-xs md:text-sm leading-relaxed line-clamp-2 font-light text-pretty">
                   {t(tool.descriptionKey, { ns: 'ecosystem' })}
                 </p>
               </motion.a>

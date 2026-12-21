@@ -254,11 +254,11 @@ const Contents: React.FC = () => {
 
                             <div className="p-8 flex-grow flex flex-col">
                                 <Link to={`/contents/${item.id}`}>
-                                    <h3 className="text-2xl font-bold mb-4 group-hover:text-brand-accent transition-colors line-clamp-2 leading-snug">
+                                    <h3 className="text-2xl font-bold mb-4 group-hover:text-brand-accent transition-colors line-clamp-2 leading-snug text-balance">
                                         {item.title}
                                     </h3>
                                 </Link>
-                                <p className="text-theme-text-muted font-light text-base mb-6 line-clamp-3 leading-relaxed">
+                                <p className="text-theme-text-muted font-light text-base mb-6 line-clamp-3 leading-relaxed text-pretty">
                                     {item.summary}
                                 </p>
 
@@ -287,6 +287,8 @@ const Contents: React.FC = () => {
                                     <Link
                                         to={`/contents/${item.id}`}
                                         className="text-brand-primary hover:text-theme-text transition-colors p-2"
+                                        aria-hidden="true"
+                                        tabIndex={-1}
                                     >
                                         <ArrowRight size={20} />
                                     </Link>
