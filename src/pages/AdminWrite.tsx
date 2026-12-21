@@ -2,7 +2,7 @@
  * 관리자 콘텐츠 작성. 발행하면 /api/research/publish가 글(md)과 인덱스를 GitHub main에 커밋하고,
  * 서버가 10분마다 main을 배포하므로 사이트에는 그 뒤에 보인다.
  */
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { CheckCircle2, Eye, ImagePlus, Loader2, PenLine, Send, Sparkles } from 'lucide-react';
@@ -19,9 +19,9 @@ interface Author {
 }
 
 const field = inputCls;
-const Label: React.FC<{ htmlFor: string; children: React.ReactNode; hint?: string }> = ({ htmlFor, children, hint }) => (
+const Label: React.FC<{ htmlFor: string; children: React.ReactNode; hint?: string; required?: boolean }> = ({ htmlFor, children, hint, required }) => (
     <label htmlFor={htmlFor} className="mb-1.5 flex items-baseline justify-between text-xs font-semibold text-theme-text">
-        {children}
+        <span className={required ? "after:ml-0.5 after:text-red-600 after:content-['*']" : ''}>{children}</span>
         {hint && <span className="font-normal text-theme-text-muted">{hint}</span>}
     </label>
 );
@@ -132,6 +132,12 @@ const ThumbnailPicker: React.FC<{ value: Thumb; onChange: (t: Thumb) => void; ti
     );
 };
 
+const FieldError: React.FC<{ id: string; children: React.ReactNode }> = ({ id, children }) => (
+    <p id={id} className="mt-1.5 text-xs text-red-600">
+        {children}
+    </p>
+);
+
 async function verify(password: string) {
     const res = await fetch('/api/auth/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password }) });
     if (res.status === 401) throw new Error('비밀번호가 맞지 않습니다');
@@ -156,11 +162,25 @@ const Editor: React.FC<{ onExpired: () => void }> = ({ onExpired }) => {
     const [state, setState] = useState<{ kind: 'idle' } | { kind: 'publishing' } | { kind: 'error'; message: string } | { kind: 'done'; id: string; title: string }>({ kind: 'idle' });
     const onContent = useCallback((content: string) => setForm((f) => ({ ...f, content })), []);
 
+    const [submitted, setSubmitted] = useState(false);
+    // 제목·요약·본문 중 하나라도 쓰기 시작했으면 이탈 전에 브라우저가 묻게 한다. 발행에 성공하면 풀린다
+    const dirty = state.kind !== 'done' && !!(form.title || form.summary || form.content);
+    useEffect(() => {
+        if (!dirty) return;
+        const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+        window.addEventListener('beforeunload', warn);
+        return () => window.removeEventListener('beforeunload', warn);
+    }, [dirty]);
+    const errTitle = submitted && !form.title.trim() ? '제목을 입력해 주세요.' : '';
+    const errSummary = submitted && !form.summary.trim() ? '요약을 입력해 주세요.' : '';
+    const errContent = submitted && !form.content.trim() ? '본문을 입력해 주세요.' : '';
+
     const missing = [!form.title.trim() && '제목', !form.summary.trim() && '요약', !form.content.trim() && '본문'].filter(Boolean) as string[];
 
     const publish = async () => {
         if (state.kind === 'publishing') return;
         if (missing.length) {
+            setSubmitted(true);
             setState({ kind: 'error', message: `${missing.join(', ')}을(를) 채워 주세요` });
             return;
         }
@@ -238,20 +258,25 @@ const Editor: React.FC<{ onExpired: () => void }> = ({ onExpired }) => {
             <div className={preview ? 'hidden' : 'grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px]'}>
                 <div className="min-w-0 space-y-5">
                     <div>
-                        <Label htmlFor="w-title">제목</Label>
-                        <input id="w-title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className={`${field} text-base font-semibold`} placeholder="글 제목" />
+                        <Label htmlFor="w-title" required>
+                            제목
+                        </Label>
+                        <input id="w-title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} aria-required="true" aria-invalid={!!errTitle} aria-describedby={errTitle ? 'w-title-err' : undefined} className={`${field} text-base font-semibold ${errTitle ? 'border-red-400' : ''}`} placeholder="글 제목" />
+                        {errTitle && <FieldError id="w-title-err">{errTitle}</FieldError>}
                     </div>
                     <div>
-                        <Label htmlFor="w-summary" hint="목록 카드와 검색 결과에 보입니다">
+                        <Label htmlFor="w-summary" hint="목록 카드와 검색 결과에 보입니다" required>
                             요약
                         </Label>
-                        <textarea id="w-summary" value={form.summary} onChange={(e) => setForm({ ...form, summary: e.target.value })} className={`${field} min-h-[72px]`} placeholder="한두 문장" />
+                        <textarea id="w-summary" value={form.summary} onChange={(e) => setForm({ ...form, summary: e.target.value })} aria-required="true" aria-invalid={!!errSummary} aria-describedby={errSummary ? 'w-summary-err' : undefined} className={`${field} min-h-[72px] ${errSummary ? 'border-red-400' : ''}`} placeholder="한두 문장" />
+                        {errSummary && <FieldError id="w-summary-err">{errSummary}</FieldError>}
                     </div>
                     <div>
-                        <span className="mb-1.5 block text-xs font-semibold text-theme-text">본문</span>
-                        <div className="rounded-md border border-theme-border px-2 py-3">
+                        <span className="mb-1.5 block text-xs font-semibold text-theme-text after:ml-0.5 after:text-red-600 after:content-['*']">본문</span>
+                        <div className={`rounded-md border px-2 py-3 ${errContent ? 'border-red-400' : 'border-theme-border'}`} aria-describedby={errContent ? 'w-content-err' : undefined}>
                             <BlockNoteEditor theme="light" initialMarkdown={form.content} onChange={onContent} />
                         </div>
+                        {errContent && <FieldError id="w-content-err">{errContent}</FieldError>}
                     </div>
                 </div>
                 <aside className="space-y-5">

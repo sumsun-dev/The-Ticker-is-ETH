@@ -42,4 +42,21 @@ describe('AdminWrite', () => {
         expect(JSON.parse(init.body)).toMatchObject({ password: 'pw', title: '새 글', summary: '한 줄 요약', content: '# 본문', category: 'Research', thumbnailUrl: '/assets/thumbs/eck-navy.png' });
         await waitFor(() => expect(screen.getByRole('link', { name: '글 주소 열기' })).toHaveAttribute('href', '/contents/research-1'));
     });
+
+    it('빈 칸은 칸 옆 오류와 aria-invalid 로 알리고, 쓰는 중에는 이탈 경고를 건다', async () => {
+        sessionStorage.setItem('publishKey', 'pw');
+        vi.stubGlobal('fetch', vi.fn());
+        const add = vi.spyOn(window, 'addEventListener');
+        renderWithProviders(<AdminWrite />);
+        expect(screen.getByLabelText('제목')).not.toHaveAttribute('aria-invalid', 'true');
+        fireEvent.click(screen.getByRole('button', { name: '발행' }));
+        const title = await screen.findByLabelText('제목');
+        expect(title).toHaveAttribute('aria-invalid', 'true');
+        expect(title).toHaveAttribute('aria-describedby', 'w-title-err');
+        expect(screen.getByText('제목을 입력해 주세요.')).toHaveAttribute('id', 'w-title-err');
+        expect(add.mock.calls.some(([e]) => e === 'beforeunload')).toBe(false);
+        fireEvent.change(title, { target: { value: '쓰는 중' } });
+        await waitFor(() => expect(add.mock.calls.some(([e]) => e === 'beforeunload')).toBe(true));
+        add.mockRestore();
+    });
 });
