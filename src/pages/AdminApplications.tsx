@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Copy, Loader2 } from 'lucide-react';
+import { Copy, Loader2, X } from 'lucide-react';
 import { teamAvatars } from '../data/teamAvatars';
 import AdminShell, { AdminLogin } from '../components/admin/AdminShell';
 import { btnCls, btnOnCls, inputCls, LoadError, PageHeader, Toast, type ToastMsg } from '../components/admin/ui';
@@ -121,7 +121,7 @@ const Contact: React.FC<{ value: string; href?: string; copyText?: string; onToa
     </span>
 );
 
-const Item: React.FC<{ a: Application; pw: string; open: boolean; onToggle: () => void; onChanged: () => void; onToast: (t: ToastMsg) => void; onError: (e: unknown) => void }> = ({ a, pw, open, onToggle, onChanged, onToast, onError }) => {
+const Item: React.FC<{ a: Application; pw: string; open: boolean; onToggle: () => void; onChanged: () => void; onToast: (t: ToastMsg) => void; onError: (e: unknown) => void; onStart: () => void }> = ({ a, pw, open, onToggle, onChanged, onToast, onError, onStart }) => {
     const [dmFailed, setDmFailed] = useState(false);
     const [ask, setAsk] = useState<Status | 'delete' | null>(null);
     const headRef = useRef<HTMLButtonElement>(null);
@@ -134,14 +134,16 @@ const Item: React.FC<{ a: Application; pw: string; open: boolean; onToggle: () =
         setAsk(null);
         headRef.current?.focus();
     };
-    const act = (path: string, body: unknown, doneMsg?: string) =>
-        api(pw, path, body)
+    const act = (path: string, body: unknown, doneMsg?: string) => {
+        onStart();
+        return api(pw, path, body)
             .then(async (r) => {
                 setDmFailed(((await r.json().catch(() => ({}))) as { notified?: boolean }).notified === false);
                 if (doneMsg) onToast({ text: doneMsg });
                 onChanged();
             })
             .catch(onError);
+    };
     return (
         <li className="rounded-md border border-theme-border bg-theme-bg">
             <button ref={headRef} onClick={onToggle} aria-expanded={open} className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-700 grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 py-3 text-left lg:grid-cols-[110px_1fr_1fr_120px_90px_110px]">
@@ -278,6 +280,7 @@ const AdminApplications: React.FC = () => {
         fetchList(password).then((items) => {
             sessionStorage.setItem(KEY, password);
             setPw(password);
+            setNotice('');
             setLoad({ state: 'ok', items });
         });
 
@@ -309,9 +312,12 @@ const AdminApplications: React.FC = () => {
                 <>
                     <PageHeader title="컨트리뷰터 지원" description={`총 ${load.items.length}건`} />
                     {notice && (
-                        <p role="alert" className="mb-3 text-sm text-red-600">
-                            {notice}
-                        </p>
+                        <div role="alert" className="mb-3 flex items-center gap-2 text-sm text-red-600">
+                            <span className="min-w-0 flex-1">{notice}</span>
+                            <button type="button" onClick={() => setNotice('')} aria-label="오류 안내 닫기" className={`${btnCls()} shrink-0 px-2`}>
+                                <X size={14} aria-hidden="true" />
+                            </button>
+                        </div>
                     )}
                     {load.items.length > 0 && (
                         <div className="mb-3 flex flex-wrap items-center gap-2">
@@ -330,7 +336,7 @@ const AdminApplications: React.FC = () => {
                     ) : (
                         <ul className="space-y-2">
                             {shown.map((a) => (
-                                <Item key={a.id} a={a} pw={pw} open={openId === a.id} onToggle={() => setOpenId(openId === a.id ? '' : a.id)} onChanged={() => void reload()} onToast={setToast} onError={fail} />
+                                <Item key={a.id} a={a} pw={pw} open={openId === a.id} onToggle={() => setOpenId(openId === a.id ? '' : a.id)} onChanged={() => void reload()} onToast={setToast} onError={fail} onStart={() => setNotice('')} />
                             ))}
                         </ul>
                     )}

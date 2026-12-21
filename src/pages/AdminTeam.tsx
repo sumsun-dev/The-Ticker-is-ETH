@@ -187,7 +187,7 @@ const AdminTeam: React.FC = () => {
   const [toast, setToast] = useState<ToastMsg | null>(null);
   const closeToast = useCallback(() => setToast(null), []);
   const [editErr, setEditErr] = useState(''); // 편집기 안 저장 버튼 위에 보이는 저장 오류
-  const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
+  const [notice, setNotice] = useState<{ ok: boolean; text: string; reload?: boolean } | null>(null);
 
   const open = (password: string) =>
     fetchTeam(password).then((d) => {
@@ -232,10 +232,16 @@ const AdminTeam: React.FC = () => {
     setEditErr('');
     try {
       await api(pw, '/api/admin/team', { sha: data.sha, overrides: next });
-      setData(await fetchTeam(pw));
-      setToast({ text: SAVED });
+      // 저장은 끝났다. 재조회가 실패해도 같은 내용을 다시 저장(409)하지 않게 안내만 한다
       if (doneEditing) setEditing('');
       setConfirmDel('');
+      try {
+        setData(await fetchTeam(pw));
+        setToast({ text: SAVED });
+      } catch (e2) {
+        if (e2 instanceof AuthError) fail(e2);
+        else setNotice({ ok: false, text: '저장했습니다. 목록을 새로 불러오지 못했습니다.', reload: true });
+      }
     } catch (e) {
       if (e instanceof AuthError) fail(e);
       else if (doneEditing) setEditErr(e instanceof Error ? e.message : '저장 실패');
@@ -355,7 +361,28 @@ const AdminTeam: React.FC = () => {
         ))}
         <button onClick={() => { setEditErr(''); setEditing('+new'); }} className={`${btnCls('primary')} ml-auto`}>멤버 추가</button>
       </div>
-      {notice && <p role="status" className={`mb-3 text-sm ${notice.ok ? 'text-green-700' : 'text-red-600'}`}>{notice.text}</p>}
+      {notice && (
+        <div role="status" className={`mb-3 flex flex-wrap items-center gap-2 text-sm ${notice.ok ? 'text-green-700' : 'text-red-600'}`}>
+          <span>{notice.text}</span>
+          {notice.reload && (
+            <button
+              type="button"
+              onClick={() =>
+                fetchTeam(pw).then(
+                  (d) => {
+                    setData(d);
+                    setNotice(null);
+                  },
+                  (e: unknown) => (e instanceof AuthError ? fail(e) : setNotice({ ok: false, text: '저장했습니다. 목록을 새로 불러오지 못했습니다.', reload: true })),
+                )
+              }
+              className={btn}
+            >
+              다시 불러오기
+            </button>
+          )}
+        </div>
+      )}
       {editing === '+new' && (
         <div className="mb-3 rounded-md border border-theme-border bg-theme-bg">
           <p className="px-4 pt-3 font-semibold text-theme-text">멤버 추가</p>

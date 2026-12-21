@@ -142,3 +142,27 @@ describe('AdminApplications 연락처', () => {
         expect(await screen.findByRole('alert')).toHaveTextContent('복사하지 못했습니다');
     });
 });
+
+describe('AdminApplications 오류 안내', () => {
+    beforeEach(() => sessionStorage.setItem('applicationsKey', 'pw'));
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('오류 안내는 닫기 버튼으로 닫고, 다음 요청이 성공하면 사라진다', async () => {
+        let fail = true;
+        vi.stubGlobal('fetch', vi.fn().mockImplementation(async (url: string) => {
+            if (String(url).includes('status')) return fail ? { ok: false, status: 500, json: async () => ({}) } : { ok: true, status: 200, json: async () => ({ notified: true }) };
+            return { ok: true, status: 200, json: async () => ({ items: [item] }) };
+        }));
+        renderWithProviders(<AdminApplications />);
+        fireEvent.click(await screen.findByRole('button', { name: /김하늘/ }));
+        fireEvent.click(screen.getByRole('button', { name: '검토 중' }));
+        expect(await screen.findByRole('alert')).toHaveTextContent('요청 실패 (500)');
+        fireEvent.click(screen.getByRole('button', { name: '오류 안내 닫기' }));
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: '검토 중' }));
+        await screen.findByRole('alert');
+        fail = false;
+        fireEvent.click(screen.getByRole('button', { name: '검토 중' }));
+        await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
+    });
+});
