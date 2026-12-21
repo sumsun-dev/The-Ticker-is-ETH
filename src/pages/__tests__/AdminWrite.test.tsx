@@ -9,7 +9,10 @@ vi.mock('../../components/editor/BlockNoteEditor', () => ({
 }));
 
 describe('AdminWrite', () => {
-    beforeEach(() => sessionStorage.clear());
+    beforeEach(() => {
+        sessionStorage.clear();
+        localStorage.removeItem('adminWriteDraft');
+    });
     afterEach(() => vi.unstubAllGlobals());
 
     it('비밀번호를 확인한 뒤 작성 화면을 연다', async () => {
@@ -58,5 +61,41 @@ describe('AdminWrite', () => {
         fireEvent.change(title, { target: { value: '쓰는 중' } });
         await waitFor(() => expect(add.mock.calls.some(([e]) => e === 'beforeunload')).toBe(true));
         add.mockRestore();
+    });
+
+    it('쓴 내용을 1초 뒤 초안으로 저장하고, 다시 열면 복원하며, 지우면 비운다', async () => {
+        sessionStorage.setItem('publishKey', 'pw');
+        vi.stubGlobal('fetch', vi.fn());
+        const first = renderWithProviders(<AdminWrite />);
+        fireEvent.change(screen.getByLabelText('제목'), { target: { value: '초안 제목' } });
+        await waitFor(() => expect(JSON.parse(localStorage.getItem('adminWriteDraft') ?? '{}')).toMatchObject({ title: '초안 제목' }), { timeout: 2500 });
+        first.unmount();
+        renderWithProviders(<AdminWrite />);
+        expect(screen.getByLabelText('제목')).toHaveValue('초안 제목');
+        expect(screen.getByText(/저장된 초안을 불러왔습니다/)).toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: '지우기' }));
+        expect(screen.getByLabelText('제목')).toHaveValue('');
+        expect(localStorage.getItem('adminWriteDraft')).toBeNull();
+    });
+
+    it('발행 중 401 이면 편집기를 두고 비밀번호를 다시 받아 같은 내용으로 발행한다', async () => {
+        sessionStorage.setItem('publishKey', 'old');
+        const fetchMock = vi.fn().mockImplementation(async (url: string, init: { body: string }) => {
+            if (url === '/api/auth/verify') return { ok: true, status: 200, json: async () => ({}) };
+            const ok = JSON.parse(init.body).password === 'new';
+            return { ok, status: ok ? 200 : 401, json: async () => (ok ? { id: 'r-2' } : {}) };
+        });
+        vi.stubGlobal('fetch', fetchMock);
+        renderWithProviders(<AdminWrite />);
+        fireEvent.change(screen.getByLabelText('제목'), { target: { value: '긴 글' } });
+        fireEvent.change(screen.getByLabelText(/요약/), { target: { value: '요약' } });
+        fireEvent.change(screen.getByLabelText('본문 입력'), { target: { value: '본문' } });
+        fireEvent.click(screen.getByRole('button', { name: '발행' }));
+        expect(await screen.findByText(/로그인이 만료됐습니다/)).toBeInTheDocument();
+        expect(screen.getByLabelText('제목')).toHaveValue('긴 글');
+        fireEvent.change(screen.getByLabelText('관리자 비밀번호'), { target: { value: 'new' } });
+        fireEvent.click(screen.getByRole('button', { name: /다시 인증하고 발행/ }));
+        expect(await screen.findByText('발행했습니다')).toBeInTheDocument();
+        expect(localStorage.getItem('adminWriteDraft')).toBeNull();
     });
 });

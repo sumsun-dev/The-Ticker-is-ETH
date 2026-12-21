@@ -2,7 +2,7 @@
  * 관리자 콘텐츠 작성. 발행하면 /api/research/publish가 글(md)과 인덱스를 GitHub main에 커밋하고,
  * 서버가 10분마다 main을 배포하므로 사이트에는 그 뒤에 보인다.
  */
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { CheckCircle2, Eye, ImagePlus, Loader2, PenLine, Send, Sparkles } from 'lucide-react';
@@ -34,6 +34,25 @@ const PRESETS = [
     { url: '/assets/thumbs/eck-paper.png', label: '밝은 배경' },
     { url: '/assets/eck-og.png', label: '사이트 대표' },
 ];
+
+/** 작성 중 초안 자동 저장. 업로드한 이미지 데이터는 크기 때문에 넣지 않는다 */
+const DRAFT_KEY = 'adminWriteDraft';
+interface Draft {
+    title: string;
+    summary: string;
+    content: string;
+    preset: string;
+    author: string;
+}
+const readDraft = (): Draft | null => {
+    try {
+        const d = JSON.parse(localStorage.getItem(DRAFT_KEY) ?? 'null') as Partial<Draft> | null;
+        if (!d || !(d.title || d.summary || d.content)) return null;
+        return { title: d.title ?? '', summary: d.summary ?? '', content: d.content ?? '', preset: d.preset ?? '', author: d.author ?? '' };
+    } catch {
+        return null;
+    }
+};
 
 type Thumb = { kind: 'preset'; url: string } | { kind: 'upload'; image: PreparedImage; name: string };
 const thumbSrc = (t: Thumb) => (t.kind === 'preset' ? t.url : t.image.dataUrl);
@@ -147,7 +166,7 @@ async function verify(password: string) {
     localStorage.setItem('isAdmin', 'true');
 }
 
-const Editor: React.FC<{ onExpired: () => void }> = ({ onExpired }) => {
+const Editor: React.FC = () => {
     const authors = useMemo<Author[]>(() => {
         const seen = new Set<string>();
         return [...mockMembers, ...mockContributors]
@@ -155,9 +174,16 @@ const Editor: React.FC<{ onExpired: () => void }> = ({ onExpired }) => {
             .map((p) => ({ name: p.name, avatarUrl: p.avatarUrl }))
             .sort((a, b) => a.name.localeCompare(b.name));
     }, []);
-    const [author, setAuthor] = useState<Author>(() => authors[0] ?? { name: '', avatarUrl: '' });
-    const [form, setForm] = useState({ title: '', summary: '', content: '' });
-    const [thumb, setThumb] = useState<Thumb>({ kind: 'preset', url: PRESETS[0].url });
+    const [draft] = useState(readDraft);
+    const [restored, setRestored] = useState(!!draft);
+    const [editorKey, setEditorKey] = useState(0);
+    const [author, setAuthor] = useState<Author>(() => authors.find((a) => a.name === draft?.author) ?? authors[0] ?? { name: '', avatarUrl: '' });
+    const [form, setForm] = useState({ title: draft?.title ?? '', summary: draft?.summary ?? '', content: draft?.content ?? '' });
+    const [thumb, setThumb] = useState<Thumb>({ kind: 'preset', url: PRESETS.find((p) => p.url === draft?.preset)?.url ?? PRESETS[0].url });
+    const [needAuth, setNeedAuth] = useState(false);
+    const [authPw, setAuthPw] = useState('');
+    const [authErr, setAuthErr] = useState('');
+    const [authBusy, setAuthBusy] = useState(false);
     const [preview, setPreview] = useState(false);
     const [state, setState] = useState<{ kind: 'idle' } | { kind: 'publishing' } | { kind: 'error'; message: string } | { kind: 'done'; id: string; title: string }>({ kind: 'idle' });
     const onContent = useCallback((content: string) => setForm((f) => ({ ...f, content })), []);
@@ -171,6 +197,20 @@ const Editor: React.FC<{ onExpired: () => void }> = ({ onExpired }) => {
         window.addEventListener('beforeunload', warn);
         return () => window.removeEventListener('beforeunload', warn);
     }, [dirty]);
+    // 1초 쉬면 초안을 저장한다. 발행에 성공하면(done) 저장하지 않고 지운다
+    const firstRun = useRef(true);
+    useEffect(() => {
+        if (state.kind === 'done') return;
+        if (firstRun.current) {
+            firstRun.current = false;
+            return;
+        }
+        const t = setTimeout(() => {
+            if (form.title || form.summary || form.content) localStorage.setItem(DRAFT_KEY, JSON.stringify({ ...form, preset: thumb.kind === 'preset' ? thumb.url : '', author: author.name }));
+            else localStorage.removeItem(DRAFT_KEY);
+        }, 1000);
+        return () => clearTimeout(t);
+    }, [form, thumb, author, state.kind]);
     const errTitle = submitted && !form.title.trim() ? '제목을 입력해 주세요.' : '';
     const errSummary = submitted && !form.summary.trim() ? '요약을 입력해 주세요.' : '';
     const errContent = submitted && !form.content.trim() ? '본문을 입력해 주세요.' : '';
@@ -185,7 +225,7 @@ const Editor: React.FC<{ onExpired: () => void }> = ({ onExpired }) => {
             return;
         }
         const password = sessionStorage.getItem('publishKey');
-        if (!password) return onExpired();
+        if (!password) return setNeedAuth(true);
         setState({ kind: 'publishing' });
         try {
             const res = await fetch('/api/research/publish', {
@@ -194,11 +234,15 @@ const Editor: React.FC<{ onExpired: () => void }> = ({ onExpired }) => {
                 body: JSON.stringify({ password, title: form.title.trim(), author: author.name, authorAvatar: author.avatarUrl, category: 'Research', summary: form.summary.trim(), content: form.content, thumbnailUrl: thumb.kind === 'preset' ? thumb.url : '', ...(thumb.kind === 'upload' ? { thumbnailImage: { type: thumb.image.type, data: thumb.image.data } } : {}) }),
             });
             if (res.status === 401) {
+                // 편집기는 그대로 두고 비밀번호만 다시 받는다
                 sessionStorage.removeItem('publishKey');
-                return onExpired();
+                setState({ kind: 'idle' });
+                setNeedAuth(true);
+                return;
             }
             const body = (await res.json().catch(() => ({}))) as { id?: string; error?: string; detail?: string; hint?: string };
             if (!res.ok || !body.id) throw new Error([body.error ?? `발행 실패 (${res.status})`, body.detail, body.hint].filter(Boolean).join(' · '));
+            localStorage.removeItem(DRAFT_KEY);
             setState({ kind: 'done', id: body.id, title: form.title.trim() });
         } catch (err) {
             setState({ kind: 'error', message: err instanceof Error ? err.message : '발행 실패' });
@@ -219,6 +263,7 @@ const Editor: React.FC<{ onExpired: () => void }> = ({ onExpired }) => {
                         onClick={() => {
                             setForm({ title: '', summary: '', content: '' });
                             setThumb({ kind: 'preset', url: PRESETS[0].url });
+                            setEditorKey((k) => k + 1);
                             setState({ kind: 'idle' });
                         }}
                         className={btnCls('primary')}
@@ -248,6 +293,57 @@ const Editor: React.FC<{ onExpired: () => void }> = ({ onExpired }) => {
                 }
             />
 
+            {restored && (
+                <p role="status" className="mb-5 flex flex-wrap items-center gap-x-3 rounded-md border border-theme-border bg-theme-bg-secondary px-3 py-1 text-sm text-theme-text-secondary">
+                    저장된 초안을 불러왔습니다
+                    <button
+                        type="button"
+                        onClick={() => {
+                            localStorage.removeItem(DRAFT_KEY);
+                            setForm({ title: '', summary: '', content: '' });
+                            setThumb({ kind: 'preset', url: PRESETS[0].url });
+                            setEditorKey((k) => k + 1);
+                            setRestored(false);
+                        }}
+                        className={btnCls()}
+                    >
+                        지우기
+                    </button>
+                </p>
+            )}
+
+            {needAuth && (
+                <form
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        if (!authPw || authBusy) return;
+                        setAuthBusy(true);
+                        setAuthErr('');
+                        verify(authPw)
+                            .then(() => {
+                                setNeedAuth(false);
+                                setAuthPw('');
+                                return publish();
+                            })
+                            .catch((err: unknown) => setAuthErr(err instanceof Error ? err.message : '확인 실패'))
+                            .finally(() => setAuthBusy(false));
+                    }}
+                    className="mb-5 rounded-md border border-amber-300 bg-amber-50 p-3"
+                >
+                    <p role="alert" className="mb-2 text-sm text-amber-900">
+                        로그인이 만료됐습니다. 비밀번호를 다시 넣어 주세요. 쓰던 내용은 그대로 있습니다.
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                        <input type="password" value={authPw} onChange={(e) => setAuthPw(e.target.value)} aria-label="관리자 비밀번호" placeholder="관리자 비밀번호" autoFocus className={`${field} max-w-xs flex-1`} />
+                        <button type="submit" disabled={authBusy} className={btnCls('primary')}>
+                            {authBusy && <Loader2 size={14} className="animate-spin" aria-hidden="true" />}
+                            다시 인증하고 발행
+                        </button>
+                    </div>
+                    {authErr && <p className="mt-2 text-sm text-red-600">{authErr}</p>}
+                </form>
+            )}
+
             {state.kind === 'error' && (
                 <p role="alert" className="mb-5 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                     {state.message}
@@ -274,7 +370,7 @@ const Editor: React.FC<{ onExpired: () => void }> = ({ onExpired }) => {
                     <div>
                         <span className="mb-1.5 block text-xs font-semibold text-theme-text after:ml-0.5 after:text-red-600 after:content-['*']">본문</span>
                         <div className={`rounded-md border px-2 py-3 ${errContent ? 'border-red-400' : 'border-theme-border'}`} aria-describedby={errContent ? 'w-content-err' : undefined}>
-                            <BlockNoteEditor theme="light" initialMarkdown={form.content} onChange={onContent} />
+                            <BlockNoteEditor key={editorKey} theme="light" initialMarkdown={form.content} onChange={onContent} />
                         </div>
                         {errContent && <FieldError id="w-content-err">{errContent}</FieldError>}
                     </div>
@@ -316,7 +412,7 @@ const AdminWrite: React.FC = () => {
     return (
         <AdminShell active="write">
             {authed ? (
-                <Editor onExpired={() => setAuthed(false)} />
+                <Editor />
             ) : (
                 <AdminLogin
                     title="콘텐츠 작성"
