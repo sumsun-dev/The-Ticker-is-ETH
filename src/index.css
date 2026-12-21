@@ -37,6 +37,12 @@
     color: var(--text-primary);
   }
 
+  /* 키보드 포커스 표시. 유틸리티(focus-visible:outline-none 등)가 있는 곳은 그쪽이 이긴다 */
+  :focus-visible {
+    outline: 2px solid theme('colors.brand.accent');
+    outline-offset: 2px;
+  }
+
   body {
     @apply font-sans antialiased;
     /* 한국어를 글자가 아닌 어절 단위로 줄바꿈한다. 공백 없는 긴 영문·URL만 예외로 끊는다 */
