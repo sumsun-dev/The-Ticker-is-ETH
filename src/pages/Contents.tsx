@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Search, BookOpen, Clock, ArrowRight, PenSquare, ChevronDown } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { parseReadMinutes } from '../utils/readTime';
 import { loadContentsIndex, type ResearchIndexItem } from '../data/researchData';
 import { getAvatarFallbackUrl } from '../utils/members';
 import EthThumbnail from '../components/shared/EthThumbnail';
@@ -281,7 +282,7 @@ const Contents: React.FC = () => {
                                         </div>
                                         <div className="flex items-center gap-1.5 text-theme-text-muted">
                                             <Clock size={14} />
-                                            <span>{item.readTime}</span>
+                                            <span>{t('detail.readMinutes', { count: parseReadMinutes(item.readTime) })}</span>
                                         </div>
                                     </div>
                                     <Link

@@ -13,6 +13,7 @@ import { getAvatarFallbackUrl } from '../utils/members';
 import EthThumbnail from '../components/shared/EthThumbnail';
 import type { NewsFeedData } from '../types/news';
 import usePageMeta from '../hooks/usePageMeta';
+import { parseReadMinutes } from '../utils/readTime';
 import { cleanCardText } from '../utils/cardText';
 import JsonLd from '../components/common/JsonLd';
 import { articleLd, breadcrumbLd } from '../utils/structuredData';
@@ -221,7 +222,7 @@ const ContentsDetail: React.FC = () => {
                                         via {post.forwardedFrom === 'Unknown' ? t('forwardedFromUnknown') : post.forwardedFrom}
                                     </span>
                                 )}
-                                <span className="text-theme-text-muted text-sm">{post.readTime} {t('detail.read')}</span>
+                                <span className="text-theme-text-muted text-sm">{t('detail.readMinutes', { count: parseReadMinutes(post.readTime) })}</span>
                             </div>
                             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-theme-text mb-8 leading-tight">
                                 {clean?.title ?? post.title}
