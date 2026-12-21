@@ -355,7 +355,7 @@ const AdminTeam: React.FC = () => {
               <li key={r.key} className="rounded-md border border-theme-border bg-theme-bg">
                 <div className="flex flex-wrap items-center gap-3 px-4 py-3">
                   {e.avatarUrl ? <img src={e.avatarUrl} alt="" loading="lazy" className="h-9 w-9 rounded-full bg-zinc-200 object-cover" /> : <div className="h-9 w-9 rounded-full bg-zinc-200" />}
-                  <div className="min-w-0 flex-1">
+                  <div className="min-w-0 grow basis-[calc(100%-3.75rem)] sm:basis-0">
                     <p className="truncate font-semibold text-theme-text">{e.name}{r.hidden && !r.removed && <span className="ml-2 text-xs font-normal text-theme-text-muted">가림</span>}</p>
                     <p className="truncate text-xs text-theme-text-muted">{e.role}</p>
                   </div>
