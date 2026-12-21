@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import { Scatter, type ScatterPoint } from '../charts';
+import { Delta } from '../ui';
+import { Scatter, Sparkline, type ScatterPoint } from '../charts';
 
 const pt = (key: string, date: string, value: number): ScatterPoint => ({ key, date, value, color: '#000', title: key });
 
@@ -20,5 +21,24 @@ describe('Scatter', () => {
     it('값이 모두 0이어도 깨지지 않는다', () => {
         const { container } = render(<Scatter points={[pt('a', '2026-01-01', 0), pt('b', '2026-01-05', 0)]} unit="회" />);
         expect(container.querySelectorAll('circle')).toHaveLength(2);
+    });
+});
+
+describe('Sparkline·Delta', () => {
+    it('점이 부족하면 기록 부족, 값이 모두 같으면 변화 없음', () => {
+        const { rerender } = render(<Sparkline values={[1, null, 2]} color="#000" label="x" />);
+        expect(screen.getByText('기록 부족')).toBeInTheDocument();
+        rerender(<Sparkline values={[5, 5, 5, 5]} color="#000" label="x" />);
+        expect(screen.getByText('변화 없음')).toBeInTheDocument();
+        rerender(<Sparkline values={[1, 2, 3]} color="#000" label="x" />);
+        expect(screen.getByRole('img', { name: 'x' })).toBeInTheDocument();
+    });
+    it('0이 아닌 변화가 반올림으로 0이 되면 <1%', () => {
+        const { rerender } = render(<Delta cur={1002} prev={1000} />);
+        expect(screen.getByText(/<1%/)).toBeInTheDocument();
+        rerender(<Delta cur={1000} prev={1000} />);
+        expect(screen.getByText(/^0%/)).toBeInTheDocument();
+        rerender(<Delta cur={1100} prev={1000} />);
+        expect(screen.getByText(/\+10%/)).toBeInTheDocument();
     });
 });

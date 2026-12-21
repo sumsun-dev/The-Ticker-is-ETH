@@ -96,7 +96,7 @@ const AdminShell: React.FC<{ active?: AdminPage; width?: keyof typeof WIDTH; foo
           <LogOut size={15} aria-hidden="true" />
         </button>
       </header>
-      <main id="admin-main" tabIndex={-1} className={`focus:outline-none mr-auto w-full ${WIDTH[width]} px-4 pb-20 pt-6 md:px-10 md:pt-8`}>{children}</main>
+      <main id="admin-main" tabIndex={-1} className={`focus:outline-none mr-auto min-[2200px]:mx-auto w-full ${WIDTH[width]} px-4 pb-20 pt-6 md:px-10 md:pt-8`}>{children}</main>
     </div>
   );
 };

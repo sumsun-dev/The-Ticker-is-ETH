@@ -33,7 +33,8 @@ export const Sparkline: React.FC<{ values: Array<number | null>; color: string; 
   const h = 36;
   const known = values.filter((v): v is number => v !== null);
   // 점 두 개로는 추이라 하기 어렵다
-  if (known.length < 3) return <div className="h-7" aria-hidden="true" />;
+  if (known.length < 3) return <div className="flex h-7 items-center text-[11px] text-theme-text-muted">기록 부족</div>;
+  if (known.every((v) => v === known[0])) return <div className="flex h-7 items-center text-[11px] text-theme-text-muted">변화 없음</div>;
   const max = Math.max(1, ...known);
   const line = linePath(values, w, h, max);
   const firstIdx = values.findIndex((v) => v !== null);

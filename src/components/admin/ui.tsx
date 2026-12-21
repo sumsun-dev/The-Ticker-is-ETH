@@ -134,12 +134,12 @@ export const Panel: React.FC<{ title: string; hint?: string; className?: string;
 export const Delta: React.FC<{ cur: number | null; prev: number | null; reason?: string; suffix?: string }> = ({ cur, prev, reason = '비교 데이터 없음', suffix = '%' }) => {
   if (cur === null || prev === null || prev === 0) return <span className="text-theme-text-muted">{reason}</span>;
   const p = suffix === '%p' ? Math.round((cur - prev) * 10) / 10 : Math.round(((cur - prev) / prev) * 100);
-  const cls = p > 0 ? 'text-green-700' : p < 0 ? 'text-orange-700' : 'text-theme-text-muted';
+  // 0이 아닌데 반올림하면 0인 변화는 0으로 보이지 않게
+  const tiny = p === 0 && cur !== prev;
+  const cls = tiny ? 'text-theme-text-muted' : p > 0 ? 'text-green-700' : p < 0 ? 'text-orange-700' : 'text-theme-text-muted';
   return (
     <span className={`font-medium tabular-nums ${cls}`}>
-      {p > 0 ? '+' : ''}
-      {p}
-      {suffix}
+      {tiny ? `<${suffix === '%p' ? '0.1' : '1'}${suffix}` : `${p > 0 ? '+' : ''}${p}${suffix}`}
       <span className="sr-only"> 이전 기간 대비</span>
     </span>
   );
