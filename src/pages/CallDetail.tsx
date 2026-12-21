@@ -98,6 +98,7 @@ const CallDetail: React.FC = () => {
         canonical: `/calls/${id ?? ''}`,
         type: 'article',
         publishedTime: call?.date,
+        noindex: calls !== null && !call,
     });
 
     const updates = useMemo(() => (call && calls ? laterTargetUpdates(call, calls) : {}), [call, calls]);

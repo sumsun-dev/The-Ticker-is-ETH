@@ -42,6 +42,7 @@ const EipDetail: React.FC = () => {
         canonical: `/eips/${number ?? ''}`,
         type: 'article',
         publishedTime: r?.generatedAt.slice(0, 10),
+        noindex: records !== null && !r,
     });
 
     if (records === null) {

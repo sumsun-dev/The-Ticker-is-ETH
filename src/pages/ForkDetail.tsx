@@ -24,7 +24,7 @@ const ForkDetail: React.FC = () => {
     const [calls, setCalls] = useState<CallRecord[]>([]);
     const [impact, setImpact] = useState<ForkImpact | null>(null);
     const [topics, setTopics] = useState<ReadonlySet<string>>(new Set());
-    usePageMeta({ title: f ? T(`${f.name} 하드포크`, `${f.name} hard fork`) : T('하드포크', 'Hard Forks'), description: f?.summary ?? '', descriptionHint: T('이더리움 하드포크에서 무엇이 바뀌었는지, 어떤 EIP가 들어갔는지 정리한 해설입니다.', 'What changed in this Ethereum hard fork and which EIPs it included.'), canonical: `/forks/${slug}` });
+    usePageMeta({ title: f ? T(`${f.name} 하드포크`, `${f.name} hard fork`) : T('하드포크', 'Hard Forks'), description: f?.summary ?? '', descriptionHint: T('이더리움 하드포크에서 무엇이 바뀌었는지, 어떤 EIP가 들어갔는지 정리한 해설입니다.', 'What changed in this Ethereum hard fork and which EIPs it included.'), canonical: `/forks/${slug}`, noindex: !f });
 
     useEffect(() => {
         loadEipList().then((x) => setTitles(new Map(x.eips.map((e) => [e.number, e.titleKo])))).catch(() => undefined);
