@@ -61,7 +61,7 @@ const SessionRow: React.FC<SessionRowProps> = ({ s, onPhoto }) => {
 
 const EventGenesis: React.FC = () => {
     const { t } = useTranslation('events');
-    usePageMeta({ title: 'Ethereum Korea One · Genesis', description: t('genesis.metaDescription'), image: GENESIS_BANNER });
+    usePageMeta({ title: 'Ethereum Korea One · Genesis', description: t('genesis.metaDescription'), image: GENESIS_BANNER.replace('.webp', '.jpg') });
 
     const [floor, setFloor] = useState<Track>('2f');
     const [lightbox, setLightbox] = useState<{ set: string; index: number } | null>(null);
