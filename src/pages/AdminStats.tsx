@@ -165,7 +165,19 @@ const Dashboard: React.FC<{ data: StatsHistory; updated: string }> = ({ data, up
                 }
             />
 
-            <div className="grid gap-4 xl:grid-cols-3">
+            <nav className="-mt-2 mb-4 flex gap-2 md:hidden" aria-label="이 페이지 구역">
+                {[
+                    ['stats-kpi', '채널별 성과'],
+                    ['stats-members', '기여자'],
+                    ['stats-channel', '채널 상세'],
+                ].map(([id, label]) => (
+                    <button key={id} type="button" onClick={() => document.getElementById(id)?.scrollIntoView({ block: 'start' })} className={btn}>
+                        {label}
+                    </button>
+                ))}
+            </nav>
+
+            <div id="stats-kpi" className="grid scroll-mt-16 gap-4 xl:grid-cols-3">
                 <ChannelKpis
                     ongoing={ongoing}
                     channel="telegram"
@@ -195,12 +207,12 @@ const Dashboard: React.FC<{ data: StatsHistory; updated: string }> = ({ data, up
                 />
             </div>
 
-            <section className="mt-10" aria-label="기여자">
+            <section id="stats-members" className="mt-10 scroll-mt-16" aria-label="기여자">
                 <h2 className="mb-4 text-base font-bold text-theme-text">기여자</h2>
                 <MembersPane data={data} cur={cur} members={members} memberSeries={memberSeries} period={sel} />
             </section>
 
-            <h2 className="mt-14 text-base font-bold text-theme-text">채널 상세</h2>
+            <h2 id="stats-channel" className="mt-14 scroll-mt-16 text-base font-bold text-theme-text">채널 상세</h2>
             <div className="mb-6 mt-2 flex gap-6 border-b border-theme-border" role="tablist" aria-label="채널">
                 {TABS.map((t) => (
                     <button

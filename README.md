@@ -59,7 +59,7 @@ src/
 ├── providers/           # PrivyWrapper (lazy-loaded auth provider)
 ├── hooks/               # usePageMeta, useOwnedBadges, useThirdwebAccount, useTheme
 ├── lib/                 # thirdweb client 초기화
-├── pages/               # Home, About, Team, Contributors, Research, News, Events, Profile, Claim, AdminRewards, NotFound
+├── pages/               # Home, About, Team, Contributors, Research, News, Events, Profile, Claim, NotFound
 ├── types/               # TypeScript 타입 정의
 └── utils/               # 공유 헬퍼 (telegram, members)
 ```

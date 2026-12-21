@@ -69,4 +69,14 @@ describe('AdminApplications 만료', () => {
         fireEvent.change(screen.getByLabelText('이름·이메일 검색'), { target: { value: 'zzz' } });
         expect(screen.getByText('조건에 맞는 지원서가 없습니다.')).toBeInTheDocument();
     });
+
+    it('상세는 빈 값 행을 숨기고 접수 시각을 분 단위까지만 보인다', async () => {
+        vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ items: [item] }) }));
+        renderWithProviders(<AdminApplications />);
+        fireEvent.click(await screen.findByRole('button', { name: /김하늘/ }));
+        expect(screen.queryByText('이해관계 설명')).not.toBeInTheDocument();
+        expect(screen.queryByText('-')).not.toBeInTheDocument();
+        expect(screen.getByText('관심 분야')).toBeInTheDocument();
+        expect(screen.getByText(/2026\. 12\. 20\. 오후 12:00$/)).toBeInTheDocument();
+    });
 });

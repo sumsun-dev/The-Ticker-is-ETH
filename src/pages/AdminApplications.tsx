@@ -48,7 +48,7 @@ const StatusBadge: React.FC<{ status: Status }> = ({ status }) => (
 );
 
 const HANDLE_RE = /^[A-Za-z0-9_]+$/;
-const fmtTime = (iso: string) => new Date(iso).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' });
+const fmtTime = (iso: string) => new Date(iso).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 
 /** 핸들 정규식을 통과한 값으로만 링크를 만든다 */
 const HandleLink: React.FC<{ label: string; base: string; handle: string }> = ({ label, base, handle }) =>
@@ -85,10 +85,11 @@ const Photo: React.FC<{ id: string; pw: string }> = ({ id, pw }) => {
     return url ? <img src={url} alt="프로필 사진" className="h-28 w-28 rounded-md object-cover" /> : <div className="h-28 w-28 rounded-md bg-zinc-200" />;
 };
 
-const Row: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
+const Row: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) =>
+    !children ? null : (
     <div className="grid gap-1 py-1.5 md:grid-cols-[110px_1fr]">
         <dt className="text-xs text-theme-text-muted">{label}</dt>
-        <dd className="whitespace-pre-wrap break-words text-theme-text">{children || '-'}</dd>
+        <dd className="whitespace-pre-wrap break-words text-theme-text">{children}</dd>
     </div>
 );
 
