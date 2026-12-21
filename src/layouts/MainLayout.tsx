@@ -235,10 +235,10 @@ const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                             <p className="text-theme-text-muted max-w-sm">
                                 {t('footer.description')}
                             </p>
-                            <p className="text-theme-text-muted/70 max-w-sm text-xs mt-3">
+                            <p className="text-theme-text-muted max-w-sm text-xs mt-3">
                                 {t('footer.initiative')}
                             </p>
-                            <p className="text-theme-text-muted/70 max-w-sm text-xs mt-2">
+                            <p className="text-theme-text-muted max-w-sm text-xs mt-2">
                                 {t('footer.consortium')}
                             </p>
                         </div>
