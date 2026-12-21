@@ -28,7 +28,7 @@ const UpdatesSection: React.FC = () => {
                         >
                             {t('updates.badge')}
                         </motion.span>
-                        <h2 className="text-3xl md:text-4xl font-bold text-theme-text">{t('updates.title')}</h2>
+                        <h2 className="text-3xl md:text-4xl font-bold text-theme-text text-balance">{t('updates.title')}</h2>
                     </div>
                     <Link to="/contents" className="flex items-center gap-2 text-brand-primary hover:text-brand-accent transition-colors font-semibold group">
                         {t('updates.viewAll')} <ArrowUpRight size={20} className="group-hover:-translate-y-1 group-hover:translate-x-1 transition-transform" />
@@ -83,11 +83,11 @@ const UpdatesSection: React.FC = () => {
                                     {item.date}
                                 </div>
                                 <Link to={`/contents/${item.id}`}>
-                                    <h3 className="text-xl font-bold text-theme-text mb-4 group-hover:text-brand-accent transition-colors line-clamp-2">
+                                    <h3 className="text-xl font-bold text-theme-text mb-4 group-hover:text-brand-accent transition-colors line-clamp-2 text-balance">
                                         {item.title}
                                     </h3>
                                 </Link>
-                                <p className="text-theme-text-muted text-sm mb-6 line-clamp-2">
+                                <p className="text-theme-text-muted text-sm mb-6 line-clamp-2 text-pretty">
                                     {item.summary}
                                 </p>
                                 <Link to={`/contents/${item.id}`} className="text-sm font-bold text-theme-text flex items-center gap-2 group/btn">

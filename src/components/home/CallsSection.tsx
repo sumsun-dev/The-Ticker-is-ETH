@@ -25,8 +25,8 @@ const CallsSection: React.FC = () => {
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 gap-6">
                     <div>
                         <span className="text-brand-accent font-semibold text-sm uppercase tracking-wider mb-2 block">{t('calls.badge')}</span>
-                        <h2 className="text-3xl md:text-4xl font-bold text-theme-text">{t('calls.title')}</h2>
-                        <p className="mt-3 max-w-2xl text-theme-text-secondary">{t('calls.description')}</p>
+                        <h2 className="text-3xl md:text-4xl font-bold text-theme-text text-balance">{t('calls.title')}</h2>
+                        <p className="mt-3 max-w-2xl text-theme-text-secondary text-pretty">{t('calls.description')}</p>
                     </div>
                     <Link to="/calls" className="flex items-center gap-2 text-brand-primary hover:text-brand-accent transition-colors font-semibold group">
                         {t('calls.viewAll')} <ArrowUpRight size={20} className="group-hover:-translate-y-1 group-hover:translate-x-1 transition-transform" />
