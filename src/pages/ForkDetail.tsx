@@ -121,7 +121,7 @@ const ForkDetail: React.FC = () => {
                             {impact.impact.map((x) => (
                                 <div key={x.who} className="grid sm:grid-cols-[8rem_minmax(0,1fr)] gap-1 sm:gap-4 py-3 border-b border-theme-border">
                                     <dt className="font-bold text-sm">{x.who}</dt>
-                                    <dd className="text-sm leading-relaxed text-theme-text-secondary">{x.text}</dd>
+                                    <dd className="max-w-[68ch] text-[15px] leading-relaxed text-theme-text-secondary">{x.text}</dd>
                                 </div>
                             ))}
                         </dl>

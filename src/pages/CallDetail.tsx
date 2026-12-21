@@ -273,7 +273,7 @@ const CallDetail: React.FC = () => {
                             </span>
                         </div>
                         <h1 className="text-3xl md:text-4xl font-bold leading-tight">{call.headline?.replace(/\n/g, ' ') ?? call.title}</h1>
-                        {call.summary && <p className="text-sm md:text-base text-theme-text-secondary leading-relaxed max-w-4xl">{call.summary}</p>}
+                        {call.summary && <p className="text-sm md:text-base text-theme-text-secondary leading-relaxed max-w-[68ch]">{call.summary}</p>}
                         {!isFull && <p className="text-sm text-theme-text-muted">{t('detail.recordOnly')}</p>}
                         {isFull && (
                             <dl className="flex flex-wrap items-center gap-x-6 gap-y-1 text-sm mt-1">
