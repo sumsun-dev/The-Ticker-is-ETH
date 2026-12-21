@@ -8,7 +8,7 @@ import { loadEthCallsFull, type CallRecord, type CallSpeaker } from '../data/eth
 import { eipUrl, loadEipList } from '../data/eipsData';
 import Avatar from '../components/calls/Avatar';
 import RemarkModal from '../components/calls/RemarkModal';
-import { STATUS_DOT, STATUS_TEXT, callLabel, dotDate, holderOfSpeaker, laterTargetUpdates, nextCallEstimate, remarksOf, seriesInfo, speakerOf, splitDuration, videoAt, type Remark } from '../utils/calls';
+import { STATUS_DOT, adjacentCalls, STATUS_TEXT, callLabel, dotDate, holderOfSpeaker, laterTargetUpdates, nextCallEstimate, remarksOf, seriesInfo, speakerOf, splitDuration, videoAt, type Remark } from '../utils/calls';
 
 interface ModalState {
     entries: Remark[];
@@ -106,6 +106,7 @@ const CallDetail: React.FC = () => {
         const later = calls.filter((c) => c.series === call.series && c.date > call.date).sort((a, b) => a.date.localeCompare(b.date))[0];
         return later ? { label: callLabel(later), date: later.date, id: later.id } : nextCallEstimate([call], call.date);
     }, [call, calls]);
+    const { prev, next } = useMemo(() => (call && calls ? adjacentCalls(calls, call) : {}), [call, calls]);
     const host = useMemo(() => call?.speakers.find((s) => /진행|host/i.test(s.role ?? '')) ?? call?.speakers[0], [call]);
     const forks = useMemo(() => [...new Set((call?.decisions ?? []).map((d) => d.fork).filter((f): f is string => Boolean(f)))], [call]);
     const eipStatus = useMemo(() => {
@@ -561,6 +562,26 @@ const CallDetail: React.FC = () => {
                                 ))}
                             </dl>
                         </section>
+                    )}
+                    {(prev || next) && (
+                        <nav aria-label={T('앞뒤 콜', 'Adjacent calls')} className="border-t border-theme-border pt-8 mt-4 grid grid-cols-2 gap-3">
+                            {prev ? (
+                                <Link to={`/calls/${prev.id}`} className="rounded-xl border border-theme-border bg-theme-surface p-4 min-h-[44px] hover:border-brand-accent">
+                                    <span className="block text-xs text-theme-text-muted">{T('이전 콜', 'Previous call')}</span>
+                                    <span className="font-bold">{callLabel(prev)}</span>
+                                    <span className="block text-xs text-theme-text-muted tabular-nums">{dotDate(prev.date)}</span>
+                                </Link>
+                            ) : (
+                                <span />
+                            )}
+                            {next && (
+                                <Link to={`/calls/${next.id}`} className="rounded-xl border border-theme-border bg-theme-surface p-4 min-h-[44px] text-right hover:border-brand-accent">
+                                    <span className="block text-xs text-theme-text-muted">{T('다음 콜', 'Next call')}</span>
+                                    <span className="font-bold">{callLabel(next)}</span>
+                                    <span className="block text-xs text-theme-text-muted tabular-nums">{dotDate(next.date)}</span>
+                                </Link>
+                            )}
+                        </nav>
                     )}
                 </article>
             </div>

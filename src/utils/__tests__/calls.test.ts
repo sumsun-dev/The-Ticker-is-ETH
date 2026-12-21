@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { callLabel, forksOf, groupByMonth, laterTargetUpdates, latestFullCalls, mentionsEip, nextCallEstimate, remarksOf, seriesInfo, speakerOf, splitDuration, videoAt } from '../calls';
+import { adjacentCalls, callLabel, forksOf, groupByMonth, laterTargetUpdates, latestFullCalls, mentionsEip, nextCallEstimate, remarksOf, seriesInfo, speakerOf, splitDuration, videoAt } from '../calls';
 
 describe('calls utils', () => {
     it('should label series and fall back to the slug for breakouts', () => {
@@ -62,3 +62,16 @@ describe('latestFullCalls', () => {
         expect(latestFullCalls([])).toEqual([]);
     });
 });
+
+describe('adjacentCalls', () => {
+  const mk = (id: string, series: string, date: string, number: number) => ({ id, series, date, number })
+  const list = [mk('acde-2', 'acde', '2026-02-01', 2), mk('acdc-1', 'acdc', '2026-01-15', 1), mk('acde-1', 'acde', '2026-01-01', 1), mk('acde-3', 'acde', '2026-03-01', 3)]
+  it('같은 시리즈의 앞뒤를 돌려준다', () => {
+    expect(adjacentCalls(list, { id: 'acde-2', series: 'acde' })).toEqual({ prev: list[2], next: list[3] })
+  })
+  it('처음·끝이면 한쪽이 없다', () => {
+    expect(adjacentCalls(list, { id: 'acde-1', series: 'acde' }).prev).toBeUndefined()
+    expect(adjacentCalls(list, { id: 'acde-3', series: 'acde' }).next).toBeUndefined()
+    expect(adjacentCalls(list, { id: 'acdc-1', series: 'acdc' })).toEqual({})
+  })
+})

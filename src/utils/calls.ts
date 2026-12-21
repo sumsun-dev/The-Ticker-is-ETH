@@ -144,3 +144,16 @@ export function latestFullCalls<T extends Pick<CallRecord, 'series' | 'kind' | '
         .sort((a, b) => b.date.localeCompare(a.date))
         .slice(0, n);
 }
+
+/** 같은 시리즈에서 날짜순으로 바로 앞(prev)·뒤(next) 콜. 없으면 undefined */
+export function adjacentCalls<T extends Pick<CallRecord, 'id' | 'series' | 'date' | 'number'>>(
+    calls: ReadonlyArray<T>,
+    current: Pick<CallRecord, 'id' | 'series'>,
+): { prev?: T; next?: T } {
+    const same = calls
+        .filter((c) => c.series === current.series)
+        .sort((a, b) => a.date.localeCompare(b.date) || a.number - b.number);
+    const i = same.findIndex((c) => c.id === current.id);
+    if (i < 0) return {};
+    return { prev: same[i - 1], next: same[i + 1] };
+}
