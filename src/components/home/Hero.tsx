@@ -26,7 +26,7 @@ const Hero: React.FC = () => {
                 <div className="absolute inset-0 opacity-[0.02] bg-grid-pattern" />
             </div>
 
-            <div className="container mx-auto px-6 relative z-10 flex flex-col items-center text-center">
+            <div className="container mx-auto px-6 relative z-30 flex flex-col items-center text-center">
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
