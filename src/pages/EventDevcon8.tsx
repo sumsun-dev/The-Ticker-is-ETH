@@ -181,6 +181,7 @@ const EventDevcon8: React.FC = () => {
     usePageMeta({
         title: T('Devcon 8 India 현장 리포트', 'Devcon 8 India report'),
         description: T('뭄바이에서 열린 Devcon 8의 주요 발표와 소식, 다음 Devcon 리스본 개최 소식을 정리했습니다.', 'Key talks and news from Devcon 8 in Mumbai, plus the announcement of the next Devcon in Lisbon.'),
+        descriptionHint: T('Devcon 8 주요 발표 요약과 행사 기간 공식 소식을 한국어로 모았습니다.', 'Summaries of the key Devcon 8 talks and the official news from the week.'),
         image: DEVCON8_IMAGES.keyVisual,
     });
     const [topic, setTopic] = useState<Devcon8Topic | 'all'>('all');

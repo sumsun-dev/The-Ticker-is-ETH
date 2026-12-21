@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { T } from '../utils/lang';
 import usePageMeta from '../hooks/usePageMeta';
 import { ercUrl, loadErcIndex, loadErcs, type ErcIndexEntry, type ErcRecord } from '../data/ercsData';
 import { loadEipList } from '../data/eipsData';
@@ -49,6 +50,7 @@ const ErcDetail: React.FC = () => {
     usePageMeta({
         title: r ? `ERC-${n} ${r.titleKo}` : `ERC-${number ?? ''}`,
         description: r?.summary ?? t('description'),
+        descriptionHint: T('ERC 원문을 바탕으로 쉽게, 그리고 깊게 풀어 쓴 한국어 해설입니다.', 'A plain-language and in-depth explainer written from the ERC spec.'),
         canonical: `/ercs/${number ?? ''}`,
         type: 'article',
         publishedTime: r?.generatedAt.slice(0, 10),

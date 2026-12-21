@@ -1,9 +1,12 @@
 import { useEffect } from 'react';
 import { EN_PREFIX, IS_EN } from '../utils/lang';
+import { seoDescription, seoTitle } from '../utils/seoText';
 
 interface PageMeta {
     title: string;
     description?: string;
+    /** 설명이 80자 미만일 때 덧붙일 페이지 종류별 한 줄 */
+    descriptionHint?: string;
     /** 절대 URL 또는 사이트 루트 기준 경로(/assets/...). 생략 시 기본 OG 이미지 사용 */
     image?: string;
     /** canonical/og:url. 절대 URL 또는 경로(/contents/x). 생략 시 현재 location 사용 */
@@ -58,7 +61,8 @@ function setLink(rel: string, href: string) {
 
 export default function usePageMeta({
     title,
-    description,
+    description: rawDescription,
+    descriptionHint,
     image,
     canonical,
     type = 'website',
@@ -66,8 +70,9 @@ export default function usePageMeta({
     author,
     noindex,
 }: PageMeta) {
+    const description = rawDescription === undefined ? undefined : seoDescription(rawDescription, descriptionHint);
     useEffect(() => {
-        const fullTitle = title ? `${title} | ${SITE_NAME}` : HOME_TITLE;
+        const fullTitle = title ? `${seoTitle(title)} | ${SITE_NAME}` : HOME_TITLE;
         document.title = fullTitle;
 
         setMetaTag('property', 'og:title', fullTitle);

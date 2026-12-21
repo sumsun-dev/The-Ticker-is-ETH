@@ -12,6 +12,7 @@ import { loadContentsIndex, loadResearchContent, type ResearchIndexItem } from '
 import { getAvatarFallbackUrl } from '../utils/members';
 import EthThumbnail from '../components/shared/EthThumbnail';
 import type { NewsFeedData } from '../types/news';
+import { T } from '../utils/lang';
 import usePageMeta from '../hooks/usePageMeta';
 import { parseReadMinutes } from '../utils/readTime';
 import { cleanCardText } from '../utils/cardText';
@@ -114,6 +115,7 @@ const ContentsDetail: React.FC = () => {
     usePageMeta({
         title: clean?.title ?? 'Contents',
         description: clean?.summary,
+        descriptionHint: T('Ethereum Collective Korea가 큐레이션한 이더리움 리서치·뉴스 콘텐츠입니다.', 'Ethereum research and news curated by Ethereum Collective Korea.'),
         image: post?.thumbnailUrl || undefined,
         canonical: id ? `/contents/${id}` : undefined,
         type: 'article',

@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ExternalLink } from 'lucide-react';
-import { LT } from '../utils/lang';
+import { LT, T } from '../utils/lang';
 import { useTranslation } from 'react-i18next';
 import usePageMeta from '../hooks/usePageMeta';
 import { loadEthCallsFull, type CallRecord, type CallSpeaker } from '../data/ethCallsData';
@@ -94,6 +94,7 @@ const CallDetail: React.FC = () => {
     usePageMeta({
         title: call ? `${callLabel(call)} · ${call.headline?.replace(/\n/g, ' ') ?? call.title}` : 'Core Dev Calls',
         description: call?.summary ?? t('description'),
+        descriptionHint: T('이더리움 코어 개발자 콜의 결정과 쟁점을 한국어로 정리한 기록입니다.', 'Decisions and points of contention from this Ethereum core developer call.'),
         canonical: `/calls/${id ?? ''}`,
         type: 'article',
         publishedTime: call?.date,
