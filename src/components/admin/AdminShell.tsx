@@ -8,27 +8,28 @@ const NAVY = '#10163A';
 const RED = '#E45C59';
 
 const NAV = [
-  { key: 'stats', to: '/admin/stats', label: '성과', icon: BarChart3 },
-  { key: 'write', to: '/admin/write', label: '콘텐츠 작성', icon: PenLine },
-  { key: 'applications', to: '/admin/applications', label: '컨트리뷰터 지원', icon: Users },
-  { key: 'team', to: '/admin/team', label: '멤버 관리', icon: UserCog },
+  { key: 'stats', to: '/admin/stats', label: '성과', short: '성과', icon: BarChart3 },
+  { key: 'write', to: '/admin/write', label: '콘텐츠 작성', short: '작성', icon: PenLine },
+  { key: 'applications', to: '/admin/applications', label: '컨트리뷰터 지원', short: '지원', icon: Users },
+  { key: 'team', to: '/admin/team', label: '멤버 관리', short: '멤버', icon: UserCog },
 ] as const;
 export type AdminPage = (typeof NAV)[number]['key'];
 
 const NavLinks: React.FC<{ active?: AdminPage; compact?: boolean }> = ({ active, compact }) => (
   <>
-    {NAV.map(({ key, to, label, icon: Icon }) => {
+    {NAV.map(({ key, to, label, short, icon: Icon }) => {
       const on = key === active;
       return (
         <Link
           key={key}
           to={to}
           aria-current={on ? 'page' : undefined}
-          className={`relative flex items-center gap-2.5 rounded-md text-sm transition-colors ${compact ? 'px-2.5 py-1.5' : 'px-3 py-2'} ${on ? 'bg-white/10 font-semibold text-white' : 'text-white/60 hover:bg-white/5 hover:text-white'}`}
+          aria-label={compact ? label : undefined}
+          className={`relative flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-md text-sm transition-colors ${compact ? 'px-2.5 py-1.5' : 'px-3 py-2'} ${on ? 'bg-white/10 font-semibold text-white' : 'text-white/60 hover:bg-white/5 hover:text-white'}`}
         >
           {on && !compact && <span className="absolute inset-y-1.5 left-0 w-[3px] rounded-full" style={{ background: RED }} aria-hidden="true" />}
           <Icon size={15} aria-hidden="true" />
-          {label}
+          {compact ? short : label}
         </Link>
       );
     })}
@@ -61,10 +62,10 @@ const AdminShell: React.FC<{ active?: AdminPage; footnote?: React.ReactNode; chi
         </div>
       </aside>
       <header className="sticky top-0 z-10 flex items-center gap-3 px-4 py-2.5 md:hidden" style={{ background: NAVY }}>
-        <Link to="/" aria-label="ECK 홈">
-          <img src="/assets/eck-lockup-on-dark.svg" alt="ECK" className="h-6 w-auto" />
+        <Link to="/" aria-label="ECK 홈" className="shrink-0">
+          <img src="/assets/eck-lockup-on-dark.svg" alt="ECK" className="h-6 w-auto max-w-none shrink-0" />
         </Link>
-        <nav className="ml-auto flex gap-1" aria-label="관리자 메뉴">
+        <nav className="ml-auto flex min-w-0 gap-1 overflow-x-auto" aria-label="관리자 메뉴">
           <NavLinks active={active} compact />
         </nav>
       </header>
