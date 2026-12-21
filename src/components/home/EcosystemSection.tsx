@@ -128,7 +128,7 @@ const EcosystemSection: React.FC = () => {
                 href={tool.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={`${tool.name} — ${t(tool.descriptionKey, { ns: 'ecosystem' })}`}
+                aria-label={`${tool.name}: ${t(tool.descriptionKey, { ns: 'ecosystem' })}`}
                 layout
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
