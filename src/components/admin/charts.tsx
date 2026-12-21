@@ -158,7 +158,9 @@ export interface ScatterPoint {
 }
 
 /** 글 하나 = 점 하나. x는 날짜, y는 성과. 가운데 점선은 중앙값 */
-export const Scatter: React.FC<{ points: ScatterPoint[]; unit: string; legend?: Array<[string, string]>; wide?: boolean }> = ({ points, unit, legend, wide }) => {
+export const Scatter: React.FC<{ points: ScatterPoint[]; unit: string; legend?: Array<[string, string]>; wide?: boolean }> = ({ points: all, unit, legend, wide }) => {
+  // 날짜나 값이 잘못된 점 하나가 화면 전체를 깨뜨리지 않게 거른다
+  const points = all.filter((p) => Number.isFinite(Date.parse(p.date)) && Number.isFinite(p.value));
   if (points.length < 2) return <p className="text-sm text-theme-text-muted">점이 너무 적습니다</p>;
   // 넓은 자리는 가로로 길게 그려 높이가 과하게 커지지 않게 한다
   const w = wide ? 1200 : 600;
@@ -175,7 +177,7 @@ export const Scatter: React.FC<{ points: ScatterPoint[]; unit: string; legend?: 
   const span = Math.log(max) - Math.log(min) || 1;
   const y = (v: number) => h - pad - ((Math.log(Math.max(v, min)) - Math.log(min)) / span) * (h - pad * 2);
   const x = (t: number) => pad + ((t - t0) / Math.max(1, t1 - t0)) * (w - pad * 2);
-  const day = (t: number) => new Date(t + 9 * 3600e3).toISOString().slice(5, 10).replace('-', '.');
+  const day = (t: number) => (Number.isFinite(t) ? new Date(t + 9 * 3600e3).toISOString().slice(5, 10).replace('-', '.') : '–');
   return (
     <div>
       <svg viewBox={`0 0 ${w} ${h}`} className="w-full" role="img" aria-label={`글별 ${unit} 분포, 중앙값 ${n(median)}`}>
