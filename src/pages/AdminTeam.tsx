@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Loader2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Loader2, Trash2 } from 'lucide-react';
 import { baseMembers, baseContributors } from '../data/mockData';
 import { extraContributors } from '../data/extraContributors';
 import rawAccepted from '../data/accepted-contributors.json';
@@ -140,9 +140,11 @@ const Editor: React.FC<{ init: FormState; isNew: boolean; pw: string; busy: bool
         <Field label="역할"><input value={f.role} onChange={(e) => set('role', e.target.value)} maxLength={200} className={inputCls} /></Field>
       </div>
       <Field label="소개"><textarea value={f.bio} onChange={(e) => set('bio', e.target.value)} maxLength={1000} rows={4} className={inputCls} /></Field>
-      <div className="flex items-center gap-3">
-        {(preview || f.avatarUrl) && <img src={preview || f.avatarUrl} alt="" className="h-16 w-16 rounded-md bg-zinc-200 object-cover" />}
-        <Field label="사진 (JPG, PNG, WEBP, 2MB 이하)"><input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => upload(e.target.files?.[0])} className="text-sm" /></Field>
+      <div className="flex min-w-0 items-center gap-3">
+        {(preview || f.avatarUrl) && <img src={preview || f.avatarUrl} alt="" className="h-16 w-16 shrink-0 rounded-md bg-zinc-200 object-cover" />}
+        <div className="min-w-0 flex-1">
+          <Field label="사진 (JPG, PNG, WEBP, 2MB 이하)"><input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => upload(e.target.files?.[0])} className="block w-full min-w-0 text-sm" /></Field>
+        </div>
       </div>
       <div className="grid gap-3 md:grid-cols-2">
         <Field label="X (핸들 또는 주소)"><input value={f.x} onChange={(e) => set('x', e.target.value)} className={inputCls} /></Field>
@@ -154,12 +156,14 @@ const Editor: React.FC<{ init: FormState; isNew: boolean; pw: string; busy: bool
         <span className="mb-1 block text-xs text-theme-text-muted">주요 활동 (최대 20개)</span>
         <ul className="space-y-2">
           {f.highlights.map((h, i) => (
-            <li key={i} className="flex flex-wrap items-center gap-2">
-              <input aria-label={`활동 제목 ${i + 1}`} value={h.title} onChange={(e) => setHl(i, { ...h, title: e.target.value })} maxLength={100} placeholder="제목" className={`${inputCls} md:w-[40%]`} />
-              <input aria-label={`활동 링크 ${i + 1}`} value={h.url ?? ''} onChange={(e) => setHl(i, { title: h.title, ...(e.target.value ? { url: e.target.value } : {}) })} placeholder="링크 (선택, https)" className={`${inputCls} md:w-[40%]`} />
-              <button type="button" onClick={() => move(i, -1)} className={btn} aria-label="위로">위</button>
-              <button type="button" onClick={() => move(i, 1)} className={btn} aria-label="아래로">아래</button>
-              <button type="button" onClick={() => set('highlights', f.highlights.filter((_, j) => j !== i))} className={btn}>삭제</button>
+            <li key={i} className="flex flex-col gap-2 rounded-md border border-theme-border p-3 md:flex-row md:items-center md:border-0 md:p-0">
+              <input aria-label={`활동 제목 ${i + 1}`} value={h.title} onChange={(e) => setHl(i, { ...h, title: e.target.value })} maxLength={100} placeholder="제목" className={`${inputCls} min-w-0 text-ellipsis md:flex-1`} />
+              <input aria-label={`활동 링크 ${i + 1}`} value={h.url ?? ''} onChange={(e) => setHl(i, { title: h.title, ...(e.target.value ? { url: e.target.value } : {}) })} placeholder="링크 (선택, https)" className={`${inputCls} min-w-0 text-ellipsis md:flex-1`} />
+              <div className="flex shrink-0 justify-end gap-1">
+                <button type="button" onClick={() => move(i, -1)} className={`${btn} px-2`} aria-label={`활동 ${i + 1} 위로`}><ArrowUp size={14} aria-hidden="true" /></button>
+                <button type="button" onClick={() => move(i, 1)} className={`${btn} px-2`} aria-label={`활동 ${i + 1} 아래로`}><ArrowDown size={14} aria-hidden="true" /></button>
+                <button type="button" onClick={() => set('highlights', f.highlights.filter((_, j) => j !== i))} className={`${btn} px-2 text-red-600`} aria-label={`활동 ${i + 1} 삭제`}><Trash2 size={14} aria-hidden="true" /></button>
+              </div>
             </li>
           ))}
         </ul>
