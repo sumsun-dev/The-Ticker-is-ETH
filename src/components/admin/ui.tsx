@@ -1,8 +1,36 @@
+/* eslint-disable react-refresh/only-export-components -- 공용 클래스 함수(btnCls·inputCls)와 컴포넌트를 한 파일에 둔다 */
 /** 성과 대시보드 공용 블록·지표·목록. 밝은 업무용 화면: 카드 대신 여백과 가는 선으로 나눈다 */
 import React, { useState } from 'react';
 import { Sparkline } from './charts';
-import { CHANNEL, n, type ChannelKey } from './theme';
+import { CHANNEL, NAVY_CLS, n, type ChannelKey } from './theme';
 import type { Fact, MemberRow } from '../../utils/adminInsights';
+
+/** 입력 칸 공통 모양 */
+export const inputCls = 'w-full min-w-0 rounded-md border border-theme-border bg-theme-bg px-3 py-2 text-sm text-theme-text focus:border-zinc-400 focus:outline-none';
+
+/** 선택된 토글·탭에 덧붙이는 모양 */
+export const btnOnCls = 'border-zinc-300 font-semibold text-theme-text';
+
+/** 버튼 공통 모양: 주요(남색 채움) / 보조(테두리) / 위험(빨강 테두리) */
+export const btnCls = (variant: 'primary' | 'secondary' | 'danger' = 'secondary') =>
+  `inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] transition-colors disabled:opacity-50 ${
+    variant === 'primary'
+      ? `${NAVY_CLS.bg} font-medium text-white hover:opacity-90 disabled:opacity-60`
+      : variant === 'danger'
+        ? 'border border-red-300 text-red-600 hover:bg-red-50'
+        : 'border border-theme-border bg-theme-bg text-theme-text-secondary hover:bg-zinc-100 hover:text-theme-text'
+  }`;
+
+/** 화면 맨 위 제목 줄: 제목, 설명, 오른쪽 액션 */
+export const PageHeader: React.FC<{ title: string; description?: React.ReactNode; descriptionClassName?: string; actions?: React.ReactNode }> = ({ title, description, descriptionClassName = '', actions }) => (
+  <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="min-w-0">
+      <h1 className="text-xl font-bold text-theme-text">{title}</h1>
+      {description && <p className={`mt-0.5 text-xs text-theme-text-muted ${descriptionClassName}`}>{description}</p>}
+    </div>
+    {actions && <div className="flex flex-wrap items-center gap-x-3 gap-y-2">{actions}</div>}
+  </div>
+);
 
 /** 탭 안의 차트·목록 하나. 테두리 없이 제목 줄만 */
 export const Panel: React.FC<{ title: string; hint?: string; className?: string; children: React.ReactNode }> = ({ title, hint, className = '', children }) => (

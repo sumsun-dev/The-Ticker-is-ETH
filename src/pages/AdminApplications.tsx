@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { teamAvatars } from '../data/teamAvatars';
 import AdminShell, { AdminLogin } from '../components/admin/AdminShell';
+import { btnCls, PageHeader } from '../components/admin/ui';
+import { NAVY_CLS } from '../components/admin/theme';
 
 type Status = 'new' | 'reviewing' | 'accepted' | 'declined';
 interface Application {
@@ -22,7 +24,7 @@ interface Application {
 }
 
 const STATUS_CLS: Record<Status, string> = {
-    new: 'bg-[#10163A]/10 text-[#10163A]',
+    new: NAVY_CLS.badge,
     reviewing: 'bg-amber-100 text-amber-900',
     accepted: 'bg-green-100 text-green-800',
     declined: 'bg-zinc-200 text-zinc-700',
@@ -39,7 +41,7 @@ const KEY = 'applicationsKey';
 
 const StatusBadge: React.FC<{ status: Status }> = ({ status }) => (
     <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_CLS[status] ?? STATUS_CLS.declined}`}>
-        {status === 'new' && <span className="h-1.5 w-1.5 rounded-full bg-[#10163A]" aria-hidden="true" />}
+        {status === 'new' && <span className={`h-1.5 w-1.5 rounded-full ${NAVY_CLS.bg}`} aria-hidden="true" />}
         {STATUS_KO[status] ?? status}
     </span>
 );
@@ -165,14 +167,14 @@ const Item: React.FC<{ a: Application; pw: string; open: boolean; onToggle: () =
                                     if (NEEDS_CONFIRM.includes(s)) setAsk(s);
                                     else void act('/api/admin/applications/status', { id: a.id, status: s }, `상태를 '${STATUS_KO[s]}'으로 바꿨습니다.`);
                                 }}
-                                className="rounded-md border border-theme-border px-3 py-1.5 text-[13px] hover:bg-zinc-100 disabled:bg-zinc-100 disabled:font-semibold"
+                                className={`${btnCls()} disabled:bg-zinc-100 disabled:font-semibold`}
                             >
                                 {STATUS_KO[s]}
                             </button>
                         ))}
                         <button
                             onClick={() => window.confirm(`${a.name} 님의 지원서와 사진을 완전히 삭제할까요? 되돌릴 수 없습니다.`) && act('/api/admin/applications/delete', { id: a.id })}
-                            className="ml-auto rounded-md border border-red-300 px-3 py-1.5 text-[13px] text-red-600 hover:bg-red-50"
+                            className={`${btnCls('danger')} ml-auto`}
                         >
                             삭제
                         </button>
@@ -186,11 +188,11 @@ const Item: React.FC<{ a: Application; pw: string; open: boolean; onToggle: () =
                                     setAsk(null);
                                     void act('/api/admin/applications/status', { id: a.id, status: s }, `${STATUS_KO[s]} 처리했습니다.`);
                                 }}
-                                className="rounded-md bg-[#10163A] px-3 py-1 font-medium text-white hover:opacity-90"
+                                className={btnCls('primary')}
                             >
                                 확인
                             </button>
-                            <button onClick={() => setAsk(null)} className="rounded-md border border-amber-300 bg-white px-3 py-1 hover:bg-amber-100">
+                            <button onClick={() => setAsk(null)} className={btnCls()}>
                                 취소
                             </button>
                         </div>
@@ -238,8 +240,7 @@ const AdminApplications: React.FC = () => {
         <AdminShell active="applications">
             {load.state === 'ok' ? (
                 <>
-                    <h1 className="mb-1 text-lg font-semibold text-theme-text">컨트리뷰터 지원</h1>
-                    <p className="mb-4 text-theme-text-muted">총 {load.items.length}건</p>
+                    <PageHeader title="컨트리뷰터 지원" description={`총 ${load.items.length}건`} />
                     {notice && (
                         <p role="alert" className="mb-3 text-sm text-red-600">
                             {notice}

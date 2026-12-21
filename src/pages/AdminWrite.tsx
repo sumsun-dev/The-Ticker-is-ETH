@@ -10,6 +10,7 @@ import usePageMeta from '../hooks/usePageMeta';
 import { mockContributors, mockMembers } from '../data/mockData';
 import BlockNoteEditor from '../components/editor/BlockNoteEditor';
 import AdminShell, { AdminLogin } from '../components/admin/AdminShell';
+import { btnCls, inputCls, PageHeader } from '../components/admin/ui';
 import { prepareThumbnail, type PreparedImage } from '../utils/thumbnailImage';
 
 interface Author {
@@ -17,7 +18,7 @@ interface Author {
     avatarUrl: string;
 }
 
-const field = 'w-full rounded-md border border-theme-border bg-theme-bg px-3 py-2 text-sm text-theme-text focus:border-zinc-400 focus:outline-none';
+const field = inputCls;
 const Label: React.FC<{ htmlFor: string; children: React.ReactNode; hint?: string }> = ({ htmlFor, children, hint }) => (
     <label htmlFor={htmlFor} className="mb-1.5 flex items-baseline justify-between text-xs font-semibold text-theme-text">
         {children}
@@ -188,10 +189,10 @@ const Editor: React.FC<{ onExpired: () => void }> = ({ onExpired }) => {
         return (
             <div className="mx-auto mt-[10vh] max-w-md text-center">
                 <CheckCircle2 className="mx-auto mb-3 text-green-600" size={32} aria-hidden="true" />
-                <h1 className="text-lg font-semibold text-theme-text">발행했습니다</h1>
+                <h1 className="text-xl font-bold text-theme-text">발행했습니다</h1>
                 <p className="mt-2 text-sm text-theme-text-secondary">「{state.title}」를 GitHub에 올렸습니다. 서버가 10분마다 배포하므로 사이트에는 10분 안에 보입니다.</p>
                 <div className="mt-6 flex justify-center gap-2">
-                    <a href={`/contents/${state.id}`} target="_blank" rel="noreferrer" className="rounded-md border border-theme-border px-3 py-1.5 text-sm text-theme-text hover:bg-theme-surface-hover">
+                    <a href={`/contents/${state.id}`} target="_blank" rel="noreferrer" className={btnCls()}>
                         글 주소 열기
                     </a>
                     <button
@@ -200,7 +201,7 @@ const Editor: React.FC<{ onExpired: () => void }> = ({ onExpired }) => {
                             setThumb({ kind: 'preset', url: PRESETS[0].url });
                             setState({ kind: 'idle' });
                         }}
-                        className="rounded-md bg-[#10163A] px-3 py-1.5 text-sm text-white hover:opacity-90"
+                        className={btnCls('primary')}
                     >
                         새 글 쓰기
                     </button>
@@ -210,26 +211,22 @@ const Editor: React.FC<{ onExpired: () => void }> = ({ onExpired }) => {
 
     return (
         <>
-            <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <h1 className="text-xl font-bold text-theme-text">콘텐츠 작성</h1>
-                    <p className="text-xs text-theme-text-muted">사이트 콘텐츠(Research)에 올라갑니다. 발행 후 10분 안에 사이트에 반영됩니다.</p>
-                </div>
-                <div className="flex gap-1.5">
-                    <button onClick={() => setPreview((p) => !p)} className="flex items-center gap-1.5 rounded-md border border-theme-border bg-theme-bg px-3 py-1.5 text-[13px] text-theme-text-secondary hover:text-theme-text">
-                        {preview ? <PenLine size={14} aria-hidden="true" /> : <Eye size={14} aria-hidden="true" />}
-                        {preview ? '편집' : '미리보기'}
-                    </button>
-                    <button
-                        onClick={publish}
-                        disabled={state.kind === 'publishing'}
-                        className="flex items-center gap-1.5 rounded-md bg-[#10163A] px-3.5 py-1.5 text-[13px] font-medium text-white hover:opacity-90 disabled:opacity-60"
-                    >
-                        {state.kind === 'publishing' ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : <Send size={14} aria-hidden="true" />}
-                        {state.kind === 'publishing' ? '발행 중' : '발행'}
-                    </button>
-                </div>
-            </div>
+            <PageHeader
+                title="콘텐츠 작성"
+                description="사이트 콘텐츠(Research)에 올라갑니다. 발행 후 10분 안에 사이트에 반영됩니다."
+                actions={
+                    <>
+                        <button onClick={() => setPreview((p) => !p)} className={btnCls()}>
+                            {preview ? <PenLine size={14} aria-hidden="true" /> : <Eye size={14} aria-hidden="true" />}
+                            {preview ? '편집' : '미리보기'}
+                        </button>
+                        <button onClick={publish} disabled={state.kind === 'publishing'} className={btnCls('primary')}>
+                            {state.kind === 'publishing' ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : <Send size={14} aria-hidden="true" />}
+                            {state.kind === 'publishing' ? '발행 중' : '발행'}
+                        </button>
+                    </>
+                }
+            />
 
             {state.kind === 'error' && (
                 <p role="alert" className="mb-5 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">

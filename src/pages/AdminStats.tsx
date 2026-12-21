@@ -6,7 +6,7 @@ import { automatedTotal, periods, summarize, kstDate, type Mode, type Period, ty
 import { bestSlot, memberBreakdown, timeHeat, typeBreakdown } from '../utils/adminInsights';
 import { authorIndex, thumbIndex, type AuthorIndex, type ThumbIndex } from '../utils/adminMedia';
 import { loadResearchIndex } from '../data/researchData';
-import { ChannelKpis } from '../components/admin/ui';
+import { btnCls, btnOnCls, ChannelKpis, PageHeader } from '../components/admin/ui';
 import AdminShell, { AdminLogin } from '../components/admin/AdminShell';
 import { LinkedInPane, MembersPane, SitePane, TelegramPane, type SeriesRow } from '../components/admin/sections';
 
@@ -28,9 +28,9 @@ async function fetchStats(password: string): Promise<StatsHistory> {
 
 /* ── 페이지 ────────────────────────────────────────────────────── */
 
-const btn = 'rounded-md border px-3 py-1.5 text-[13px] transition-colors';
-const btnOn = 'border-zinc-300 bg-theme-bg font-semibold text-theme-text';
-const btnOff = 'border-theme-border bg-theme-bg text-theme-text-secondary hover:text-theme-text';
+const btn = btnCls();
+const btnOn = btnOnCls;
+const btnOff = '';
 
 const ModeTabs: React.FC<{ mode: Mode; onChange: (m: Mode) => void }> = ({ mode, onChange }) => (
     <div className="flex gap-1.5" role="tablist" aria-label="집계 단위">
@@ -128,12 +128,12 @@ const Dashboard: React.FC<{ data: StatsHistory; updated: string }> = ({ data, up
 
     return (
         <>
-            <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <h1 className="text-xl font-bold text-theme-text">성과</h1>
-                    <p className="text-xs text-theme-text-muted md:hidden">마지막 수집 {updated}</p>
-                </div>
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <PageHeader
+                title="성과"
+                description={`마지막 수집 ${updated}`}
+                descriptionClassName="md:hidden"
+                actions={
+                    <>
                     <ModeTabs
                         mode={mode}
                         onChange={(m) => {
@@ -143,7 +143,7 @@ const Dashboard: React.FC<{ data: StatsHistory; updated: string }> = ({ data, up
                     />
                     {/* 이동 버튼과 기간 선택은 한 묶음으로 줄을 바꾼다 */}
                     <div className="flex items-center gap-1.5">
-                        <button onClick={() => go(1)} disabled={!prevPeriod} aria-label="이전 기간" className={`${btn} ${btnOff} px-2 disabled:opacity-40`}>
+                        <button onClick={() => go(1)} disabled={!prevPeriod} aria-label="이전 기간" className={`${btn} px-2 disabled:opacity-40`}>
                             <ChevronLeft size={15} />
                         </button>
                         <select value={sel.key} onChange={(e) => setSelected(e.target.value)} aria-label="기간 선택" className={`${btn} ${btnOn} tabular-nums focus:outline-none`}>
@@ -153,12 +153,13 @@ const Dashboard: React.FC<{ data: StatsHistory; updated: string }> = ({ data, up
                                 </option>
                             ))}
                         </select>
-                        <button onClick={() => go(-1)} disabled={i === 0} aria-label="다음 기간" className={`${btn} ${btnOff} px-2 disabled:opacity-40`}>
+                        <button onClick={() => go(-1)} disabled={i === 0} aria-label="다음 기간" className={`${btn} px-2 disabled:opacity-40`}>
                             <ChevronRight size={15} />
                         </button>
                     </div>
-                </div>
-            </div>
+                    </>
+                }
+            />
 
             <div className="grid gap-4 xl:grid-cols-3">
                 <ChannelKpis

@@ -5,6 +5,7 @@ import { extraContributors } from '../data/extraContributors';
 import rawAccepted from '../data/accepted-contributors.json';
 import { overrideOf, type AddedMember, type Highlight, type MemberOverride, type Social, type TeamOverrides } from '../data/teamOverrides';
 import AdminShell, { AdminLogin } from '../components/admin/AdminShell';
+import { btnCls, btnOnCls, inputCls, PageHeader } from '../components/admin/ui';
 
 // ponytail: 관리자에서 고친 문구는 영어 사전에 없어 /en 에서도 한국어 그대로 보인다
 const KEY = 'applicationsKey'; // 지원서 화면과 같은 비밀번호·같은 저장 키
@@ -73,8 +74,7 @@ async function api(pw: string, path: string, body?: unknown): Promise<Response> 
 }
 const fetchTeam = async (pw: string) => (await (await api(pw, '/api/admin/team')).json()) as { sha: string; overrides: TeamOverrides };
 
-const inputCls = 'w-full rounded-md border border-theme-border bg-theme-bg px-3 py-2 text-sm text-theme-text focus:border-zinc-400 focus:outline-none';
-const btn = 'rounded-md border border-theme-border px-3 py-1.5 text-[13px] hover:bg-zinc-100 disabled:opacity-50';
+const btn = btnCls();
 const Field: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
   <label className="block">
     <span className="mb-1 block text-xs text-theme-text-muted">{label}</span>
@@ -171,7 +171,7 @@ const Editor: React.FC<{ init: FormState; isNew: boolean; pw: string; busy: bool
       </div>
       {err && <p role="alert" className="text-sm text-red-600">{err}</p>}
       <div className="flex gap-2">
-        <button type="submit" disabled={busy} className="rounded-md bg-[#10163A] px-4 py-1.5 text-[13px] font-medium text-white hover:opacity-90 disabled:opacity-60">{busy ? '저장 중' : '저장'}</button>
+        <button type="submit" disabled={busy} className={btnCls('primary')}>{busy ? '저장 중' : '저장'}</button>
         <button type="button" onClick={onCancel} className={btn}>취소</button>
       </div>
     </form>
@@ -321,14 +321,20 @@ const AdminTeam: React.FC = () => {
 
   return (
     <AdminShell active="team">
-      <h1 className="mb-1 text-lg font-semibold text-theme-text">멤버 관리</h1>
-      <p className="mb-4 text-theme-text-muted">가리기는 언제든 되돌릴 수 있습니다. 삭제는 팀 페이지·홈·검색에서 빠지고, 「삭제됨」에서 복구할 수 있습니다. 둘 다 화면에서만 빠지며 원본 기록과 사진 파일은 저장소에 남습니다. 멤버는 이름으로 구분하므로 텔레그램 표시 이름이 바뀌면 설정이 풀립니다.</p>
+      <PageHeader
+        title="멤버 관리"
+        description={
+          <>
+가리기는 언제든 되돌릴 수 있습니다. 삭제는 팀 페이지·홈·검색에서 빠지고, 「삭제됨」에서 복구할 수 있습니다. 둘 다 화면에서만 빠지며 원본 기록과 사진 파일은 저장소에 남습니다. 멤버는 이름으로 구분하므로 텔레그램 표시 이름이 바뀌면 설정이 풀립니다.
+          </>
+        }
+      />
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="이름·역할 검색" aria-label="검색" className={`${inputCls} max-w-xs`} />
         {TABS.map(([t, label]) => (
-          <button key={t} onClick={() => setTab(t)} aria-pressed={tab === t} className={`${btn} ${tab === t ? 'bg-zinc-100 font-semibold' : ''}`}>{label} {count(t)}</button>
+          <button key={t} onClick={() => setTab(t)} aria-pressed={tab === t} className={`${btn} ${tab === t ? `bg-zinc-100 ${btnOnCls}` : ''}`}>{label} {count(t)}</button>
         ))}
-        <button onClick={() => setEditing('+new')} className="ml-auto rounded-md bg-[#10163A] px-3 py-1.5 text-[13px] font-medium text-white hover:opacity-90">멤버 추가</button>
+        <button onClick={() => setEditing('+new')} className={`${btnCls('primary')} ml-auto`}>멤버 추가</button>
       </div>
       {notice && <p role="status" className={`mb-3 text-sm ${notice.ok ? 'text-green-700' : 'text-red-600'}`}>{notice.text}</p>}
       {editing === '+new' && (
@@ -357,14 +363,14 @@ const AdminTeam: React.FC = () => {
                   ) : confirmDel === r.key ? (
                     <>
                       <span className="text-xs text-red-600">{r.added ? '완전히 지울까요?' : '팀 페이지에서 영구히 가릴까요?'}</span>
-                      <button disabled={busy} onClick={() => void remove(r)} className="rounded-md border border-red-300 px-3 py-1.5 text-[13px] text-red-600 hover:bg-red-50">삭제 확인</button>
+                      <button disabled={busy} onClick={() => void remove(r)} className={btnCls('danger')}>삭제 확인</button>
                       <button onClick={() => setConfirmDel('')} className={btn}>취소</button>
                     </>
                   ) : (
                     <>
                       <button disabled={!KEY_RE.test(r.key)} onClick={() => setEditing(editing === r.key ? '' : r.key)} className={btn}>수정</button>
                       <button disabled={busy || !KEY_RE.test(r.key)} onClick={() => void toggleHidden(r)} className={btn}>{r.hidden ? '보이기' : '가리기'}</button>
-                      <button disabled={!KEY_RE.test(r.key)} onClick={() => setConfirmDel(r.key)} className="rounded-md border border-red-300 px-3 py-1.5 text-[13px] text-red-600 hover:bg-red-50">삭제</button>
+                      <button disabled={!KEY_RE.test(r.key)} onClick={() => setConfirmDel(r.key)} className={btnCls('danger')}>삭제</button>
                     </>
                   )}
                 </div>

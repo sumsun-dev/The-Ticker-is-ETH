@@ -1,10 +1,11 @@
 /** 관리자 화면 틀: ECK 남색 사이드바(모바일은 상단 바)와 밝은 본문. 성과·콘텐츠 작성이 같이 쓴다 */
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { btnCls, inputCls } from './ui';
+import { NAVY } from './theme';
 import { BarChart3, ExternalLink, Loader2, PenLine, UserCog, Users } from 'lucide-react';
 
-/** 로고 워드마크 남색. 로고의 빨강을 선택 표시에 쓴다 */
-const NAVY = '#10163A';
+/** 로고의 빨강을 선택 표시에 쓴다 */
 const RED = '#E45C59';
 
 const NAV = [
@@ -94,7 +95,7 @@ export const AdminLogin: React.FC<{ title: string; check: (pw: string) => Promis
       }}
       className="mx-auto mt-[14vh] w-full max-w-xs"
     >
-      <h1 className="mb-1 text-lg font-semibold text-theme-text">{title}</h1>
+      <h1 className="mb-1 text-xl font-bold text-theme-text">{title}</h1>
       <p className="mb-5 text-sm text-theme-text-muted">관리자 비밀번호를 입력하세요.</p>
       <input
         type="password"
@@ -103,10 +104,10 @@ export const AdminLogin: React.FC<{ title: string; check: (pw: string) => Promis
         placeholder="관리자 비밀번호"
         aria-label="관리자 비밀번호"
         autoFocus
-        className="mb-2 w-full rounded-md border border-theme-border bg-theme-bg px-3 py-2 text-sm text-theme-text focus:border-zinc-400 focus:outline-none"
+        className={`${inputCls} mb-2`}
       />
       {error && <p className="mb-2 text-sm text-red-600">{error}</p>}
-      <button type="submit" disabled={loading} className="flex w-full items-center justify-center gap-2 rounded-md py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-60" style={{ background: NAVY }}>
+      <button type="submit" disabled={loading} className={`${btnCls('primary')} w-full gap-2 py-2 text-sm`}>
         {loading && <Loader2 className="animate-spin" size={14} />}
         들어가기
       </button>
