@@ -2,9 +2,9 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { teamAvatars } from '../data/teamAvatars';
 import AdminShell, { AdminLogin } from '../components/admin/AdminShell';
-import { btnCls, PageHeader, Toast, type ToastMsg } from '../components/admin/ui';
+import { btnCls, LoadError, PageHeader, Toast, type ToastMsg } from '../components/admin/ui';
 import { NAVY_CLS } from '../components/admin/theme';
-import { adminFetch, AuthError } from '../components/admin/adminApi';
+import { adminFetch, AuthError, loginCheck } from '../components/admin/adminApi';
 
 type Status = 'new' | 'reviewing' | 'accepted' | 'declined';
 interface Application {
@@ -254,15 +254,20 @@ const AdminApplications: React.FC = () => {
                         </ul>
                     )}
                 </>
+            ) : load.state === 'error' ? (
+                <LoadError
+                    message={load.message}
+                    onRetry={() => {
+                        setLoad({ state: 'loading' });
+                        open(sessionStorage.getItem(KEY) ?? '').catch(fail);
+                    }}
+                />
             ) : load.state === 'loading' ? (
                 <p className="mt-[14vh] flex items-center justify-center gap-2 text-theme-text-muted">
                     <Loader2 className="animate-spin" size={16} /> 불러오는 중
                 </p>
             ) : (
-                <>
-                    {load.state === 'error' && <p className="mx-auto mt-6 max-w-xs text-sm text-red-600">{load.message}</p>}
-                    <AdminLogin title="컨트리뷰터 지원" notice={expired} check={open} />
-                </>
+                <AdminLogin title="컨트리뷰터 지원" notice={expired} check={loginCheck(open)} />
             )}
             <Toast toast={toast} onClose={closeToast} />
         </AdminShell>

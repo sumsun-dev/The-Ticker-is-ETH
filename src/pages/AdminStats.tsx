@@ -6,7 +6,8 @@ import { automatedTotal, periods, summarize, kstDate, type Mode, type Period, ty
 import { bestSlot, memberBreakdown, timeHeat, typeBreakdown } from '../utils/adminInsights';
 import { authorIndex, thumbIndex, type AuthorIndex, type ThumbIndex } from '../utils/adminMedia';
 import { loadResearchIndex } from '../data/researchData';
-import { btnCls, btnOnCls, ChannelKpis, PageHeader } from '../components/admin/ui';
+import { btnCls, btnOnCls, ChannelKpis, LoadError, PageHeader } from '../components/admin/ui';
+import { AuthError, HttpError, loginCheck } from '../components/admin/adminApi';
 import AdminShell, { AdminLogin } from '../components/admin/AdminShell';
 import { LinkedInPane, MembersPane, SitePane, TelegramPane, type SeriesRow } from '../components/admin/sections';
 
@@ -20,9 +21,12 @@ async function fetchStats(password: string): Promise<StatsHistory> {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ password }),
     });
-    if (res.status === 401) throw new Error('비밀번호가 맞지 않습니다');
-    if (res.status === 404) throw new Error('아직 쌓인 데이터가 없습니다');
-    if (!res.ok) throw new Error(`불러오기 실패 (${res.status})`);
+    if (res.status === 401) {
+        sessionStorage.removeItem('publishKey');
+        throw new AuthError();
+    }
+    if (res.status === 404) throw new HttpError('아직 쌓인 데이터가 없습니다', 404);
+    if (!res.ok) throw new HttpError(`서버 응답 ${res.status}`, res.status);
     return (await res.json()) as StatsHistory;
 }
 
@@ -225,6 +229,15 @@ const AdminStats: React.FC = () => {
     // /admin에서 로그인한 세션이면 비밀번호를 다시 묻지 않고 바로 연다
     const [load, setLoad] = useState<Load>(() => (sessionStorage.getItem('publishKey') ? { state: 'loading' } : { state: 'idle' }));
 
+    const [expired, setExpired] = useState('');
+    // 401 이면 로그인 폼(만료 안내와 함께), 그 밖의 실패는 사유와 다시 불러오기
+    const fail = (e: unknown) => {
+        if (e instanceof AuthError) {
+            setExpired(e.message);
+            setLoad({ state: 'idle' });
+        } else setLoad({ state: 'error', message: e instanceof Error ? e.message : '알 수 없는 오류' });
+    };
+
     const open = (pw: string) =>
         fetchStats(pw).then((data) => {
             sessionStorage.setItem('publishKey', pw);
@@ -234,10 +247,7 @@ const AdminStats: React.FC = () => {
     useEffect(() => {
         const saved = sessionStorage.getItem('publishKey');
         if (saved)
-            open(saved).catch((e: unknown) => {
-                if (e instanceof Error && e.message.includes('비밀번호')) sessionStorage.removeItem('publishKey');
-                setLoad({ state: 'error', message: e instanceof Error ? e.message : '불러오기 실패' });
-            });
+            open(saved).catch(fail);
     }, []);
 
     const updated =
@@ -265,11 +275,16 @@ const AdminStats: React.FC = () => {
                 <p className="mt-[14vh] flex items-center justify-center gap-2 text-theme-text-muted">
                     <Loader2 className="animate-spin" size={16} /> 불러오는 중
                 </p>
+            ) : load.state === 'error' ? (
+                <LoadError
+                    message={load.message}
+                    onRetry={() => {
+                        setLoad({ state: 'loading' });
+                        open(sessionStorage.getItem('publishKey') ?? '').catch(fail);
+                    }}
+                />
             ) : (
-                <>
-                    {load.state === 'error' && <p className="mx-auto mt-6 max-w-xs text-sm text-red-600">{load.message}</p>}
-                    <AdminLogin title="성과 대시보드" check={open} />
-                </>
+                <AdminLogin title="성과 대시보드" notice={expired} check={loginCheck(open)} />
             )}
         </AdminShell>
     );

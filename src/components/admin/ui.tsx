@@ -33,6 +33,18 @@ export const PageHeader: React.FC<{ title: string; description?: React.ReactNode
   </div>
 );
 
+/** 불러오기 실패(비밀번호 문제가 아닌 것): 사유와 다시 불러오기 버튼 */
+export const LoadError: React.FC<{ message: string; onRetry: () => void }> = ({ message, onRetry }) => (
+  <div className="mx-auto mt-[14vh] w-full max-w-sm text-center">
+    <p role="alert" className="mb-3 text-sm text-red-600">
+      불러오지 못했습니다 ({message})
+    </p>
+    <button type="button" onClick={onRetry} className={btnCls('primary')}>
+      다시 불러오기
+    </button>
+  </div>
+);
+
 export interface ToastMsg {
   text: string;
   tone?: 'ok' | 'error';

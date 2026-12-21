@@ -5,8 +5,8 @@ import { extraContributors } from '../data/extraContributors';
 import rawAccepted from '../data/accepted-contributors.json';
 import { overrideOf, type AddedMember, type Highlight, type MemberOverride, type Social, type TeamOverrides } from '../data/teamOverrides';
 import AdminShell, { AdminLogin } from '../components/admin/AdminShell';
-import { adminFetch, AuthError } from '../components/admin/adminApi';
-import { btnCls, btnOnCls, inputCls, PageHeader, Toast, type ToastMsg } from '../components/admin/ui';
+import { adminFetch, AuthError, loginCheck } from '../components/admin/adminApi';
+import { btnCls, btnOnCls, inputCls, LoadError, PageHeader, Toast, type ToastMsg } from '../components/admin/ui';
 
 // ponytail: 관리자에서 고친 문구는 영어 사전에 없어 /en 에서도 한국어 그대로 보인다
 const KEY = 'applicationsKey'; // 지원서 화면과 같은 비밀번호·같은 저장 키
@@ -170,7 +170,7 @@ const Editor: React.FC<{ init: FormState; isNew: boolean; pw: string; busy: bool
 
 const AdminTeam: React.FC = () => {
   const [pw, setPw] = useState(() => sessionStorage.getItem(KEY) ?? '');
-  const [state, setState] = useState<'idle' | 'loading' | 'ok'>(() => (sessionStorage.getItem(KEY) ? 'loading' : 'idle'));
+  const [state, setState] = useState<'idle' | 'loading' | 'ok' | 'error'>(() => (sessionStorage.getItem(KEY) ? 'loading' : 'idle'));
   const [loadErr, setLoadErr] = useState('');
   const [expired, setExpired] = useState('');
   const [data, setData] = useState<{ sha: string; overrides: TeamOverrides }>({ sha: '', overrides: { members: {}, added: [] } });
@@ -201,7 +201,7 @@ const AdminTeam: React.FC = () => {
     } else if (state === 'ok') setNotice({ ok: false, text: e instanceof Error ? e.message : '요청 실패' });
     else {
       setLoadErr(e instanceof Error ? e.message : '불러오기 실패');
-      setState('idle');
+      setState('error');
     }
   };
 
@@ -315,11 +315,16 @@ const AdminTeam: React.FC = () => {
       <AdminShell active="team" width="list">
         {state === 'loading' ? (
           <p className="mt-[14vh] flex items-center justify-center gap-2 text-theme-text-muted"><Loader2 className="animate-spin" size={16} /> 불러오는 중</p>
+        ) : state === 'error' ? (
+          <LoadError
+            message={loadErr}
+            onRetry={() => {
+              setState('loading');
+              open(sessionStorage.getItem(KEY) ?? '').catch(fail);
+            }}
+          />
         ) : (
-          <>
-            {loadErr && <p className="mx-auto mt-6 max-w-xs text-sm text-red-600">{loadErr}</p>}
-            <AdminLogin title="멤버 관리" notice={expired} check={open} />
-          </>
+          <AdminLogin title="멤버 관리" notice={expired} check={loginCheck(open)} />
         )}
       </AdminShell>
     );

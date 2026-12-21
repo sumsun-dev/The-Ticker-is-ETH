@@ -31,3 +31,12 @@ export async function adminFetch(keyName: string, pw: string, path: string, body
   }
   return res;
 }
+
+/** 로그인 폼에서 401 은 「만료」가 아니라 「틀린 비밀번호」다 */
+export const loginCheck = (open: (pw: string) => Promise<unknown>) => (pw: string) =>
+  open(pw).then(
+    () => undefined,
+    (e: unknown) => {
+      throw e instanceof AuthError ? new Error('비밀번호가 맞지 않습니다') : e;
+    },
+  );

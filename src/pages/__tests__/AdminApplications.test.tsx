@@ -45,4 +45,11 @@ describe('AdminApplications 만료', () => {
         expect(screen.getByLabelText('관리자 비밀번호')).toBeInTheDocument();
         expect(sessionStorage.getItem('applicationsKey')).toBeNull();
     });
+
+    it('500 이면 로그인 화면이 아니라 다시 불러오기를 보인다', async () => {
+        vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 500, json: async () => ({}) }));
+        renderWithProviders(<AdminApplications />);
+        expect(await screen.findByRole('button', { name: '다시 불러오기' })).toBeInTheDocument();
+        expect(screen.queryByLabelText('관리자 비밀번호')).not.toBeInTheDocument();
+    });
 });
