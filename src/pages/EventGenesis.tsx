@@ -6,7 +6,7 @@ import usePageMeta from '../hooks/usePageMeta';
 import SessionPhotos from '../components/events/SessionPhotos';
 import JustifiedGallery from '../components/events/JustifiedGallery';
 import Lightbox from '../components/events/Lightbox';
-import { LT } from '../utils/lang';
+import { LT, T } from '../utils/lang';
 import {
     GENESIS_BANNER,
     GENESIS_PHOTOS,
@@ -80,7 +80,7 @@ const EventGenesis: React.FC = () => {
                 <img src={GENESIS_BANNER} alt={t('genesis.bannerAlt')} className="block h-auto w-full" />
                 <div className="container mx-auto max-w-5xl px-6 pt-7 pb-8">
                     <Link to="/events" className="mb-5 inline-flex items-center gap-1.5 text-sm text-theme-text-muted hover:text-theme-text">
-                        <ArrowLeft size={14} /> Events
+                        <ArrowLeft size={14} /> {T('행사', 'Events')}
                     </Link>
                     <div className="text-xs font-semibold uppercase tracking-widest text-brand-accent">Ethereum Korea One</div>
                     <h1 className="mt-2 text-4xl font-bold tracking-tight text-theme-text sm:text-6xl">Genesis</h1>

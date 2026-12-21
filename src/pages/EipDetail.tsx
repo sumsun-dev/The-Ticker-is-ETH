@@ -6,7 +6,7 @@ import { eipUrl, loadEips, type EipRecord } from '../data/eipsData';
 import { loadErcIndex, loadErcList } from '../data/ercsData';
 import { standardHref } from '../utils/ercs';
 import { loadEthCalls, type CallRecord } from '../data/ethCallsData';
-import { inclusionLabel, inclusionOf, journeyOf } from '../utils/eips';
+import { eipTerm, inclusionLabel, inclusionOf, journeyOf } from '../utils/eips';
 import { dotDate, STATUS_DOT, STATUS_TEXT } from '../utils/calls';
 import { LT, T } from '../utils/lang';
 
@@ -225,9 +225,9 @@ const EipDetail: React.FC = () => {
                             <h2 className={SIDE_H}>{t('detail.facts')}</h2>
                             <dl className="grid grid-cols-[5rem_minmax(0,1fr)] gap-x-3 gap-y-2.5 text-sm">
                                 <dt className="text-theme-text-muted">{t('detail.type')}</dt>
-                                <dd>{[r.meta.type, r.meta.category].filter(Boolean).join(' · ')}</dd>
+                                <dd>{[r.meta.type, r.meta.category].filter((x): x is string => !!x).map(eipTerm).join(' · ')}</dd>
                                 <dt className="text-theme-text-muted">{t('detail.status')}</dt>
-                                <dd>{r.meta.status}</dd>
+                                <dd>{eipTerm(r.meta.status)}</dd>
                                 <dt className="text-theme-text-muted">{t('detail.created')}</dt>
                                 <dd className="tabular-nums">{dotDate(r.meta.created)}</dd>
                                 {inc?.fork && (

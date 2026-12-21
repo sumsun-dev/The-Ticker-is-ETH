@@ -76,6 +76,7 @@
   "recentContributions": "Recent Contributions",
   "messagesInWeeks": "{{count}} messages in {{weeks}} weeks",
   "viewOnTelegram": "View on Telegram",
+  "noActivity": "No activity recorded yet.",
   "total": "Total",
   "last30d": "Last 30d",
   "last14d": "Last 14d",

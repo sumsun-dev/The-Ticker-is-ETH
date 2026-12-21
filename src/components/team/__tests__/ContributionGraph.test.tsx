@@ -35,16 +35,16 @@ describe('ContributionGraph', () => {
   it('renders day labels', () => {
     const data = generateContributions(30)
     render(<ContributionGraph data={data} />)
-    expect(screen.getByText('Mon')).toBeInTheDocument()
-    expect(screen.getByText('Wed')).toBeInTheDocument()
-    expect(screen.getByText('Fri')).toBeInTheDocument()
+    expect(screen.getByText('월')).toBeInTheDocument()
+    expect(screen.getByText('수')).toBeInTheDocument()
+    expect(screen.getByText('금')).toBeInTheDocument()
   })
 
-  it('renders Less and More legend labels', () => {
+  it('renders Less and More (적음/많음) legend labels', () => {
     const data = generateContributions(14)
     render(<ContributionGraph data={data} />)
-    expect(screen.getByText('Less')).toBeInTheDocument()
-    expect(screen.getByText('More')).toBeInTheDocument()
+    expect(screen.getByText('적음')).toBeInTheDocument()
+    expect(screen.getByText('많음')).toBeInTheDocument()
   })
 
   it('renders correct number of cells for data', () => {
@@ -59,7 +59,7 @@ describe('ContributionGraph', () => {
     const data = generateContributions(60).map((c) => ({ ...c, date: `${c.date}T05:00:00.000Z` }))
     const { container } = render(<ContributionGraph data={data} />)
     expect(container.textContent).not.toMatch(/undefined|NaN/)
-    expect(screen.getByText("Apr '25")).toBeInTheDocument()
+    expect(screen.getByText('25년 4월')).toBeInTheDocument()
   })
 
   it('handles empty data', () => {

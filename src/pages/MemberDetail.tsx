@@ -16,6 +16,7 @@ const EthIcon: React.FC<{ size?: number; className?: string }> = ({ size = 12, c
 import { useTranslation } from 'react-i18next';
 import overridesJson from '../data/team-overrides.json';
 import { overrideOf, type TeamOverrides } from '../data/teamOverrides';
+import { T } from '../utils/lang';
 import ContributionGraph from '../components/team/ContributionGraph';
 import { mockMembers, mockContributors } from '../data/mockData';
 import { getAvatarFallbackUrl, getTotalContributions } from '../utils/members';
@@ -104,6 +105,7 @@ const MemberDetail: React.FC = () => {
     };
 
     const totalMessages = recentActivity.length;
+    const noActivity = totalMessages === 0 && getTotalContributions(member?.contributions ?? []) === 0;
     const bioKey = `team:bios.${member.name.toLowerCase()}`;
 
     const DAY_MS = 24 * 60 * 60 * 1000;
@@ -186,7 +188,7 @@ const MemberDetail: React.FC = () => {
                             </div>
                             <div className="flex justify-between">
                                 <span>{t('contributionPeriod')}</span>
-                                <span className="text-theme-text">{member.period}</span>
+                                <span className="text-theme-text">{T(member.period.replace(/Present/g, '현재'), member.period)}</span>
                             </div>
                         </div>
 
@@ -256,14 +258,21 @@ const MemberDetail: React.FC = () => {
                             <h3 className="text-xl font-bold flex items-center gap-2 text-theme-text">
                                 {t('contributionPulse')}
                             </h3>
-                            <span className="text-xs font-semibold text-brand-accent bg-brand-accent/10 px-3 py-1 rounded-full uppercase tracking-widest">
-                                {t('totalMessages', { count: totalMessages })}
-                            </span>
+                            {!noActivity && (
+                                <span className="text-xs font-semibold text-brand-accent bg-brand-accent/10 px-3 py-1 rounded-full uppercase tracking-widest">
+                                    {t('totalMessages', { count: totalMessages })}
+                                </span>
+                            )}
                         </div>
-                        <ContributionGraph data={member.contributions} />
+                        {noActivity ? (
+                            <p className="text-sm text-theme-text-muted">{t('noActivity')}</p>
+                        ) : (
+                            <ContributionGraph data={member.contributions} />
+                        )}
                     </motion.div>
 
                     {/* Activity Log */}
+                    {!noActivity && (
                     <div>
                         <div className="flex justify-between items-center mb-6">
                             <h3 className="text-xl font-bold text-theme-text">{t('recentContributions')}</h3>
@@ -339,6 +348,7 @@ const MemberDetail: React.FC = () => {
                             })}
                         </div>
                     </div>
+                    )}
                 </div>
             </div>
         </div>

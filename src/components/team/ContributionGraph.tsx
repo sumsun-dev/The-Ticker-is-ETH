@@ -11,7 +11,7 @@ const DAYS = 7;
 const CELL_SIZE = 12;
 const GAP = 3;
 const COL_WIDTH = CELL_SIZE + GAP;
-const DAY_LABELS = ['', 'Mon', '', 'Wed', '', 'Fri', ''];
+const DAY_LABELS = ['', T('월', 'Mon'), '', T('수', 'Wed'), '', T('금', 'Fri'), ''];
 
 const getColor = (count: number): string => {
     if (count === 0) return 'rgba(255,255,255,0.05)';
@@ -21,7 +21,7 @@ const getColor = (count: number): string => {
     return 'rgba(160,134,252,1)';
 };
 
-const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'].map((m, i) => T(`${i + 1}월`, m));
 
 const ContributionGraph: React.FC<ContributionGraphProps> = ({ data }) => {
     const [tooltip, setTooltip] = useState<{ x: number; y: number; text: string } | null>(null);
@@ -48,7 +48,7 @@ const ContributionGraph: React.FC<ContributionGraphProps> = ({ data }) => {
                 const showYear = m === 0 || monthLabels.length === 0;
                 monthLabels.push({
                     weekIndex: w,
-                    label: showYear ? `${MONTH_SHORT[m]} '${String(y).slice(2)}` : MONTH_SHORT[m],
+                    label: showYear ? T(`${String(y).slice(2)}년 ${MONTH_SHORT[m]}`, `${MONTH_SHORT[m]} '${String(y).slice(2)}`) : MONTH_SHORT[m],
                 });
                 lastLabelPx = px;
             }
@@ -141,7 +141,7 @@ const ContributionGraph: React.FC<ContributionGraphProps> = ({ data }) => {
 
             {/* Legend */}
             <div className="mt-3 flex items-center justify-end gap-2 text-[11px] text-theme-text-muted">
-                <span>Less</span>
+                <span>{T('적음', 'Less')}</span>
                 <div className="flex gap-1">
                     {[0, 1, 2, 3, 5].map(c => (
                         <div
@@ -151,7 +151,7 @@ const ContributionGraph: React.FC<ContributionGraphProps> = ({ data }) => {
                         />
                     ))}
                 </div>
-                <span>More</span>
+                <span>{T('많음', 'More')}</span>
             </div>
         </div>
     );

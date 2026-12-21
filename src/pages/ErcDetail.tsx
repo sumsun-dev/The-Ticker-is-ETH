@@ -8,6 +8,7 @@ import { loadEipList } from '../data/eipsData';
 import { loadEthDigests, type EthDigest } from '../data/ethNewsData';
 import { ERC_STATUS_TEXT, dependentsOf, digestMentions, standardHref } from '../utils/ercs';
 import { dotDate } from '../utils/calls';
+import { eipTerm } from '../utils/eips';
 
 const H2 = 'text-xl md:text-2xl font-bold';
 const SIDE_H = 'text-sm font-bold mb-3';
@@ -248,7 +249,7 @@ const ErcDetail: React.FC = () => {
                             <h2 className={SIDE_H}>{t('detail.facts')}</h2>
                             <dl className="grid grid-cols-[5rem_minmax(0,1fr)] gap-x-3 gap-y-2.5 text-sm">
                                 <dt className="text-theme-text-muted">{t('detail.status')}</dt>
-                                <dd>{r.meta.status}</dd>
+                                <dd>{eipTerm(r.meta.status)}</dd>
                                 <dt className="text-theme-text-muted">{t('detail.created')}</dt>
                                 <dd className="tabular-nums">{dotDate(r.meta.created)}</dd>
                                 <dt className="text-theme-text-muted">{t('detail.authors')}</dt>

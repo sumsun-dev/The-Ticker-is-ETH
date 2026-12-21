@@ -196,7 +196,7 @@ const EventDevcon8: React.FC = () => {
                 <div className="container relative mx-auto grid max-w-5xl items-center gap-10 px-6 pt-10 pb-12 md:grid-cols-[1.15fr_0.85fr]">
                     <div>
                         <Link to="/events?type=global" className="mb-8 inline-flex items-center gap-1.5 text-sm text-theme-text-muted hover:text-theme-text">
-                            <ArrowLeft size={14} /> Events
+                            <ArrowLeft size={14} /> {T('행사', 'Events')}
                         </Link>
                         <div className="text-xs font-semibold uppercase tracking-widest text-brand-accent">{T('외부 행사 리포트 · Ethereum Foundation', 'Event report · Ethereum Foundation')}</div>
                         <h1 className="mt-2 text-4xl font-bold tracking-tight text-theme-text sm:text-6xl">Devcon 8 India</h1>
