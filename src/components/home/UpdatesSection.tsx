@@ -19,7 +19,7 @@ const UpdatesSection: React.FC = () => {
     return (
         <section className="py-24 bg-brand-dark/50">
             <div className="container mx-auto px-6">
-                <div className="flex flex-col md:flex-row justify-between items-end mb-12 gap-6">
+                <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 gap-6">
                     <div>
                         <motion.span
                             initial={{ opacity: 0 }}

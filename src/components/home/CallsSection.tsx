@@ -22,7 +22,7 @@ const CallsSection: React.FC = () => {
     return (
         <section className="py-24 bg-theme-bg-secondary">
             <div className="container mx-auto px-6">
-                <div className="flex flex-col md:flex-row justify-between items-end mb-12 gap-6">
+                <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-12 gap-6">
                     <div>
                         <span className="text-brand-accent font-semibold text-sm uppercase tracking-wider mb-2 block">{t('calls.badge')}</span>
                         <h2 className="text-3xl md:text-4xl font-bold text-theme-text">{t('calls.title')}</h2>
