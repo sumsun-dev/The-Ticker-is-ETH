@@ -133,7 +133,7 @@ const Roadmap: React.FC = () => {
                         <table className="w-full min-w-[1040px] table-fixed border-collapse text-sm">
                             <thead>
                                 <tr className="bg-theme-surface">
-                                    <th scope="col" className="w-20 p-3 text-left text-xs font-medium text-theme-text-muted">{T('층', 'Layer')}</th>
+                                    <th scope="col" className="sticky left-0 z-10 bg-theme-bg shadow-[6px_0_8px_-6px_rgba(0,0,0,0.6)] md:shadow-none w-20 p-3 text-left text-xs font-medium text-theme-text-muted">{T('층', 'Layer')}</th>
                                     {STRAWMAP_FORKS.map((f) => (
                                         <th key={f.name} scope="col" className="p-3 text-left align-bottom">
                                             {'slug' in f ? (
@@ -151,7 +151,7 @@ const Roadmap: React.FC = () => {
                             <tbody>
                                 {LAYERS.map((l) => (
                                     <tr key={l.key} className="border-t border-theme-border">
-                                        <th scope="row" className={`p-3 text-left align-top text-xs font-bold ${LAYER_TEXT[l.key]}`}>
+                                        <th scope="row" className={`sticky left-0 z-10 bg-theme-bg shadow-[6px_0_8px_-6px_rgba(0,0,0,0.6)] md:shadow-none p-3 text-left align-top text-xs font-bold ${LAYER_TEXT[l.key]}`}>
                                             {l.name}
                                         </th>
                                         {grid[l.key as 'cl' | 'dl' | 'el'].map((cell, i) => (

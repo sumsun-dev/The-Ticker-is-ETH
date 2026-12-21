@@ -62,7 +62,7 @@ const CoreValues: React.FC = () => {
                                 <div className={`relative z-10 w-14 h-14 rounded-2xl bg-white/5 border border-theme-border flex items-center justify-center mb-8 ${item.color} group-hover:scale-110 transition-transform duration-300`}>
                                     {item.icon}
                                 </div>
-                                <h3 className="relative z-10 text-xl font-bold text-theme-text mb-2">{item.title}</h3>
+                                <h3 className="relative z-10 text-xl font-bold text-theme-text mb-2 break-keep text-pretty">{item.title}</h3>
                                 <span className="relative z-10 text-xs font-semibold text-theme-text-muted uppercase tracking-widest mb-4">{item.subtitle}</span>
                                 <p className="relative z-10 text-theme-text-secondary font-light leading-relaxed text-sm">
                                     {item.description}
