@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Loader2 } from 'lucide-react';
+import { Copy, Loader2 } from 'lucide-react';
 import { teamAvatars } from '../data/teamAvatars';
 import AdminShell, { AdminLogin } from '../components/admin/AdminShell';
 import { btnCls, btnOnCls, inputCls, LoadError, PageHeader, Toast, type ToastMsg } from '../components/admin/ui';
@@ -87,10 +87,38 @@ const Photo: React.FC<{ id: string; pw: string }> = ({ id, pw }) => {
 
 const Row: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) =>
     !children ? null : (
-    <div className="grid gap-1 py-1.5 md:grid-cols-[110px_1fr]">
+    <div className="grid gap-1 py-1.5 md:grid-cols-[110px_minmax(0,1fr)]">
         <dt className="text-xs text-theme-text-muted">{label}</dt>
-        <dd className="whitespace-pre-wrap break-words text-theme-text">{children}</dd>
+        <dd className="min-w-0 whitespace-pre-wrap break-words text-theme-text [overflow-wrap:anywhere]">{children}</dd>
     </div>
+);
+
+const HTTP_RE = /^https?:\/\//i;
+
+/** 연락처 값 + 복사 버튼. href 가 있으면 링크(바깥 http(s) 만 호출하는 쪽에서 넘긴다) */
+const Contact: React.FC<{ value: string; href?: string; copyText?: string; onToast: (t: ToastMsg) => void }> = ({ value, href, copyText = value, onToast }) => (
+    <span className="flex min-w-0 items-center gap-1">
+        {href ? (
+            <a href={href} target="_blank" rel="noreferrer" className="min-w-0 py-2.5 text-brand-accent hover:underline md:py-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-700">
+                {value}
+            </a>
+        ) : (
+            <span className="min-w-0">{value}</span>
+        )}
+        <button
+            type="button"
+            aria-label={`${value} 복사`}
+            onClick={() =>
+                navigator.clipboard.writeText(copyText).then(
+                    () => onToast({ text: '복사했습니다.' }),
+                    () => onToast({ text: '복사하지 못했습니다. 직접 선택해 복사해 주세요.', tone: 'error' }),
+                )
+            }
+            className={`${btnCls()} shrink-0 px-2`}
+        >
+            <Copy size={14} aria-hidden="true" />
+        </button>
+    </span>
 );
 
 const Item: React.FC<{ a: Application; pw: string; open: boolean; onToggle: () => void; onChanged: () => void; onToast: (t: ToastMsg) => void; onError: (e: unknown) => void }> = ({ a, pw, open, onToggle, onChanged, onToast, onError }) => {
@@ -118,7 +146,7 @@ const Item: React.FC<{ a: Application; pw: string; open: boolean; onToggle: () =
         <li className="rounded-md border border-theme-border bg-theme-bg">
             <button ref={headRef} onClick={onToggle} aria-expanded={open} className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-700 grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 py-3 text-left lg:grid-cols-[110px_1fr_1fr_120px_90px_110px]">
                 <span className="order-1 min-w-0 truncate font-semibold text-theme-text lg:order-none">{a.name}</span>
-                <span className="order-5 col-span-2 truncate text-xs text-theme-text-secondary lg:order-none lg:col-span-1 lg:text-sm">{[a.sns.telegram ? `@${a.sns.telegram}` : '', a.email ?? ''].filter(Boolean).join(' · ')}</span>
+                <span title={[a.sns.telegram ? `@${a.sns.telegram}` : '', a.email ?? ''].filter(Boolean).join(' · ')} className="order-5 col-span-2 min-w-0 truncate text-xs text-theme-text-secondary lg:order-none lg:col-span-1 lg:text-sm">{[a.sns.telegram ? `@${a.sns.telegram}` : '', a.email ?? ''].filter(Boolean).join(' · ')}</span>
                 <span className="order-3 min-w-0 truncate text-theme-text-secondary lg:order-none">{a.tracks.map((t) => TRACK_KO[t] ?? t).join(', ')}</span>
                 <span className="order-6 col-span-2 text-xs lg:order-none lg:col-span-1">
                     {a.conflicts.types.includes('none') ? (
@@ -144,7 +172,7 @@ const Item: React.FC<{ a: Application; pw: string; open: boolean; onToggle: () =
                         <Row label="관심 분야">{a.interests}</Row>
                         {a.sns.telegram && (
                             <Row label="텔레그램">
-                                <HandleLink label="텔레그램" base="https://t.me/" handle={a.sns.telegram} />
+                                <Contact value={`@${a.sns.telegram}`} href={HANDLE_RE.test(a.sns.telegram) ? `https://t.me/${a.sns.telegram}` : undefined} onToast={onToast} />
                             </Row>
                         )}
                         {a.sns.x && (
@@ -152,11 +180,20 @@ const Item: React.FC<{ a: Application; pw: string; open: boolean; onToggle: () =
                                 <HandleLink label="X" base="https://x.com/" handle={a.sns.x} />
                             </Row>
                         )}
-                        {a.sns.github && <Row label="GitHub">{a.sns.github}</Row>}
-                        {a.sns.website && <Row label="웹사이트">{a.sns.website}</Row>}
-                        {a.sns.linkedin && <Row label="LinkedIn">{/^https:\/\/(www\.)?linkedin\.com\//.test(a.sns.linkedin) ? <a href={a.sns.linkedin} target="_blank" rel="noopener noreferrer" className="text-brand-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-700">{a.sns.linkedin}</a> : a.sns.linkedin}</Row>}
+                        {(['github', 'website', 'linkedin'] as const).map((k) => {
+                            const v = a.sns[k];
+                            return v ? (
+                                <Row key={k} label={{ github: 'GitHub', website: '웹사이트', linkedin: 'LinkedIn' }[k]}>
+                                    <Contact value={v} href={HTTP_RE.test(v) ? v : undefined} onToast={onToast} />
+                                </Row>
+                            ) : null;
+                        })}
                         {a.referrer && <Row label="추천인">{a.referrer}</Row>}
-                        {a.email && <Row label="이메일">{a.email}</Row>}
+                        {a.email && (
+                            <Row label="이메일">
+                                <Contact value={a.email} onToast={onToast} />
+                            </Row>
+                        )}
                         <Row label="이해관계 설명">{a.conflicts.detail}</Row>
                         <Row label="접수 시각">{fmtTime(a.createdAt)}</Row>
                         {a.decidedAt && <Row label="결과 처리">{fmtTime(a.decidedAt)}</Row>}

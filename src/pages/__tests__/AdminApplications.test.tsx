@@ -113,3 +113,32 @@ describe('AdminApplications 확인 바 접근성', () => {
         expect(confirmSpy).not.toHaveBeenCalled();
     });
 });
+
+describe('AdminApplications 연락처', () => {
+    beforeEach(() => sessionStorage.setItem('applicationsKey', 'pw'));
+    afterEach(() => vi.unstubAllGlobals());
+    const rich = { ...item, email: 'a@b.io', sns: { telegram: 'ha_neul', github: 'https://github.com/x', website: 'javascript:alert(1)' } };
+
+    it('http(s) 만 링크로 만들고 복사 결과를 토스트로 알린다', async () => {
+        const writeText = vi.fn().mockResolvedValue(undefined);
+        Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+        vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ items: [rich] }) }));
+        renderWithProviders(<AdminApplications />);
+        fireEvent.click(await screen.findByRole('button', { name: /김하늘/ }));
+        expect(screen.getByRole('link', { name: '@ha_neul' })).toHaveAttribute('href', 'https://t.me/ha_neul');
+        expect(screen.getByRole('link', { name: 'https://github.com/x' })).toHaveAttribute('rel', 'noreferrer');
+        expect(screen.queryByRole('link', { name: /javascript:/ })).not.toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: 'a@b.io 복사' }));
+        await waitFor(() => expect(writeText).toHaveBeenCalledWith('a@b.io'));
+        expect(await screen.findByRole('status')).toHaveTextContent('복사했습니다.');
+    });
+
+    it('복사가 막히면 오류 토스트', async () => {
+        Object.defineProperty(navigator, 'clipboard', { value: { writeText: vi.fn().mockRejectedValue(new Error('no')) }, configurable: true });
+        vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ items: [rich] }) }));
+        renderWithProviders(<AdminApplications />);
+        fireEvent.click(await screen.findByRole('button', { name: /김하늘/ }));
+        fireEvent.click(screen.getByRole('button', { name: 'a@b.io 복사' }));
+        expect(await screen.findByRole('alert')).toHaveTextContent('복사하지 못했습니다');
+    });
+});
