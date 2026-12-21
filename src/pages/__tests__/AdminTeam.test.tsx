@@ -29,3 +29,29 @@ describe('AdminTeam 저장', () => {
         expect(await screen.findByRole('status')).toHaveTextContent('저장했습니다');
     });
 });
+
+describe('AdminTeam 사진 업로드', () => {
+    beforeEach(() => sessionStorage.setItem('applicationsKey', 'pw'));
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('이름이 비면 파일 입력이 꺼지고 안내가 보인다', async () => {
+        vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => team }));
+        renderWithProviders(<AdminTeam />);
+        fireEvent.click(await screen.findByRole('button', { name: '멤버 추가' }));
+        const file = screen.getByLabelText(/사진/);
+        expect(file).toBeDisabled();
+        expect(screen.getByText('이름을 먼저 입력해 주세요')).toBeInTheDocument();
+        fireEvent.change(screen.getByLabelText('이름'), { target: { value: 'Ha Neul' } });
+        expect(file).not.toBeDisabled();
+    });
+
+    it('업로드 중 401 이면 로그인 화면으로 간다', async () => {
+        vi.stubGlobal('fetch', vi.fn().mockImplementation(async (u: string) => (String(u).includes('avatar') ? { ok: false, status: 401, json: async () => ({}) } : { ok: true, status: 200, json: async () => team })));
+        renderWithProviders(<AdminTeam />);
+        fireEvent.click(await screen.findByRole('button', { name: '멤버 추가' }));
+        fireEvent.change(screen.getByLabelText('이름'), { target: { value: 'Ha Neul' } });
+        const f = new File(['x'], 'a.png', { type: 'image/png' });
+        fireEvent.change(screen.getByLabelText(/사진/), { target: { files: [f] } });
+        expect(await screen.findByText(/로그인이 만료됐습니다/)).toBeInTheDocument();
+    });
+});

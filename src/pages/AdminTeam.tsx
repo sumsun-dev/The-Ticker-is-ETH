@@ -61,6 +61,8 @@ function mergeS(a: Social, p: Social = {}): Social {
 
 /** @·주소를 떼고 핸들만 남긴다 */
 const handleOf = (v: string) => v.trim().replace(/^https?:\/\/(www\.)?(x\.com|twitter\.com|github\.com)\//i, '').replace(/^@/, '').replace(/\/+$/, '');
+/** 멤버 키(slug): 저장과 사진 업로드가 같은 규칙을 쓴다 */
+const slugOf = (name: string) => name.trim().toLowerCase().replace(/[^a-z0-9가-힣 ._-]/g, '-').replace(/^[^a-z0-9가-힣]+/, '').slice(0, 50);
 const api = (pw: string, path: string, body?: unknown) => adminFetch(KEY, pw, path, body);
 const fetchTeam = async (pw: string) => (await (await api(pw, '/api/admin/team')).json()) as { sha: string; overrides: TeamOverrides };
 
@@ -74,7 +76,7 @@ const Field: React.FC<{ label: string; children: React.ReactNode }> = ({ label, 
 
 interface FormState { name: string; role: string; bio: string; avatarUrl: string; x: string; github: string; website: string; linkedin: string; highlights: Highlight[]; memberType: 'core' | 'contributor' }
 
-const Editor: React.FC<{ init: FormState; isNew: boolean; pw: string; busy: boolean; saveErr: string; onCancel: () => void; onSave: (f: FormState) => void }> = ({ init, isNew, pw, busy, saveErr, onCancel, onSave }) => {
+const Editor: React.FC<{ init: FormState; isNew: boolean; pw: string; busy: boolean; saveErr: string; onCancel: () => void; onSave: (f: FormState) => void; onAuthError: (e: unknown) => void }> = ({ init, isNew, pw, busy, saveErr, onCancel, onSave, onAuthError }) => {
   const [f, setF] = useState(init);
   const [err, setErr] = useState('');
   const [preview, setPreview] = useState('');
@@ -96,13 +98,15 @@ const Editor: React.FC<{ init: FormState; isNew: boolean; pw: string; busy: bool
     reader.onload = () => {
       const url = String(reader.result);
       const data = url.slice(url.indexOf(',') + 1);
-      api(pw, '/api/admin/team/avatar', { slug: f.name, image: { data, type: file.type } })
+      const slug = slugOf(f.name);
+      if (!slug) return setErr('이름을 먼저 입력해 주세요.');
+      api(pw, '/api/admin/team/avatar', { slug, image: { data, type: file.type } })
         .then((r) => r.json())
         .then((j: { avatarUrl: string }) => {
           set('avatarUrl', j.avatarUrl);
           setPreview(url);
         })
-        .catch((e: unknown) => setErr(e instanceof Error ? e.message : '업로드 실패'));
+        .catch((e: unknown) => (e instanceof AuthError ? onAuthError(e) : setErr(e instanceof Error ? e.message : '업로드 실패')));
     };
     reader.readAsDataURL(file);
   };
@@ -133,7 +137,8 @@ const Editor: React.FC<{ init: FormState; isNew: boolean; pw: string; busy: bool
       <div className="flex min-w-0 items-center gap-3">
         {(preview || f.avatarUrl) && <img src={preview || f.avatarUrl} alt="" className="h-16 w-16 shrink-0 rounded-md bg-zinc-200 object-cover" />}
         <div className="min-w-0 flex-1">
-          <Field label="사진 (JPG, PNG, WEBP, 2MB 이하)"><input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => upload(e.target.files?.[0])} className="block w-full min-w-0 text-sm" /></Field>
+          <Field label="사진 (JPG, PNG, WEBP, 2MB 이하)"><input type="file" accept="image/jpeg,image/png,image/webp" disabled={!slugOf(f.name)} aria-describedby={slugOf(f.name) ? undefined : 'photo-hint'} onChange={(e) => upload(e.target.files?.[0])} className="block w-full min-w-0 text-sm disabled:opacity-50" /></Field>
+          {!slugOf(f.name) && <p id="photo-hint" className="mt-1 text-xs text-theme-text-muted">이름을 먼저 입력해 주세요</p>}
         </div>
       </div>
       <div className="grid gap-3 md:grid-cols-2">
@@ -301,7 +306,7 @@ const AdminTeam: React.FC = () => {
   const saveNew = (f: FormState) => {
     const name = f.name.trim();
     if (rows.some((r) => eff(r).name.toLowerCase() === name.toLowerCase())) return setEditErr('같은 이름의 멤버가 이미 있습니다.');
-    const slug = name.toLowerCase().replace(/[^a-z0-9가-힣 ._-]/g, '-').replace(/^[^a-z0-9가-힣]+/, '').slice(0, 50) || 'member';
+    const slug = slugOf(name) || 'member';
     let key = slug;
     for (let i = 2; rows.some((r) => r.key === key); i++) key = `${slug.slice(0, 45)}-${i}`;
     if (!KEY_RE.test(key)) return setEditErr('이름에 쓸 수 없는 글자가 있습니다.');
@@ -354,7 +359,7 @@ const AdminTeam: React.FC = () => {
       {editing === '+new' && (
         <div className="mb-3 rounded-md border border-theme-border bg-theme-bg">
           <p className="px-4 pt-3 font-semibold text-theme-text">멤버 추가</p>
-          <Editor init={{ name: '', role: '', bio: '', avatarUrl: '', x: '', github: '', website: '', linkedin: '', highlights: [], memberType: 'contributor' }} isNew pw={pw} busy={busy} saveErr={editErr} onCancel={() => { setEditing(''); setEditErr(''); }} onSave={(f) => void saveNew(f)} />
+          <Editor init={{ name: '', role: '', bio: '', avatarUrl: '', x: '', github: '', website: '', linkedin: '', highlights: [], memberType: 'contributor' }} isNew pw={pw} busy={busy} saveErr={editErr} onCancel={() => { setEditing(''); setEditErr(''); }} onSave={(f) => void saveNew(f)} onAuthError={fail} />
         </div>
       )}
       {shown.length === 0 ? (
@@ -388,7 +393,7 @@ const AdminTeam: React.FC = () => {
                     </>
                   )}
                 </div>
-                {editing === r.key && <Editor init={formOf(r)} isNew={false} pw={pw} busy={busy} saveErr={editErr} onCancel={() => { setEditing(''); setEditErr(''); }} onSave={(f) => void saveEdit(r, f)} />}
+                {editing === r.key && <Editor init={formOf(r)} isNew={false} pw={pw} busy={busy} saveErr={editErr} onCancel={() => { setEditing(''); setEditErr(''); }} onSave={(f) => void saveEdit(r, f)} onAuthError={fail} />}
               </li>
             );
           })}
