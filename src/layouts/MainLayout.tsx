@@ -109,7 +109,7 @@ const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
             <EthCursorTrail />
             <nav
                 aria-label="Main navigation"
-                className={`fixed top-0 w-full z-50 transition-all duration-300 ${isScrolled ? 'backdrop-blur-md py-4 bg-primary-80 border-b border-theme-border-secondary' : 'bg-transparent py-6'
+                className={`fixed top-0 w-full z-50 transition-all duration-300 border-b ${isScrolled ? 'backdrop-blur-md py-4 bg-primary-80 border-theme-border-secondary' : 'bg-transparent py-6 border-transparent'
                     }`}
             >
                 <div className="container mx-auto px-6 flex justify-between items-center">

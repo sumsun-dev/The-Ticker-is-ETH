@@ -72,7 +72,7 @@ const Hero: React.FC = () => {
                     </div>
 
                     <div className="flex justify-center mb-0">
-                        <Link to="/about" className="group relative px-12 py-4 bg-transparent border border-theme-border rounded-full overflow-hidden transition-all duration-500 hover:border-white/40 inline-block">
+                        <Link to="/about" className="group relative px-12 py-4 bg-theme-bg border border-theme-border rounded-full overflow-hidden transition-all duration-500 hover:border-white/40 inline-block">
                             <span className="relative z-10 text-xs font-bold tracking-[0.3em] uppercase transition-colors duration-500 group-hover:text-theme-text">
                                 {t('hero.learnMore')}
                             </span>
