@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import ErrorBoundary from '../components/common/ErrorBoundary';
 import usePageMeta from '../hooks/usePageMeta';
 import type { StatsHistory } from '../types/adminStats';
-import { automatedTotal, periods, summarize, kstDate, type Mode, type Period, type Summary } from '../utils/adminStats';
+import { automatedTotal, keepPeriod, periods, summarize, kstDate, type Mode, type Period, type Summary } from '../utils/adminStats';
 import { bestSlot, memberBreakdown, timeHeat, typeBreakdown } from '../utils/adminInsights';
 import { authorIndex, thumbIndex, type AuthorIndex, type ThumbIndex } from '../utils/adminMedia';
 import { loadResearchIndex } from '../data/researchData';
@@ -148,8 +148,8 @@ const Dashboard: React.FC<{ data: StatsHistory; updated: string }> = ({ data, up
                     <ModeTabs
                         mode={mode}
                         onChange={(m) => {
+                            setSelected(keepPeriod(periods(data, m, todayKst()), sel.start));
                             setMode(m);
-                            setSelected('');
                         }}
                     />
                     {/* 이동 버튼과 기간 선택은 한 묶음으로 줄을 바꾼다 */}
