@@ -48,6 +48,13 @@ export async function loadResearchIndex(): Promise<ResearchIndexItem[]> {
     return loadingPromise;
 }
 
+/** 글 개수만 필요한 화면용 (소개 화면 숫자). 목록 1MB 를 받지 않는다 */
+export async function loadResearchCount(): Promise<number> {
+    if (indexCache) return indexCache.length;
+    const { default: data } = await import('./research-index.json?count');
+    return (data as { count: number }).count;
+}
+
 let contentsCache: ResearchIndexItem[] | null = null;
 let contentsPromise: Promise<ResearchIndexItem[]> | null = null;
 

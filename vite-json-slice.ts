@@ -10,6 +10,8 @@ import type { Plugin } from 'vite'
  * - `eth-calls.json?home` : 홈 카드용. 정리된 주요 시리즈 최신 3건의 카드 필드만 (latestFullCalls 와 같은 기준)
  * - `news-feed.json?feed` : 본문(content) 뺀 목록용. 상세는 원본
  * - `team-enrichment.json?avatars` : 기여자 이름만 (홈 아바타)
+ * - `team-enrichment.json?members` : 기여자 활동 기록(recentActivity)을 뺀 판. 목록·소개 화면용, 상세는 원본
+ * - `research-index.json?count` : 글 개수만 (소개 화면 숫자용)
  * - `eth-digests.json?digests` : 뉴스 목록용 (상세는 원본)
  * - `eips.json?list`·`ercs.json?list` : 해설 본문을 빼고 목록·검색에 쓰는 필드만 (상세 화면은 원본)
  * - 뒤에 `&en` : 영어판. 같은 조각에 `src/data/en/<파일>` 사전을 입힌다 (`?full&en` 은 줄이지 않은 원본의 영어판)
@@ -63,6 +65,16 @@ export function sliceAvatars(data: { contributors: Array<{ name: string }> }) {
   return { ...data, contributors: data.contributors.map((c) => ({ name: c.name })) }
 }
 
+// 기여자 목록용: 활동 기록(0.4MB)을 뺀다. 상세 화면은 원본을 따로 받는다
+export function sliceMembers(data: { contributors: Array<Record<string, unknown>> }) {
+  return { ...data, contributors: data.contributors.map((c) => Object.fromEntries(Object.entries(c).filter(([k]) => k !== 'recentActivity'))) }
+}
+
+// 글 개수만
+export function sliceCount(data: unknown[]) {
+  return { count: data.length }
+}
+
 // 뉴스 첫 화면용: 최신호만 본문(sections), 지난 호는 표지 정보만. 지난 호를 고르면 원본을 받는다
 export function sliceDigests(data: { digests: Array<Record<string, unknown>> }) {
   return { ...data, digests: data.digests.map((d, i) => (i === 0 ? d : { ...d, sections: [] })) }
@@ -81,7 +93,7 @@ export default function jsonSlice(): Plugin {
     name: 'json-slice',
     enforce: 'pre',
     async resolveId(source, importer) {
-      const m = source.match(/^(.*\.json)\?((?:lite|home|feed|list|avatars|digests|full|head=\d+)(?:&en)?)$/)
+      const m = source.match(/^(.*\.json)\?((?:lite|home|feed|list|avatars|members|count|digests|full|head=\d+)(?:&en)?)$/)
       if (!m) return null
       const r = await this.resolve(m[1], importer, { skipSelf: true })
       // id 에 `.json?` 이 남으면 Vite 기본 JSON 플러그인이 결과를 다시 JSON 으로 읽으려 한다
@@ -89,12 +101,12 @@ export default function jsonSlice(): Plugin {
       return r && `${PREFIX}${r.id.split('?')[0]}~${m[2].replace('&en', '.en')}.js`
     },
     async load(id) {
-      const m = id.match(/^\0json-slice:(.*?\.json)[^~]*~(lite|home|feed|list|avatars|digests|full|head=\d+)(\.en)?\.js/)
+      const m = id.match(/^\0json-slice:(.*?\.json)[^~]*~(lite|home|feed|list|avatars|members|count|digests|full|head=\d+)(\.en)?\.js/)
       if (!m) return null
       const [, file, q, en] = m
       this.addWatchFile(file)
       const data = JSON.parse(await readFile(file, 'utf8'))
-      const sliced = q === 'lite' ? sliceCalls(data) : q === 'home' ? sliceHome(data) : q === 'feed' ? sliceFeed(data) : q === 'list' ? sliceList(data) : q === 'avatars' ? sliceAvatars(data) : q === 'digests' ? sliceDigests(data) : q === 'full' ? data : data.slice(0, Number(q.slice(5)))
+      const sliced = q === 'lite' ? sliceCalls(data) : q === 'home' ? sliceHome(data) : q === 'feed' ? sliceFeed(data) : q === 'list' ? sliceList(data) : q === 'avatars' ? sliceAvatars(data) : q === 'members' ? sliceMembers(data) : q === 'count' ? sliceCount(data) : q === 'digests' ? sliceDigests(data) : q === 'full' ? data : data.slice(0, Number(q.slice(5)))
       const out = en ? localize(sliced, await readDict(file, (f) => this.addWatchFile(f))) : sliced
       return `export default JSON.parse(${JSON.stringify(JSON.stringify(out))})`
     },

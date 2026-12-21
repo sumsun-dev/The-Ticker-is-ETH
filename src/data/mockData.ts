@@ -1,6 +1,6 @@
 import type { TeamMember, Activity, Contribution } from '../types/team';
 import { formatDate, isStillActive } from '../utils/telegram';
-import rawEnrichment from './team-enrichment.json';
+import rawEnrichment from './team-enrichment.json?members';
 import rawCoreTeam from './team-core.json';
 import teamEn from './en/team-core.json';
 import { L, T } from '../utils/lang';
@@ -18,7 +18,7 @@ interface EnrichedContributor {
     firstMessageDate: string;
     lastMessageDate: string;
     contributionMap: Record<string, number>;
-    recentActivity: Activity[];
+    recentActivity?: Activity[]; // 목록용 조각에는 없다 (상세는 loadTeamEnrichment)
 }
 
 interface TeamEnrichment {
@@ -75,7 +75,7 @@ export const baseMembers: TeamMember[] = rawMembers.map(member => {
     return {
         ...member,
         contributions,
-        recentActivity: enriched.recentActivity,
+        recentActivity: enriched.recentActivity ?? [],
     };
 });
 
@@ -97,7 +97,7 @@ function telegramToContributors(): (TeamMember & { category: string })[] {
             isCurrent: active,
             avatarUrl: `/assets/team/${contributor.name.toLowerCase()}.jpg`,
             contributions,
-            recentActivity: contributor.recentActivity,
+            recentActivity: contributor.recentActivity ?? [],
             bio: T(`${enrichmentData.channel} 채널에서 ${Math.round(contributor.messageCount)}개의 메시지를 작성한 기여자입니다.`, `A contributor who has written ${Math.round(contributor.messageCount)} posts in the ${enrichmentData.channel} channel.`),
             memberType: 'contributor' as const,
             category: 'Content',

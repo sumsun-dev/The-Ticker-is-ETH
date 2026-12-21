@@ -20,6 +20,8 @@ import ContributionGraph from '../components/team/ContributionGraph';
 import { mockMembers, mockContributors } from '../data/mockData';
 import { getAvatarFallbackUrl, getTotalContributions } from '../utils/members';
 import usePageMeta from '../hooks/usePageMeta';
+import { loadTeamEnrichment } from '../utils/data-loader';
+import type { Activity } from '../types/team';
 import JsonLd from '../components/common/JsonLd';
 import { personLd, breadcrumbLd } from '../utils/structuredData';
 
@@ -39,7 +41,19 @@ const MemberDetail: React.FC = () => {
 
     const member = [...mockMembers, ...mockContributors].find(m => m.id === id);
 
-    const memberBase = member?.memberType === 'core' ? '/team' : '/contributors';
+    const memberBase = '/team';
+
+    // 목록용 조각에는 활동 기록이 없어서, 상세에서만 전체 파일을 받아 채운다
+    const [loadedActivity, setLoadedActivity] = React.useState<Activity[]>([]);
+    const memberName = member?.name;
+    React.useEffect(() => {
+        if (!memberName) return;
+        loadTeamEnrichment().then(e => {
+            const found = (e as { contributors: { name: string; recentActivity: Activity[] }[] }).contributors.find(c => c.name.toLowerCase() === memberName.toLowerCase());
+            setLoadedActivity(found?.recentActivity ?? []);
+        }).catch(() => undefined);
+    }, [memberName]);
+    const recentActivity = member?.recentActivity.length ? member.recentActivity : loadedActivity;
     usePageMeta({
         title: member?.name ?? 'Member',
         description: member
@@ -89,7 +103,7 @@ const MemberDetail: React.FC = () => {
         }
     };
 
-    const totalMessages = member.recentActivity.length;
+    const totalMessages = recentActivity.length;
     const bioKey = `team:bios.${member.name.toLowerCase()}`;
 
     const DAY_MS = 24 * 60 * 60 * 1000;
@@ -258,7 +272,7 @@ const MemberDetail: React.FC = () => {
                             </span>
                         </div>
                         <div className="max-h-[640px] overflow-y-auto pr-1 space-y-3">
-                            {member.recentActivity.map((activity) => {
+                            {recentActivity.map((activity) => {
                                 const domain = activity.sourceUrl ? extractDomain(activity.sourceUrl) : '';
 
                                 return (

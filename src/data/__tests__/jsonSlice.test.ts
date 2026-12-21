@@ -35,3 +35,16 @@ describe('sliceDigests', () => {
     expect(slim.digests.slice(1).every((d) => d.sections.length === 0)).toBe(true);
   });
 });
+
+describe('vite-json-slice sliceMembers·sliceCount', () => {
+    it('기여자 활동 기록만 빼고 나머지는 그대로 둔다', async () => {
+        const { sliceMembers } = await import('../../../vite-json-slice');
+        const out = sliceMembers({ contributors: [{ name: 'a', messageCount: 3, recentActivity: [{ id: 1 }] }] } as never) as { contributors: Record<string, unknown>[] };
+        expect(out.contributors[0]).toEqual({ name: 'a', messageCount: 3 });
+    });
+
+    it('글 개수만 담는다', async () => {
+        const { sliceCount } = await import('../../../vite-json-slice');
+        expect(sliceCount([1, 2, 3])).toEqual({ count: 3 });
+    });
+});
