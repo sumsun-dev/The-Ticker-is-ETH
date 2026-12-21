@@ -66,10 +66,10 @@ const UpdatesSection: React.FC = () => {
                                         alt={item.title}
                                         loading="lazy"
                                         decoding="async"
-                                        className="w-full h-full object-cover grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-100 group-hover:scale-110 transition-all duration-700"
+                                        className="w-full h-full object-cover opacity-90 group-hover:opacity-100 group-hover:scale-110 transition-all duration-700"
                                     />
                                 ) : (
-                                    <EthThumbnail articleId={item.id} className="grayscale opacity-60 group-hover:grayscale-0 group-hover:opacity-100 group-hover:scale-110 transition-all duration-700" />
+                                    <EthThumbnail articleId={item.id} className="opacity-90 group-hover:opacity-100 group-hover:scale-110 transition-all duration-700" />
                                 )}
                                 <div className="absolute top-4 left-4">
                                     <span className="bg-brand-primary/80 backdrop-blur-md text-[11px] font-bold text-theme-text px-3 py-1 rounded-full uppercase tracking-widest">
