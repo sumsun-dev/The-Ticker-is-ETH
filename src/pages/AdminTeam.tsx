@@ -74,7 +74,7 @@ const Field: React.FC<{ label: string; children: React.ReactNode }> = ({ label, 
 
 interface FormState { name: string; role: string; bio: string; avatarUrl: string; x: string; github: string; website: string; linkedin: string; highlights: Highlight[]; memberType: 'core' | 'contributor' }
 
-const Editor: React.FC<{ init: FormState; isNew: boolean; pw: string; busy: boolean; onCancel: () => void; onSave: (f: FormState) => void }> = ({ init, isNew, pw, busy, onCancel, onSave }) => {
+const Editor: React.FC<{ init: FormState; isNew: boolean; pw: string; busy: boolean; saveErr: string; onCancel: () => void; onSave: (f: FormState) => void }> = ({ init, isNew, pw, busy, saveErr, onCancel, onSave }) => {
   const [f, setF] = useState(init);
   const [err, setErr] = useState('');
   const [preview, setPreview] = useState('');
@@ -159,7 +159,7 @@ const Editor: React.FC<{ init: FormState; isNew: boolean; pw: string; busy: bool
         </ul>
         <button type="button" disabled={f.highlights.length >= 20} onClick={() => set('highlights', [...f.highlights, { title: '' }])} className={`${btn} mt-2`}>활동 추가</button>
       </div>
-      {err && <p role="alert" className="text-sm text-red-600">{err}</p>}
+      {(err || saveErr) && <p role="alert" className="text-sm text-red-600">{err || saveErr}</p>}
       <div className="flex gap-2">
         <button type="submit" disabled={busy} className={btnCls('primary')}>{busy ? '저장 중' : '저장'}</button>
         <button type="button" onClick={onCancel} className={btn}>취소</button>
@@ -181,6 +181,7 @@ const AdminTeam: React.FC = () => {
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<ToastMsg | null>(null);
   const closeToast = useCallback(() => setToast(null), []);
+  const [editErr, setEditErr] = useState(''); // 편집기 안 저장 버튼 위에 보이는 저장 오류
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
 
   const open = (password: string) =>
@@ -223,6 +224,7 @@ const AdminTeam: React.FC = () => {
   const commit = async (next: TeamOverrides, doneEditing = true) => {
     setBusy(true);
     setNotice(null);
+    setEditErr('');
     try {
       await api(pw, '/api/admin/team', { sha: data.sha, overrides: next });
       setData(await fetchTeam(pw));
@@ -231,6 +233,7 @@ const AdminTeam: React.FC = () => {
       setConfirmDel('');
     } catch (e) {
       if (e instanceof AuthError) fail(e);
+      else if (doneEditing) setEditErr(e instanceof Error ? e.message : '저장 실패');
       else setNotice({ ok: false, text: e instanceof Error ? e.message : '저장 실패' });
     } finally {
       setBusy(false);
@@ -297,11 +300,11 @@ const AdminTeam: React.FC = () => {
 
   const saveNew = (f: FormState) => {
     const name = f.name.trim();
-    if (rows.some((r) => eff(r).name.toLowerCase() === name.toLowerCase())) return setNotice({ ok: false, text: '같은 이름의 멤버가 이미 있습니다.' });
+    if (rows.some((r) => eff(r).name.toLowerCase() === name.toLowerCase())) return setEditErr('같은 이름의 멤버가 이미 있습니다.');
     const slug = name.toLowerCase().replace(/[^a-z0-9가-힣 ._-]/g, '-').replace(/^[^a-z0-9가-힣]+/, '').slice(0, 50) || 'member';
     let key = slug;
     for (let i = 2; rows.some((r) => r.key === key); i++) key = `${slug.slice(0, 45)}-${i}`;
-    if (!KEY_RE.test(key)) return setNotice({ ok: false, text: '이름에 쓸 수 없는 글자가 있습니다.' });
+    if (!KEY_RE.test(key)) return setEditErr('이름에 쓸 수 없는 글자가 있습니다.');
     const hl = f.highlights.map((h) => ({ title: h.title.trim(), ...(h.url?.trim() ? { url: h.url.trim() } : {}) })).filter((h) => h.title);
     const a: AddedMember = { key, memberType: f.memberType, name, role: f.role.trim(), bio: f.bio.trim(), social: socialOf(f, {}), highlights: hl, ...(f.avatarUrl ? { avatarUrl: f.avatarUrl } : {}) };
     return commit({ ...data.overrides, added: [...data.overrides.added, a] });
@@ -340,13 +343,13 @@ const AdminTeam: React.FC = () => {
         {TABS.map(([t, label]) => (
           <button key={t} onClick={() => setTab(t)} aria-pressed={tab === t} className={`${btn} ${tab === t ? `bg-zinc-100 ${btnOnCls}` : ''}`}>{label} {count(t)}</button>
         ))}
-        <button onClick={() => setEditing('+new')} className={`${btnCls('primary')} ml-auto`}>멤버 추가</button>
+        <button onClick={() => { setEditErr(''); setEditing('+new'); }} className={`${btnCls('primary')} ml-auto`}>멤버 추가</button>
       </div>
       {notice && <p role="status" className={`mb-3 text-sm ${notice.ok ? 'text-green-700' : 'text-red-600'}`}>{notice.text}</p>}
       {editing === '+new' && (
         <div className="mb-3 rounded-md border border-theme-border bg-theme-bg">
           <p className="px-4 pt-3 font-semibold text-theme-text">멤버 추가</p>
-          <Editor init={{ name: '', role: '', bio: '', avatarUrl: '', x: '', github: '', website: '', linkedin: '', highlights: [], memberType: 'contributor' }} isNew pw={pw} busy={busy} onCancel={() => setEditing('')} onSave={(f) => void saveNew(f)} />
+          <Editor init={{ name: '', role: '', bio: '', avatarUrl: '', x: '', github: '', website: '', linkedin: '', highlights: [], memberType: 'contributor' }} isNew pw={pw} busy={busy} saveErr={editErr} onCancel={() => { setEditing(''); setEditErr(''); }} onSave={(f) => void saveNew(f)} />
         </div>
       )}
       {shown.length === 0 ? (
@@ -374,13 +377,13 @@ const AdminTeam: React.FC = () => {
                     </>
                   ) : (
                     <>
-                      <button disabled={!KEY_RE.test(r.key)} onClick={() => setEditing(editing === r.key ? '' : r.key)} className={btn}>수정</button>
+                      <button disabled={!KEY_RE.test(r.key)} onClick={() => { setEditErr(''); setEditing(editing === r.key ? '' : r.key); }} className={btn}>수정</button>
                       <button disabled={busy || !KEY_RE.test(r.key)} onClick={() => void toggleHidden(r)} className={btn}>{r.hidden ? '보이기' : '가리기'}</button>
                       <button disabled={!KEY_RE.test(r.key)} onClick={() => setConfirmDel(r.key)} className={btnCls('danger')}>삭제</button>
                     </>
                   )}
                 </div>
-                {editing === r.key && <Editor init={formOf(r)} isNew={false} pw={pw} busy={busy} onCancel={() => setEditing('')} onSave={(f) => void saveEdit(r, f)} />}
+                {editing === r.key && <Editor init={formOf(r)} isNew={false} pw={pw} busy={busy} saveErr={editErr} onCancel={() => { setEditing(''); setEditErr(''); }} onSave={(f) => void saveEdit(r, f)} />}
               </li>
             );
           })}
