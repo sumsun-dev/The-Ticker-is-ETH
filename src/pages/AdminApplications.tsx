@@ -1,8 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { teamAvatars } from '../data/teamAvatars';
 import AdminShell, { AdminLogin } from '../components/admin/AdminShell';
-import { btnCls, PageHeader } from '../components/admin/ui';
+import { btnCls, PageHeader, Toast, type ToastMsg } from '../components/admin/ui';
 import { NAVY_CLS } from '../components/admin/theme';
 import { adminFetch, AuthError } from '../components/admin/adminApi';
 
@@ -92,15 +92,14 @@ const Row: React.FC<{ label: string; children: React.ReactNode }> = ({ label, ch
     </div>
 );
 
-const Item: React.FC<{ a: Application; pw: string; open: boolean; onToggle: () => void; onChanged: () => void; onError: (e: unknown) => void }> = ({ a, pw, open, onToggle, onChanged, onError }) => {
+const Item: React.FC<{ a: Application; pw: string; open: boolean; onToggle: () => void; onChanged: () => void; onToast: (t: ToastMsg) => void; onError: (e: unknown) => void }> = ({ a, pw, open, onToggle, onChanged, onToast, onError }) => {
     const [dmFailed, setDmFailed] = useState(false);
     const [ask, setAsk] = useState<Status | null>(null);
-    const [done, setDone] = useState('');
     const act = (path: string, body: unknown, doneMsg?: string) =>
         api(pw, path, body)
             .then(async (r) => {
                 setDmFailed(((await r.json().catch(() => ({}))) as { notified?: boolean }).notified === false);
-                if (doneMsg) setDone(doneMsg);
+                if (doneMsg) onToast({ text: doneMsg });
                 onChanged();
             })
             .catch(onError);
@@ -157,8 +156,7 @@ const Item: React.FC<{ a: Application; pw: string; open: boolean; onToggle: () =
                                 key={s}
                                 disabled={s === a.status}
                                 onClick={() => {
-                                    setDone('');
-                                    if (NEEDS_CONFIRM.includes(s)) setAsk(s);
+                                                    if (NEEDS_CONFIRM.includes(s)) setAsk(s);
                                     else void act('/api/admin/applications/status', { id: a.id, status: s }, `상태를 '${STATUS_KO[s]}'으로 바꿨습니다.`);
                                 }}
                                 className={`${btnCls()} disabled:bg-zinc-100 disabled:font-semibold`}
@@ -191,11 +189,6 @@ const Item: React.FC<{ a: Application; pw: string; open: boolean; onToggle: () =
                             </button>
                         </div>
                     )}
-                    {done && (
-                        <p role="status" className="text-[13px] text-green-800">
-                            {done}
-                        </p>
-                    )}
                     {dmFailed && <p className="text-sm text-red-600">텔레그램 알림을 보내지 못했습니다. 지원자에게 직접 안내해 주세요.</p>}
                     {a.status === 'declined' && <p className="text-xs text-theme-text-muted">결과 처리 1년 뒤 자동 삭제</p>}
                 </div>
@@ -212,6 +205,8 @@ const AdminApplications: React.FC = () => {
     const [openId, setOpenId] = useState('');
     const [notice, setNotice] = useState('');
     const [expired, setExpired] = useState('');
+    const [toast, setToast] = useState<ToastMsg | null>(null);
+    const closeToast = useCallback(() => setToast(null), []);
 
     const open = (password: string) =>
         fetchList(password).then((items) => {
@@ -234,6 +229,7 @@ const AdminApplications: React.FC = () => {
         const saved = sessionStorage.getItem(KEY);
         if (saved)
             open(saved).catch(fail);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 처음 한 번만
     }, []);
 
     const reload = () => open(pw).catch(fail);
@@ -253,7 +249,7 @@ const AdminApplications: React.FC = () => {
                     ) : (
                         <ul className="space-y-2">
                             {load.items.map((a) => (
-                                <Item key={a.id} a={a} pw={pw} open={openId === a.id} onToggle={() => setOpenId(openId === a.id ? '' : a.id)} onChanged={() => void reload()} onError={fail} />
+                                <Item key={a.id} a={a} pw={pw} open={openId === a.id} onToggle={() => setOpenId(openId === a.id ? '' : a.id)} onChanged={() => void reload()} onToast={setToast} onError={fail} />
                             ))}
                         </ul>
                     )}
@@ -268,6 +264,7 @@ const AdminApplications: React.FC = () => {
                     <AdminLogin title="컨트리뷰터 지원" notice={expired} check={open} />
                 </>
             )}
+            <Toast toast={toast} onClose={closeToast} />
         </AdminShell>
     );
 };

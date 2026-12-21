@@ -1,9 +1,10 @@
 /* eslint-disable react-refresh/only-export-components -- 공용 클래스 함수(btnCls·inputCls)와 컴포넌트를 한 파일에 둔다 */
 /** 성과 대시보드 공용 블록·지표·목록. 밝은 업무용 화면: 카드 대신 여백과 가는 선으로 나눈다 */
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Sparkline } from './charts';
 import { CHANNEL, NAVY_CLS, n, type ChannelKey } from './theme';
 import type { Fact, MemberRow } from '../../utils/adminInsights';
+import { X } from 'lucide-react';
 
 /** 입력 칸 공통 모양 */
 export const inputCls = 'min-h-[44px] w-full min-w-0 rounded-md border border-theme-border bg-theme-bg px-3 py-2 text-sm text-theme-text focus:border-zinc-400 focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-700 md:min-h-0';
@@ -31,6 +32,33 @@ export const PageHeader: React.FC<{ title: string; description?: React.ReactNode
     {actions && <div className="flex flex-wrap items-center gap-x-3 gap-y-2">{actions}</div>}
   </div>
 );
+
+export interface ToastMsg {
+  text: string;
+  tone?: 'ok' | 'error';
+}
+
+/** 화면 오른쪽 아래(모바일은 아래 가운데) 알림. 4초 뒤 사라지고, 새 객체가 오면 다시 센다 */
+export const Toast: React.FC<{ toast: ToastMsg | null; onClose: () => void }> = ({ toast, onClose }) => {
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(onClose, 4000);
+    return () => clearTimeout(t);
+  }, [toast, onClose]);
+  if (!toast) return null;
+  const error = toast.tone === 'error';
+  return (
+    <div
+      role={error ? 'alert' : 'status'}
+      className={`fixed bottom-4 left-1/2 z-50 flex w-[min(92vw,24rem)] -translate-x-1/2 items-center gap-2 rounded-md border py-1 pl-3 pr-1 text-sm shadow-lg md:left-auto md:right-6 md:translate-x-0 ${error ? 'border-red-300 bg-red-50 text-red-800' : 'border-green-300 bg-green-50 text-green-900'}`}
+    >
+      <span className="min-w-0 flex-1 py-2">{toast.text}</span>
+      <button type="button" onClick={onClose} aria-label="알림 닫기" className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md hover:bg-black/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-700">
+        <X size={14} aria-hidden="true" />
+      </button>
+    </div>
+  );
+};
 
 /** 탭 안의 차트·목록 하나. 테두리 없이 제목 줄만 */
 export const Panel: React.FC<{ title: string; hint?: string; className?: string; children: React.ReactNode }> = ({ title, hint, className = '', children }) => (

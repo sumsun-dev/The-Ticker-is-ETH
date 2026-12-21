@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, Loader2, Trash2 } from 'lucide-react';
 import { baseMembers, baseContributors } from '../data/mockData';
 import { extraContributors } from '../data/extraContributors';
@@ -6,7 +6,7 @@ import rawAccepted from '../data/accepted-contributors.json';
 import { overrideOf, type AddedMember, type Highlight, type MemberOverride, type Social, type TeamOverrides } from '../data/teamOverrides';
 import AdminShell, { AdminLogin } from '../components/admin/AdminShell';
 import { adminFetch, AuthError } from '../components/admin/adminApi';
-import { btnCls, btnOnCls, inputCls, PageHeader } from '../components/admin/ui';
+import { btnCls, btnOnCls, inputCls, PageHeader, Toast, type ToastMsg } from '../components/admin/ui';
 
 // ponytail: 관리자에서 고친 문구는 영어 사전에 없어 /en 에서도 한국어 그대로 보인다
 const KEY = 'applicationsKey'; // 지원서 화면과 같은 비밀번호·같은 저장 키
@@ -179,6 +179,8 @@ const AdminTeam: React.FC = () => {
   const [editing, setEditing] = useState(''); // row key, '+new' 또는 ''
   const [confirmDel, setConfirmDel] = useState('');
   const [busy, setBusy] = useState(false);
+  const [toast, setToast] = useState<ToastMsg | null>(null);
+  const closeToast = useCallback(() => setToast(null), []);
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
 
   const open = (password: string) =>
@@ -206,6 +208,7 @@ const AdminTeam: React.FC = () => {
     const saved = sessionStorage.getItem(KEY);
     if (saved)
       open(saved).catch(fail);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- 처음 한 번만
   }, []);
 
   const rows = useMemo(() => buildRows(data.overrides), [data]);
@@ -223,7 +226,7 @@ const AdminTeam: React.FC = () => {
     try {
       await api(pw, '/api/admin/team', { sha: data.sha, overrides: next });
       setData(await fetchTeam(pw));
-      setNotice({ ok: true, text: SAVED });
+      setToast({ text: SAVED });
       if (doneEditing) setEditing('');
       setConfirmDel('');
     } catch (e) {
@@ -383,6 +386,7 @@ const AdminTeam: React.FC = () => {
           })}
         </ul>
       )}
+      <Toast toast={toast} onClose={closeToast} />
     </AdminShell>
   );
 };
