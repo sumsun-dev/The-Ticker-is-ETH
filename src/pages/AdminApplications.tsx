@@ -52,7 +52,7 @@ const fmtTime = (iso: string) => new Date(iso).toLocaleString('ko-KR', { timeZon
 /** 핸들 정규식을 통과한 값으로만 링크를 만든다 */
 const HandleLink: React.FC<{ label: string; base: string; handle: string }> = ({ label, base, handle }) =>
     HANDLE_RE.test(handle) ? (
-        <a href={`${base}${handle}`} target="_blank" rel="noopener noreferrer" className="underline">
+        <a href={`${base}${handle}`} target="_blank" rel="noopener noreferrer" className="inline-block py-2.5 underline md:py-0">
             {label} @{handle}
         </a>
     ) : (

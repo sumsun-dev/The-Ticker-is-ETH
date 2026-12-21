@@ -98,7 +98,7 @@ const ThumbnailPicker: React.FC<{ value: Thumb; onChange: (t: Thumb) => void; ti
                             aria-pressed={on}
                             title={p.label}
                             onClick={() => onChange({ kind: 'preset', url: p.url })}
-                            className={`overflow-hidden rounded border-2 ${on ? 'border-[#E45C59]' : 'border-transparent hover:border-theme-border'}`}
+                            className={`min-h-[44px] overflow-hidden rounded border-2 md:min-h-0 ${on ? 'border-[#E45C59]' : 'border-transparent hover:border-theme-border'}`}
                         >
                             <img src={p.url} alt={p.label} className="aspect-video w-full object-cover" />
                         </button>
@@ -122,7 +122,7 @@ const ThumbnailPicker: React.FC<{ value: Thumb; onChange: (t: Thumb) => void; ti
                 onClick={make}
                 disabled={making || !title.trim()}
                 title={title.trim() ? undefined : '제목을 먼저 쓰세요'}
-                className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-md border border-theme-border px-3 py-2 text-[13px] text-theme-text-secondary hover:text-theme-text disabled:opacity-50"
+                className="mt-2 flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-md border border-theme-border px-3 py-2 text-[13px] text-theme-text-secondary hover:text-theme-text disabled:opacity-50 md:min-h-0"
             >
                 {making ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : <Sparkles size={14} aria-hidden="true" />}
                 {making ? 'Claude가 만드는 중 (20초쯤)' : tries ? '다른 시안 만들기' : '제목으로 Claude가 만들기'}

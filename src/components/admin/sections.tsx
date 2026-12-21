@@ -228,7 +228,7 @@ export const SitePane: React.FC<{ data: StatsHistory; cur: Summary; prev: Summar
                     type="button"
                     aria-pressed={allVisits === all}
                     onClick={() => setAllVisits(all)}
-                    className={`rounded-full border px-2.5 py-0.5 text-[11px] ${allVisits === all ? 'border-theme-text bg-theme-text text-theme-bg' : 'border-theme-border text-theme-text-secondary'}`}
+                    className={`min-h-[44px] rounded-full border px-2.5 py-0.5 text-[11px] md:min-h-0 ${allVisits === all ? 'border-theme-text bg-theme-text text-theme-bg' : 'border-theme-border text-theme-text-secondary'}`}
                   >
                     {all ? '자동 방문 포함' : '사람(추정)만'}
                   </button>
