@@ -1,19 +1,19 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import usePageMeta from '../hooks/usePageMeta';
 import type { StatsHistory } from '../types/adminStats';
 import { automatedTotal, periods, summarize, kstDate, type Mode, type Period, type Summary } from '../utils/adminStats';
 import { bestSlot, memberBreakdown, timeHeat, typeBreakdown } from '../utils/adminInsights';
 import { authorIndex, thumbIndex, type AuthorIndex, type ThumbIndex } from '../utils/adminMedia';
 import { loadResearchIndex } from '../data/researchData';
-import { btnCls, btnOnCls, ChannelKpis, LoadError, PageHeader } from '../components/admin/ui';
+import { btnCls, btnOnCls, ChannelKpis, LoadError, NoData, PageHeader, StatsSkeleton } from '../components/admin/ui';
 import { AuthError, HttpError, loginCheck } from '../components/admin/adminApi';
 import AdminShell, { AdminLogin } from '../components/admin/AdminShell';
 import { LinkedInPane, MembersPane, SitePane, TelegramPane, type SeriesRow } from '../components/admin/sections';
 
 const todayKst = () => kstDate(new Date().toISOString());
 
-type Load = { state: 'idle' } | { state: 'loading' } | { state: 'error'; message: string } | { state: 'ok'; data: StatsHistory };
+type Load = { state: 'idle' } | { state: 'loading' } | { state: 'error'; message: string } | { state: 'empty' } | { state: 'ok'; data: StatsHistory };
 
 async function fetchStats(password: string): Promise<StatsHistory> {
     const res = await fetch('/api/admin/stats', {
@@ -81,7 +81,7 @@ const Dashboard: React.FC<{ data: StatsHistory; updated: string }> = ({ data, up
     const slot = useMemo(() => bestSlot(heat), [heat]);
 
     const sel = list.find((p) => p.key === selected) ?? list[0];
-    if (!sel) return <p className="text-theme-text-muted">표시할 기간이 없습니다.</p>;
+    if (!sel) return <NoData title="표시할 기간이 없습니다" />;
     const i = list.indexOf(sel);
     const cur = sums.get(sel.key) as Summary;
     const prevPeriod = list[i + 1];
@@ -235,7 +235,8 @@ const AdminStats: React.FC = () => {
         if (e instanceof AuthError) {
             setExpired(e.message);
             setLoad({ state: 'idle' });
-        } else setLoad({ state: 'error', message: e instanceof Error ? e.message : '알 수 없는 오류' });
+        } else if (e instanceof HttpError && e.status === 404) setLoad({ state: 'empty' });
+        else setLoad({ state: 'error', message: e instanceof Error ? e.message : '알 수 없는 오류' });
     };
 
     const open = (pw: string) =>
@@ -272,9 +273,9 @@ const AdminStats: React.FC = () => {
             {load.state === 'ok' ? (
                 <Dashboard data={load.data} updated={updated ?? '-'} />
             ) : load.state === 'loading' ? (
-                <p className="mt-[14vh] flex items-center justify-center gap-2 text-theme-text-muted">
-                    <Loader2 className="animate-spin" size={16} /> 불러오는 중
-                </p>
+                <StatsSkeleton />
+            ) : load.state === 'empty' ? (
+                <NoData />
             ) : load.state === 'error' ? (
                 <LoadError
                     message={load.message}

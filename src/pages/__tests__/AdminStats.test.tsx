@@ -143,4 +143,12 @@ describe('AdminStats 불러오기 실패', () => {
         expect(await screen.findByLabelText('관리자 비밀번호')).toBeInTheDocument();
         expect(screen.getByText(/로그인이 만료됐습니다/)).toBeInTheDocument();
     });
+
+    it('404 는 오류가 아니라 비었다는 안내와 수집 일정을 보인다', async () => {
+        vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 404, json: async () => ({}) }));
+        renderWithProviders(<AdminStats />);
+        expect(await screen.findByText('아직 쌓인 통계가 없습니다')).toBeInTheDocument();
+        expect(screen.getByText(/매주 월요일 09:00에 수집/)).toBeInTheDocument();
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    });
 });

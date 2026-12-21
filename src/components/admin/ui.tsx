@@ -45,6 +45,32 @@ export const LoadError: React.FC<{ message: string; onRetry: () => void }> = ({ 
   </div>
 );
 
+/** 수집된 기록이 없을 때: 이유 한 줄과 수집 일정 */
+export const NoData: React.FC<{ title?: string }> = ({ title = '아직 쌓인 통계가 없습니다' }) => (
+  <div className="mx-auto mt-[14vh] max-w-sm text-center">
+    <p className="text-sm font-semibold text-theme-text">{title}</p>
+    <p className="mt-1 text-sm text-theme-text-muted">데이터는 매주 월요일 09:00에 수집됩니다.</p>
+  </div>
+);
+
+/** 성과 화면 로딩 자리: KPI 칸 셋과 차트 모양의 회색 칸. 움직임 줄이기 설정이면 깜빡이지 않는다 */
+export const StatsSkeleton: React.FC = () => (
+  <div role="status" aria-busy="true" className="animate-pulse motion-reduce:animate-none">
+    <span className="sr-only">불러오는 중</span>
+    <div className="mb-6 h-7 w-24 rounded bg-theme-bg-secondary" aria-hidden="true" />
+    <div className="grid gap-4 xl:grid-cols-3" aria-hidden="true">
+      {[0, 1, 2].map((i) => (
+        <div key={i} className="h-[148px] rounded-lg border border-theme-border bg-theme-bg-secondary" />
+      ))}
+    </div>
+    <div className="mt-10 h-5 w-20 rounded bg-theme-bg-secondary" aria-hidden="true" />
+    <div className="mt-4 grid gap-6 lg:grid-cols-2" aria-hidden="true">
+      <div className="h-56 rounded-lg bg-theme-bg-secondary" />
+      <div className="h-56 rounded-lg bg-theme-bg-secondary" />
+    </div>
+  </div>
+);
+
 export interface ToastMsg {
   text: string;
   tone?: 'ok' | 'error';

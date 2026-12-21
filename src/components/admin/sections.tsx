@@ -178,17 +178,21 @@ export const MembersPane: React.FC<{ data: StatsHistory; cur: Summary; members: 
             })}
           />
         </Panel>
-        <Panel title="기여자별 글당 평균 조회" hint="이 기간 · 조회 쌓인 글만">
+        {members.length > 0 && <Panel title="기여자별 글당 평균 조회" hint="이 기간 · 조회 쌓인 글만">
           {members.some((m) => m.avgViews !== null) ? (
             <HBars rows={members.filter((m) => m.avgViews !== null).map((m) => [`${m.name} (${m.posts})`, m.avgViews as number])} color={CHANNEL.telegram.color} labelWidth="7rem" />
           ) : (
             <Empty>조회가 쌓인 글이 아직 없습니다</Empty>
           )}
-        </Panel>
+        </Panel>}
       </Row>
-      <Panel title="기여자별 성과" hint="글당 평균은 올린 지 3일 지난 글만">
-        <MemberTable rows={members} color={CHANNEL.telegram.color} topHref={(id) => `https://t.me/${data.channel}/${id}`} />
-      </Panel>
+      {members.length > 0 ? (
+        <Panel title="기여자별 성과" hint="글당 평균은 올린 지 3일 지난 글만">
+          <MemberTable rows={members} color={CHANNEL.telegram.color} topHref={(id) => `https://t.me/${data.channel}/${id}`} />
+        </Panel>
+      ) : (
+        <Empty>이 기간에 작성자가 확인된 글이 없습니다</Empty>
+      )}
     </div>
   );
 };
