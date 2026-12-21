@@ -1,10 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Loader2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Loader2, Trash2 } from 'lucide-react';
 import { baseMembers, baseContributors } from '../data/mockData';
 import { extraContributors } from '../data/extraContributors';
 import rawAccepted from '../data/accepted-contributors.json';
 import { overrideOf, type AddedMember, type Highlight, type MemberOverride, type Social, type TeamOverrides } from '../data/teamOverrides';
 import AdminShell, { AdminLogin } from '../components/admin/AdminShell';
+import { btnCls, btnOnCls, inputCls, PageHeader } from '../components/admin/ui';
 
 // ponytail: 관리자에서 고친 문구는 영어 사전에 없어 /en 에서도 한국어 그대로 보인다
 const KEY = 'applicationsKey'; // 지원서 화면과 같은 비밀번호·같은 저장 키
@@ -73,8 +74,7 @@ async function api(pw: string, path: string, body?: unknown): Promise<Response> 
 }
 const fetchTeam = async (pw: string) => (await (await api(pw, '/api/admin/team')).json()) as { sha: string; overrides: TeamOverrides };
 
-const inputCls = 'w-full rounded-md border border-theme-border bg-theme-bg px-3 py-2 text-sm text-theme-text focus:border-zinc-400 focus:outline-none';
-const btn = 'rounded-md border border-theme-border px-3 py-1.5 text-[13px] hover:bg-zinc-100 disabled:opacity-50';
+const btn = btnCls();
 const Field: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
   <label className="block">
     <span className="mb-1 block text-xs text-theme-text-muted">{label}</span>
@@ -140,9 +140,11 @@ const Editor: React.FC<{ init: FormState; isNew: boolean; pw: string; busy: bool
         <Field label="역할"><input value={f.role} onChange={(e) => set('role', e.target.value)} maxLength={200} className={inputCls} /></Field>
       </div>
       <Field label="소개"><textarea value={f.bio} onChange={(e) => set('bio', e.target.value)} maxLength={1000} rows={4} className={inputCls} /></Field>
-      <div className="flex items-center gap-3">
-        {(preview || f.avatarUrl) && <img src={preview || f.avatarUrl} alt="" className="h-16 w-16 rounded-md bg-zinc-200 object-cover" />}
-        <Field label="사진 (JPG, PNG, WEBP, 2MB 이하)"><input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => upload(e.target.files?.[0])} className="text-sm" /></Field>
+      <div className="flex min-w-0 items-center gap-3">
+        {(preview || f.avatarUrl) && <img src={preview || f.avatarUrl} alt="" className="h-16 w-16 shrink-0 rounded-md bg-zinc-200 object-cover" />}
+        <div className="min-w-0 flex-1">
+          <Field label="사진 (JPG, PNG, WEBP, 2MB 이하)"><input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => upload(e.target.files?.[0])} className="block w-full min-w-0 text-sm" /></Field>
+        </div>
       </div>
       <div className="grid gap-3 md:grid-cols-2">
         <Field label="X (핸들 또는 주소)"><input value={f.x} onChange={(e) => set('x', e.target.value)} className={inputCls} /></Field>
@@ -154,12 +156,14 @@ const Editor: React.FC<{ init: FormState; isNew: boolean; pw: string; busy: bool
         <span className="mb-1 block text-xs text-theme-text-muted">주요 활동 (최대 20개)</span>
         <ul className="space-y-2">
           {f.highlights.map((h, i) => (
-            <li key={i} className="flex flex-wrap items-center gap-2">
-              <input aria-label={`활동 제목 ${i + 1}`} value={h.title} onChange={(e) => setHl(i, { ...h, title: e.target.value })} maxLength={100} placeholder="제목" className={`${inputCls} md:w-[40%]`} />
-              <input aria-label={`활동 링크 ${i + 1}`} value={h.url ?? ''} onChange={(e) => setHl(i, { title: h.title, ...(e.target.value ? { url: e.target.value } : {}) })} placeholder="링크 (선택, https)" className={`${inputCls} md:w-[40%]`} />
-              <button type="button" onClick={() => move(i, -1)} className={btn} aria-label="위로">위</button>
-              <button type="button" onClick={() => move(i, 1)} className={btn} aria-label="아래로">아래</button>
-              <button type="button" onClick={() => set('highlights', f.highlights.filter((_, j) => j !== i))} className={btn}>삭제</button>
+            <li key={i} className="flex flex-col gap-2 rounded-md border border-theme-border p-3 md:flex-row md:items-center md:border-0 md:p-0">
+              <input aria-label={`활동 제목 ${i + 1}`} value={h.title} onChange={(e) => setHl(i, { ...h, title: e.target.value })} maxLength={100} placeholder="제목" className={`${inputCls} min-w-0 text-ellipsis md:flex-1`} />
+              <input aria-label={`활동 링크 ${i + 1}`} value={h.url ?? ''} onChange={(e) => setHl(i, { title: h.title, ...(e.target.value ? { url: e.target.value } : {}) })} placeholder="링크 (선택, https)" className={`${inputCls} min-w-0 text-ellipsis md:flex-1`} />
+              <div className="flex shrink-0 justify-end gap-1">
+                <button type="button" onClick={() => move(i, -1)} className={`${btn} px-2`} aria-label={`활동 ${i + 1} 위로`}><ArrowUp size={14} aria-hidden="true" /></button>
+                <button type="button" onClick={() => move(i, 1)} className={`${btn} px-2`} aria-label={`활동 ${i + 1} 아래로`}><ArrowDown size={14} aria-hidden="true" /></button>
+                <button type="button" onClick={() => set('highlights', f.highlights.filter((_, j) => j !== i))} className={`${btn} px-2 text-red-600`} aria-label={`활동 ${i + 1} 삭제`}><Trash2 size={14} aria-hidden="true" /></button>
+              </div>
             </li>
           ))}
         </ul>
@@ -167,7 +171,7 @@ const Editor: React.FC<{ init: FormState; isNew: boolean; pw: string; busy: bool
       </div>
       {err && <p role="alert" className="text-sm text-red-600">{err}</p>}
       <div className="flex gap-2">
-        <button type="submit" disabled={busy} className="rounded-md bg-[#10163A] px-4 py-1.5 text-[13px] font-medium text-white hover:opacity-90 disabled:opacity-60">{busy ? '저장 중' : '저장'}</button>
+        <button type="submit" disabled={busy} className={btnCls('primary')}>{busy ? '저장 중' : '저장'}</button>
         <button type="button" onClick={onCancel} className={btn}>취소</button>
       </div>
     </form>
@@ -301,7 +305,7 @@ const AdminTeam: React.FC = () => {
 
   if (state !== 'ok')
     return (
-      <AdminShell active="team">
+      <AdminShell active="team" width="list">
         {state === 'loading' ? (
           <p className="mt-[14vh] flex items-center justify-center gap-2 text-theme-text-muted"><Loader2 className="animate-spin" size={16} /> 불러오는 중</p>
         ) : (
@@ -316,15 +320,23 @@ const AdminTeam: React.FC = () => {
   const count = (t: Tab) => rows.filter((r) => (t === 'removed' ? r.removed : t === 'hidden' ? r.hidden && !r.removed : !r.hidden && !r.removed && r.memberType === t)).length;
 
   return (
-    <AdminShell active="team">
-      <h1 className="mb-1 text-lg font-semibold text-theme-text">멤버 관리</h1>
-      <p className="mb-4 text-theme-text-muted">가리기는 언제든 되돌릴 수 있습니다. 삭제는 팀 페이지·홈·검색에서 빠지고, 「삭제됨」에서 복구할 수 있습니다. 둘 다 화면에서만 빠지며 원본 기록과 사진 파일은 저장소에 남습니다. 멤버는 이름으로 구분하므로 텔레그램 표시 이름이 바뀌면 설정이 풀립니다.</p>
+    <AdminShell active="team" width="list">
+      <PageHeader
+        title="멤버 관리"
+        description="가리기와 삭제는 화면에서만 빠지며, 언제든 되돌릴 수 있습니다."
+      />
+      <details className="-mt-3 mb-4 text-xs text-theme-text-secondary">
+        <summary className="inline-block cursor-pointer rounded py-1 text-theme-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-700">자세한 도움말</summary>
+        <p className="mt-1 max-w-prose leading-relaxed">
+          가리기는 언제든 되돌릴 수 있습니다. 삭제는 팀 페이지·홈·검색에서 빠지고, 「삭제됨」에서 복구할 수 있습니다. 둘 다 화면에서만 빠지며 원본 기록과 사진 파일은 저장소에 남습니다. 멤버는 이름으로 구분하므로 텔레그램 표시 이름이 바뀌면 설정이 풀립니다.
+        </p>
+      </details>
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="이름·역할 검색" aria-label="검색" className={`${inputCls} max-w-xs`} />
         {TABS.map(([t, label]) => (
-          <button key={t} onClick={() => setTab(t)} aria-pressed={tab === t} className={`${btn} ${tab === t ? 'bg-zinc-100 font-semibold' : ''}`}>{label} {count(t)}</button>
+          <button key={t} onClick={() => setTab(t)} aria-pressed={tab === t} className={`${btn} ${tab === t ? `bg-zinc-100 ${btnOnCls}` : ''}`}>{label} {count(t)}</button>
         ))}
-        <button onClick={() => setEditing('+new')} className="ml-auto rounded-md bg-[#10163A] px-3 py-1.5 text-[13px] font-medium text-white hover:opacity-90">멤버 추가</button>
+        <button onClick={() => setEditing('+new')} className={`${btnCls('primary')} ml-auto`}>멤버 추가</button>
       </div>
       {notice && <p role="status" className={`mb-3 text-sm ${notice.ok ? 'text-green-700' : 'text-red-600'}`}>{notice.text}</p>}
       {editing === '+new' && (
@@ -343,7 +355,7 @@ const AdminTeam: React.FC = () => {
               <li key={r.key} className="rounded-md border border-theme-border bg-theme-bg">
                 <div className="flex flex-wrap items-center gap-3 px-4 py-3">
                   {e.avatarUrl ? <img src={e.avatarUrl} alt="" loading="lazy" className="h-9 w-9 rounded-full bg-zinc-200 object-cover" /> : <div className="h-9 w-9 rounded-full bg-zinc-200" />}
-                  <div className="min-w-0 flex-1">
+                  <div className="min-w-0 grow basis-[calc(100%-3.75rem)] sm:basis-0">
                     <p className="truncate font-semibold text-theme-text">{e.name}{r.hidden && !r.removed && <span className="ml-2 text-xs font-normal text-theme-text-muted">가림</span>}</p>
                     <p className="truncate text-xs text-theme-text-muted">{e.role}</p>
                   </div>
@@ -353,14 +365,14 @@ const AdminTeam: React.FC = () => {
                   ) : confirmDel === r.key ? (
                     <>
                       <span className="text-xs text-red-600">{r.added ? '완전히 지울까요?' : '팀 페이지에서 영구히 가릴까요?'}</span>
-                      <button disabled={busy} onClick={() => void remove(r)} className="rounded-md border border-red-300 px-3 py-1.5 text-[13px] text-red-600 hover:bg-red-50">삭제 확인</button>
+                      <button disabled={busy} onClick={() => void remove(r)} className={btnCls('danger')}>삭제 확인</button>
                       <button onClick={() => setConfirmDel('')} className={btn}>취소</button>
                     </>
                   ) : (
                     <>
                       <button disabled={!KEY_RE.test(r.key)} onClick={() => setEditing(editing === r.key ? '' : r.key)} className={btn}>수정</button>
                       <button disabled={busy || !KEY_RE.test(r.key)} onClick={() => void toggleHidden(r)} className={btn}>{r.hidden ? '보이기' : '가리기'}</button>
-                      <button disabled={!KEY_RE.test(r.key)} onClick={() => setConfirmDel(r.key)} className="rounded-md border border-red-300 px-3 py-1.5 text-[13px] text-red-600 hover:bg-red-50">삭제</button>
+                      <button disabled={!KEY_RE.test(r.key)} onClick={() => setConfirmDel(r.key)} className={btnCls('danger')}>삭제</button>
                     </>
                   )}
                 </div>

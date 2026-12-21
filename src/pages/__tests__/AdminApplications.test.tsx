@@ -1,0 +1,35 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { screen, fireEvent, waitFor } from '@testing-library/react';
+import AdminApplications from '../AdminApplications';
+import { renderWithProviders } from '../../test/helpers/render';
+
+const item = { id: 'a1', status: 'new', createdAt: '2026-12-20T03:00:00Z', name: '김하늘', bio: '소개', role: '리서처', sns: {}, interests: 'L2', tracks: ['research'], conflicts: { types: ['none'], detail: '' }, hasImage: false };
+
+describe('AdminApplications 수락 확인', () => {
+    beforeEach(() => sessionStorage.setItem('applicationsKey', 'pw'));
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('수락은 한 번 더 확인한 뒤에만 API 로 보내고, 끝나면 안내를 읽어 준다', async () => {
+        const fetchMock = vi.fn().mockImplementation(async (url: string) => ({ ok: true, status: 200, json: async () => (url.includes('status') ? { success: true, notified: true } : { items: [item] }) }));
+        vi.stubGlobal('fetch', fetchMock);
+        renderWithProviders(<AdminApplications />);
+        fireEvent.click(await screen.findByRole('button', { name: /김하늘/ }));
+        fireEvent.click(screen.getByRole('button', { name: '수락' }));
+        expect(screen.getByText(/정말 수락할까요\? 텔레그램 알림이 갑니다/)).toBeInTheDocument();
+        expect(fetchMock.mock.calls.some(([u]) => String(u).includes('/status'))).toBe(false);
+        fireEvent.click(screen.getByRole('button', { name: '확인' }));
+        await waitFor(() => expect(fetchMock.mock.calls.some(([u]) => String(u).includes('/status'))).toBe(true));
+        expect(await screen.findByRole('status')).toHaveTextContent('수락 처리했습니다.');
+    });
+
+    it('취소하면 API 를 부르지 않는다', async () => {
+        const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ items: [item] }) });
+        vi.stubGlobal('fetch', fetchMock);
+        renderWithProviders(<AdminApplications />);
+        fireEvent.click(await screen.findByRole('button', { name: /김하늘/ }));
+        fireEvent.click(screen.getByRole('button', { name: '거절' }));
+        fireEvent.click(screen.getByRole('button', { name: '취소' }));
+        expect(screen.queryByText(/정말 거절할까요/)).not.toBeInTheDocument();
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+});

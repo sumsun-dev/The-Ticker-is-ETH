@@ -1,41 +1,46 @@
 /** 관리자 화면 틀: ECK 남색 사이드바(모바일은 상단 바)와 밝은 본문. 성과·콘텐츠 작성이 같이 쓴다 */
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { btnCls, inputCls } from './ui';
+import { NAVY } from './theme';
 import { BarChart3, ExternalLink, Loader2, PenLine, UserCog, Users } from 'lucide-react';
 
-/** 로고 워드마크 남색. 로고의 빨강을 선택 표시에 쓴다 */
-const NAVY = '#10163A';
+/** 로고의 빨강을 선택 표시에 쓴다 */
 const RED = '#E45C59';
 
 const NAV = [
-  { key: 'stats', to: '/admin/stats', label: '성과', icon: BarChart3 },
-  { key: 'write', to: '/admin/write', label: '콘텐츠 작성', icon: PenLine },
-  { key: 'applications', to: '/admin/applications', label: '컨트리뷰터 지원', icon: Users },
-  { key: 'team', to: '/admin/team', label: '멤버 관리', icon: UserCog },
+  { key: 'stats', to: '/admin/stats', label: '성과', short: '성과', icon: BarChart3 },
+  { key: 'write', to: '/admin/write', label: '콘텐츠 작성', short: '작성', icon: PenLine },
+  { key: 'applications', to: '/admin/applications', label: '컨트리뷰터 지원', short: '지원', icon: Users },
+  { key: 'team', to: '/admin/team', label: '멤버 관리', short: '멤버', icon: UserCog },
 ] as const;
 export type AdminPage = (typeof NAV)[number]['key'];
 
-const NavLinks: React.FC<{ active: AdminPage; compact?: boolean }> = ({ active, compact }) => (
+const NavLinks: React.FC<{ active?: AdminPage; compact?: boolean }> = ({ active, compact }) => (
   <>
-    {NAV.map(({ key, to, label, icon: Icon }) => {
+    {NAV.map(({ key, to, label, short, icon: Icon }) => {
       const on = key === active;
       return (
         <Link
           key={key}
           to={to}
           aria-current={on ? 'page' : undefined}
-          className={`relative flex items-center gap-2.5 rounded-md text-sm transition-colors ${compact ? 'px-2.5 py-1.5' : 'px-3 py-2'} ${on ? 'bg-white/10 font-semibold text-white' : 'text-white/60 hover:bg-white/5 hover:text-white'}`}
+          aria-label={compact ? label : undefined}
+          className={`relative flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-md text-sm transition-colors ${compact ? 'min-h-[44px] min-w-[44px] justify-center px-2.5 py-1.5' : 'px-3 py-2'} ${on ? 'bg-white/10 font-semibold text-white' : 'text-white/70 hover:bg-white/5 hover:text-white'} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white`}
         >
           {on && !compact && <span className="absolute inset-y-1.5 left-0 w-[3px] rounded-full" style={{ background: RED }} aria-hidden="true" />}
           <Icon size={15} aria-hidden="true" />
-          {label}
+          {compact ? short : label}
         </Link>
       );
     })}
   </>
 );
 
-const AdminShell: React.FC<{ active: AdminPage; footnote?: React.ReactNode; children: React.ReactNode }> = ({ active, footnote, children }) => {
+/** 본문 최대 폭: 목록류는 좁게, 통계는 와이드 */
+const WIDTH = { list: 'max-w-[960px]', default: 'max-w-[1280px]', wide: 'max-w-[1680px]' } as const;
+
+const AdminShell: React.FC<{ active?: AdminPage; width?: keyof typeof WIDTH; footnote?: React.ReactNode; children: React.ReactNode }> = ({ active, width = 'default', footnote, children }) => {
   // 페이지 스크롤바·바운스 배경도 밝게. 다른 페이지로 나가면 되돌린다
   useEffect(() => {
     document.documentElement.classList.add('admin-light');
@@ -45,30 +50,30 @@ const AdminShell: React.FC<{ active: AdminPage; footnote?: React.ReactNode; chil
   return (
     <div className="admin-light min-h-screen text-sm md:grid md:grid-cols-[232px_minmax(0,1fr)]">
       <aside className="sticky top-0 hidden h-screen flex-col px-4 py-6 md:flex" style={{ background: NAVY }}>
-        <Link to="/" className="mb-1 block px-2" aria-label="ECK 홈">
+        <Link to="/" className="mb-1 block px-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white" aria-label="ECK 홈">
           <img src="/assets/eck-lockup-on-dark.svg" alt="ECK" className="h-8 w-auto" />
         </Link>
-        <p className="mb-8 px-2 text-[11px] font-medium tracking-wide text-white/40">Admin</p>
+        <p className="mb-8 px-2 text-[11px] font-medium tracking-wide text-white/65">Admin</p>
         <nav className="space-y-1" aria-label="관리자 메뉴">
           <NavLinks active={active} />
         </nav>
         <div className="mt-auto space-y-4 px-2">
-          {footnote && <div className="text-xs leading-relaxed text-white/45">{footnote}</div>}
-          <Link to="/" className="flex items-center gap-1.5 text-xs text-white/55 hover:text-white">
+          {footnote && <div className="text-xs leading-relaxed text-white/70">{footnote}</div>}
+          <Link to="/" className="flex items-center gap-1.5 text-xs text-white/70 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
             <ExternalLink size={12} aria-hidden="true" />
             사이트로 돌아가기
           </Link>
         </div>
       </aside>
       <header className="sticky top-0 z-10 flex items-center gap-3 px-4 py-2.5 md:hidden" style={{ background: NAVY }}>
-        <Link to="/" aria-label="ECK 홈">
-          <img src="/assets/eck-lockup-on-dark.svg" alt="ECK" className="h-6 w-auto" />
+        <Link to="/" aria-label="ECK 홈" className="flex min-h-[44px] shrink-0 items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+          <img src="/assets/eck-lockup-on-dark.svg" alt="ECK" className="h-6 w-auto max-w-none shrink-0" />
         </Link>
-        <nav className="ml-auto flex gap-1" aria-label="관리자 메뉴">
+        <nav className="ml-auto flex min-w-0 gap-1 overflow-x-auto" aria-label="관리자 메뉴">
           <NavLinks active={active} compact />
         </nav>
       </header>
-      <main className="mx-auto w-full max-w-[1280px] px-4 pb-20 pt-6 md:px-10 md:pt-8">{children}</main>
+      <main className={`mr-auto w-full ${WIDTH[width]} px-4 pb-20 pt-6 md:px-10 md:pt-8`}>{children}</main>
     </div>
   );
 };
@@ -93,7 +98,7 @@ export const AdminLogin: React.FC<{ title: string; check: (pw: string) => Promis
       }}
       className="mx-auto mt-[14vh] w-full max-w-xs"
     >
-      <h1 className="mb-1 text-lg font-semibold text-theme-text">{title}</h1>
+      <h1 className="mb-1 text-xl font-bold text-theme-text">{title}</h1>
       <p className="mb-5 text-sm text-theme-text-muted">관리자 비밀번호를 입력하세요.</p>
       <input
         type="password"
@@ -102,10 +107,10 @@ export const AdminLogin: React.FC<{ title: string; check: (pw: string) => Promis
         placeholder="관리자 비밀번호"
         aria-label="관리자 비밀번호"
         autoFocus
-        className="mb-2 w-full rounded-md border border-theme-border bg-theme-bg px-3 py-2 text-sm text-theme-text focus:border-zinc-400 focus:outline-none"
+        className={`${inputCls} mb-2`}
       />
       {error && <p className="mb-2 text-sm text-red-600">{error}</p>}
-      <button type="submit" disabled={loading} className="flex w-full items-center justify-center gap-2 rounded-md py-2 text-sm font-medium text-white hover:opacity-90 disabled:opacity-60" style={{ background: NAVY }}>
+      <button type="submit" disabled={loading} className={`${btnCls('primary')} w-full gap-2 py-2 text-sm`}>
         {loading && <Loader2 className="animate-spin" size={14} />}
         들어가기
       </button>

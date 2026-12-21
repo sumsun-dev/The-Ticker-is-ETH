@@ -2,7 +2,7 @@
  * 관리자 콘텐츠 작성. 발행하면 /api/research/publish가 글(md)과 인덱스를 GitHub main에 커밋하고,
  * 서버가 10분마다 main을 배포하므로 사이트에는 그 뒤에 보인다.
  */
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { CheckCircle2, Eye, ImagePlus, Loader2, PenLine, Send, Sparkles } from 'lucide-react';
@@ -10,6 +10,7 @@ import usePageMeta from '../hooks/usePageMeta';
 import { mockContributors, mockMembers } from '../data/mockData';
 import BlockNoteEditor from '../components/editor/BlockNoteEditor';
 import AdminShell, { AdminLogin } from '../components/admin/AdminShell';
+import { btnCls, inputCls, PageHeader } from '../components/admin/ui';
 import { prepareThumbnail, type PreparedImage } from '../utils/thumbnailImage';
 
 interface Author {
@@ -17,10 +18,10 @@ interface Author {
     avatarUrl: string;
 }
 
-const field = 'w-full rounded-md border border-theme-border bg-theme-bg px-3 py-2 text-sm text-theme-text focus:border-zinc-400 focus:outline-none';
-const Label: React.FC<{ htmlFor: string; children: React.ReactNode; hint?: string }> = ({ htmlFor, children, hint }) => (
+const field = inputCls;
+const Label: React.FC<{ htmlFor: string; children: React.ReactNode; hint?: string; required?: boolean }> = ({ htmlFor, children, hint, required }) => (
     <label htmlFor={htmlFor} className="mb-1.5 flex items-baseline justify-between text-xs font-semibold text-theme-text">
-        {children}
+        <span className={required ? "after:ml-0.5 after:text-red-600 after:content-['*']" : ''}>{children}</span>
         {hint && <span className="font-normal text-theme-text-muted">{hint}</span>}
     </label>
 );
@@ -97,7 +98,7 @@ const ThumbnailPicker: React.FC<{ value: Thumb; onChange: (t: Thumb) => void; ti
                             aria-pressed={on}
                             title={p.label}
                             onClick={() => onChange({ kind: 'preset', url: p.url })}
-                            className={`overflow-hidden rounded border-2 ${on ? 'border-[#E45C59]' : 'border-transparent hover:border-theme-border'}`}
+                            className={`min-h-[44px] overflow-hidden rounded border-2 md:min-h-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-700 ${on ? 'border-[#E45C59]' : 'border-transparent hover:border-theme-border'}`}
                         >
                             <img src={p.url} alt={p.label} className="aspect-video w-full object-cover" />
                         </button>
@@ -105,7 +106,7 @@ const ThumbnailPicker: React.FC<{ value: Thumb; onChange: (t: Thumb) => void; ti
                 })}
             </div>
             <label
-                className={`mt-2 flex cursor-pointer items-center justify-center gap-1.5 rounded-md border border-dashed px-3 py-2 text-[13px] ${value.kind === 'upload' ? 'border-[#E45C59] text-theme-text' : 'border-theme-border text-theme-text-secondary hover:text-theme-text'}`}
+                className={`mt-2 flex cursor-pointer focus-within:ring-2 focus-within:ring-zinc-700 items-center justify-center gap-1.5 rounded-md border border-dashed px-3 py-2 text-[13px] ${value.kind === 'upload' ? 'border-[#E45C59] text-theme-text' : 'border-theme-border text-theme-text-secondary hover:text-theme-text'}`}
                 onDragOver={(e) => e.preventDefault()}
                 onDrop={(e) => {
                     e.preventDefault();
@@ -121,7 +122,7 @@ const ThumbnailPicker: React.FC<{ value: Thumb; onChange: (t: Thumb) => void; ti
                 onClick={make}
                 disabled={making || !title.trim()}
                 title={title.trim() ? undefined : '제목을 먼저 쓰세요'}
-                className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-md border border-theme-border px-3 py-2 text-[13px] text-theme-text-secondary hover:text-theme-text disabled:opacity-50"
+                className="mt-2 flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-md border border-theme-border px-3 py-2 text-[13px] text-theme-text-secondary hover:text-theme-text disabled:opacity-50 md:min-h-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-700"
             >
                 {making ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : <Sparkles size={14} aria-hidden="true" />}
                 {making ? 'Claude가 만드는 중 (20초쯤)' : tries ? '다른 시안 만들기' : '제목으로 Claude가 만들기'}
@@ -130,6 +131,12 @@ const ThumbnailPicker: React.FC<{ value: Thumb; onChange: (t: Thumb) => void; ti
         </div>
     );
 };
+
+const FieldError: React.FC<{ id: string; children: React.ReactNode }> = ({ id, children }) => (
+    <p id={id} className="mt-1.5 text-xs text-red-600">
+        {children}
+    </p>
+);
 
 async function verify(password: string) {
     const res = await fetch('/api/auth/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password }) });
@@ -155,11 +162,25 @@ const Editor: React.FC<{ onExpired: () => void }> = ({ onExpired }) => {
     const [state, setState] = useState<{ kind: 'idle' } | { kind: 'publishing' } | { kind: 'error'; message: string } | { kind: 'done'; id: string; title: string }>({ kind: 'idle' });
     const onContent = useCallback((content: string) => setForm((f) => ({ ...f, content })), []);
 
+    const [submitted, setSubmitted] = useState(false);
+    // 제목·요약·본문 중 하나라도 쓰기 시작했으면 이탈 전에 브라우저가 묻게 한다. 발행에 성공하면 풀린다
+    const dirty = state.kind !== 'done' && !!(form.title || form.summary || form.content);
+    useEffect(() => {
+        if (!dirty) return;
+        const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+        window.addEventListener('beforeunload', warn);
+        return () => window.removeEventListener('beforeunload', warn);
+    }, [dirty]);
+    const errTitle = submitted && !form.title.trim() ? '제목을 입력해 주세요.' : '';
+    const errSummary = submitted && !form.summary.trim() ? '요약을 입력해 주세요.' : '';
+    const errContent = submitted && !form.content.trim() ? '본문을 입력해 주세요.' : '';
+
     const missing = [!form.title.trim() && '제목', !form.summary.trim() && '요약', !form.content.trim() && '본문'].filter(Boolean) as string[];
 
     const publish = async () => {
         if (state.kind === 'publishing') return;
         if (missing.length) {
+            setSubmitted(true);
             setState({ kind: 'error', message: `${missing.join(', ')}을(를) 채워 주세요` });
             return;
         }
@@ -188,10 +209,10 @@ const Editor: React.FC<{ onExpired: () => void }> = ({ onExpired }) => {
         return (
             <div className="mx-auto mt-[10vh] max-w-md text-center">
                 <CheckCircle2 className="mx-auto mb-3 text-green-600" size={32} aria-hidden="true" />
-                <h1 className="text-lg font-semibold text-theme-text">발행했습니다</h1>
+                <h1 className="text-xl font-bold text-theme-text">발행했습니다</h1>
                 <p className="mt-2 text-sm text-theme-text-secondary">「{state.title}」를 GitHub에 올렸습니다. 서버가 10분마다 배포하므로 사이트에는 10분 안에 보입니다.</p>
                 <div className="mt-6 flex justify-center gap-2">
-                    <a href={`/contents/${state.id}`} target="_blank" rel="noreferrer" className="rounded-md border border-theme-border px-3 py-1.5 text-sm text-theme-text hover:bg-theme-surface-hover">
+                    <a href={`/contents/${state.id}`} target="_blank" rel="noreferrer" className={btnCls()}>
                         글 주소 열기
                     </a>
                     <button
@@ -200,7 +221,7 @@ const Editor: React.FC<{ onExpired: () => void }> = ({ onExpired }) => {
                             setThumb({ kind: 'preset', url: PRESETS[0].url });
                             setState({ kind: 'idle' });
                         }}
-                        className="rounded-md bg-[#10163A] px-3 py-1.5 text-sm text-white hover:opacity-90"
+                        className={btnCls('primary')}
                     >
                         새 글 쓰기
                     </button>
@@ -210,26 +231,22 @@ const Editor: React.FC<{ onExpired: () => void }> = ({ onExpired }) => {
 
     return (
         <>
-            <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <h1 className="text-xl font-bold text-theme-text">콘텐츠 작성</h1>
-                    <p className="text-xs text-theme-text-muted">사이트 콘텐츠(Research)에 올라갑니다. 발행 후 10분 안에 사이트에 반영됩니다.</p>
-                </div>
-                <div className="flex gap-1.5">
-                    <button onClick={() => setPreview((p) => !p)} className="flex items-center gap-1.5 rounded-md border border-theme-border bg-theme-bg px-3 py-1.5 text-[13px] text-theme-text-secondary hover:text-theme-text">
-                        {preview ? <PenLine size={14} aria-hidden="true" /> : <Eye size={14} aria-hidden="true" />}
-                        {preview ? '편집' : '미리보기'}
-                    </button>
-                    <button
-                        onClick={publish}
-                        disabled={state.kind === 'publishing'}
-                        className="flex items-center gap-1.5 rounded-md bg-[#10163A] px-3.5 py-1.5 text-[13px] font-medium text-white hover:opacity-90 disabled:opacity-60"
-                    >
-                        {state.kind === 'publishing' ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : <Send size={14} aria-hidden="true" />}
-                        {state.kind === 'publishing' ? '발행 중' : '발행'}
-                    </button>
-                </div>
-            </div>
+            <PageHeader
+                title="콘텐츠 작성"
+                description="사이트 콘텐츠(Research)에 올라갑니다. 발행 후 10분 안에 사이트에 반영됩니다."
+                actions={
+                    <>
+                        <button onClick={() => setPreview((p) => !p)} className={btnCls()}>
+                            {preview ? <PenLine size={14} aria-hidden="true" /> : <Eye size={14} aria-hidden="true" />}
+                            {preview ? '편집' : '미리보기'}
+                        </button>
+                        <button onClick={publish} disabled={state.kind === 'publishing'} className={btnCls('primary')}>
+                            {state.kind === 'publishing' ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : <Send size={14} aria-hidden="true" />}
+                            {state.kind === 'publishing' ? '발행 중' : '발행'}
+                        </button>
+                    </>
+                }
+            />
 
             {state.kind === 'error' && (
                 <p role="alert" className="mb-5 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
@@ -241,20 +258,25 @@ const Editor: React.FC<{ onExpired: () => void }> = ({ onExpired }) => {
             <div className={preview ? 'hidden' : 'grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px]'}>
                 <div className="min-w-0 space-y-5">
                     <div>
-                        <Label htmlFor="w-title">제목</Label>
-                        <input id="w-title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className={`${field} text-base font-semibold`} placeholder="글 제목" />
+                        <Label htmlFor="w-title" required>
+                            제목
+                        </Label>
+                        <input id="w-title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} aria-required="true" aria-invalid={!!errTitle} aria-describedby={errTitle ? 'w-title-err' : undefined} className={`${field} text-base font-semibold ${errTitle ? 'border-red-400' : ''}`} placeholder="글 제목" />
+                        {errTitle && <FieldError id="w-title-err">{errTitle}</FieldError>}
                     </div>
                     <div>
-                        <Label htmlFor="w-summary" hint="목록 카드와 검색 결과에 보입니다">
+                        <Label htmlFor="w-summary" hint="목록 카드와 검색 결과에 보입니다" required>
                             요약
                         </Label>
-                        <textarea id="w-summary" value={form.summary} onChange={(e) => setForm({ ...form, summary: e.target.value })} className={`${field} min-h-[72px]`} placeholder="한두 문장" />
+                        <textarea id="w-summary" value={form.summary} onChange={(e) => setForm({ ...form, summary: e.target.value })} aria-required="true" aria-invalid={!!errSummary} aria-describedby={errSummary ? 'w-summary-err' : undefined} className={`${field} min-h-[72px] ${errSummary ? 'border-red-400' : ''}`} placeholder="한두 문장" />
+                        {errSummary && <FieldError id="w-summary-err">{errSummary}</FieldError>}
                     </div>
                     <div>
-                        <span className="mb-1.5 block text-xs font-semibold text-theme-text">본문</span>
-                        <div className="rounded-md border border-theme-border px-2 py-3">
+                        <span className="mb-1.5 block text-xs font-semibold text-theme-text after:ml-0.5 after:text-red-600 after:content-['*']">본문</span>
+                        <div className={`rounded-md border px-2 py-3 ${errContent ? 'border-red-400' : 'border-theme-border'}`} aria-describedby={errContent ? 'w-content-err' : undefined}>
                             <BlockNoteEditor theme="light" initialMarkdown={form.content} onChange={onContent} />
                         </div>
+                        {errContent && <FieldError id="w-content-err">{errContent}</FieldError>}
                     </div>
                 </div>
                 <aside className="space-y-5">
