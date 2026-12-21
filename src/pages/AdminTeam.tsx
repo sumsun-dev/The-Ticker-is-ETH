@@ -305,7 +305,7 @@ const AdminTeam: React.FC = () => {
 
   if (state !== 'ok')
     return (
-      <AdminShell active="team">
+      <AdminShell active="team" width="list">
         {state === 'loading' ? (
           <p className="mt-[14vh] flex items-center justify-center gap-2 text-theme-text-muted"><Loader2 className="animate-spin" size={16} /> 불러오는 중</p>
         ) : (
@@ -320,15 +320,17 @@ const AdminTeam: React.FC = () => {
   const count = (t: Tab) => rows.filter((r) => (t === 'removed' ? r.removed : t === 'hidden' ? r.hidden && !r.removed : !r.hidden && !r.removed && r.memberType === t)).length;
 
   return (
-    <AdminShell active="team">
+    <AdminShell active="team" width="list">
       <PageHeader
         title="멤버 관리"
-        description={
-          <>
-가리기는 언제든 되돌릴 수 있습니다. 삭제는 팀 페이지·홈·검색에서 빠지고, 「삭제됨」에서 복구할 수 있습니다. 둘 다 화면에서만 빠지며 원본 기록과 사진 파일은 저장소에 남습니다. 멤버는 이름으로 구분하므로 텔레그램 표시 이름이 바뀌면 설정이 풀립니다.
-          </>
-        }
+        description="가리기와 삭제는 화면에서만 빠지며, 언제든 되돌릴 수 있습니다."
       />
+      <details className="-mt-3 mb-4 text-xs text-theme-text-secondary">
+        <summary className="inline-block cursor-pointer rounded py-1 text-theme-text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-700">자세한 도움말</summary>
+        <p className="mt-1 max-w-prose leading-relaxed">
+          가리기는 언제든 되돌릴 수 있습니다. 삭제는 팀 페이지·홈·검색에서 빠지고, 「삭제됨」에서 복구할 수 있습니다. 둘 다 화면에서만 빠지며 원본 기록과 사진 파일은 저장소에 남습니다. 멤버는 이름으로 구분하므로 텔레그램 표시 이름이 바뀌면 설정이 풀립니다.
+        </p>
+      </details>
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="이름·역할 검색" aria-label="검색" className={`${inputCls} max-w-xs`} />
         {TABS.map(([t, label]) => (

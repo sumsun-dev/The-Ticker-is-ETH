@@ -237,7 +237,7 @@ const AdminApplications: React.FC = () => {
     const reload = () => open(pw).catch((e: unknown) => setNotice(e instanceof Error ? e.message : '불러오기 실패'));
 
     return (
-        <AdminShell active="applications">
+        <AdminShell active="applications" width="list">
             {load.state === 'ok' ? (
                 <>
                     <PageHeader title="컨트리뷰터 지원" description={`총 ${load.items.length}건`} />

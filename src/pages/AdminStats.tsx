@@ -248,6 +248,7 @@ const AdminStats: React.FC = () => {
     return (
         <AdminShell
             active="stats"
+            width="wide"
             footnote={
                 updated && (
                     <>

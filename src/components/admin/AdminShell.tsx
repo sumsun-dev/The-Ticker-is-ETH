@@ -37,7 +37,10 @@ const NavLinks: React.FC<{ active?: AdminPage; compact?: boolean }> = ({ active,
   </>
 );
 
-const AdminShell: React.FC<{ active?: AdminPage; footnote?: React.ReactNode; children: React.ReactNode }> = ({ active, footnote, children }) => {
+/** 본문 최대 폭: 목록류는 좁게, 통계는 와이드 */
+const WIDTH = { list: 'max-w-[960px]', default: 'max-w-[1280px]', wide: 'max-w-[1680px]' } as const;
+
+const AdminShell: React.FC<{ active?: AdminPage; width?: keyof typeof WIDTH; footnote?: React.ReactNode; children: React.ReactNode }> = ({ active, width = 'default', footnote, children }) => {
   // 페이지 스크롤바·바운스 배경도 밝게. 다른 페이지로 나가면 되돌린다
   useEffect(() => {
     document.documentElement.classList.add('admin-light');
@@ -70,7 +73,7 @@ const AdminShell: React.FC<{ active?: AdminPage; footnote?: React.ReactNode; chi
           <NavLinks active={active} compact />
         </nav>
       </header>
-      <main className="mx-auto w-full max-w-[1280px] px-4 pb-20 pt-6 md:px-10 md:pt-8">{children}</main>
+      <main className={`mr-auto w-full ${WIDTH[width]} px-4 pb-20 pt-6 md:px-10 md:pt-8`}>{children}</main>
     </div>
   );
 };
