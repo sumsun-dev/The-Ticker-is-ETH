@@ -1,6 +1,6 @@
 import { loadEthDigestList } from '../data/ethNewsData';
 import { loadContentsIndex } from '../data/researchData';
-import { loadRoadmapExplainers } from '../data/roadmapExplainers';
+import { loadRoadmapTopicKeys } from '../data/roadmapExplainers';
 import { loadEthCalls } from '../data/ethCallsData';
 import { loadEipList } from '../data/eipsData';
 import { loadErcIndex, loadErcList } from '../data/ercsData';
@@ -11,7 +11,7 @@ import { loadErcIndex, loadErcList } from '../data/ercsData';
 const ROUTES: Record<string, () => unknown[]> = {
   '/news': () => [import('../pages/News'), loadEthDigestList()],
   '/contents': () => [import('../pages/Contents'), loadContentsIndex()],
-  '/roadmap': () => [import('../pages/Roadmap'), loadEipList(), loadRoadmapExplainers()],
+  '/roadmap': () => [import('../pages/Roadmap'), loadEipList(), loadRoadmapTopicKeys()],
   '/forks': () => [import('../pages/Forks'), loadEthCalls()],
   '/calls': () => [import('../pages/Calls'), loadEthCalls()],
   '/eips': () => [import('../pages/Eips'), loadEipList(), loadEthCalls()],

@@ -48,3 +48,14 @@ describe('vite-json-slice sliceMembers·sliceCount', () => {
         expect(sliceCount([1, 2, 3])).toEqual({ count: 3 });
     });
 });
+
+describe('sliceCalls 상세 전용 필드', () => {
+    it('발언자는 참석 인원 계산에 쓰는 share 만 남기고 상세용 배열은 비운다', () => {
+        const f = full as unknown as { calls: Array<{ speakers: Array<{ share: number }> }> };
+        const l = sliceCalls(f as never) as unknown as { calls: Array<Record<string, unknown> & { speakers: Array<{ share: number }> }> };
+        l.calls.forEach((c, i) => {
+            expect(c.speakers.filter((s) => s.share > 0).length).toBe(f.calls[i].speakers.filter((s) => s.share > 0).length);
+            expect([c.glossary, c.agenda, c.actions, c.targets]).toEqual([[], [], [], []]);
+        });
+    });
+});

@@ -27,6 +27,10 @@ declare module '*.json?members' {
   const data: unknown
   export default data
 }
+declare module '*.json?keys' {
+  const data: unknown
+  export default data
+}
 declare module '*.json?count' {
   const data: unknown
   export default data
