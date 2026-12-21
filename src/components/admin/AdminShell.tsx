@@ -15,7 +15,7 @@ const NAV = [
 ] as const;
 export type AdminPage = (typeof NAV)[number]['key'];
 
-const NavLinks: React.FC<{ active: AdminPage; compact?: boolean }> = ({ active, compact }) => (
+const NavLinks: React.FC<{ active?: AdminPage; compact?: boolean }> = ({ active, compact }) => (
   <>
     {NAV.map(({ key, to, label, icon: Icon }) => {
       const on = key === active;
@@ -35,7 +35,7 @@ const NavLinks: React.FC<{ active: AdminPage; compact?: boolean }> = ({ active, 
   </>
 );
 
-const AdminShell: React.FC<{ active: AdminPage; footnote?: React.ReactNode; children: React.ReactNode }> = ({ active, footnote, children }) => {
+const AdminShell: React.FC<{ active?: AdminPage; footnote?: React.ReactNode; children: React.ReactNode }> = ({ active, footnote, children }) => {
   // 페이지 스크롤바·바운스 배경도 밝게. 다른 페이지로 나가면 되돌린다
   useEffect(() => {
     document.documentElement.classList.add('admin-light');

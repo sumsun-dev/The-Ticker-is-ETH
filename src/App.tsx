@@ -107,7 +107,7 @@ const AppRoutes: React.FC = () => {
 
 /** 관리자 화면(성과·콘텐츠 작성)은 자체 사이드바가 있어 사이트 내비게이션·푸터 없이 띄운다 */
 const Shell: React.FC<{ children: React.ReactNode }> = ({ children }) =>
-  /^\/admin\/(stats|write|applications|team)/.test(useLocation().pathname) ? <>{children}</> : <MainLayout>{children}</MainLayout>;
+  /^\/admin(\/(stats|write|applications|team).*)?\/?$/.test(useLocation().pathname) ? <>{children}</> : <MainLayout>{children}</MainLayout>;
 
 function App() {
   return (
