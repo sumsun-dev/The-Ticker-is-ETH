@@ -128,7 +128,7 @@ const MemberCard: React.FC<MemberCardProps> = ({ member }) => {
             </div>
 
             <Link
-                to={member.memberType === 'core' ? `/team/${member.id}` : `/contributors/${member.id}`}
+                to={`/team/${member.id}`}
                 className="block w-full text-center py-2 rounded-lg bg-white/5 hover:bg-white/10 text-sm font-medium text-theme-text transition-colors border border-transparent hover:border-theme-border"
             >
                 {t('viewProfile')}

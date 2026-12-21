@@ -18,7 +18,7 @@ const AboutHero: React.FC = () => {
             {/* Background Image */}
             <div className="absolute inset-0">
                 <img
-                    src="/assets/about/hero-bg.png"
+                    src="/assets/about/hero-bg.webp"
                     alt=""
                     decoding="async"
                     className="w-full h-full object-cover opacity-40"

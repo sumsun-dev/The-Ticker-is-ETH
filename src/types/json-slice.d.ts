@@ -23,6 +23,18 @@ declare module '*.json?avatars' {
   const data: unknown
   export default data
 }
+declare module '*.json?members' {
+  const data: unknown
+  export default data
+}
+declare module '*.json?keys' {
+  const data: unknown
+  export default data
+}
+declare module '*.json?count' {
+  const data: unknown
+  export default data
+}
 declare module '*.json?digests' {
   const data: unknown
   export default data

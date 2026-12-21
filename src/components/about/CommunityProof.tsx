@@ -78,7 +78,7 @@ const CommunityProof: React.FC = () => {
                                 <div className={`${proof.color} mb-4`}>
                                     {proof.icon}
                                 </div>
-                                <h3 className="text-lg font-bold text-theme-text mb-2">{proof.title}</h3>
+                                <h3 className="text-lg font-bold text-theme-text mb-2 break-keep text-pretty">{proof.title}</h3>
                                 {proof.stat !== null && (
                                     <div className="text-3xl font-black text-theme-text mb-2 tabular-nums">
                                         <AnimatedNumber value={proof.stat} />

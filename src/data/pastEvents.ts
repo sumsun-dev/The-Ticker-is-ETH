@@ -42,7 +42,7 @@ export const PAST_EVENTS: PastEvent[] = [
         locationKey: 'platz2',
         link: 'https://2023.ethcon.kr/',
         linkKey: 'website',
-        image: '/assets/events/ethcon2023.png',
+        image: '/assets/events/ethcon2023.webp',
     },
     {
         id: 'ethcon2020',

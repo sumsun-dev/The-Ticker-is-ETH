@@ -4,7 +4,7 @@ import { Users, FileText, Eye, Calendar } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import AnimatedNumber from '../common/AnimatedNumber';
 import { mockContributors } from '../../data/mockData';
-import { loadResearchIndex } from '../../data/researchData';
+import { loadResearchCount } from '../../data/researchData';
 import telegramStats from '../../data/telegram-stats.json';
 
 const LAUNCH_DATE = new Date('2024-11-01');
@@ -16,7 +16,7 @@ const ImpactNumbers: React.FC = () => {
     const [researchCount, setResearchCount] = useState(0);
 
     useEffect(() => {
-        loadResearchIndex().then(data => setResearchCount(data.length));
+        loadResearchCount().then(setResearchCount);
     }, []);
 
     const stats = useMemo(() => {

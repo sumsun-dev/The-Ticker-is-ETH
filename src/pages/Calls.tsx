@@ -108,7 +108,7 @@ const Calls: React.FC = () => {
                             {seriesInfo(s).label}
                         </button>
                     ))}
-                    {forks.length > 0 && <span className="w-px h-5 bg-theme-border mx-1" aria-hidden />}
+                    {forks.length > 0 && <span className="hidden sm:block w-px h-5 bg-theme-border mx-1" aria-hidden />}
                     {forks.map((f) => (
                         <button key={f} type="button" aria-pressed={fork === f} onClick={() => setFork(fork === f ? null : f)} className={`${CHIP} ${on(fork === f)}`}>
                             {f}

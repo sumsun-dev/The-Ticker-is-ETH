@@ -40,3 +40,9 @@ export async function loadRoadmapExplainers(): Promise<RoadmapExplainersFile> {
     }
     return pending;
 }
+
+/** 로드맵 목록용: 해설이 있는 주제 slug 만 (본문 0.2MB 를 받지 않는다). 본문은 loadRoadmapExplainers */
+export async function loadRoadmapTopicKeys(): Promise<Set<string>> {
+    const { default: data } = await import('./roadmap-explainers.json?keys');
+    return new Set((data as { topics: string[] }).topics);
+}

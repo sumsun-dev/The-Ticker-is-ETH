@@ -194,7 +194,7 @@ const News: React.FC = () => {
                                                     : 'bg-theme-surface border-theme-border hover:border-brand-primary/40'
                                             }`}
                                         >
-                                            <h4 className="font-semibold leading-snug mb-2">{item.title}</h4>
+                                            <h3 className="font-semibold leading-snug mb-2">{item.title}</h3>
                                             <p className="text-sm text-theme-text-muted leading-relaxed mb-3">
                                                 {item.summary}
                                             </p>

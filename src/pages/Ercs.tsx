@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import usePageMeta from '../hooks/usePageMeta';
+import { usePaged } from '../hooks/usePaged';
+import LoadMoreButton from '../components/common/LoadMoreButton';
 import StandardTabs from '../components/eips/StandardTabs';
 import { ERC_TOPICS, loadErcIndex, loadErcList, type ErcIndexEntry, type ErcRecord } from '../data/ercsData';
 import { loadEipList } from '../data/eipsData';
@@ -38,6 +40,7 @@ const Ercs: React.FC = () => {
     const base = useMemo(() => baseStandards(index), [index]);
     const sorted = useMemo(() => sortErcs(records, index), [records, index]);
     const visible = useMemo(() => sorted.filter((r) => matchErc(r, { query, topic })), [sorted, query, topic]);
+    const page = usePaged(visible, `${query}|${topic}`);
     const topics = useMemo(() => ERC_TOPICS.filter((tp) => records.some((r) => r.topic === tp)), [records]);
     const has = useMemo(() => ({ eips: eipSet, ercs: new Set(records.map((r) => r.number)), ercIndex: new Set(index.map((e) => e.number)) }), [eipSet, records, index]);
     const titleOf = useMemo(() => new Map(index.map((e) => [e.number, e.title])), [index]);
@@ -183,7 +186,7 @@ const Ercs: React.FC = () => {
                         <p className="text-theme-text-muted">{t('list.empty')}</p>
                     ) : (
                         <ul className="grid gap-4 md:grid-cols-2">
-                            {visible.map((r) => {
+                            {page.shown.map((r) => {
                                 const deps = dependentsOf(index, r.number).length;
                                 const meta = deps
                                     ? t('list.dependents', { count: deps })
@@ -209,6 +212,7 @@ const Ercs: React.FC = () => {
                             })}
                         </ul>
                     )}
+                    <LoadMoreButton remaining={page.remaining} onClick={page.more} />
                 </section>
             </div>
         </div>

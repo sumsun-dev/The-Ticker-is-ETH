@@ -112,8 +112,8 @@ const ContributionGraph: React.FC<ContributionGraphProps> = ({ data }) => {
                                                 x: rect.left - parent.left + rect.width / 2,
                                                 y: rect.top - parent.top - 8,
                                                 text: count > 0
-                                                    ? T(`${dateStr} — ${count}건`, `${dateStr}: ${count}`)
-                                                    : T(`${dateStr} — 활동 없음`, `${dateStr}: no activity`),
+                                                    ? T(`${dateStr}: ${count}건`, `${dateStr}: ${count}`)
+                                                    : T(`${dateStr}: 활동 없음`, `${dateStr}: no activity`),
                                             });
                                         }}
                                         onMouseLeave={() => setTooltip(null)}

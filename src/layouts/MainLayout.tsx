@@ -230,7 +230,7 @@ const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                         <div className="md:col-span-2">
                             <div className="flex items-center gap-3 mb-4">
                                 <img src="/assets/eck-symbol.svg" alt="" role="presentation" className="h-8 w-auto" />
-                                <h3 className="text-xl font-bold text-theme-text">Ethereum Collective Korea</h3>
+                                <h2 className="text-xl font-bold text-theme-text">Ethereum Collective Korea</h2>
                             </div>
                             <p className="text-theme-text-muted max-w-sm">
                                 {t('footer.description')}
@@ -243,7 +243,7 @@ const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                             </p>
                         </div>
                         <div>
-                            <h4 className="text-theme-text font-semibold mb-4">{t('footer.community')}</h4>
+                            <h3 className="text-theme-text font-semibold mb-4">{t('footer.community')}</h3>
                             <ul className="space-y-2 text-theme-text-muted">
                                 <li><a href="https://x.com/TickerisETH_kr" target="_blank" rel="noopener noreferrer" className="hover:text-brand-accent focus-visible:text-brand-accent focus-visible:outline-none">Twitter</a></li>
                                 <li><a href="https://t.me/thetickeriseth" target="_blank" rel="noopener noreferrer" className="hover:text-brand-accent focus-visible:text-brand-accent focus-visible:outline-none">{t('footer.telegramChannel')}</a></li>
@@ -252,7 +252,7 @@ const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                             </ul>
                         </div>
                         <div>
-                            <h4 className="text-theme-text font-semibold mb-4">{t('footer.resources')}</h4>
+                            <h3 className="text-theme-text font-semibold mb-4">{t('footer.resources')}</h3>
                             <ul className="space-y-2 text-theme-text-muted">
                                 <li><Link to="/contents" className="hover:text-brand-accent focus-visible:text-brand-accent focus-visible:outline-none">{t('footer.blog')}</Link></li>
                                 <li><Link to="/events" className="hover:text-brand-accent focus-visible:text-brand-accent focus-visible:outline-none">{t('nav.events')}</Link></li>

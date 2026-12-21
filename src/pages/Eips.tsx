@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import usePageMeta from '../hooks/usePageMeta';
+import { usePaged } from '../hooks/usePaged';
+import LoadMoreButton from '../components/common/LoadMoreButton';
 import StandardTabs from '../components/eips/StandardTabs';
 import { loadEipList, EIP_TOPICS, type EipRecord } from '../data/eipsData';
 import { loadEthCalls, type CallRecord } from '../data/ethCallsData';
@@ -43,6 +45,8 @@ const Eips: React.FC = () => {
     const topics = useMemo(() => EIP_TOPICS.filter((tp) => records.some((r) => r.topic === tp)), [records]);
     const forks = useMemo(() => [...new Set(rows.map((r) => r.inc?.fork).filter((f): f is string => Boolean(f)))], [rows]);
     const visible = useMemo(() => rows.filter((r) => matchEip(r.record, r.inc, { query, topic, fork })), [rows, query, topic, fork]);
+
+    const page = usePaged(visible, `${query}|${topic}|${fork}`);
 
     const steps = t('flow.steps', { returnObjects: true }) as Step[];
     const terms = t('terms.items', { returnObjects: true }) as Term[];
@@ -139,7 +143,7 @@ const Eips: React.FC = () => {
                         <p className="text-theme-text-muted">{t('list.empty')}</p>
                     ) : (
                         <ul className="grid gap-4 md:grid-cols-2">
-                            {visible.map(({ record: r, inc, last }) => (
+                            {page.shown.map(({ record: r, inc, last }) => (
                                 <li key={r.number}>
                                     <Link
                                         to={`/eips/${r.number}`}
@@ -163,6 +167,7 @@ const Eips: React.FC = () => {
                             ))}
                         </ul>
                     )}
+                    <LoadMoreButton remaining={page.remaining} onClick={page.more} />
                 </section>
             </div>
         </div>

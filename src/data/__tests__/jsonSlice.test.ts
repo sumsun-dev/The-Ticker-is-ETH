@@ -35,3 +35,27 @@ describe('sliceDigests', () => {
     expect(slim.digests.slice(1).every((d) => d.sections.length === 0)).toBe(true);
   });
 });
+
+describe('vite-json-slice sliceMembers·sliceCount', () => {
+    it('기여자 활동 기록만 빼고 나머지는 그대로 둔다', async () => {
+        const { sliceMembers } = await import('../../../vite-json-slice');
+        const out = sliceMembers({ contributors: [{ name: 'a', messageCount: 3, recentActivity: [{ id: 1 }] }] } as never) as { contributors: Record<string, unknown>[] };
+        expect(out.contributors[0]).toEqual({ name: 'a', messageCount: 3 });
+    });
+
+    it('글 개수만 담는다', async () => {
+        const { sliceCount } = await import('../../../vite-json-slice');
+        expect(sliceCount([1, 2, 3])).toEqual({ count: 3 });
+    });
+});
+
+describe('sliceCalls 상세 전용 필드', () => {
+    it('발언자는 참석 인원 계산에 쓰는 share 만 남기고 상세용 배열은 비운다', () => {
+        const f = full as unknown as { calls: Array<{ speakers: Array<{ share: number }> }> };
+        const l = sliceCalls(f as never) as unknown as { calls: Array<Record<string, unknown> & { speakers: Array<{ share: number }> }> };
+        l.calls.forEach((c, i) => {
+            expect(c.speakers.filter((s) => s.share > 0).length).toBe(f.calls[i].speakers.filter((s) => s.share > 0).length);
+            expect([c.glossary, c.agenda, c.actions, c.targets]).toEqual([[], [], [], []]);
+        });
+    });
+});

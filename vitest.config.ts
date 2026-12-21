@@ -1,8 +1,9 @@
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
+import jsonSlice from './vite-json-slice'
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), jsonSlice()],
   test: {
     globals: true,
     environment: 'jsdom',

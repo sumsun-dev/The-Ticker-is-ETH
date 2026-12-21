@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import usePageMeta from '../hooks/usePageMeta';
 import EipRef from '../components/eips/EipRef';
 import { loadEipList } from '../data/eipsData';
-import { loadRoadmapExplainers } from '../data/roadmapExplainers';
+import { loadRoadmapTopicKeys } from '../data/roadmapExplainers';
 import { HISTORY_ERAS, HISTORY_KIND, ITEM_PILLAR, PILLARS, ROADMAP_HISTORY, type HistoryKind } from '../data/roadmapHistory';
 import { LAYERS, NORTH_STARS, ROADMAP_ITEMS, STRAWMAP_FORKS, STRAWMAP_UPDATED, STRAWMAP_URL, THROUGHLINES, itemSlug, roadmapGrid, type RoadmapItem } from '../data/roadmap';
 import { dotDate } from '../utils/calls';
@@ -59,7 +59,7 @@ const Roadmap: React.FC = () => {
     usePageMeta({ title: T('로드맵', 'Roadmap'), description: DESCRIPTION, canonical: '/roadmap' });
     useEffect(() => {
         loadEipList().then((f) => setKnown(new Set(f.eips.map((e) => e.number))));
-        loadRoadmapExplainers().then((f) => setTopics(new Set(Object.keys(f.topics))));
+        loadRoadmapTopicKeys().then(setTopics);
     }, []);
     const grid = useMemo(() => roadmapGrid(), []);
     const linked = ROADMAP_ITEMS.filter((it) => it.eips?.length);
@@ -133,7 +133,7 @@ const Roadmap: React.FC = () => {
                         <table className="w-full min-w-[1040px] table-fixed border-collapse text-sm">
                             <thead>
                                 <tr className="bg-theme-surface">
-                                    <th scope="col" className="w-20 p-3 text-left text-xs font-medium text-theme-text-muted">{T('층', 'Layer')}</th>
+                                    <th scope="col" className="sticky left-0 z-10 bg-theme-bg shadow-[6px_0_8px_-6px_rgba(0,0,0,0.6)] md:shadow-none w-20 p-3 text-left text-xs font-medium text-theme-text-muted">{T('층', 'Layer')}</th>
                                     {STRAWMAP_FORKS.map((f) => (
                                         <th key={f.name} scope="col" className="p-3 text-left align-bottom">
                                             {'slug' in f ? (
@@ -151,7 +151,7 @@ const Roadmap: React.FC = () => {
                             <tbody>
                                 {LAYERS.map((l) => (
                                     <tr key={l.key} className="border-t border-theme-border">
-                                        <th scope="row" className={`p-3 text-left align-top text-xs font-bold ${LAYER_TEXT[l.key]}`}>
+                                        <th scope="row" className={`sticky left-0 z-10 bg-theme-bg shadow-[6px_0_8px_-6px_rgba(0,0,0,0.6)] md:shadow-none p-3 text-left align-top text-xs font-bold ${LAYER_TEXT[l.key]}`}>
                                             {l.name}
                                         </th>
                                         {grid[l.key as 'cl' | 'dl' | 'el'].map((cell, i) => (

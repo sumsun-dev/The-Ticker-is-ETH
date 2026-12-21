@@ -66,7 +66,7 @@ const Ecosystem: React.FC = () => {
   );
 
   return (
-    <div className="min-h-screen pt-28 pb-20 px-6">
+    <div className="relative overflow-x-clip min-h-screen pt-28 pb-20 px-6">
       <div className="container mx-auto relative z-10">
         {/* Page Header */}
         <div className="max-w-4xl mx-auto text-center mb-16">
@@ -118,7 +118,7 @@ const Ecosystem: React.FC = () => {
                 href={tool.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={`${LT(tool.name)} — ${t(tool.descriptionKey)}`}
+                aria-label={`${LT(tool.name)}: ${t(tool.descriptionKey)}`}
                 className="group p-6 md:p-8 rounded-2xl border border-brand-accent/20 bg-brand-accent/[0.03] backdrop-blur-md hover:border-brand-accent/50 hover:-translate-y-1 transition-all"
               >
                 <div className="flex items-start justify-between mb-4">
@@ -287,7 +287,7 @@ const Ecosystem: React.FC = () => {
                 href={tool.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={`${LT(tool.name)} — ${t(tool.descriptionKey)}`}
+                aria-label={`${LT(tool.name)}: ${t(tool.descriptionKey)}`}
                 layout
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}

@@ -30,7 +30,7 @@ export type PhotoEntry = [string, number, number, string];
 
 const PHOTO_BASE = '/assets/events/ek1-genesis';
 
-export const GENESIS_BANNER = `${PHOTO_BASE}/main-banner.jpg`;
+export const GENESIS_BANNER = `${PHOTO_BASE}/main-banner.webp`;
 export const GENESIS_SESSIONS = L(data.sessions as GenesisSession[], en);
 export const GENESIS_PHOTOS = data.photos as unknown as Record<string, PhotoEntry[]>;
 /** 세트별 대표 컷 수 */
