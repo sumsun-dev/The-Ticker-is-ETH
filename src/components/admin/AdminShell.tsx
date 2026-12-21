@@ -26,7 +26,7 @@ const NavLinks: React.FC<{ active?: AdminPage; compact?: boolean }> = ({ active,
           to={to}
           aria-current={on ? 'page' : undefined}
           aria-label={compact ? label : undefined}
-          className={`relative flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-md text-sm transition-colors ${compact ? 'min-h-[44px] min-w-[44px] justify-center px-2.5 py-1.5' : 'px-3 py-2'} ${on ? 'bg-white/10 font-semibold text-white' : 'text-white/70 hover:bg-white/5 hover:text-white'} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white`}
+          className={`relative flex shrink-0 items-center whitespace-nowrap rounded-md transition-colors ${compact ? 'min-h-[44px] min-w-[44px] flex-col justify-center gap-0.5 px-2 py-1 text-[11px] leading-tight' : 'gap-2.5 px-3 py-2 text-sm'} ${on ? 'bg-white/10 font-semibold text-white' : 'text-white/70 hover:bg-white/5 hover:text-white'} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white`}
         >
           {on && !compact && <span className="absolute inset-y-1.5 left-0 w-[3px] rounded-full" style={{ background: RED }} aria-hidden="true" />}
           <Icon size={15} aria-hidden="true" />
