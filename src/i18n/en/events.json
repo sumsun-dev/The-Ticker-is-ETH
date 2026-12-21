@@ -25,11 +25,11 @@
     "coex": "COEX Grand Ballroom, Seoul"
   },
   "descriptions": {
-    "ethereumKoreaOne": "\"Where institutional legacy meets the infinite garden\" — Connecting Korea's established financial institutions with the Ethereum ecosystem. Sessions on institutional adoption, blockchain infrastructure, stablecoins, and RWAs.",
-    "ethcon2024": "\"Ignite your Cypherpunk Vision\" — The 4th non-profit Ethereum developer conference. Developers, researchers, and students discussing the cypherpunk vision together.",
-    "ethcon2023": "\"Proof of Sharing\" — Vitalik Buterin as headline guest. A 3-day event combining hackathon and conference.",
-    "ethcon2020": "\"Explore the Network of Opportunities!\" — Global speakers including Vitalik Buterin, Sandeep Nailwal (Polygon), 0xMaki (SushiSwap), and Sebastien Borget (The Sandbox).",
-    "ethcon2019": "\"Discover the Light\" — The first non-profit Ethereum developer conference with 60 speakers and 500 attendees. Featuring Ethereum 101, Vyper & Solidity workshops."
+    "ethereumKoreaOne": "\"Where institutional legacy meets the infinite garden\". Connecting Korea's established financial institutions with the Ethereum ecosystem. Sessions on institutional adoption, blockchain infrastructure, stablecoins, and RWAs.",
+    "ethcon2024": "\"Ignite your Cypherpunk Vision\". The 4th non-profit Ethereum developer conference. Developers, researchers, and students discussing the cypherpunk vision together.",
+    "ethcon2023": "\"Proof of Sharing\". Vitalik Buterin as headline guest. A 3-day event combining hackathon and conference.",
+    "ethcon2020": "\"Explore the Network of Opportunities!\". Global speakers including Vitalik Buterin, Sandeep Nailwal (Polygon), 0xMaki (SushiSwap), and Sebastien Borget (The Sandbox).",
+    "ethcon2019": "\"Discover the Light\". The first non-profit Ethereum developer conference with 60 speakers and 500 attendees. Featuring Ethereum 101, Vyper & Solidity workshops."
   },
   "genesis": {
     "bannerAlt": "The Build Beyond the Narrative banner on the venue in Seongsu",
