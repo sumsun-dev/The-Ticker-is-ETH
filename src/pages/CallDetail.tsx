@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, ExternalLink } from 'lucide-react';
+import { ArrowLeft, ChevronDown, ExternalLink } from 'lucide-react';
 import { LT, T } from '../utils/lang';
 import { useTranslation } from 'react-i18next';
 import usePageMeta from '../hooks/usePageMeta';
@@ -321,6 +321,28 @@ const CallDetail: React.FC = () => {
                             </dl>
                         )}
                     </div>
+
+                    {/* 모바일·태블릿 목차 (lg 이상은 사이드 목차) */}
+                    {isFull && toc.length > 0 && (
+                        <details className="lg:hidden rounded-xl border border-theme-border bg-theme-surface group">
+                            <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between px-4 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+                                {t('detail.onThisPage')}
+                                <ChevronDown size={16} aria-hidden className="transition-transform group-open:rotate-180" />
+                            </summary>
+                            <nav aria-label={t('detail.onThisPage')} className="flex flex-col border-t border-theme-border py-1">
+                                {toc.map((item) => (
+                                    <a
+                                        key={item.id}
+                                        href={`#${item.id}`}
+                                        onClick={(e) => e.currentTarget.closest('details')?.removeAttribute('open')}
+                                        className={`flex min-h-[44px] items-center px-4 text-sm text-theme-text-secondary hover:text-theme-text ${item.sub ? 'pl-8' : ''}`}
+                                    >
+                                        {item.label}
+                                    </a>
+                                ))}
+                            </nav>
+                        </details>
+                    )}
 
                     {/* 참여자: 작은 칩, 줄바꿈으로 전부. 소속은 툴팁 */}
                     {isFull && speakersSorted.length > 0 && (
