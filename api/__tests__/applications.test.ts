@@ -473,4 +473,10 @@ describe('만료 삭제', () => {
   it('decisionMessages 는 2통을 돌려준다', () => {
     expect(decisionMessages({ name: '홍', sns: { telegram: 'hong_eth' } }, 'declined')).toHaveLength(2);
   });
+
+  it('수락 환영 메시지에 자기소개 예시 링크가 들어간다', () => {
+    const [, welcome] = decisionMessages({ name: '홍', sns: { telegram: 'hong_eth' } }, 'accepted');
+    expect(welcome).toContain('https://t.me/thetickeriseth/1189');
+    expect(welcome).toContain('https://t.me/thetickeriseth/700');
+  });
 });
