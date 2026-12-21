@@ -91,13 +91,13 @@ const Item: React.FC<{ a: Application; pw: string; open: boolean; onToggle: () =
             .catch( (e: unknown) => onError(e instanceof Error ? e.message : '요청 실패'));
     return (
         <li className="rounded-md border border-theme-border bg-theme-bg">
-            <button onClick={onToggle} aria-expanded={open} className="grid w-full gap-1 px-4 py-3 text-left md:grid-cols-[110px_1fr_1fr_120px_90px_110px] md:items-center md:gap-3">
-                <span className="font-semibold text-theme-text">{a.name}</span>
-                <span className="truncate text-theme-text-secondary">{[a.sns.telegram ? `@${a.sns.telegram}` : '', a.email ?? ''].filter(Boolean).join(' · ')}</span>
-                <span className="text-theme-text-secondary">{a.tracks.map((t) => TRACK_KO[t] ?? t).join(', ')}</span>
-                <span className={a.conflicts.types.includes('none') ? 'text-theme-text-muted' : 'font-medium text-red-600'}>{a.conflicts.types.map((t) => CONFLICT_KO[t] ?? t).join(', ')}</span>
-                <span className="font-medium">{STATUS_KO[a.status] ?? a.status}</span>
-                <span className="text-theme-text-muted">{new Date(a.createdAt).toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul' })}</span>
+            <button onClick={onToggle} aria-expanded={open} className="grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 py-3 text-left lg:grid-cols-[110px_1fr_1fr_120px_90px_110px]">
+                <span className="order-1 min-w-0 truncate font-semibold text-theme-text lg:order-none">{a.name}</span>
+                <span className="order-5 col-span-2 truncate text-xs text-theme-text-secondary lg:order-none lg:col-span-1 lg:text-sm">{[a.sns.telegram ? `@${a.sns.telegram}` : '', a.email ?? ''].filter(Boolean).join(' · ')}</span>
+                <span className="order-3 min-w-0 truncate text-theme-text-secondary lg:order-none">{a.tracks.map((t) => TRACK_KO[t] ?? t).join(', ')}</span>
+                <span className={`order-6 col-span-2 text-xs lg:order-none lg:col-span-1 lg:text-sm ${a.conflicts.types.includes('none') ? 'text-theme-text-muted' : 'font-medium text-red-600'}`}>{a.conflicts.types.map((t) => CONFLICT_KO[t] ?? t).join(', ')}</span>
+                <span className="order-2 font-medium lg:order-none">{STATUS_KO[a.status] ?? a.status}</span>
+                <span className="order-4 text-theme-text-muted lg:order-none">{new Date(a.createdAt).toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul' })}</span>
             </button>
             {open && (
                 <div className="space-y-3 border-t border-theme-border px-4 py-3">
