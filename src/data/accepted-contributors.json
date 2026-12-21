@@ -1,1 +1,16 @@
-[]
+[
+  {
+    "applicationId": "20261221-043918-98a4ce1a",
+    "id": "c-98a4ce1a",
+    "name": "김기도",
+    "role": "논스클래식",
+    "bio": "논스클래식 김기도입니다. 이더리움 코리아 컨소시엄을 구축했고, 글로벌 이더리움 커뮤니티와의 연결을 집중하고있습니다.",
+    "social": {
+      "twitter": "https://x.com/kidokirn",
+      "website": "https://koreanmarket.xyz/",
+      "linkedin": "https://www.linkedin.com/in/kido-kim-1046a5244/"
+    },
+    "avatarUrl": "/assets/contributors/accepted/20261221-043918-98a4ce1a.jpg",
+    "acceptedAt": "2026-12-21T04:52:15.893Z"
+  }
+]
