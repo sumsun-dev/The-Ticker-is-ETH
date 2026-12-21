@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { teamAvatars } from '../data/teamAvatars';
 import AdminShell, { AdminLogin } from '../components/admin/AdminShell';
-import { btnCls, LoadError, PageHeader, Toast, type ToastMsg } from '../components/admin/ui';
+import { btnCls, btnOnCls, inputCls, LoadError, PageHeader, Toast, type ToastMsg } from '../components/admin/ui';
 import { NAVY_CLS } from '../components/admin/theme';
 import { adminFetch, AuthError, loginCheck } from '../components/admin/adminApi';
 
@@ -204,6 +204,8 @@ const AdminApplications: React.FC = () => {
     const [load, setLoad] = useState<Load>(() => (sessionStorage.getItem(KEY) ? { state: 'loading' } : { state: 'idle' }));
     const [openId, setOpenId] = useState('');
     const [notice, setNotice] = useState('');
+    const [filter, setFilter] = useState<'all' | Status>('all');
+    const [q, setQ] = useState('');
     const [expired, setExpired] = useState('');
     const [toast, setToast] = useState<ToastMsg | null>(null);
     const closeToast = useCallback(() => setToast(null), []);
@@ -234,6 +236,9 @@ const AdminApplications: React.FC = () => {
 
     const reload = () => open(pw).catch(fail);
 
+    const needle = q.trim().toLowerCase();
+    const shown = load.state === 'ok' ? load.items.filter((a) => (filter === 'all' || a.status === filter) && (!needle || `${a.name} ${a.email ?? ''}`.toLowerCase().includes(needle))) : [];
+
     return (
         <AdminShell active="applications" width="list">
             {load.state === 'ok' ? (
@@ -244,11 +249,23 @@ const AdminApplications: React.FC = () => {
                             {notice}
                         </p>
                     )}
+                    {load.items.length > 0 && (
+                        <div className="mb-3 flex flex-wrap items-center gap-2">
+                            {(['all', ...(Object.keys(STATUS_KO) as Status[])] as const).map((k) => (
+                                <button key={k} type="button" aria-pressed={filter === k} onClick={() => setFilter(k)} className={`${btnCls()} ${filter === k ? `bg-zinc-100 ${btnOnCls}` : ''}`}>
+                                    {k === 'all' ? '전체' : STATUS_KO[k]} {k === 'all' ? load.items.length : load.items.filter((a) => a.status === k).length}
+                                </button>
+                            ))}
+                            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="이름·이메일 검색" aria-label="이름·이메일 검색" className={`${inputCls} max-w-xs md:ml-auto`} />
+                        </div>
+                    )}
                     {load.items.length === 0 ? (
                         <p className="text-theme-text-muted">아직 접수된 지원서가 없습니다.</p>
+                    ) : shown.length === 0 ? (
+                        <p className="text-theme-text-muted">조건에 맞는 지원서가 없습니다.</p>
                     ) : (
                         <ul className="space-y-2">
-                            {load.items.map((a) => (
+                            {shown.map((a) => (
                                 <Item key={a.id} a={a} pw={pw} open={openId === a.id} onToggle={() => setOpenId(openId === a.id ? '' : a.id)} onChanged={() => void reload()} onToast={setToast} onError={fail} />
                             ))}
                         </ul>

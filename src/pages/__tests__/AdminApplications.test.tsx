@@ -52,4 +52,21 @@ describe('AdminApplications 만료', () => {
         expect(await screen.findByRole('button', { name: '다시 불러오기' })).toBeInTheDocument();
         expect(screen.queryByLabelText('관리자 비밀번호')).not.toBeInTheDocument();
     });
+
+    it('상태 칩과 검색으로 거르고, 결과가 없으면 안내한다', async () => {
+        const items = [item, { ...item, id: 'a2', name: '박바다', email: 'sea@x.io', status: 'accepted' }];
+        vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => ({ items }) }));
+        renderWithProviders(<AdminApplications />);
+        expect(await screen.findByRole('button', { name: /김하늘/ })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: '전체 2' })).toHaveAttribute('aria-pressed', 'true');
+        fireEvent.click(screen.getByRole('button', { name: '수락 1' }));
+        expect(screen.getByRole('button', { name: '수락 1' })).toHaveAttribute('aria-pressed', 'true');
+        expect(screen.queryByRole('button', { name: /김하늘/ })).not.toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: '전체 2' }));
+        fireEvent.change(screen.getByLabelText('이름·이메일 검색'), { target: { value: 'SEA@' } });
+        expect(screen.getByRole('button', { name: /박바다/ })).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: /김하늘/ })).not.toBeInTheDocument();
+        fireEvent.change(screen.getByLabelText('이름·이메일 검색'), { target: { value: 'zzz' } });
+        expect(screen.getByText('조건에 맞는 지원서가 없습니다.')).toBeInTheDocument();
+    });
 });
