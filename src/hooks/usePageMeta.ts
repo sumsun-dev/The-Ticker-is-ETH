@@ -89,7 +89,17 @@ export default function usePageMeta({
             const path = url.slice(SITE_URL.length).replace(/^\/en(?=\/|$)/, '');
             const ko = `${SITE_URL}${path || '/'}`;
             const alternates: Record<string, string> = { ko, en: `${SITE_URL}${EN_PREFIX}${path === '/' ? '' : path}`, 'x-default': ko };
-            for (const [lang, href] of Object.entries(alternates)) document.head.querySelector(`link[rel="alternate"][hreflang="${lang}"]`)?.setAttribute('href', href);
+            for (const [lang, href] of Object.entries(alternates)) {
+                let el = document.head.querySelector(`link[rel="alternate"][hreflang="${lang}"]`);
+                // 껍데기에 없던 줄(상세 페이지 등)은 만든다
+                if (!el) {
+                    el = document.createElement('link');
+                    el.setAttribute('rel', 'alternate');
+                    el.setAttribute('hreflang', lang);
+                    document.head.appendChild(el);
+                }
+                el.setAttribute('href', href);
+            }
         }
 
         if (description) {

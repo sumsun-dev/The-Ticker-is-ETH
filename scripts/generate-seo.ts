@@ -47,6 +47,7 @@ import { parseSpeaker } from '../src/utils/youtubeDescription';
 import { GENESIS_SESSIONS as GENESIS_SESSIONS_KO } from '../src/data/ek1GenesisData';
 import { DEVCON8_IMAGES, DEVCON8_NEWS as DEVCON8_NEWS_KO, DEVCON8_TALKS as DEVCON8_TALKS_KO } from '../src/data/devcon8Data';
 import { callLabel } from '../src/utils/calls';
+import { cleanCardText } from '../src/utils/cardText';
 import { PAST_EVENTS } from '../src/data/pastEvents';
 import { collectKo, hashKo, localize, type Dict } from '../src/utils/localize';
 
@@ -379,7 +380,9 @@ function writePage(routePath: string, html: string) {
 
 // 콘텐츠 상세
 let contentPages = 0;
-for (const item of EN ? [] : contents) {
+for (const raw of EN ? [] : contents) {
+    // 텔레그램 원문의 이모지가 제목·설명에 남지 않게 목록과 같은 정리를 거친다 (본문은 그대로)
+    const item = { ...raw, ...cleanCardText(raw.title, raw.summary) };
     const url = `${SITE_URL}/contents/${item.id}`;
     let body = '';
     if (item.html) {
@@ -403,7 +406,6 @@ for (const item of EN ? [] : contents) {
         url,
         image: item.thumbnailUrl ? (/^https?:/.test(item.thumbnailUrl) ? item.thumbnailUrl : `${SITE_URL}${item.thumbnailUrl}`) : DEFAULT_IMAGE,
         type: 'article',
-        en: false,
         publishedTime: toIso(item.date),
         author: item.author,
         jsonLd: [

@@ -13,6 +13,7 @@ import { getAvatarFallbackUrl } from '../utils/members';
 import EthThumbnail from '../components/shared/EthThumbnail';
 import type { NewsFeedData } from '../types/news';
 import usePageMeta from '../hooks/usePageMeta';
+import { cleanCardText } from '../utils/cardText';
 import JsonLd from '../components/common/JsonLd';
 import { articleLd, breadcrumbLd } from '../utils/structuredData';
 
@@ -106,9 +107,12 @@ const ContentsDetail: React.FC = () => {
         return undefined;
     }, [id, location.state, sessionEntry, contentsItems]);
 
+    // 원문 이모지가 제목·설명에 남지 않게 목록과 같은 정리를 거친다 (본문은 그대로)
+    const clean = useMemo(() => (post ? cleanCardText(post.title, post.summary) : null), [post]);
+
     usePageMeta({
-        title: post?.title ?? 'Contents',
-        description: post?.summary,
+        title: clean?.title ?? 'Contents',
+        description: clean?.summary,
         image: post?.thumbnailUrl || undefined,
         canonical: id ? `/contents/${id}` : undefined,
         type: 'article',
@@ -221,7 +225,7 @@ const ContentsDetail: React.FC = () => {
                                 <span className="text-theme-text-muted text-sm">{post.readTime} {t('detail.read')}</span>
                             </div>
                             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-theme-text mb-8 leading-tight">
-                                {post.title}
+                                {clean?.title ?? post.title}
                             </h1>
                             <div className="flex items-center gap-6 text-theme-text-secondary">
                                 <div className="flex items-center gap-2">
