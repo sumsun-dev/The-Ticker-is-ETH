@@ -1,18 +1,19 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import usePageMeta from '../hooks/usePageMeta';
 import type { StatsHistory } from '../types/adminStats';
 import { automatedTotal, periods, summarize, kstDate, type Mode, type Period, type Summary } from '../utils/adminStats';
 import { bestSlot, memberBreakdown, timeHeat, typeBreakdown } from '../utils/adminInsights';
 import { authorIndex, thumbIndex, type AuthorIndex, type ThumbIndex } from '../utils/adminMedia';
 import { loadResearchIndex } from '../data/researchData';
-import { btnCls, btnOnCls, ChannelKpis, PageHeader } from '../components/admin/ui';
+import { btnCls, btnOnCls, ChannelKpis, LoadError, NoData, PageHeader, StatsSkeleton } from '../components/admin/ui';
+import { AuthError, HttpError, loginCheck } from '../components/admin/adminApi';
 import AdminShell, { AdminLogin } from '../components/admin/AdminShell';
 import { LinkedInPane, MembersPane, SitePane, TelegramPane, type SeriesRow } from '../components/admin/sections';
 
 const todayKst = () => kstDate(new Date().toISOString());
 
-type Load = { state: 'idle' } | { state: 'loading' } | { state: 'error'; message: string } | { state: 'ok'; data: StatsHistory };
+type Load = { state: 'idle' } | { state: 'loading' } | { state: 'error'; message: string } | { state: 'empty' } | { state: 'ok'; data: StatsHistory };
 
 async function fetchStats(password: string): Promise<StatsHistory> {
     const res = await fetch('/api/admin/stats', {
@@ -20,9 +21,12 @@ async function fetchStats(password: string): Promise<StatsHistory> {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ password }),
     });
-    if (res.status === 401) throw new Error('비밀번호가 맞지 않습니다');
-    if (res.status === 404) throw new Error('아직 쌓인 데이터가 없습니다');
-    if (!res.ok) throw new Error(`불러오기 실패 (${res.status})`);
+    if (res.status === 401) {
+        sessionStorage.removeItem('publishKey');
+        throw new AuthError();
+    }
+    if (res.status === 404) throw new HttpError('아직 쌓인 데이터가 없습니다', 404);
+    if (!res.ok) throw new HttpError(`서버 응답 ${res.status}`, res.status);
     return (await res.json()) as StatsHistory;
 }
 
@@ -77,7 +81,7 @@ const Dashboard: React.FC<{ data: StatsHistory; updated: string }> = ({ data, up
     const slot = useMemo(() => bestSlot(heat), [heat]);
 
     const sel = list.find((p) => p.key === selected) ?? list[0];
-    if (!sel) return <p className="text-theme-text-muted">표시할 기간이 없습니다.</p>;
+    if (!sel) return <NoData title="표시할 기간이 없습니다" />;
     const i = list.indexOf(sel);
     const cur = sums.get(sel.key) as Summary;
     const prevPeriod = list[i + 1];
@@ -161,7 +165,19 @@ const Dashboard: React.FC<{ data: StatsHistory; updated: string }> = ({ data, up
                 }
             />
 
-            <div className="grid gap-4 xl:grid-cols-3">
+            <nav className="-mt-2 mb-4 flex gap-2 md:hidden" aria-label="이 페이지 구역">
+                {[
+                    ['stats-kpi', '채널별 성과'],
+                    ['stats-members', '기여자'],
+                    ['stats-channel', '채널 상세'],
+                ].map(([id, label]) => (
+                    <button key={id} type="button" onClick={() => document.getElementById(id)?.scrollIntoView({ block: 'start' })} className={btn}>
+                        {label}
+                    </button>
+                ))}
+            </nav>
+
+            <div id="stats-kpi" className="grid scroll-mt-16 gap-4 xl:grid-cols-3">
                 <ChannelKpis
                     ongoing={ongoing}
                     channel="telegram"
@@ -191,12 +207,12 @@ const Dashboard: React.FC<{ data: StatsHistory; updated: string }> = ({ data, up
                 />
             </div>
 
-            <section className="mt-10" aria-label="기여자">
+            <section id="stats-members" className="mt-10 scroll-mt-16" aria-label="기여자">
                 <h2 className="mb-4 text-base font-bold text-theme-text">기여자</h2>
                 <MembersPane data={data} cur={cur} members={members} memberSeries={memberSeries} period={sel} />
             </section>
 
-            <h2 className="mt-14 text-base font-bold text-theme-text">채널 상세</h2>
+            <h2 id="stats-channel" className="mt-14 scroll-mt-16 text-base font-bold text-theme-text">채널 상세</h2>
             <div className="mb-6 mt-2 flex gap-6 border-b border-theme-border" role="tablist" aria-label="채널">
                 {TABS.map((t) => (
                     <button
@@ -225,6 +241,16 @@ const AdminStats: React.FC = () => {
     // /admin에서 로그인한 세션이면 비밀번호를 다시 묻지 않고 바로 연다
     const [load, setLoad] = useState<Load>(() => (sessionStorage.getItem('publishKey') ? { state: 'loading' } : { state: 'idle' }));
 
+    const [expired, setExpired] = useState('');
+    // 401 이면 로그인 폼(만료 안내와 함께), 그 밖의 실패는 사유와 다시 불러오기
+    const fail = (e: unknown) => {
+        if (e instanceof AuthError) {
+            setExpired(e.message);
+            setLoad({ state: 'idle' });
+        } else if (e instanceof HttpError && e.status === 404) setLoad({ state: 'empty' });
+        else setLoad({ state: 'error', message: e instanceof Error ? e.message : '알 수 없는 오류' });
+    };
+
     const open = (pw: string) =>
         fetchStats(pw).then((data) => {
             sessionStorage.setItem('publishKey', pw);
@@ -234,10 +260,7 @@ const AdminStats: React.FC = () => {
     useEffect(() => {
         const saved = sessionStorage.getItem('publishKey');
         if (saved)
-            open(saved).catch((e: unknown) => {
-                if (e instanceof Error && e.message.includes('비밀번호')) sessionStorage.removeItem('publishKey');
-                setLoad({ state: 'error', message: e instanceof Error ? e.message : '불러오기 실패' });
-            });
+            open(saved).catch(fail);
     }, []);
 
     const updated =
@@ -262,14 +285,19 @@ const AdminStats: React.FC = () => {
             {load.state === 'ok' ? (
                 <Dashboard data={load.data} updated={updated ?? '-'} />
             ) : load.state === 'loading' ? (
-                <p className="mt-[14vh] flex items-center justify-center gap-2 text-theme-text-muted">
-                    <Loader2 className="animate-spin" size={16} /> 불러오는 중
-                </p>
+                <StatsSkeleton />
+            ) : load.state === 'empty' ? (
+                <NoData />
+            ) : load.state === 'error' ? (
+                <LoadError
+                    message={load.message}
+                    onRetry={() => {
+                        setLoad({ state: 'loading' });
+                        open(sessionStorage.getItem('publishKey') ?? '').catch(fail);
+                    }}
+                />
             ) : (
-                <>
-                    {load.state === 'error' && <p className="mx-auto mt-6 max-w-xs text-sm text-red-600">{load.message}</p>}
-                    <AdminLogin title="성과 대시보드" check={open} />
-                </>
+                <AdminLogin title="성과 대시보드" notice={expired} check={loginCheck(open)} />
             )}
         </AdminShell>
     );

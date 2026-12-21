@@ -20,7 +20,7 @@ import {
 } from '../../utils/adminInsights';
 import { liThumb, pageThumb, tgThumb, type ThumbIndex } from '../../utils/adminMedia';
 import { HBars, Heatmap, Scatter, StackedBars, TrendChart } from './charts';
-import { FactGrid, MediaList, MemberTable, Panel, PeriodTable } from './ui';
+import { FactGrid, MediaList, MemberTable, Panel, PeriodTable, ScrollX, STICKY_COL } from './ui';
 import { CHANNEL, n } from './theme';
 
 /** 기간 하나의 요약. 오래된 것부터 */
@@ -178,17 +178,21 @@ export const MembersPane: React.FC<{ data: StatsHistory; cur: Summary; members: 
             })}
           />
         </Panel>
-        <Panel title="기여자별 글당 평균 조회" hint="이 기간 · 조회 쌓인 글만">
+        {members.length > 0 && <Panel title="기여자별 글당 평균 조회" hint="이 기간 · 조회 쌓인 글만">
           {members.some((m) => m.avgViews !== null) ? (
             <HBars rows={members.filter((m) => m.avgViews !== null).map((m) => [`${m.name} (${m.posts})`, m.avgViews as number])} color={CHANNEL.telegram.color} labelWidth="7rem" />
           ) : (
             <Empty>조회가 쌓인 글이 아직 없습니다</Empty>
           )}
-        </Panel>
+        </Panel>}
       </Row>
-      <Panel title="기여자별 성과" hint="글당 평균은 올린 지 3일 지난 글만">
-        <MemberTable rows={members} color={CHANNEL.telegram.color} topHref={(id) => `https://t.me/${data.channel}/${id}`} />
-      </Panel>
+      {members.length > 0 ? (
+        <Panel title="기여자별 성과" hint="글당 평균은 올린 지 3일 지난 글만">
+          <MemberTable rows={members} color={CHANNEL.telegram.color} topHref={(id) => `https://t.me/${data.channel}/${id}`} />
+        </Panel>
+      ) : (
+        <Empty>이 기간에 작성자가 확인된 글이 없습니다</Empty>
+      )}
     </div>
   );
 };
@@ -331,11 +335,11 @@ const AeoSection: React.FC<{ aeo: AeoWeek | undefined; titles: Record<string, st
           </Row>
           <Panel title="AI 답변이 읽은 페이지" hint="검색 색인·실시간 답변 봇 요청 (학습 수집 제외) · 사람 첫 진입과 비교">
             {aeo.pages.length ? (
-              <div className="overflow-x-auto">
+              <ScrollX>
                 <table className="w-full min-w-[30rem] text-[13px]">
                   <thead>
                     <tr className="border-b border-theme-border text-xs text-theme-text-muted">
-                      <th scope="col" className="pb-2 text-left font-medium">페이지</th>
+                      <th scope="col" className={`${STICKY_COL} pb-2 text-left font-medium`}>페이지</th>
                       <th scope="col" className="pb-2 pl-4 text-right font-medium">AI 답변·색인</th>
                       <th scope="col" className="pb-2 pl-4 text-right font-medium">사람 첫 진입</th>
                     </tr>
@@ -343,7 +347,7 @@ const AeoSection: React.FC<{ aeo: AeoWeek | undefined; titles: Record<string, st
                   <tbody>
                     {aeo.pages.map(([p, ai, human]) => (
                       <tr key={p} className="border-b border-theme-border">
-                        <td className="max-w-0 py-1.5">
+                        <td className={`${STICKY_COL} max-w-[11rem] py-1.5 md:max-w-0`}>
                           <a href={siteUrl(p)} target="_blank" rel="noreferrer" className="block truncate focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-700 text-theme-text hover:underline" title={p}>
                             {titles[p] ?? (p === '/' ? '홈' : p)}
                           </a>
@@ -354,7 +358,7 @@ const AeoSection: React.FC<{ aeo: AeoWeek | undefined; titles: Record<string, st
                     ))}
                   </tbody>
                 </table>
-              </div>
+              </ScrollX>
             ) : (
               <Empty>답변·색인 봇이 읽은 페이지 없음</Empty>
             )}

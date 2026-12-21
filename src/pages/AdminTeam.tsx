@@ -1,11 +1,12 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, Loader2, Trash2 } from 'lucide-react';
 import { baseMembers, baseContributors } from '../data/mockData';
 import { extraContributors } from '../data/extraContributors';
 import rawAccepted from '../data/accepted-contributors.json';
 import { overrideOf, type AddedMember, type Highlight, type MemberOverride, type Social, type TeamOverrides } from '../data/teamOverrides';
 import AdminShell, { AdminLogin } from '../components/admin/AdminShell';
-import { btnCls, btnOnCls, inputCls, PageHeader } from '../components/admin/ui';
+import { adminFetch, AuthError, loginCheck } from '../components/admin/adminApi';
+import { btnCls, btnOnCls, inputCls, LoadError, PageHeader, Toast, type ToastMsg } from '../components/admin/ui';
 
 // ponytail: 관리자에서 고친 문구는 영어 사전에 없어 /en 에서도 한국어 그대로 보인다
 const KEY = 'applicationsKey'; // 지원서 화면과 같은 비밀번호·같은 저장 키
@@ -60,18 +61,7 @@ function mergeS(a: Social, p: Social = {}): Social {
 
 /** @·주소를 떼고 핸들만 남긴다 */
 const handleOf = (v: string) => v.trim().replace(/^https?:\/\/(www\.)?(x\.com|twitter\.com|github\.com)\//i, '').replace(/^@/, '').replace(/\/+$/, '');
-const authHeader = (pw: string) => ({ Authorization: `Bearer ${pw}` });
-
-async function api(pw: string, path: string, body?: unknown): Promise<Response> {
-  const res = await fetch(path, body === undefined ? { headers: authHeader(pw) } : { method: 'POST', headers: { ...authHeader(pw), 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-  if (res.status === 401) throw new Error('비밀번호가 맞지 않습니다');
-  if (res.status === 409) throw new Error('다른 곳에서 먼저 바뀌었습니다. 새로고침 후 다시 시도해 주세요.');
-  if (!res.ok) {
-    const msg = ((await res.json().catch(() => ({}))) as { error?: string }).error;
-    throw new Error(msg && /[가-힣]/.test(msg) ? msg : `요청 실패 (${res.status})`);
-  }
-  return res;
-}
+const api = (pw: string, path: string, body?: unknown) => adminFetch(KEY, pw, path, body);
 const fetchTeam = async (pw: string) => (await (await api(pw, '/api/admin/team')).json()) as { sha: string; overrides: TeamOverrides };
 
 const btn = btnCls();
@@ -84,7 +74,7 @@ const Field: React.FC<{ label: string; children: React.ReactNode }> = ({ label, 
 
 interface FormState { name: string; role: string; bio: string; avatarUrl: string; x: string; github: string; website: string; linkedin: string; highlights: Highlight[]; memberType: 'core' | 'contributor' }
 
-const Editor: React.FC<{ init: FormState; isNew: boolean; pw: string; busy: boolean; onCancel: () => void; onSave: (f: FormState) => void }> = ({ init, isNew, pw, busy, onCancel, onSave }) => {
+const Editor: React.FC<{ init: FormState; isNew: boolean; pw: string; busy: boolean; saveErr: string; onCancel: () => void; onSave: (f: FormState) => void }> = ({ init, isNew, pw, busy, saveErr, onCancel, onSave }) => {
   const [f, setF] = useState(init);
   const [err, setErr] = useState('');
   const [preview, setPreview] = useState('');
@@ -169,7 +159,7 @@ const Editor: React.FC<{ init: FormState; isNew: boolean; pw: string; busy: bool
         </ul>
         <button type="button" disabled={f.highlights.length >= 20} onClick={() => set('highlights', [...f.highlights, { title: '' }])} className={`${btn} mt-2`}>활동 추가</button>
       </div>
-      {err && <p role="alert" className="text-sm text-red-600">{err}</p>}
+      {(err || saveErr) && <p role="alert" className="text-sm text-red-600">{err || saveErr}</p>}
       <div className="flex gap-2">
         <button type="submit" disabled={busy} className={btnCls('primary')}>{busy ? '저장 중' : '저장'}</button>
         <button type="button" onClick={onCancel} className={btn}>취소</button>
@@ -180,14 +170,18 @@ const Editor: React.FC<{ init: FormState; isNew: boolean; pw: string; busy: bool
 
 const AdminTeam: React.FC = () => {
   const [pw, setPw] = useState(() => sessionStorage.getItem(KEY) ?? '');
-  const [state, setState] = useState<'idle' | 'loading' | 'ok'>(() => (sessionStorage.getItem(KEY) ? 'loading' : 'idle'));
+  const [state, setState] = useState<'idle' | 'loading' | 'ok' | 'error'>(() => (sessionStorage.getItem(KEY) ? 'loading' : 'idle'));
   const [loadErr, setLoadErr] = useState('');
+  const [expired, setExpired] = useState('');
   const [data, setData] = useState<{ sha: string; overrides: TeamOverrides }>({ sha: '', overrides: { members: {}, added: [] } });
   const [tab, setTab] = useState<Tab>('core');
   const [q, setQ] = useState('');
   const [editing, setEditing] = useState(''); // row key, '+new' 또는 ''
   const [confirmDel, setConfirmDel] = useState('');
   const [busy, setBusy] = useState(false);
+  const [toast, setToast] = useState<ToastMsg | null>(null);
+  const closeToast = useCallback(() => setToast(null), []);
+  const [editErr, setEditErr] = useState(''); // 편집기 안 저장 버튼 위에 보이는 저장 오류
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
 
   const open = (password: string) =>
@@ -198,14 +192,24 @@ const AdminTeam: React.FC = () => {
       setState('ok');
     });
 
+  /** 401 이면 로그인 화면으로(만료 안내), 그 밖의 실패는 목록 위 안내로 */
+  const fail = (e: unknown) => {
+    if (e instanceof AuthError) {
+      setPw('');
+      setExpired(e.message);
+      setState('idle');
+    } else if (state === 'ok') setNotice({ ok: false, text: e instanceof Error ? e.message : '요청 실패' });
+    else {
+      setLoadErr(e instanceof Error ? e.message : '불러오기 실패');
+      setState('error');
+    }
+  };
+
   useEffect(() => {
     const saved = sessionStorage.getItem(KEY);
     if (saved)
-      open(saved).catch((e: unknown) => {
-        if (e instanceof Error && e.message.includes('비밀번호')) sessionStorage.removeItem(KEY);
-        setLoadErr(e instanceof Error ? e.message : '불러오기 실패');
-        setState('idle');
-      });
+      open(saved).catch(fail);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- 처음 한 번만
   }, []);
 
   const rows = useMemo(() => buildRows(data.overrides), [data]);
@@ -220,14 +224,17 @@ const AdminTeam: React.FC = () => {
   const commit = async (next: TeamOverrides, doneEditing = true) => {
     setBusy(true);
     setNotice(null);
+    setEditErr('');
     try {
       await api(pw, '/api/admin/team', { sha: data.sha, overrides: next });
       setData(await fetchTeam(pw));
-      setNotice({ ok: true, text: SAVED });
+      setToast({ text: SAVED });
       if (doneEditing) setEditing('');
       setConfirmDel('');
     } catch (e) {
-      setNotice({ ok: false, text: e instanceof Error ? e.message : '저장 실패' });
+      if (e instanceof AuthError) fail(e);
+      else if (doneEditing) setEditErr(e instanceof Error ? e.message : '저장 실패');
+      else setNotice({ ok: false, text: e instanceof Error ? e.message : '저장 실패' });
     } finally {
       setBusy(false);
     }
@@ -293,11 +300,11 @@ const AdminTeam: React.FC = () => {
 
   const saveNew = (f: FormState) => {
     const name = f.name.trim();
-    if (rows.some((r) => eff(r).name.toLowerCase() === name.toLowerCase())) return setNotice({ ok: false, text: '같은 이름의 멤버가 이미 있습니다.' });
+    if (rows.some((r) => eff(r).name.toLowerCase() === name.toLowerCase())) return setEditErr('같은 이름의 멤버가 이미 있습니다.');
     const slug = name.toLowerCase().replace(/[^a-z0-9가-힣 ._-]/g, '-').replace(/^[^a-z0-9가-힣]+/, '').slice(0, 50) || 'member';
     let key = slug;
     for (let i = 2; rows.some((r) => r.key === key); i++) key = `${slug.slice(0, 45)}-${i}`;
-    if (!KEY_RE.test(key)) return setNotice({ ok: false, text: '이름에 쓸 수 없는 글자가 있습니다.' });
+    if (!KEY_RE.test(key)) return setEditErr('이름에 쓸 수 없는 글자가 있습니다.');
     const hl = f.highlights.map((h) => ({ title: h.title.trim(), ...(h.url?.trim() ? { url: h.url.trim() } : {}) })).filter((h) => h.title);
     const a: AddedMember = { key, memberType: f.memberType, name, role: f.role.trim(), bio: f.bio.trim(), social: socialOf(f, {}), highlights: hl, ...(f.avatarUrl ? { avatarUrl: f.avatarUrl } : {}) };
     return commit({ ...data.overrides, added: [...data.overrides.added, a] });
@@ -308,11 +315,16 @@ const AdminTeam: React.FC = () => {
       <AdminShell active="team" width="list">
         {state === 'loading' ? (
           <p className="mt-[14vh] flex items-center justify-center gap-2 text-theme-text-muted"><Loader2 className="animate-spin" size={16} /> 불러오는 중</p>
+        ) : state === 'error' ? (
+          <LoadError
+            message={loadErr}
+            onRetry={() => {
+              setState('loading');
+              open(sessionStorage.getItem(KEY) ?? '').catch(fail);
+            }}
+          />
         ) : (
-          <>
-            {loadErr && <p className="mx-auto mt-6 max-w-xs text-sm text-red-600">{loadErr}</p>}
-            <AdminLogin title="멤버 관리" check={open} />
-          </>
+          <AdminLogin title="멤버 관리" notice={expired} check={loginCheck(open)} />
         )}
       </AdminShell>
     );
@@ -336,13 +348,13 @@ const AdminTeam: React.FC = () => {
         {TABS.map(([t, label]) => (
           <button key={t} onClick={() => setTab(t)} aria-pressed={tab === t} className={`${btn} ${tab === t ? `bg-zinc-100 ${btnOnCls}` : ''}`}>{label} {count(t)}</button>
         ))}
-        <button onClick={() => setEditing('+new')} className={`${btnCls('primary')} ml-auto`}>멤버 추가</button>
+        <button onClick={() => { setEditErr(''); setEditing('+new'); }} className={`${btnCls('primary')} ml-auto`}>멤버 추가</button>
       </div>
       {notice && <p role="status" className={`mb-3 text-sm ${notice.ok ? 'text-green-700' : 'text-red-600'}`}>{notice.text}</p>}
       {editing === '+new' && (
         <div className="mb-3 rounded-md border border-theme-border bg-theme-bg">
           <p className="px-4 pt-3 font-semibold text-theme-text">멤버 추가</p>
-          <Editor init={{ name: '', role: '', bio: '', avatarUrl: '', x: '', github: '', website: '', linkedin: '', highlights: [], memberType: 'contributor' }} isNew pw={pw} busy={busy} onCancel={() => setEditing('')} onSave={(f) => void saveNew(f)} />
+          <Editor init={{ name: '', role: '', bio: '', avatarUrl: '', x: '', github: '', website: '', linkedin: '', highlights: [], memberType: 'contributor' }} isNew pw={pw} busy={busy} saveErr={editErr} onCancel={() => { setEditing(''); setEditErr(''); }} onSave={(f) => void saveNew(f)} />
         </div>
       )}
       {shown.length === 0 ? (
@@ -370,18 +382,19 @@ const AdminTeam: React.FC = () => {
                     </>
                   ) : (
                     <>
-                      <button disabled={!KEY_RE.test(r.key)} onClick={() => setEditing(editing === r.key ? '' : r.key)} className={btn}>수정</button>
+                      <button disabled={!KEY_RE.test(r.key)} onClick={() => { setEditErr(''); setEditing(editing === r.key ? '' : r.key); }} className={btn}>수정</button>
                       <button disabled={busy || !KEY_RE.test(r.key)} onClick={() => void toggleHidden(r)} className={btn}>{r.hidden ? '보이기' : '가리기'}</button>
                       <button disabled={!KEY_RE.test(r.key)} onClick={() => setConfirmDel(r.key)} className={btnCls('danger')}>삭제</button>
                     </>
                   )}
                 </div>
-                {editing === r.key && <Editor init={formOf(r)} isNew={false} pw={pw} busy={busy} onCancel={() => setEditing('')} onSave={(f) => void saveEdit(r, f)} />}
+                {editing === r.key && <Editor init={formOf(r)} isNew={false} pw={pw} busy={busy} saveErr={editErr} onCancel={() => { setEditing(''); setEditErr(''); }} onSave={(f) => void saveEdit(r, f)} />}
               </li>
             );
           })}
         </ul>
       )}
+      <Toast toast={toast} onClose={closeToast} />
     </AdminShell>
   );
 };

@@ -121,3 +121,34 @@ describe('AdminStats', () => {
         expect(within(screen.getByRole('region', { name: 'AI 노출' })).getByText(/2026년 11월 수집부터/)).toBeInTheDocument();
     });
 });
+
+describe('AdminStats 불러오기 실패', () => {
+    beforeEach(() => sessionStorage.setItem('publishKey', 'pw'));
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('500 은 로그인 폼 대신 사유와 다시 불러오기 버튼을 보이고, 누르면 다시 요청한다', async () => {
+        const f = vi.fn().mockResolvedValueOnce({ ok: false, status: 500, json: async () => ({}) }).mockResolvedValue({ ok: true, status: 200, json: async () => data() });
+        vi.stubGlobal('fetch', f);
+        renderWithProviders(<AdminStats />);
+        expect(await screen.findByRole('alert')).toHaveTextContent('불러오지 못했습니다 (서버 응답 500)');
+        expect(screen.queryByLabelText('관리자 비밀번호')).not.toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: '다시 불러오기' }));
+        await waitFor(() => expect(f).toHaveBeenCalledTimes(2));
+        expect(await screen.findByRole('tab', { name: '텔레그램' })).toBeInTheDocument();
+    });
+
+    it('401 만 로그인 폼으로 보낸다', async () => {
+        vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 401, json: async () => ({}) }));
+        renderWithProviders(<AdminStats />);
+        expect(await screen.findByLabelText('관리자 비밀번호')).toBeInTheDocument();
+        expect(screen.getByText(/로그인이 만료됐습니다/)).toBeInTheDocument();
+    });
+
+    it('404 는 오류가 아니라 비었다는 안내와 수집 일정을 보인다', async () => {
+        vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 404, json: async () => ({}) }));
+        renderWithProviders(<AdminStats />);
+        expect(await screen.findByText('아직 쌓인 통계가 없습니다')).toBeInTheDocument();
+        expect(screen.getByText(/매주 월요일 09:00에 수집/)).toBeInTheDocument();
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    });
+});

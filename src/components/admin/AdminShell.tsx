@@ -81,7 +81,7 @@ const AdminShell: React.FC<{ active?: AdminPage; width?: keyof typeof WIDTH; foo
 export default AdminShell;
 
 /** 관리자 비밀번호 입력. check가 실패하면 throw한 메시지를 보여 준다 */
-export const AdminLogin: React.FC<{ title: string; check: (pw: string) => Promise<void> }> = ({ title, check }) => {
+export const AdminLogin: React.FC<{ title: string; check: (pw: string) => Promise<void>; notice?: string }> = ({ title, check, notice }) => {
   const [pw, setPw] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -99,6 +99,11 @@ export const AdminLogin: React.FC<{ title: string; check: (pw: string) => Promis
       className="mx-auto mt-[14vh] w-full max-w-xs"
     >
       <h1 className="mb-1 text-xl font-bold text-theme-text">{title}</h1>
+      {notice && (
+        <p role="alert" className="mb-3 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+          {notice}
+        </p>
+      )}
       <p className="mb-5 text-sm text-theme-text-muted">관리자 비밀번호를 입력하세요.</p>
       <input
         type="password"

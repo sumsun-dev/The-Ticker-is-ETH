@@ -1,9 +1,10 @@
 /* eslint-disable react-refresh/only-export-components -- 공용 클래스 함수(btnCls·inputCls)와 컴포넌트를 한 파일에 둔다 */
 /** 성과 대시보드 공용 블록·지표·목록. 밝은 업무용 화면: 카드 대신 여백과 가는 선으로 나눈다 */
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Sparkline } from './charts';
 import { CHANNEL, NAVY_CLS, n, type ChannelKey } from './theme';
 import type { Fact, MemberRow } from '../../utils/adminInsights';
+import { X } from 'lucide-react';
 
 /** 입력 칸 공통 모양 */
 export const inputCls = 'min-h-[44px] w-full min-w-0 rounded-md border border-theme-border bg-theme-bg px-3 py-2 text-sm text-theme-text focus:border-zinc-400 focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-700 md:min-h-0';
@@ -31,6 +32,87 @@ export const PageHeader: React.FC<{ title: string; description?: React.ReactNode
     {actions && <div className="flex flex-wrap items-center gap-x-3 gap-y-2">{actions}</div>}
   </div>
 );
+
+/** 불러오기 실패(비밀번호 문제가 아닌 것): 사유와 다시 불러오기 버튼 */
+export const LoadError: React.FC<{ message: string; onRetry: () => void }> = ({ message, onRetry }) => (
+  <div className="mx-auto mt-[14vh] w-full max-w-sm text-center">
+    <p role="alert" className="mb-3 text-sm text-red-600">
+      불러오지 못했습니다 ({message})
+    </p>
+    <button type="button" onClick={onRetry} className={btnCls('primary')}>
+      다시 불러오기
+    </button>
+  </div>
+);
+
+/** 수집된 기록이 없을 때: 이유 한 줄과 수집 일정 */
+export const NoData: React.FC<{ title?: string }> = ({ title = '아직 쌓인 통계가 없습니다' }) => (
+  <div className="mx-auto mt-[14vh] max-w-sm text-center">
+    <p className="text-sm font-semibold text-theme-text">{title}</p>
+    <p className="mt-1 text-sm text-theme-text-muted">데이터는 매주 월요일 09:00에 수집됩니다.</p>
+  </div>
+);
+
+/** 성과 화면 로딩 자리: KPI 칸 셋과 차트 모양의 회색 칸. 움직임 줄이기 설정이면 깜빡이지 않는다 */
+export const StatsSkeleton: React.FC = () => (
+  <div role="status" aria-busy="true" className="animate-pulse motion-reduce:animate-none">
+    <span className="sr-only">불러오는 중</span>
+    <div className="mb-6 h-7 w-24 rounded bg-theme-bg-secondary" aria-hidden="true" />
+    <div className="grid gap-4 xl:grid-cols-3" aria-hidden="true">
+      {[0, 1, 2].map((i) => (
+        <div key={i} className="h-[148px] rounded-lg border border-theme-border bg-theme-bg-secondary" />
+      ))}
+    </div>
+    <div className="mt-10 h-5 w-20 rounded bg-theme-bg-secondary" aria-hidden="true" />
+    <div className="mt-4 grid gap-6 lg:grid-cols-2" aria-hidden="true">
+      <div className="h-56 rounded-lg bg-theme-bg-secondary" />
+      <div className="h-56 rounded-lg bg-theme-bg-secondary" />
+    </div>
+  </div>
+);
+
+export interface ToastMsg {
+  text: string;
+  tone?: 'ok' | 'error';
+}
+
+/** 화면 오른쪽 아래(모바일은 아래 가운데) 알림. 4초 뒤 사라지고, 새 객체가 오면 다시 센다 */
+export const Toast: React.FC<{ toast: ToastMsg | null; onClose: () => void }> = ({ toast, onClose }) => {
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(onClose, 4000);
+    return () => clearTimeout(t);
+  }, [toast, onClose]);
+  if (!toast) return null;
+  const error = toast.tone === 'error';
+  return (
+    <div
+      role={error ? 'alert' : 'status'}
+      className={`fixed bottom-4 left-1/2 z-50 flex w-[min(92vw,24rem)] -translate-x-1/2 items-center gap-2 rounded-md border py-1 pl-3 pr-1 text-sm shadow-lg md:left-auto md:right-6 md:translate-x-0 ${error ? 'border-red-300 bg-red-50 text-red-800' : 'border-green-300 bg-green-50 text-green-900'}`}
+    >
+      <span className="min-w-0 flex-1 py-2">{toast.text}</span>
+      <button type="button" onClick={onClose} aria-label="알림 닫기" className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md hover:bg-black/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-700">
+        <X size={14} aria-hidden="true" />
+      </button>
+    </div>
+  );
+};
+
+/** 좁은 화면에서 가로로 밀리는 표 틀. 더 밀 수 있는 쪽 가장자리에 옅은 그림자로 알린다 */
+export const ScrollX: React.FC<{ children: React.ReactNode }> = ({ children }) => (
+  <div
+    className="overflow-x-auto"
+    style={{
+      background:
+        'linear-gradient(to right, #fff 30%, transparent) left / 24px 100% no-repeat local, linear-gradient(to left, #fff 30%, transparent) right / 24px 100% no-repeat local, radial-gradient(farthest-side at 0 50%, rgba(0,0,0,.16), transparent) left / 10px 100% no-repeat scroll, radial-gradient(farthest-side at 100% 50%, rgba(0,0,0,.16), transparent) right / 10px 100% no-repeat scroll',
+    }}
+  >
+    {children}
+  </div>
+);
+
+/** 표 첫 열 고정용: 뒤가 비치지 않게 불투명 배경 */
+export const STICKY_COL = 'sticky left-0 z-[1] bg-theme-bg pr-3';
 
 /** 탭 안의 차트·목록 하나. 테두리 없이 제목 줄만 */
 export const Panel: React.FC<{ title: string; hint?: string; className?: string; children: React.ReactNode }> = ({ title, hint, className = '', children }) => (
@@ -157,12 +239,12 @@ export const MemberTable: React.FC<{ rows: MemberRow[]; color: string; topHref: 
   if (!rows.length) return <p className="text-sm text-theme-text-muted">이 기간에 작성자가 확인된 글이 없습니다</p>;
   const max = Math.max(1, ...rows.map((r) => r.views));
   return (
-    <div className="overflow-x-auto">
+    <ScrollX>
       <table className="w-full min-w-[40rem] text-[13.5px]">
         <thead>
           <tr className="border-b border-theme-border text-left text-xs text-theme-text-muted">
-            <th scope="col" className="pb-2 font-medium">기여자</th>
-            <th scope="col" className="pb-2 text-right font-medium">글</th>
+            <th scope="col" className={`${STICKY_COL} pb-2 font-medium`}>기여자</th>
+            <th scope="col" className="pb-2 pl-3 text-right font-medium leading-tight">글</th>
             <th scope="col" className="w-[30%] pb-2 pl-8 font-medium">조회 합</th>
             <th scope="col" className="pb-2 text-right font-medium">글당 평균</th>
             <th scope="col" className="pb-2 pl-8 font-medium">가장 많이 본 글</th>
@@ -171,7 +253,7 @@ export const MemberTable: React.FC<{ rows: MemberRow[]; color: string; topHref: 
         <tbody>
           {rows.map((r) => (
             <tr key={r.name} className="border-b border-theme-border">
-              <td className="whitespace-nowrap py-2.5">
+              <td className={`${STICKY_COL} whitespace-nowrap py-2.5`}>
                 <span className="flex items-center gap-2">
                   <Avatar name={r.name} src={r.avatar} />
                   <span className="text-theme-text">{r.name}</span>
@@ -196,7 +278,7 @@ export const MemberTable: React.FC<{ rows: MemberRow[]; color: string; topHref: 
           ))}
         </tbody>
       </table>
-    </div>
+    </ScrollX>
   );
 };
 
@@ -238,13 +320,13 @@ export interface Column<T> {
 export function PeriodTable<T>({ rows, columns, color, selected }: { rows: Array<{ key: string; label: string; partial?: boolean; data: T }>; columns: Array<Column<T>>; color: string; selected?: string }) {
   const max = columns.map((c) => Math.max(1, ...rows.map((r) => c.get(r.data) ?? 0)));
   return (
-    <div className="overflow-x-auto">
+    <ScrollX>
       <table className="w-full min-w-[36rem] text-[13px]">
         <thead>
           <tr className="border-b border-theme-border text-xs text-theme-text-muted">
-            <th scope="col" className="pb-2 text-left font-medium">기간</th>
+            <th scope="col" className={`${STICKY_COL} pb-2 text-left font-medium`}>기간</th>
             {columns.map((c) => (
-              <th key={c.label} scope="col" className="pb-2 pl-4 text-right font-medium">
+              <th key={c.label} scope="col" className="pb-2 pl-4 text-right font-medium leading-tight">
                 {c.label}
               </th>
             ))}
@@ -253,7 +335,7 @@ export function PeriodTable<T>({ rows, columns, color, selected }: { rows: Array
         <tbody>
           {rows.map((r) => (
             <tr key={r.key} className={`border-b border-theme-border ${r.key === selected ? 'bg-theme-bg-secondary font-semibold' : ''}`}>
-              <th scope="row" className="whitespace-nowrap py-1.5 text-left font-normal text-theme-text-secondary">
+              <th scope="row" className={`sticky left-0 z-[1] whitespace-nowrap py-1.5 pr-3 text-left font-normal text-theme-text-secondary ${r.key === selected ? 'bg-theme-bg-secondary' : 'bg-theme-bg'}`}>
                 {r.label}
                 {r.partial && <span className="ml-1 text-[11px] text-theme-text-muted">진행 중</span>}
               </th>
@@ -270,6 +352,6 @@ export function PeriodTable<T>({ rows, columns, color, selected }: { rows: Array
           ))}
         </tbody>
       </table>
-    </div>
+    </ScrollX>
   );
 }

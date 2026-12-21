@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { teamAvatars } from '../data/teamAvatars';
 import AdminShell, { AdminLogin } from '../components/admin/AdminShell';
-import { btnCls, PageHeader } from '../components/admin/ui';
+import { btnCls, btnOnCls, inputCls, LoadError, PageHeader, Toast, type ToastMsg } from '../components/admin/ui';
 import { NAVY_CLS } from '../components/admin/theme';
+import { adminFetch, AuthError, loginCheck } from '../components/admin/adminApi';
 
 type Status = 'new' | 'reviewing' | 'accepted' | 'declined';
 interface Application {
@@ -47,7 +48,7 @@ const StatusBadge: React.FC<{ status: Status }> = ({ status }) => (
 );
 
 const HANDLE_RE = /^[A-Za-z0-9_]+$/;
-const fmtTime = (iso: string) => new Date(iso).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' });
+const fmtTime = (iso: string) => new Date(iso).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 
 /** 핸들 정규식을 통과한 값으로만 링크를 만든다 */
 const HandleLink: React.FC<{ label: string; base: string; handle: string }> = ({ label, base, handle }) =>
@@ -59,14 +60,7 @@ const HandleLink: React.FC<{ label: string; base: string; handle: string }> = ({
         <>{label} @{handle}</>
     );
 
-const authHeader = (pw: string) => ({ Authorization: `Bearer ${pw}` });
-
-async function api(pw: string, path: string, body?: unknown): Promise<Response> {
-    const res = await fetch(path, body === undefined ? { headers: authHeader(pw) } : { method: 'POST', headers: { ...authHeader(pw), 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-    if (res.status === 401) throw new Error('비밀번호가 맞지 않습니다');
-    if (!res.ok) throw new Error(`요청 실패 (${res.status})`);
-    return res;
-}
+const api = (pw: string, path: string, body?: unknown) => adminFetch(KEY, pw, path, body);
 
 const fetchList = async (pw: string) => ((await (await api(pw, '/api/admin/applications')).json()) as { items: Application[] }).items;
 
@@ -91,25 +85,25 @@ const Photo: React.FC<{ id: string; pw: string }> = ({ id, pw }) => {
     return url ? <img src={url} alt="프로필 사진" className="h-28 w-28 rounded-md object-cover" /> : <div className="h-28 w-28 rounded-md bg-zinc-200" />;
 };
 
-const Row: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
+const Row: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) =>
+    !children ? null : (
     <div className="grid gap-1 py-1.5 md:grid-cols-[110px_1fr]">
         <dt className="text-xs text-theme-text-muted">{label}</dt>
-        <dd className="whitespace-pre-wrap break-words text-theme-text">{children || '-'}</dd>
+        <dd className="whitespace-pre-wrap break-words text-theme-text">{children}</dd>
     </div>
 );
 
-const Item: React.FC<{ a: Application; pw: string; open: boolean; onToggle: () => void; onChanged: () => void; onError: (m: string) => void }> = ({ a, pw, open, onToggle, onChanged, onError }) => {
+const Item: React.FC<{ a: Application; pw: string; open: boolean; onToggle: () => void; onChanged: () => void; onToast: (t: ToastMsg) => void; onError: (e: unknown) => void }> = ({ a, pw, open, onToggle, onChanged, onToast, onError }) => {
     const [dmFailed, setDmFailed] = useState(false);
     const [ask, setAsk] = useState<Status | null>(null);
-    const [done, setDone] = useState('');
     const act = (path: string, body: unknown, doneMsg?: string) =>
         api(pw, path, body)
             .then(async (r) => {
                 setDmFailed(((await r.json().catch(() => ({}))) as { notified?: boolean }).notified === false);
-                if (doneMsg) setDone(doneMsg);
+                if (doneMsg) onToast({ text: doneMsg });
                 onChanged();
             })
-            .catch( (e: unknown) => onError(e instanceof Error ? e.message : '요청 실패'));
+            .catch(onError);
     return (
         <li className="rounded-md border border-theme-border bg-theme-bg">
             <button onClick={onToggle} aria-expanded={open} className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-700 grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 py-3 text-left lg:grid-cols-[110px_1fr_1fr_120px_90px_110px]">
@@ -163,8 +157,7 @@ const Item: React.FC<{ a: Application; pw: string; open: boolean; onToggle: () =
                                 key={s}
                                 disabled={s === a.status}
                                 onClick={() => {
-                                    setDone('');
-                                    if (NEEDS_CONFIRM.includes(s)) setAsk(s);
+                                                    if (NEEDS_CONFIRM.includes(s)) setAsk(s);
                                     else void act('/api/admin/applications/status', { id: a.id, status: s }, `상태를 '${STATUS_KO[s]}'으로 바꿨습니다.`);
                                 }}
                                 className={`${btnCls()} disabled:bg-zinc-100 disabled:font-semibold`}
@@ -197,11 +190,6 @@ const Item: React.FC<{ a: Application; pw: string; open: boolean; onToggle: () =
                             </button>
                         </div>
                     )}
-                    {done && (
-                        <p role="status" className="text-[13px] text-green-800">
-                            {done}
-                        </p>
-                    )}
                     {dmFailed && <p className="text-sm text-red-600">텔레그램 알림을 보내지 못했습니다. 지원자에게 직접 안내해 주세요.</p>}
                     {a.status === 'declined' && <p className="text-xs text-theme-text-muted">결과 처리 1년 뒤 자동 삭제</p>}
                 </div>
@@ -217,6 +205,11 @@ const AdminApplications: React.FC = () => {
     const [load, setLoad] = useState<Load>(() => (sessionStorage.getItem(KEY) ? { state: 'loading' } : { state: 'idle' }));
     const [openId, setOpenId] = useState('');
     const [notice, setNotice] = useState('');
+    const [filter, setFilter] = useState<'all' | Status>('all');
+    const [q, setQ] = useState('');
+    const [expired, setExpired] = useState('');
+    const [toast, setToast] = useState<ToastMsg | null>(null);
+    const closeToast = useCallback(() => setToast(null), []);
 
     const open = (password: string) =>
         fetchList(password).then((items) => {
@@ -225,16 +218,27 @@ const AdminApplications: React.FC = () => {
             setLoad({ state: 'ok', items });
         });
 
+    /** 401 이면 로그인 화면으로(안내 문구와 함께), 그 밖의 실패는 화면 위 안내로 */
+    const fail = (e: unknown) => {
+        if (e instanceof AuthError) {
+            setPw('');
+            setLoad({ state: 'idle' });
+            setExpired(e.message);
+        } else if (load.state === 'ok') setNotice(e instanceof Error ? e.message : '요청 실패');
+        else setLoad({ state: 'error', message: e instanceof Error ? e.message : '불러오기 실패' });
+    };
+
     useEffect(() => {
         const saved = sessionStorage.getItem(KEY);
         if (saved)
-            open(saved).catch((e: unknown) => {
-                if (e instanceof Error && e.message.includes('비밀번호')) sessionStorage.removeItem(KEY);
-                setLoad({ state: 'error', message: e instanceof Error ? e.message : '불러오기 실패' });
-            });
+            open(saved).catch(fail);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 처음 한 번만
     }, []);
 
-    const reload = () => open(pw).catch((e: unknown) => setNotice(e instanceof Error ? e.message : '불러오기 실패'));
+    const reload = () => open(pw).catch(fail);
+
+    const needle = q.trim().toLowerCase();
+    const shown = load.state === 'ok' ? load.items.filter((a) => (filter === 'all' || a.status === filter) && (!needle || `${a.name} ${a.email ?? ''}`.toLowerCase().includes(needle))) : [];
 
     return (
         <AdminShell active="applications" width="list">
@@ -246,26 +250,44 @@ const AdminApplications: React.FC = () => {
                             {notice}
                         </p>
                     )}
+                    {load.items.length > 0 && (
+                        <div className="mb-3 flex flex-wrap items-center gap-2">
+                            {(['all', ...(Object.keys(STATUS_KO) as Status[])] as const).map((k) => (
+                                <button key={k} type="button" aria-pressed={filter === k} onClick={() => setFilter(k)} className={`${btnCls()} ${filter === k ? `bg-zinc-100 ${btnOnCls}` : ''}`}>
+                                    {k === 'all' ? '전체' : STATUS_KO[k]} {k === 'all' ? load.items.length : load.items.filter((a) => a.status === k).length}
+                                </button>
+                            ))}
+                            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="이름·이메일 검색" aria-label="이름·이메일 검색" className={`${inputCls} max-w-xs md:ml-auto`} />
+                        </div>
+                    )}
                     {load.items.length === 0 ? (
                         <p className="text-theme-text-muted">아직 접수된 지원서가 없습니다.</p>
+                    ) : shown.length === 0 ? (
+                        <p className="text-theme-text-muted">조건에 맞는 지원서가 없습니다.</p>
                     ) : (
                         <ul className="space-y-2">
-                            {load.items.map((a) => (
-                                <Item key={a.id} a={a} pw={pw} open={openId === a.id} onToggle={() => setOpenId(openId === a.id ? '' : a.id)} onChanged={() => void reload()} onError={setNotice} />
+                            {shown.map((a) => (
+                                <Item key={a.id} a={a} pw={pw} open={openId === a.id} onToggle={() => setOpenId(openId === a.id ? '' : a.id)} onChanged={() => void reload()} onToast={setToast} onError={fail} />
                             ))}
                         </ul>
                     )}
                 </>
+            ) : load.state === 'error' ? (
+                <LoadError
+                    message={load.message}
+                    onRetry={() => {
+                        setLoad({ state: 'loading' });
+                        open(sessionStorage.getItem(KEY) ?? '').catch(fail);
+                    }}
+                />
             ) : load.state === 'loading' ? (
                 <p className="mt-[14vh] flex items-center justify-center gap-2 text-theme-text-muted">
                     <Loader2 className="animate-spin" size={16} /> 불러오는 중
                 </p>
             ) : (
-                <>
-                    {load.state === 'error' && <p className="mx-auto mt-6 max-w-xs text-sm text-red-600">{load.message}</p>}
-                    <AdminLogin title="컨트리뷰터 지원" check={open} />
-                </>
+                <AdminLogin title="컨트리뷰터 지원" notice={expired} check={loginCheck(open)} />
             )}
+            <Toast toast={toast} onClose={closeToast} />
         </AdminShell>
     );
 };
