@@ -1,5 +1,6 @@
 import type { ResearchItem } from '../types/research';
 import type { NewsItem } from '../types/news';
+import { cleanCardItems } from '../utils/cardText';
 
 export type ResearchIndexItem = Omit<ResearchItem, 'content'>;
 
@@ -61,7 +62,7 @@ export async function loadContentsIndex(): Promise<ResearchIndexItem[]> {
             return adaptNewsItems(feed.items);
         }),
     ]).then(([researchItems, newsItems]) => {
-        const merged = [...researchItems, ...newsItems];
+        const merged = cleanCardItems([...researchItems, ...newsItems]);
         merged.sort((a, b) => b.date.localeCompare(a.date));
         contentsCache = merged;
         contentsPromise = null;
