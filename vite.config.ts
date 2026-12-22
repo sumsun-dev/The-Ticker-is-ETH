@@ -4,6 +4,16 @@ import type { PluginOption } from 'vite'
 import jsonSlice from './vite-json-slice'
 
 // https://vite.dev/config/
+const VENDOR_CHUNKS: Record<string, string[]> = {
+  'framer-motion': ['framer-motion', 'motion-dom', 'motion-utils'],
+  i18n: ['i18next', 'react-i18next', 'i18next-browser-languagedetector'],
+  markdown: ['react-markdown'],
+  sanitize: ['dompurify'],
+  icons: ['lucide-react'],
+  router: ['react-router-dom', 'react-router'],
+  vendor: ['clsx', 'tailwind-merge', 'class-variance-authority'],
+}
+
 export default defineConfig(async () => {
   const plugins: PluginOption[] = [react(), jsonSlice()]
 
@@ -25,14 +35,13 @@ export default defineConfig(async () => {
     build: {
       rollupOptions: {
         output: {
-          manualChunks: {
-            'framer-motion': ['framer-motion'],
-            i18n: ['i18next', 'react-i18next', 'i18next-browser-languagedetector'],
-            markdown: ['react-markdown'],
-            sanitize: ['dompurify'],
-            icons: ['lucide-react'],
-            router: ['react-router-dom'],
-            vendor: ['clsx', 'tailwind-merge', 'class-variance-authority'],
+          manualChunks(id: string) {
+            if (!id.includes('/node_modules/')) return
+            // react 를 따로 묶지 않으면 jsx-runtime 이 framer-motion 청크에 들어가 모든 페이지가 그 청크를 먼저 받는다
+            if (/\/node_modules\/(react|react-dom|scheduler)\//.test(id)) return 'react'
+            for (const [chunk, pkgs] of Object.entries(VENDOR_CHUNKS)) {
+              if (pkgs.some((p) => id.includes(`/node_modules/${p}/`))) return chunk
+            }
           },
         },
       },
