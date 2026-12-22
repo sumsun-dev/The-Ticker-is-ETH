@@ -19,6 +19,9 @@ export const MATURE_DAYS = 3;
 export const MIN_MATURE_POSTS = 3;
 export const isMature = (date: string, now: string) => Date.parse(now) - Date.parse(date) >= MATURE_DAYS * DAY;
 
+/** 단위를 바꿀 때: 고른 기간의 시작일을 포함하는 새 단위의 기간 키, 없으면 최신(빈 값) */
+export const keepPeriod = (list: Period[], start: string): string => list.find((p) => p.start <= start && start <= p.end)?.key ?? '';
+
 /** 데이터가 있는 가장 이른 날부터. 일은 마지막 수집 전날 또는 마지막 일별 기록까지, 주는 지난주까지, 월은 진행 중인 이번 달까지. 최신이 앞 */
 export function periods(h: StatsHistory, mode: Mode, today: string, limit = mode === 'day' ? 90 : mode === 'week' ? 26 : 24): Period[] {
   const firsts = [h.siteDaily[0]?.date, h.tgDaily?.[0]?.date, h.tgPosts[0] && kstDate(h.tgPosts[0].date), h.liPosts[0]?.date, h.weeks[0]?.week].filter(Boolean) as string[];

@@ -1,6 +1,7 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { Loader2 } from 'lucide-react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Copy, Loader2, X } from 'lucide-react';
 import { teamAvatars } from '../data/teamAvatars';
+import usePageMeta from '../hooks/usePageMeta';
 import AdminShell, { AdminLogin } from '../components/admin/AdminShell';
 import { btnCls, btnOnCls, inputCls, LoadError, PageHeader, Toast, type ToastMsg } from '../components/admin/ui';
 import { NAVY_CLS } from '../components/admin/theme';
@@ -64,9 +65,13 @@ const api = (pw: string, path: string, body?: unknown) => adminFetch(KEY, pw, pa
 
 const fetchList = async (pw: string) => ((await (await api(pw, '/api/admin/applications')).json()) as { items: Application[] }).items;
 
-/** 이미지는 인증 헤더가 필요해 fetch 로 받아 blob URL 로 보여 준다 */
-const Photo: React.FC<{ id: string; pw: string }> = ({ id, pw }) => {
+/** 이미지는 인증 헤더가 필요해 fetch 로 받아 blob URL 로 보여 준다. 실패하면 다시 시도 버튼, 클릭하면 큰 화면 */
+const Photo: React.FC<{ id: string; pw: string; name: string; onAuthError: (e: unknown) => void }> = ({ id, pw, name, onAuthError }) => {
     const [url, setUrl] = useState('');
+    const [failed, setFailed] = useState(false);
+    const [tries, setTries] = useState(0);
+    const dlg = useRef<HTMLDialogElement>(null);
+    const thumb = useRef<HTMLButtonElement>(null);
     useEffect(() => {
         let made = '';
         let alive = true;
@@ -74,41 +79,119 @@ const Photo: React.FC<{ id: string; pw: string }> = ({ id, pw }) => {
             .then((r) => r.blob())
             .then((b) => {
                 made = URL.createObjectURL(b);
-                if (alive) setUrl(made);
+                if (alive) {
+                    setUrl(made);
+                    setFailed(false);
+                }
             })
-            .catch(() => undefined);
+            .catch((e: unknown) => {
+                if (!alive) return;
+                if (e instanceof AuthError) onAuthError(e);
+                else setFailed(true);
+            });
         return () => {
             alive = false;
             if (made) URL.revokeObjectURL(made);
         };
-    }, [id, pw]);
-    return url ? <img src={url} alt="프로필 사진" className="h-28 w-28 rounded-md object-cover" /> : <div className="h-28 w-28 rounded-md bg-zinc-200" />;
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- onAuthError 는 매 렌더 새로 만들어진다
+    }, [id, pw, tries]);
+    if (failed)
+        return (
+            <div className="flex flex-wrap items-center gap-2 text-sm text-red-600">
+                <span role="alert">사진을 불러오지 못했습니다</span>
+                <button
+                    type="button"
+                    onClick={() => {
+                        setFailed(false);
+                        setTries((n) => n + 1);
+                    }}
+                    className={btnCls()}
+                >
+                    다시 시도
+                </button>
+            </div>
+        );
+    if (!url) return <div className="h-28 w-28 rounded-md bg-zinc-200" />;
+    return (
+        <>
+            <button ref={thumb} type="button" onClick={() => dlg.current?.showModal()} aria-label={`${name} 사진 크게 보기`} className="block rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-700">
+                <img src={url} alt={`${name} 사진`} className="h-28 w-28 rounded-md object-cover" />
+            </button>
+            {/* 네이티브 dialog: Esc 로 닫히고 포커스는 열었던 버튼으로 돌아온다 */}
+            <dialog ref={dlg} onClose={() => thumb.current?.focus()} aria-label={`${name} 사진`} className="max-h-[90vh] max-w-[92vw] rounded-md p-2 backdrop:bg-black/60">
+                <img src={url} alt={`${name} 사진`} className="max-h-[80vh] max-w-full object-contain" />
+                <button type="button" onClick={() => dlg.current?.close()} className={`${btnCls()} mt-2 w-full`}>
+                    닫기
+                </button>
+            </dialog>
+        </>
+    );
 };
 
 const Row: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) =>
     !children ? null : (
-    <div className="grid gap-1 py-1.5 md:grid-cols-[110px_1fr]">
+    <div className="grid gap-1 py-1.5 md:grid-cols-[110px_minmax(0,1fr)]">
         <dt className="text-xs text-theme-text-muted">{label}</dt>
-        <dd className="whitespace-pre-wrap break-words text-theme-text">{children}</dd>
+        <dd className="min-w-0 whitespace-pre-wrap break-words text-theme-text [overflow-wrap:anywhere]">{children}</dd>
     </div>
 );
 
-const Item: React.FC<{ a: Application; pw: string; open: boolean; onToggle: () => void; onChanged: () => void; onToast: (t: ToastMsg) => void; onError: (e: unknown) => void }> = ({ a, pw, open, onToggle, onChanged, onToast, onError }) => {
+const HTTP_RE = /^https?:\/\//i;
+
+/** 연락처 값 + 복사 버튼. href 가 있으면 링크(바깥 http(s) 만 호출하는 쪽에서 넘긴다) */
+const Contact: React.FC<{ value: string; href?: string; copyText?: string; onToast: (t: ToastMsg) => void }> = ({ value, href, copyText = value, onToast }) => (
+    <span className="flex min-w-0 items-center gap-1">
+        {href ? (
+            <a href={href} target="_blank" rel="noreferrer" className="min-w-0 py-2.5 text-brand-accent hover:underline md:py-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-700">
+                {value}
+            </a>
+        ) : (
+            <span className="min-w-0">{value}</span>
+        )}
+        <button
+            type="button"
+            aria-label={`${value} 복사`}
+            onClick={() =>
+                navigator.clipboard.writeText(copyText).then(
+                    () => onToast({ text: '복사했습니다.' }),
+                    () => onToast({ text: '복사하지 못했습니다. 직접 선택해 복사해 주세요.', tone: 'error' }),
+                )
+            }
+            className={`${btnCls()} shrink-0 px-2`}
+        >
+            <Copy size={14} aria-hidden="true" />
+        </button>
+    </span>
+);
+
+const Item: React.FC<{ a: Application; pw: string; open: boolean; onToggle: () => void; onChanged: () => void; onToast: (t: ToastMsg) => void; onError: (e: unknown) => void; onStart: () => void }> = ({ a, pw, open, onToggle, onChanged, onToast, onError, onStart }) => {
     const [dmFailed, setDmFailed] = useState(false);
-    const [ask, setAsk] = useState<Status | null>(null);
-    const act = (path: string, body: unknown, doneMsg?: string) =>
-        api(pw, path, body)
+    const [ask, setAsk] = useState<Status | 'delete' | null>(null);
+    const headRef = useRef<HTMLButtonElement>(null);
+    const okRef = useRef<HTMLButtonElement>(null);
+    useEffect(() => {
+        if (ask) okRef.current?.focus();
+    }, [ask]);
+    /** 확인 바를 닫고 포커스를 이 행의 머리 버튼으로 돌린다 */
+    const closeAsk = () => {
+        setAsk(null);
+        headRef.current?.focus();
+    };
+    const act = (path: string, body: unknown, doneMsg?: string) => {
+        onStart();
+        return api(pw, path, body)
             .then(async (r) => {
                 setDmFailed(((await r.json().catch(() => ({}))) as { notified?: boolean }).notified === false);
                 if (doneMsg) onToast({ text: doneMsg });
                 onChanged();
             })
             .catch(onError);
+    };
     return (
         <li className="rounded-md border border-theme-border bg-theme-bg">
-            <button onClick={onToggle} aria-expanded={open} className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-700 grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 py-3 text-left lg:grid-cols-[110px_1fr_1fr_120px_90px_110px]">
+            <button ref={headRef} onClick={onToggle} aria-expanded={open} className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-700 grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 px-4 py-3 text-left lg:grid-cols-[110px_1fr_1fr_120px_90px_110px]">
                 <span className="order-1 min-w-0 truncate font-semibold text-theme-text lg:order-none">{a.name}</span>
-                <span className="order-5 col-span-2 truncate text-xs text-theme-text-secondary lg:order-none lg:col-span-1 lg:text-sm">{[a.sns.telegram ? `@${a.sns.telegram}` : '', a.email ?? ''].filter(Boolean).join(' · ')}</span>
+                <span title={[a.sns.telegram ? `@${a.sns.telegram}` : '', a.email ?? ''].filter(Boolean).join(' · ')} className="order-5 col-span-2 min-w-0 truncate text-xs text-theme-text-secondary lg:order-none lg:col-span-1 lg:text-sm">{[a.sns.telegram ? `@${a.sns.telegram}` : '', a.email ?? ''].filter(Boolean).join(' · ')}</span>
                 <span className="order-3 min-w-0 truncate text-theme-text-secondary lg:order-none">{a.tracks.map((t) => TRACK_KO[t] ?? t).join(', ')}</span>
                 <span className="order-6 col-span-2 text-xs lg:order-none lg:col-span-1">
                     {a.conflicts.types.includes('none') ? (
@@ -124,7 +207,7 @@ const Item: React.FC<{ a: Application; pw: string; open: boolean; onToggle: () =
             </button>
             {open && (
                 <div className="space-y-3 border-t border-theme-border px-4 py-3">
-                    {a.hasImage && <Photo id={a.id} pw={pw} />}
+                    {a.hasImage && <Photo id={a.id} pw={pw} name={a.name} onAuthError={onError} />}
                     {a.status !== 'accepted' && teamAvatars.some((m) => m.name.toLowerCase() === a.name.trim().toLowerCase()) && (
                         <p role="alert" className="text-xs font-medium text-red-600">팀 페이지의 기존 기여자 '{a.name}' 과 합쳐집니다. 같은 사람이 아니면 수락 전에 확인하세요.</p>
                     )}
@@ -134,7 +217,7 @@ const Item: React.FC<{ a: Application; pw: string; open: boolean; onToggle: () =
                         <Row label="관심 분야">{a.interests}</Row>
                         {a.sns.telegram && (
                             <Row label="텔레그램">
-                                <HandleLink label="텔레그램" base="https://t.me/" handle={a.sns.telegram} />
+                                <Contact value={`@${a.sns.telegram}`} href={HANDLE_RE.test(a.sns.telegram) ? `https://t.me/${a.sns.telegram}` : undefined} onToast={onToast} />
                             </Row>
                         )}
                         {a.sns.x && (
@@ -142,11 +225,20 @@ const Item: React.FC<{ a: Application; pw: string; open: boolean; onToggle: () =
                                 <HandleLink label="X" base="https://x.com/" handle={a.sns.x} />
                             </Row>
                         )}
-                        {a.sns.github && <Row label="GitHub">{a.sns.github}</Row>}
-                        {a.sns.website && <Row label="웹사이트">{a.sns.website}</Row>}
-                        {a.sns.linkedin && <Row label="LinkedIn">{/^https:\/\/(www\.)?linkedin\.com\//.test(a.sns.linkedin) ? <a href={a.sns.linkedin} target="_blank" rel="noopener noreferrer" className="text-brand-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-700">{a.sns.linkedin}</a> : a.sns.linkedin}</Row>}
+                        {(['github', 'website', 'linkedin'] as const).map((k) => {
+                            const v = a.sns[k];
+                            return v ? (
+                                <Row key={k} label={{ github: 'GitHub', website: '웹사이트', linkedin: 'LinkedIn' }[k]}>
+                                    <Contact value={v} href={HTTP_RE.test(v) ? v : undefined} onToast={onToast} />
+                                </Row>
+                            ) : null;
+                        })}
                         {a.referrer && <Row label="추천인">{a.referrer}</Row>}
-                        {a.email && <Row label="이메일">{a.email}</Row>}
+                        {a.email && (
+                            <Row label="이메일">
+                                <Contact value={a.email} onToast={onToast} />
+                            </Row>
+                        )}
                         <Row label="이해관계 설명">{a.conflicts.detail}</Row>
                         <Row label="접수 시각">{fmtTime(a.createdAt)}</Row>
                         {a.decidedAt && <Row label="결과 처리">{fmtTime(a.decidedAt)}</Row>}
@@ -166,26 +258,42 @@ const Item: React.FC<{ a: Application; pw: string; open: boolean; onToggle: () =
                             </button>
                         ))}
                         <button
-                            onClick={() => window.confirm(`${a.name} 님의 지원서와 사진을 완전히 삭제할까요? 되돌릴 수 없습니다.`) && act('/api/admin/applications/delete', { id: a.id })}
+                            onClick={() => setAsk('delete')}
                             className={`${btnCls('danger')} ml-auto`}
                         >
                             삭제
                         </button>
                     </div>
                     {ask && (
-                        <div className="flex flex-wrap items-center gap-2 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-[13px] text-amber-900">
-                            <span>정말 {ask === 'accepted' ? '수락' : '거절'}할까요? 텔레그램 알림이 갑니다.</span>
+                        <div
+                            role="alertdialog"
+                            aria-label={ask === 'delete' ? `${a.name} 지원서 삭제 확인` : `${a.name} 지원서 ${STATUS_KO[ask]} 확인`}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Escape') {
+                                    e.stopPropagation();
+                                    closeAsk();
+                                }
+                            }}
+                            className="flex flex-wrap items-center gap-2 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-[13px] text-amber-900"
+                        >
+                            <span>
+                                {ask === 'delete'
+                                    ? `${a.name} 님의 지원서와 사진을 완전히 삭제할까요? 되돌릴 수 없습니다.`
+                                    : `정말 ${ask === 'accepted' ? '수락' : '거절'}할까요? 지원자에게 텔레그램 알림이 갑니다.`}
+                            </span>
                             <button
+                                ref={okRef}
                                 onClick={() => {
                                     const s = ask;
-                                    setAsk(null);
-                                    void act('/api/admin/applications/status', { id: a.id, status: s }, `${STATUS_KO[s]} 처리했습니다.`);
+                                    closeAsk();
+                                    if (s === 'delete') void act('/api/admin/applications/delete', { id: a.id });
+                                    else void act('/api/admin/applications/status', { id: a.id, status: s }, `${STATUS_KO[s]} 처리했습니다.`);
                                 }}
-                                className={btnCls('primary')}
+                                className={btnCls(ask === 'delete' ? 'danger' : 'primary')}
                             >
                                 확인
                             </button>
-                            <button onClick={() => setAsk(null)} className={btnCls()}>
+                            <button onClick={closeAsk} className={btnCls()}>
                                 취소
                             </button>
                         </div>
@@ -201,6 +309,7 @@ const Item: React.FC<{ a: Application; pw: string; open: boolean; onToggle: () =
 type Load = { state: 'idle' } | { state: 'loading' } | { state: 'error'; message: string } | { state: 'ok'; items: Application[] };
 
 const AdminApplications: React.FC = () => {
+    usePageMeta({ title: '컨트리뷰터 지원', description: 'ECK 컨트리뷰터 지원 관리', noindex: true });
     const [pw, setPw] = useState(() => sessionStorage.getItem(KEY) ?? '');
     const [load, setLoad] = useState<Load>(() => (sessionStorage.getItem(KEY) ? { state: 'loading' } : { state: 'idle' }));
     const [openId, setOpenId] = useState('');
@@ -215,6 +324,7 @@ const AdminApplications: React.FC = () => {
         fetchList(password).then((items) => {
             sessionStorage.setItem(KEY, password);
             setPw(password);
+            setNotice('');
             setLoad({ state: 'ok', items });
         });
 
@@ -246,9 +356,12 @@ const AdminApplications: React.FC = () => {
                 <>
                     <PageHeader title="컨트리뷰터 지원" description={`총 ${load.items.length}건`} />
                     {notice && (
-                        <p role="alert" className="mb-3 text-sm text-red-600">
-                            {notice}
-                        </p>
+                        <div role="alert" className="mb-3 flex items-center gap-2 text-sm text-red-600">
+                            <span className="min-w-0 flex-1">{notice}</span>
+                            <button type="button" onClick={() => setNotice('')} aria-label="오류 안내 닫기" className={`${btnCls()} shrink-0 px-2`}>
+                                <X size={14} aria-hidden="true" />
+                            </button>
+                        </div>
                     )}
                     {load.items.length > 0 && (
                         <div className="mb-3 flex flex-wrap items-center gap-2">
@@ -267,7 +380,7 @@ const AdminApplications: React.FC = () => {
                     ) : (
                         <ul className="space-y-2">
                             {shown.map((a) => (
-                                <Item key={a.id} a={a} pw={pw} open={openId === a.id} onToggle={() => setOpenId(openId === a.id ? '' : a.id)} onChanged={() => void reload()} onToast={setToast} onError={fail} />
+                                <Item key={a.id} a={a} pw={pw} open={openId === a.id} onToggle={() => setOpenId(openId === a.id ? '' : a.id)} onChanged={() => void reload()} onToast={setToast} onError={fail} onStart={() => setNotice('')} />
                             ))}
                         </ul>
                     )}

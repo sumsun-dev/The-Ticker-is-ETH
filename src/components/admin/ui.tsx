@@ -76,17 +76,22 @@ export interface ToastMsg {
   tone?: 'ok' | 'error';
 }
 
-/** 화면 오른쪽 아래(모바일은 아래 가운데) 알림. 4초 뒤 사라지고, 새 객체가 오면 다시 센다 */
+/** 화면 오른쪽 아래(모바일은 아래 가운데) 알림. 성공은 4초 뒤 사라지고(호버·포커스 중에는 멈춤), 오류는 닫기 버튼으로만 닫힌다 */
 export const Toast: React.FC<{ toast: ToastMsg | null; onClose: () => void }> = ({ toast, onClose }) => {
+  const [paused, setPaused] = useState(false);
+  const error = toast?.tone === 'error';
   useEffect(() => {
-    if (!toast) return;
+    if (!toast || error || paused) return;
     const t = setTimeout(onClose, 4000);
     return () => clearTimeout(t);
-  }, [toast, onClose]);
+  }, [toast, error, paused, onClose]);
   if (!toast) return null;
-  const error = toast.tone === 'error';
   return (
     <div
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
       role={error ? 'alert' : 'status'}
       className={`fixed bottom-4 left-1/2 z-50 flex w-[min(92vw,24rem)] -translate-x-1/2 items-center gap-2 rounded-md border py-1 pl-3 pr-1 text-sm shadow-lg md:left-auto md:right-6 md:translate-x-0 ${error ? 'border-red-300 bg-red-50 text-red-800' : 'border-green-300 bg-green-50 text-green-900'}`}
     >
@@ -129,12 +134,12 @@ export const Panel: React.FC<{ title: string; hint?: string; className?: string;
 export const Delta: React.FC<{ cur: number | null; prev: number | null; reason?: string; suffix?: string }> = ({ cur, prev, reason = '비교 데이터 없음', suffix = '%' }) => {
   if (cur === null || prev === null || prev === 0) return <span className="text-theme-text-muted">{reason}</span>;
   const p = suffix === '%p' ? Math.round((cur - prev) * 10) / 10 : Math.round(((cur - prev) / prev) * 100);
-  const cls = p > 0 ? 'text-green-700' : p < 0 ? 'text-orange-700' : 'text-theme-text-muted';
+  // 0이 아닌데 반올림하면 0인 변화는 0으로 보이지 않게
+  const tiny = p === 0 && cur !== prev;
+  const cls = tiny ? 'text-theme-text-muted' : p > 0 ? 'text-green-700' : p < 0 ? 'text-orange-700' : 'text-theme-text-muted';
   return (
     <span className={`font-medium tabular-nums ${cls}`}>
-      {p > 0 ? '+' : ''}
-      {p}
-      {suffix}
+      {tiny ? `<${suffix === '%p' ? '0.1' : '1'}${suffix}` : `${p > 0 ? '+' : ''}${p}${suffix}`}
       <span className="sr-only"> 이전 기간 대비</span>
     </span>
   );

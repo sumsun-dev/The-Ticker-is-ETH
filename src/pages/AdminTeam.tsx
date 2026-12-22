@@ -4,6 +4,7 @@ import { baseMembers, baseContributors } from '../data/mockData';
 import { extraContributors } from '../data/extraContributors';
 import rawAccepted from '../data/accepted-contributors.json';
 import { overrideOf, type AddedMember, type Highlight, type MemberOverride, type Social, type TeamOverrides } from '../data/teamOverrides';
+import usePageMeta from '../hooks/usePageMeta';
 import AdminShell, { AdminLogin } from '../components/admin/AdminShell';
 import { adminFetch, AuthError, loginCheck } from '../components/admin/adminApi';
 import { btnCls, btnOnCls, inputCls, LoadError, PageHeader, Toast, type ToastMsg } from '../components/admin/ui';
@@ -61,6 +62,23 @@ function mergeS(a: Social, p: Social = {}): Social {
 
 /** @·주소를 떼고 핸들만 남긴다 */
 const handleOf = (v: string) => v.trim().replace(/^https?:\/\/(www\.)?(x\.com|twitter\.com|github\.com)\//i, '').replace(/^@/, '').replace(/\/+$/, '');
+/** 멤버 키(slug): 저장과 사진 업로드가 같은 규칙을 쓴다 */
+const slugOf = (name: string) => name.trim().toLowerCase().replace(/[^a-z0-9가-힣 ._-]/g, '-').replace(/^[^a-z0-9가-힣]+/, '').slice(0, 50);
+/** LinkedIn 주소는 한글이 %XX 로 저장돼 있어도 사람이 읽는 모양으로 보여 주고, 저장할 때 다시 인코딩한다 */
+const decodeLi = (v: string) => {
+  try {
+    return decodeURIComponent(v);
+  } catch {
+    return v;
+  }
+};
+const encodeLi = (v: string) => {
+  try {
+    return encodeURI(decodeURIComponent(v));
+  } catch {
+    return v;
+  }
+};
 const api = (pw: string, path: string, body?: unknown) => adminFetch(KEY, pw, path, body);
 const fetchTeam = async (pw: string) => (await (await api(pw, '/api/admin/team')).json()) as { sha: string; overrides: TeamOverrides };
 
@@ -74,7 +92,7 @@ const Field: React.FC<{ label: string; children: React.ReactNode }> = ({ label, 
 
 interface FormState { name: string; role: string; bio: string; avatarUrl: string; x: string; github: string; website: string; linkedin: string; highlights: Highlight[]; memberType: 'core' | 'contributor' }
 
-const Editor: React.FC<{ init: FormState; isNew: boolean; pw: string; busy: boolean; saveErr: string; onCancel: () => void; onSave: (f: FormState) => void }> = ({ init, isNew, pw, busy, saveErr, onCancel, onSave }) => {
+const Editor: React.FC<{ init: FormState; isNew: boolean; pw: string; busy: boolean; saveErr: string; onCancel: () => void; onSave: (f: FormState) => void; onAuthError: (e: unknown) => void }> = ({ init, isNew, pw, busy, saveErr, onCancel, onSave, onAuthError }) => {
   const [f, setF] = useState(init);
   const [err, setErr] = useState('');
   const [preview, setPreview] = useState('');
@@ -96,13 +114,15 @@ const Editor: React.FC<{ init: FormState; isNew: boolean; pw: string; busy: bool
     reader.onload = () => {
       const url = String(reader.result);
       const data = url.slice(url.indexOf(',') + 1);
-      api(pw, '/api/admin/team/avatar', { slug: f.name, image: { data, type: file.type } })
+      const slug = slugOf(f.name);
+      if (!slug) return setErr('이름을 먼저 입력해 주세요.');
+      api(pw, '/api/admin/team/avatar', { slug, image: { data, type: file.type } })
         .then((r) => r.json())
         .then((j: { avatarUrl: string }) => {
           set('avatarUrl', j.avatarUrl);
           setPreview(url);
         })
-        .catch((e: unknown) => setErr(e instanceof Error ? e.message : '업로드 실패'));
+        .catch((e: unknown) => (e instanceof AuthError ? onAuthError(e) : setErr(e instanceof Error ? e.message : '업로드 실패')));
     };
     reader.readAsDataURL(file);
   };
@@ -133,14 +153,18 @@ const Editor: React.FC<{ init: FormState; isNew: boolean; pw: string; busy: bool
       <div className="flex min-w-0 items-center gap-3">
         {(preview || f.avatarUrl) && <img src={preview || f.avatarUrl} alt="" className="h-16 w-16 shrink-0 rounded-md bg-zinc-200 object-cover" />}
         <div className="min-w-0 flex-1">
-          <Field label="사진 (JPG, PNG, WEBP, 2MB 이하)"><input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => upload(e.target.files?.[0])} className="block w-full min-w-0 text-sm" /></Field>
+          <Field label="사진 (JPG, PNG, WEBP, 2MB 이하)"><input type="file" accept="image/jpeg,image/png,image/webp" disabled={!slugOf(f.name)} aria-describedby={slugOf(f.name) ? undefined : 'photo-hint'} onChange={(e) => upload(e.target.files?.[0])} className="block w-full min-w-0 text-sm disabled:opacity-50" /></Field>
+          {!slugOf(f.name) && <p id="photo-hint" className="mt-1 text-xs text-theme-text-muted">이름을 먼저 입력해 주세요</p>}
         </div>
       </div>
       <div className="grid gap-3 md:grid-cols-2">
         <Field label="X (핸들 또는 주소)"><input value={f.x} onChange={(e) => set('x', e.target.value)} className={inputCls} /></Field>
         <Field label="GitHub (핸들 또는 주소)"><input value={f.github} onChange={(e) => set('github', e.target.value)} className={inputCls} /></Field>
         <Field label="웹사이트 (https)"><input value={f.website} onChange={(e) => set('website', e.target.value)} className={inputCls} /></Field>
-        <Field label="LinkedIn (https)"><input value={f.linkedin} onChange={(e) => set('linkedin', e.target.value)} className={inputCls} /></Field>
+        <div className="flex min-w-0 items-end gap-2">
+          <div className="min-w-0 flex-1"><Field label="LinkedIn (https)"><input value={f.linkedin} onChange={(e) => set('linkedin', e.target.value)} className={inputCls} /></Field></div>
+          {/^https?:\/\//i.test(f.linkedin.trim()) && <a href={encodeLi(f.linkedin.trim())} target="_blank" rel="noreferrer" className={`${btn} shrink-0`}>열기</a>}
+        </div>
       </div>
       <div>
         <span className="mb-1 block text-xs text-theme-text-muted">주요 활동 (최대 20개)</span>
@@ -169,6 +193,7 @@ const Editor: React.FC<{ init: FormState; isNew: boolean; pw: string; busy: bool
 };
 
 const AdminTeam: React.FC = () => {
+  usePageMeta({ title: '멤버 관리', description: 'ECK 멤버 관리', noindex: true });
   const [pw, setPw] = useState(() => sessionStorage.getItem(KEY) ?? '');
   const [state, setState] = useState<'idle' | 'loading' | 'ok' | 'error'>(() => (sessionStorage.getItem(KEY) ? 'loading' : 'idle'));
   const [loadErr, setLoadErr] = useState('');
@@ -182,7 +207,7 @@ const AdminTeam: React.FC = () => {
   const [toast, setToast] = useState<ToastMsg | null>(null);
   const closeToast = useCallback(() => setToast(null), []);
   const [editErr, setEditErr] = useState(''); // 편집기 안 저장 버튼 위에 보이는 저장 오류
-  const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
+  const [notice, setNotice] = useState<{ ok: boolean; text: string; reload?: boolean } | null>(null);
 
   const open = (password: string) =>
     fetchTeam(password).then((d) => {
@@ -227,10 +252,16 @@ const AdminTeam: React.FC = () => {
     setEditErr('');
     try {
       await api(pw, '/api/admin/team', { sha: data.sha, overrides: next });
-      setData(await fetchTeam(pw));
-      setToast({ text: SAVED });
+      // 저장은 끝났다. 재조회가 실패해도 같은 내용을 다시 저장(409)하지 않게 안내만 한다
       if (doneEditing) setEditing('');
       setConfirmDel('');
+      try {
+        setData(await fetchTeam(pw));
+        setToast({ text: SAVED });
+      } catch (e2) {
+        if (e2 instanceof AuthError) fail(e2);
+        else setNotice({ ok: false, text: '저장했습니다. 목록을 새로 불러오지 못했습니다.', reload: true });
+      }
     } catch (e) {
       if (e instanceof AuthError) fail(e);
       else if (doneEditing) setEditErr(e instanceof Error ? e.message : '저장 실패');
@@ -261,7 +292,7 @@ const AdminTeam: React.FC = () => {
 
   const formOf = (r: Row): FormState => {
     const e = eff(r);
-    return { name: e.name, role: e.role, bio: e.bio, avatarUrl: e.avatarUrl, x: handleOf(e.social.twitter ?? ''), github: handleOf(e.social.github ?? ''), website: e.social.website ?? '', linkedin: e.social.linkedin ?? '', highlights: e.highlights, memberType: r.memberType };
+    return { name: e.name, role: e.role, bio: e.bio, avatarUrl: e.avatarUrl, x: handleOf(e.social.twitter ?? ''), github: handleOf(e.social.github ?? ''), website: e.social.website ?? '', linkedin: decodeLi(e.social.linkedin ?? ''), highlights: e.highlights, memberType: r.memberType };
   };
 
   const socialOf = (f: FormState, prior: Social): Social => {
@@ -272,7 +303,8 @@ const AdminTeam: React.FC = () => {
     set('twitter', x ? `https://x.com/${x}` : '');
     set('github', gh ? `https://github.com/${gh}` : '');
     set('website', f.website.trim());
-    set('linkedin', f.linkedin.trim());
+    const li = f.linkedin.trim();
+    set('linkedin', li === decodeLi(prior.linkedin ?? '') ? (prior.linkedin ?? '') : encodeLi(li));
     return out;
   };
 
@@ -301,7 +333,7 @@ const AdminTeam: React.FC = () => {
   const saveNew = (f: FormState) => {
     const name = f.name.trim();
     if (rows.some((r) => eff(r).name.toLowerCase() === name.toLowerCase())) return setEditErr('같은 이름의 멤버가 이미 있습니다.');
-    const slug = name.toLowerCase().replace(/[^a-z0-9가-힣 ._-]/g, '-').replace(/^[^a-z0-9가-힣]+/, '').slice(0, 50) || 'member';
+    const slug = slugOf(name) || 'member';
     let key = slug;
     for (let i = 2; rows.some((r) => r.key === key); i++) key = `${slug.slice(0, 45)}-${i}`;
     if (!KEY_RE.test(key)) return setEditErr('이름에 쓸 수 없는 글자가 있습니다.');
@@ -350,11 +382,32 @@ const AdminTeam: React.FC = () => {
         ))}
         <button onClick={() => { setEditErr(''); setEditing('+new'); }} className={`${btnCls('primary')} ml-auto`}>멤버 추가</button>
       </div>
-      {notice && <p role="status" className={`mb-3 text-sm ${notice.ok ? 'text-green-700' : 'text-red-600'}`}>{notice.text}</p>}
+      {notice && (
+        <div role="status" className={`mb-3 flex flex-wrap items-center gap-2 text-sm ${notice.ok ? 'text-green-700' : 'text-red-600'}`}>
+          <span>{notice.text}</span>
+          {notice.reload && (
+            <button
+              type="button"
+              onClick={() =>
+                fetchTeam(pw).then(
+                  (d) => {
+                    setData(d);
+                    setNotice(null);
+                  },
+                  (e: unknown) => (e instanceof AuthError ? fail(e) : setNotice({ ok: false, text: '저장했습니다. 목록을 새로 불러오지 못했습니다.', reload: true })),
+                )
+              }
+              className={btn}
+            >
+              다시 불러오기
+            </button>
+          )}
+        </div>
+      )}
       {editing === '+new' && (
         <div className="mb-3 rounded-md border border-theme-border bg-theme-bg">
           <p className="px-4 pt-3 font-semibold text-theme-text">멤버 추가</p>
-          <Editor init={{ name: '', role: '', bio: '', avatarUrl: '', x: '', github: '', website: '', linkedin: '', highlights: [], memberType: 'contributor' }} isNew pw={pw} busy={busy} saveErr={editErr} onCancel={() => { setEditing(''); setEditErr(''); }} onSave={(f) => void saveNew(f)} />
+          <Editor init={{ name: '', role: '', bio: '', avatarUrl: '', x: '', github: '', website: '', linkedin: '', highlights: [], memberType: 'contributor' }} isNew pw={pw} busy={busy} saveErr={editErr} onCancel={() => { setEditing(''); setEditErr(''); }} onSave={(f) => void saveNew(f)} onAuthError={fail} />
         </div>
       )}
       {shown.length === 0 ? (
@@ -388,7 +441,7 @@ const AdminTeam: React.FC = () => {
                     </>
                   )}
                 </div>
-                {editing === r.key && <Editor init={formOf(r)} isNew={false} pw={pw} busy={busy} saveErr={editErr} onCancel={() => { setEditing(''); setEditErr(''); }} onSave={(f) => void saveEdit(r, f)} />}
+                {editing === r.key && <Editor init={formOf(r)} isNew={false} pw={pw} busy={busy} saveErr={editErr} onCancel={() => { setEditing(''); setEditErr(''); }} onSave={(f) => void saveEdit(r, f)} onAuthError={fail} />}
               </li>
             );
           })}

@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import ErrorBoundary from '../components/common/ErrorBoundary';
 import usePageMeta from '../hooks/usePageMeta';
 import type { StatsHistory } from '../types/adminStats';
-import { automatedTotal, periods, summarize, kstDate, type Mode, type Period, type Summary } from '../utils/adminStats';
+import { automatedTotal, keepPeriod, periods, summarize, kstDate, type Mode, type Period, type Summary } from '../utils/adminStats';
 import { bestSlot, memberBreakdown, timeHeat, typeBreakdown } from '../utils/adminInsights';
 import { authorIndex, thumbIndex, type AuthorIndex, type ThumbIndex } from '../utils/adminMedia';
 import { loadResearchIndex } from '../data/researchData';
@@ -54,6 +55,12 @@ const TABS = [
     { key: 'linkedin', label: '링크드인' },
 ] as const;
 type Tab = (typeof TABS)[number]['key'];
+
+const PaneFallback = (
+    <p role="alert" className="rounded-xl border border-theme-border p-6 text-sm text-theme-text-muted">
+        이 영역을 표시하지 못했습니다
+    </p>
+);
 
 const Dashboard: React.FC<{ data: StatsHistory; updated: string }> = ({ data, updated }) => {
     const [mode, setMode] = useState<Mode>('week');
@@ -141,8 +148,8 @@ const Dashboard: React.FC<{ data: StatsHistory; updated: string }> = ({ data, up
                     <ModeTabs
                         mode={mode}
                         onChange={(m) => {
+                            setSelected(keepPeriod(periods(data, m, todayKst()), sel.start));
                             setMode(m);
-                            setSelected('');
                         }}
                     />
                     {/* 이동 버튼과 기간 선택은 한 묶음으로 줄을 바꾼다 */}
@@ -209,7 +216,9 @@ const Dashboard: React.FC<{ data: StatsHistory; updated: string }> = ({ data, up
 
             <section id="stats-members" className="mt-10 scroll-mt-16" aria-label="기여자">
                 <h2 className="mb-4 text-base font-bold text-theme-text">기여자</h2>
-                <MembersPane data={data} cur={cur} members={members} memberSeries={memberSeries} period={sel} />
+                <ErrorBoundary fallback={PaneFallback} resetKey={sel.key}>
+                    <MembersPane data={data} cur={cur} members={members} memberSeries={memberSeries} period={sel} />
+                </ErrorBoundary>
             </section>
 
             <h2 id="stats-channel" className="mt-14 scroll-mt-16 text-base font-bold text-theme-text">채널 상세</h2>
@@ -228,9 +237,11 @@ const Dashboard: React.FC<{ data: StatsHistory; updated: string }> = ({ data, up
             </div>
 
             <div role="tabpanel" aria-label={TABS.find((t) => t.key === tab)?.label}>
+              <ErrorBoundary fallback={PaneFallback} resetKey={`${tab}${sel.key}`}>
                 {tab === 'telegram' && <TelegramPane data={data} cur={cur} prev={prev} period={sel} series={series} idx={idx} types={types} heat={heat} slot={slot} />}
                 {tab === 'site' && <SitePane data={data} cur={cur} prev={prev} period={sel} series={series} idx={idx} />}
                 {tab === 'linkedin' && <LinkedInPane data={data} cur={cur} prev={prev} period={sel} series={series} idx={idx} />}
+              </ErrorBoundary>
             </div>
         </>
     );

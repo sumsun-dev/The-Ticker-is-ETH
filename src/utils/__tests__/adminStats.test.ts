@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { automatedTotal, mergeAeo, periods, summarize } from '../adminStats';
+import { keepPeriod, automatedTotal, mergeAeo, periods, summarize } from '../adminStats';
 import type { StatsHistory } from '../../types/adminStats';
 
 const site = (visitors: number) => ({
@@ -145,5 +145,17 @@ describe('automated visits in summarize', () => {
     const s = summarize(h, { key: '2026-10-12', label: '', start: '2026-10-12', end: '2026-10-12' });
     expect(s.automated).toBeNull();
     expect(automatedTotal(s.automated)).toBeNull();
+  });
+});
+
+describe('keepPeriod', () => {
+  const list = [
+    { key: 'b', label: '', start: '2026-10-12', end: '2026-10-18' },
+    { key: 'a', label: '', start: '2026-10-05', end: '2026-10-11' },
+  ];
+  it('시작일을 포함하는 기간을 고르고 없으면 최신(빈 값)', () => {
+    expect(keepPeriod(list, '2026-10-07')).toBe('a');
+    expect(keepPeriod(list, '2026-10-18')).toBe('b');
+    expect(keepPeriod(list, '2026-01-01')).toBe('');
   });
 });
