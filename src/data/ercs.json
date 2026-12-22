@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-20T14:12:14.674Z",
+  "updatedAt": "2026-12-22T14:04:48.763Z",
   "ercs": [
     {
       "number": 20,
@@ -117678,183 +117678,183 @@
     },
     {
       "number": 8441,
-      "titleKo": "하이브리드 포스트퀀텀 스텔스 주소",
+      "titleKo": "양자내성 하이브리드 스텔스 주소",
       "topic": "계정·지갑",
-      "summary": "ERC-5564 스텔스 주소에 schemeId 3을 추가해 결제 발표에 ML-KEM-768과 secp256k1 ECDH를 함께 사용, 미래 양자컴퓨터로도 과거 결제의 수신자를 알아낼 수 없게 합니다.",
-      "why": "ERC-5564의 schemeId 1은 발표(announce) 내용의 사생활을 secp256k1 ECDH 하나에만 의존합니다. 이산대수를 풀 수 있는 사람, 즉 미래에 등장할 암호학적으로 유의미한 양자컴퓨터(CRQC)를 가진 누구나 등록된 viewing key를 가져와 모든 과거 발표의 공유 비밀을 다시 계산하고, 어느 결제가 어느 수신자에게 갔는지 알아낼 수 있습니다. 이 사생활 손실은 소급적으로 적용됩니다. 즉 지금 공개 기록에 남아 있는 모든 발표가 미래의 양자컴퓨터 등장 시점에 한꺼번에 해독됩니다. announce()와 registerKeys는 길이 제한 없는 bytes를 받으므로, 새 컨트랙트나 프로토콜 변경 없이도 발표 계층만 지금 바로 포스트퀀텀 키 교환으로 옮길 수 있습니다. 반면 지출은 자금이 계정에 남아 있는 동안 CRQC가 존재해야 도난이 가능해 마감 시점이 더 늦고, 계정이나 프로토콜 변경이 필요해 별도로 다룰 문제입니다.",
+      "summary": "ERC-5564 스텔스 주소에 ML-KEM-1024와 secp256k1 ECDH를 결합한 schemeId 3을 추가해, 양자컴퓨터가 등장해도 과거 공개된 발표 기록에서 수신자를 알아낼 수 없게 합니다.",
+      "why": "ERC-5564의 schemeId 1은 발신자와 수신자 사이의 비밀을 secp256k1 타원곡선 디피헬먼(ECDH)으로만 계산합니다. 그런데 스텔스 주소의 발표 기록(announcement log)은 한 번 공개되면 영원히 남는 공개 데이터입니다. 만약 미래에 이산로그 문제를 풀 수 있는 양자컴퓨터가 등장하면, 공격자는 등록된 모든 조회키를 가지고 과거에 쌓인 모든 발표 기록을 다시 계산해 각 결제가 누구에게 갔는지 소급해서 알아낼 수 있습니다. 이런 프라이버시 손실은 되돌릴 수 없기 때문에, 양자컴퓨터가 실제로 나오기 전에 미리 대비해 두어야 의미가 있습니다. 다행히 ERC-5564의 announce()와 ERC-6538의 registerKeys는 길이 제한 없는 바이트 값을 받으므로, 새 컨트랙트 없이도 발표 계층만 양자내성 방식으로 옮길 수 있습니다. 반면 자금을 실제로 쓰는 지출 단계는 여전히 secp256k1 서명을 쓰는 일반 계정이라, 양자컴퓨터가 등장한 그 순간에만 위험해지는 별개의 문제로 남습니다.",
       "before": [
-        "schemeId 1은 secp256k1 ECDH만 사용해, 양자컴퓨터가 등장하면 모든 과거 발표를 역추적 가능",
-        "사생활 손실이 소급적으로 적용되어 지금 쌓인 공개 기록이 미래에 한꺼번에 해독됨",
-        "새 컨트랙트나 프로토콜 변경 없이는 포스트퀀텀으로 옮길 수단이 없음"
+        "발신자 수신자 연결이 secp256k1 ECDH 하나에만 의존해, 양자컴퓨터가 등장하면 과거 모든 발표 기록이 소급 공개됩니다.",
+        "공개 발표 로그는 영구적이라 한 번 공개되면 되돌릴 수 없습니다.",
+        "새 컨트랙트나 프로토콜 변경 없이는 양자내성 방식으로 옮길 방법이 없었습니다."
       ],
       "after": [
-        "schemeId 3은 ML-KEM-768과 ECDH를 결합해, ML-KEM이 안전한 한 수신자를 알아낼 수 없음",
-        "기존 ERC-5564 announcer와 ERC-6538 레지스트리를 그대로 사용, 새 컨트랙트나 프로토콜 변경 없음",
-        "지출은 여전히 secp256k1 ECDSA EOA이며, 지출 보호는 추후 별도 마이그레이션이 필요"
+        "ML-KEM-1024이 깨지지 않는 한, 양자컴퓨터로도 과거 발표 기록에서 수신자를 알아낼 수 없습니다.",
+        "기존 ERC-5564 announcer와 ERC-6538 레지스트리를 그대로 사용해 새 컨트랙트가 필요 없습니다.",
+        "지출은 그대로 secp256k1 EOA라서 지갑의 서명 로직은 바뀌지 않습니다."
       ],
       "impact": [
         {
-          "who": "지갑 개발자",
-          "text": "schemeId 3용 generateStealthAddress, checkStealthAddress, computeStealthKey와 1250바이트 메타주소 인코딩을 구현해야 합니다."
+          "who": "수신자",
+          "text": "메타주소를 schemeId 3으로 등록하면 미래 양자공격자로부터 수신자 신원이 보호됩니다. 다만 지출 시점에 양자컴퓨터가 있으면 자금 자체는 보호되지 않습니다."
         },
         {
-          "who": "프라이버시를 원하는 수신자",
-          "text": "schemeId 3으로 등록하고, 보호를 원하면 기존 schemeId 1 등록을 해제하는 것이 권장됩니다."
+          "who": "지갑 개발자",
+          "text": "ephemeralPubKey가 33바이트 점에서 1601바이트(epk와 ct)로 늘어나고 메타주소도 1634바이트가 되어, schemeId별 분기 처리가 필요합니다."
         },
         {
           "who": "스캐닝 서비스",
-          "text": "추적 키를 받아 매 발표마다 ECDH와 ML-KEM-768 복호화를 수행해야 해 비용이 schemeId 1보다 2~3배 늘어납니다."
+          "text": "매 발표마다 ECDH 한 번과 ML-KEM-1024 복호화 한 번을 수행해야 해 계산 비용이 늘어납니다."
         },
         {
-          "who": "발송자(지갑·앱)",
-          "text": "발표 calldata가 커져 standalone announce() 가스비가 약 2.45배로 늘어납니다."
+          "who": "발신자 앱",
+          "text": "announce() 호출의 calldata가 커져 schemeId 1 대비 약 3배 더 많은 가스를 씁니다."
         }
       ],
       "iface": [
         {
-          "sig": "generateStealthAddress(stealthMetaAddress)",
-          "ko": "메타주소를 받아 임시 키와 ML-KEM 캡슐화로 스텔스 주소, ephemeralPubKey(epk||ct), 뷰태그를 생성합니다."
-        },
-        {
-          "sig": "checkStealthAddress(stealthAddress, ephemeralPubKey, viewingKey, spendingPubKey)",
-          "ko": "발표된 데이터와 자신의 뷰잉·스펜딩 공개키로 결제 비밀을 다시 계산해 그 발표가 자신에게 온 것인지 확인합니다."
-        },
-        {
-          "sig": "computeStealthKey(stealthAddress, ephemeralPubKey, viewingKey, spendingKey)",
-          "ko": "매칭된 발표와 자신의 스펜딩 키로 그 결제를 지출할 수 있는 스텔스 개인키를 계산합니다."
-        },
-        {
           "sig": "announce(schemeId, stealthAddress, ephemeralPubKey, metadata)",
-          "ko": "ERC-5564 announcer 컨트랙트에 스텔스 주소와 발표 데이터를 기록하는 함수입니다."
+          "ko": "발신자가 스킴 번호, 스텔스 주소, epk와 ct를 담은 ephemeralPubKey, 뷰태그를 포함한 metadata를 공개 로그에 기록합니다."
         },
         {
           "sig": "registerKeys(3, meta)",
-          "ko": "ERC-6538 레지스트리에 schemeId 3용 1250바이트 메타주소를 등록하는 호출입니다."
+          "ko": "수신자가 지출키, 조회키, ML-KEM 암호화키를 담은 1634바이트 메타주소를 schemeId 3으로 ERC-6538 레지스트리에 등록합니다."
+        },
+        {
+          "sig": "generateStealthAddress(stealthMetaAddress)",
+          "ko": "메타주소를 입력받아 스텔스 주소와 ephemeralPubKey(epk와 ct), 뷰태그를 계산해 반환합니다."
+        },
+        {
+          "sig": "checkStealthAddress(stealthAddress, ephemeralPubKey, viewingKey, spendingPubKey)",
+          "ko": "조회키와 지출 공개키로 결제 비밀을 다시 계산해, 발표된 스텔스 주소와 일치하는지 확인합니다."
+        },
+        {
+          "sig": "computeStealthKey(stealthAddress, ephemeralPubKey, viewingKey, spendingKey)",
+          "ko": "자신의 지출 개인키와 결제 비밀로 일회용 스텔스 주소의 개인키를 계산합니다."
         }
       ],
       "flow": {
-        "title": "결제 흐름",
+        "title": "schemeId 3 결제 흐름",
         "steps": [
           {
-            "label": "발송자",
-            "title": "임시 키와 캡슐화 생성",
-            "body": "새 secp256k1 임시 키 쌍(esk, epk)을 만들고 수신자의 ML-KEM 공개키(ek)로 캡슐화해 (ct, ss_pq)를 얻습니다."
+            "label": "수신자",
+            "title": "키 생성과 등록",
+            "body": "128바이트 시드로 지출키, 조회키, ML-KEM 키를 만들어 1634바이트 메타주소를 ERC-6538에 schemeId 3으로 등록합니다."
           },
           {
-            "label": "발송자",
-            "title": "결제 비밀 결합",
-            "body": "ECDH로 얻은 ss_ec와 ML-KEM의 ss_pq를 SHA3-256으로 묶어 하이브리드 비밀 ss를 만들고 스텔스 주소를 계산합니다."
+            "label": "발신자",
+            "title": "결제 비밀 계산",
+            "body": "매 결제마다 새 임시키와 ML-KEM 암호문을 만들어 하이브리드 비밀 ss를 계산하고, 이를 더해 일회용 스텔스 주소를 유도합니다."
           },
           {
-            "label": "발송자",
-            "title": "발표와 결제",
-            "body": "announce(3, 주소, epk||ct, 뷰태그)를 호출하고 계산한 스텔스 주소로 자산을 보냅니다."
+            "label": "발신자",
+            "title": "발표와 지급",
+            "body": "announce(3, 주소, epk와 ct, 뷰태그)를 호출해 공개 로그에 기록하고 그 주소로 자금을 보냅니다."
           },
           {
             "label": "스캐너",
-            "title": "발표 검사",
-            "body": "추적 키로 ECDH와 ML-KEM 복호화를 수행해 ss를 재구성하고, 뷰태그와 주소가 맞으면 자신에게 온 결제로 표시합니다."
+            "title": "매칭 확인",
+            "body": "조회키로 ECDH와 ML-KEM 복호화를 수행해 ss를 재계산하고, 뷰태그와 주소를 차례로 비교해 자신에게 온 결제인지 확인합니다."
           },
           {
             "label": "수신자",
-            "title": "스텔스 키 도출",
-            "body": "매칭된 결제의 ss로 stealth_sk를 계산해 해당 주소에서 자금을 지출합니다."
+            "title": "지출",
+            "body": "자신의 지출 개인키와 ss로 일회용 개인키를 계산해, 주소 일치를 확인한 뒤 스텔스 주소에서 자금을 지출합니다."
           }
         ]
       },
       "deep": [
         {
-          "title": "하이브리드 결합기",
-          "body": "발송자와 수신자는 ECDH로 얻은 32바이트 x좌표 ss_ec와 ML-KEM-768 캡슐화로 얻은 ss_pq를 SHA3-256으로 묶어 32바이트 ss를 만듭니다. 입력 순서는 도메인 분리자 DS(\"pq-stealth/hybrid-payment/v1\"), ss_ec, ss_pq, epk(33B), ct(1088B), viewing_pk_ec(33B), ek(1184B) 순서로 고정되고 모든 필드 길이가 정해져 있어 단순 연결로도 모호함이 없습니다. 이 구조는 NIST SP 800-227의 KeyCombineCCA_H와 같은 모양으로, 해시를 랜덤 오라클로 볼 때 두 요소 KEM 중 하나만 IND-CCA이어도 전체가 IND-CCA가 되도록 설계되었습니다.",
+          "title": "하이브리드 결합기(combiner)",
+          "body": "hybrid_combine은 도메인 분리 문자열 DS, secp256k1 ECDH의 x좌표 ss_ec, ML-KEM 공유비밀 ss_pq, 임시 공개키 epk, ML-KEM 암호문 ct, 조회 공개키 viewing_pk_ec, 캡슐화키 ek를 이 순서 그대로 이어붙여 SHA3-256으로 해시해 32바이트 ss를 냅니다. schemeId 3은 DS로 pq-stealth/hybrid-payment/v1(28바이트)을 씁니다. 각 필드 길이가 고정이라 단순 연결로도 모호함이 없습니다. 이 구조는 NIST SP 800-227 4.6.3절의 KeyCombineCCA_H와 같은 형태로, 해시를 랜덤 오라클로 가정하면 두 KEM 중 하나만 IND-CCA여도 결합 결과가 IND-CCA를 유지합니다.",
           "ref": "원문: Specification 1.1"
         },
         {
-          "title": "오프셋과 뷰태그",
-          "body": "ss로부터 오프셋 H(ss)와 뷰태그를 뽑는 방식이 schemeId 1과 다릅니다. base = SHA256(\"pq-stealth/offset/v1\" || ss)를 구해 0 < base < n(secp256k1 그룹 차수)일 때만 유효한 스칼라로 쓰고, 범위를 벗어나면 mod n으로 줄이지 않고 실패시켜 발송자가 새 난수로 다시 시도하게 합니다. mod n으로 줄이면 base가 n일 때 오프셋이 0이 되어 스텔스 주소가 등록된 spending_pk 자체가 되는 문제를 막기 위함입니다. 뷰태그는 오프셋과 별개로 SHA256(\"pq-stealth/view-tag/v1\" || ss)의 첫 바이트를 써서, schemeId 1처럼 오프셋 digest의 비트를 공개로 누출하지 않습니다.",
-          "ref": "원문: Specification 1, Rationale"
+          "title": "오프셋과 뷰태그 유도",
+          "body": "base = SHA256(pq-stealth/offset/v1 || ss)를 구해 0보다 크고 secp256k1 군의 위수 n보다 작을 때만 H(ss)로 씁니다. 범위를 벗어나면 mod n으로 줄이지 않고 그대로 실패 처리하며, 발신자는 새 난수로 다시 시도하고 스캐너는 해당 발표를 건너뜁니다. 뷰태그는 별도의 SHA256(pq-stealth/view-tag/v1 || ss) digest의 첫 바이트로, H(ss)를 만드는 digest와 분리되어 있어 공개해도 H(ss)에 대한 정보를 주지 않습니다. schemeId 1과 달리 해시 함수를 SHA-256으로 명시하고, 뷰태그를 별도 digest로 분리하고, 범위 검사를 명시한 점이 다릅니다.",
+          "ref": "원문: Specification 1"
         },
         {
-          "title": "키 생성과 시드",
-          "body": "키 생성은 128바이트 시드 하나를 받아 결정적으로 spending_seed(32B), viewing_ec_seed(32B), kem_seed(64B, ML-KEM의 d와 z)로 나눕니다. spending_seed와 viewing_ec_seed는 각각 유효한 secp256k1 스칼라여야 하고 셋은 독립적으로 생성되어야 하며, spending_seed가 viewing_ec_seed, d, z 중 하나와 같으면 키 생성이 실패합니다. 결과로 메타주소(spending_pk || viewing_pk_ec || ek, 1250B), 마스터 키(spending_sk, 소유자만 보관), 추적 키(viewing_ec || d || z, 96B, 스캐닝 서비스에 위임 가능)가 나옵니다.",
+          "title": "키 생성과 시드 구조",
+          "body": "키 생성은 128바이트 시드 spending_seed(32) || viewing_ec_seed(32) || kem_seed(64, 즉 d(32)||z(32))를 받아야 하며 같은 시드는 항상 같은 결과를 내야 합니다. 세 구성요소는 서로 독립적으로 생성되어야 하고, spending_seed가 viewing_ec_seed나 d, z와 같으면 키 생성이 실패합니다. 결과물은 ERC-6538에 등록할 1634바이트 메타주소, 소유자만 보관하는 32바이트 마스터키, 스캐닝 서비스에 위임할 수 있는 96바이트 추적키 세 가지입니다.",
           "ref": "원문: Specification 2.1"
         },
         {
-          "title": "메타주소와 등록",
-          "body": "메타주소는 spending_pk(33B) || viewing_pk_ec(33B) || ek(1184B)로 정확히 1250바이트이며, ERC-6538의 registerKeys(3, meta)로 등록합니다. 디코더는 1250바이트가 아니면 거부하고, 두 압축 포인트가 secp256k1 위의 유효한 점인지, ek가 FIPS 203의 캡슐화 키 검사를 통과하는지 확인해야 합니다. 발송자가 schemeId 3을 지원하고 수신자가 그 스킴으로 등록돼 있으면, 수신자가 schemeId 1에도 등록돼 있더라도 schemeId 3을 써야 합니다. 보호를 원하는 수신자는 schemeId 3만 등록하고 기존 schemeId 1 항목은 빈 값으로 등록해 해제하는 것이 권장됩니다.",
-          "ref": "원문: Specification 2.2, 2.3"
+          "title": "메타주소 인코딩과 검증",
+          "body": "메타주소는 spending_pk(33바이트) || viewing_pk_ec(33바이트) || ek(1568바이트)를 이어붙인 1634바이트입니다. 디코더는 이 길이가 아니면 거부해야 하고, 두 33바이트 필드가 0x02나 0x03 태그를 가진 secp256k1 곡선 위의 점인지 확인해야 하며, ek는 FIPS 203의 캡슐화 입력 검사를 통과해야 합니다. schemeId가 문자열에 포함되지 않으므로 길이만으로 schemeId 1의 메타주소와 구분됩니다.",
+          "ref": "원문: Specification 2.2"
         },
         {
-          "title": "발송자 절차",
-          "body": "발송자는 매 발표마다 새로운 임시 스칼라 esk와 새로운 ML-KEM 캡슐화 난수를 뽑아야 합니다. esk를 재사용하면 epk가 반복되어 두 발표가 같은 발송자임이 드러나고, 같은 수신자에게 둘 다 재사용하면 ss까지 같아져 두 결제가 하나의 스텔스 키로 합쳐집니다. epk = esk·G, ss_ec = ECDH(esk, viewing_pk_ec), (ct, ss_pq) = ML-KEM-768.Encaps(ek)를 계산해 ss를 결합하고, stealth_pk와 주소를 얻어 announce(3, address, epk||ct, view_tag(ss))를 호출한 뒤 그 주소로 결제합니다. 발송자는 stealth_pk는 알아도 stealth_sk는 알 수 없습니다.",
+          "title": "발신자 절차와 재사용 위험",
+          "body": "발신자는 매 발표마다 새로운 임시 스칼라 esk와 새로운 ML-KEM 캡슐화 난수를 뽑아 epk, ss_ec, (ct, ss_pq), ss, stealth_pk, 주소를 차례로 계산한 뒤 announce(3, 주소, epk||ct, 뷰태그)를 호출하고 그 주소로 지급합니다. esk를 재사용하면 epk가 반복되어 두 발표가 같은 발신자의 것임이 드러나고, 같은 수신자에게 재사용하면 ss까지 같아져 두 결제가 같은 스텔스 주소로 합쳐집니다.",
           "ref": "원문: Specification 2.4"
         },
         {
-          "title": "스캐너와 비용",
-          "body": "스캐너는 추적 키로 모든 발표에 대해 ECDH와 ML-KEM-768 복호화를 수행해 ss를 재구성하고, 뷰태그와 주소가 일치하는지 확인합니다. ML-KEM은 암묵적 거부 방식이라 잘못된 암호문도 에러 없이 무작위 값으로 복호화되므로, 복호화 성공 자체는 매칭의 증거가 되지 않고 주소 비교까지 거쳐야 합니다. 뷰태그는 ss 전체의 함수라 ECDH와 복호화를 모두 마쳐야 확인할 수 있어, schemeId 1처럼 더 저렴한 사전 필터는 없습니다. 그 결과 schemeId 3 발표 하나를 스캔하는 비용은 schemeId 1보다 약 2~3배 더 듭니다.",
-          "ref": "원문: Specification 2.5, Security Considerations"
+          "title": "스캐너 절차와 매칭 순서",
+          "body": "스캐너는 ephemeralPubKey에서 epk와 ct를 분리해 ECDH로 ss_ec를, ML-KEM-1024 복호화로 ss_pq를 구한 뒤 ss를 재계산하고, 먼저 뷰태그를, 그다음 주소를 비교해 매칭을 판정합니다. 뷰태그 자체가 ss의 함수라서 매 발표마다 최소 ECDH 한 번과 ML-KEM-1024 복호화 한 번을 피할 수 없고, 더 싼 사전 필터는 없습니다. announce()는 누구나 호출할 수 있어 같은 발표가 재전송될 수 있으므로 스캐너는 스텔스 주소 기준으로 중복을 제거해야 합니다.",
+          "ref": "원문: Specification 2.5"
         },
         {
-          "title": "와이어 포맷",
-          "body": "ERC-5564의 announce(schemeId, stealthAddress, ephemeralPubKey, metadata)는 그대로 쓰이지만 ephemeralPubKey는 정확히 1121바이트로, 앞 33바이트가 epk, 다음 1088바이트가 ct입니다. metadata의 첫 바이트는 뷰태그이고, 그 뒤에 ERC-5564가 권장하는 56바이트 토큰 메타데이터를 덧붙일 수 있지만 이 바이트들은 ss에 묶여 있지 않아 발송자의 검증되지 않은 주장일 뿐입니다. ephemeralPubKey가 1121바이트가 아니거나 metadata가 비어 있으면 스캐너는 해당 발표를 건너뜁니다.",
-          "ref": "원문: Specification 3"
+          "title": "수신자 키 복구와 자금 회수",
+          "body": "수신자는 stealth_sk = (spending_sk + H(ss)) mod n으로 일회용 개인키를 구하고, 쓰기 전에 그 공개키로부터 나온 주소가 발표된 stealthAddress와 일치하는지 반드시 확인해야 합니다. 일회용 키와 그 결제의 ss를 모두 알면 마스터 지출키를 역산할 수 있으므로, 같은 결제에 대해 이 둘을 함께 공개해서는 안 됩니다. 스캐닝 서비스는 이미 모든 ss를 가지고 있으므로, 거기에 일회용 키 하나라도 건네면 마스터키를 건네는 것과 같습니다.",
+          "ref": "원문: Specification 2.6"
         },
         {
-          "title": "제안 상태",
-          "body": "이 ERC는 2026-08-28에 생성되어 현재 상태가 Draft입니다. 아직 바뀌거나 멈출 수 있는 제안 단계이며, 최종 확정된 표준이 아닙니다.",
-          "ref": "원문: 헤더"
+          "title": "와이어 포맷과 scheme 선택 규칙",
+          "body": "ephemeralPubKey는 정확히 epk(0에서 32바이트) || ct(33에서 1600바이트)로 1601바이트여야 하고, metadata의 첫 바이트가 뷰태그이며 뒤에 ERC-5564의 56바이트 토큰 메타데이터를 덧붙일 수 있지만 그 이후 바이트는 ss에 묶이지 않은 발신자의 비인증 주장일 뿐입니다. schemeId 3을 구현한 발신자가 수신자가 schemeId 3으로 등록되어 있음을 확인하면, 수신자가 schemeId 1에도 등록되어 있더라도 schemeId 3을 써야 합니다. 이 제안은 아직 Draft 상태라 세부 내용이 앞으로 바뀌거나 논의가 중단될 수 있습니다.",
+          "ref": "원문: Specification 2.3, 3, Backwards Compatibility"
         }
       ],
       "safety": [
         {
-          "title": "KEM 익명성은 증명이 아닌 가정",
-          "body": "ML-KEM-768이 암호문으로부터 수신자를 구분할 수 없다는 익명성(ANO-CCA)은 FIPS 203이 보장하지 않는 추가 가정이며, schemeId 3은 이를 전제로 합니다."
+          "title": "지출 단계는 보호되지 않음",
+          "body": "스텔스 주소도 결국 secp256k1 키로 제어되는 보통의 EOA라서, 양자컴퓨터가 등장하면 다른 모든 EOA와 똑같이 그 계좌의 개인키를 복구해 자금을 탈취할 수 있습니다. 양자컴퓨터가 나오기 전에 자금을 위한 별도의 이전 작업이 필요합니다."
         },
         {
-          "title": "지출은 양자컴퓨터에 그대로 노출",
-          "body": "지출은 secp256k1 ECDSA라 CRQC가 등장하면 다른 EOA처럼 그대로 깨지며, 자금 보호는 별도의 지출 마이그레이션이 필요합니다."
+          "title": "ML-KEM의 익명성은 증명이 아니라 가정",
+          "body": "FIPS 203은 ML-KEM의 익명성을 보장하지 않는데, 이 제안은 ML-KEM-1024이 ANO-CCA 성질도 갖는다고 가정합니다. 레지스트리가 모든 후보 캡슐화키를 공개하므로, 이 가정이 깨지면 암호문을 풀지 않고도 결제를 수신자와 연결할 수 있습니다."
         },
         {
-          "title": "schemeId 1과 동시 등록 시 다운그레이드 위험",
-          "body": "수신자가 schemeId 1과 3에 모두 등록돼 있으면 어떤 발송자든 schemeId 1로 결제할 수 있고, 그 결제는 포스트퀀텀 보호를 받지 못합니다."
+          "title": "위임된 스캐닝 서비스의 위험",
+          "body": "추적키를 넘겨받은 스캐닝 서비스는 수신자에게 오는 모든 결제와 그 시점, 횟수를 볼 수 있고, 양자컴퓨터 등장 이후에는 자신이 보유한 ss로 해당 결제를 직접 지출할 수도 있습니다. 추적키는 철회할 수 없어 위임을 끝내려면 새 메타주소로 바꿔야 합니다."
         },
         {
-          "title": "위임 스캐닝은 취소가 아니라 교체",
-          "body": "추적 키를 넘긴 스캐닝 서비스는 이후 모든 결제의 타이밍과 횟수를 알 수 있고, 위임을 끝내려면 viewing_ec와 (d, z)를 새로 바꿔야 합니다."
+          "title": "발표 계층 밖의 연결 단서",
+          "body": "스텔스 주소로 들어오는 입금 자체는 공개되고, 여러 스텔스 주소를 한 계좌로 모으거나 가스비를 대기 위한 입금, 결제 시점과 금액은 모두 수신자를 특정하는 단서가 될 수 있습니다."
         },
         {
-          "title": "스캐너 비용과 서비스 거부",
-          "body": "발표마다 ECDH와 ML-KEM-768 복호화가 필요해 schemeId 1보다 스캔 비용이 2~3배 들고, 누구나 발표를 올릴 수 있어 공격자가 calldata 가스로 스캔 비용을 늘릴 수 있습니다."
+          "title": "schemeId 1로의 다운그레이드",
+          "body": "수신자가 schemeId 1과 3을 함께 등록해 두면 발신자가 schemeId 1로 결제할 수 있고, 그 결제는 양자내성 보호를 받지 못합니다. 자금 자체는 안전하지만 프라이버시는 사라집니다."
         }
       ],
       "glossary": [
         {
-          "term": "ML-KEM-768",
-          "def": "NIST가 표준화한 포스트퀀텀 키 캡슐화 메커니즘(KEM)의 보안강도 3단계 파라미터로, 양자컴퓨터로도 풀기 어려운 공유 비밀을 만듭니다."
+          "term": "스텔스 주소",
+          "def": "결제마다 새로 생성되는 일회용 수신 주소로, 외부에서는 누가 받았는지 알 수 없습니다."
+        },
+        {
+          "term": "ML-KEM",
+          "def": "격자 기반 수학 문제에 의존해 양자컴퓨터로도 풀기 어렵다고 여겨지는 키 캡슐화 방식입니다."
         },
         {
           "term": "ECDH",
-          "def": "두 당사자가 각자의 개인키와 상대의 공개키로 같은 공유 비밀을 계산하는 타원곡선 키 교환 방식입니다."
+          "def": "두 당사자가 공개키만 교환해 같은 비밀값을 계산해내는 키 교환 방식입니다."
         },
         {
-          "term": "스텔스 주소",
-          "def": "결제마다 새로 계산되는 일회용 주소로, 공개 기록만 봐서는 누가 받았는지 알 수 없게 합니다."
-        },
-        {
-          "term": "뷰 태그",
-          "def": "스캐너가 모든 암호 연산을 하지 않고도 대부분의 무관한 발표를 빠르게 걸러낼 수 있게 발표에 덧붙이는 1바이트 힌트입니다."
+          "term": "뷰태그",
+          "def": "암호문을 전부 풀지 않고도 자신에게 온 결제인지 빠르게 걸러낼 수 있게 붙이는 1바이트 표시입니다."
         },
         {
           "term": "메타주소",
-          "def": "수신자가 한 번 등록해 두는 공개키 묶음으로, 발송자가 이를 이용해 그 수신자만을 위한 스텔스 주소를 계산합니다."
+          "def": "지출키와 조회키, 캡슐화키를 하나로 묶어 공개 등록하는 식별 정보입니다."
         },
         {
-          "term": "CRQC",
-          "def": "암호학적으로 유의미한 양자컴퓨터로, 이산대수 문제를 풀어 secp256k1 같은 기존 공개키 암호를 깰 수 있는 수준의 미래 양자컴퓨터를 가리킵니다."
+          "term": "추적키",
+          "def": "결제를 찾아내는 데만 쓰이고 자금을 쓸 수는 없는, 스캐닝 서비스에 위임하는 키입니다."
         }
       ],
       "meta": {
         "title": "Hybrid post-quantum stealth address scheme",
-        "description": "ERC-5564 schemeId 3, announcing with ML-KEM-768 combined with secp256k1 ECDH while spending stays on secp256k1",
+        "description": "ERC-5564 schemeId 3, announcing with ML-KEM-1024 combined with secp256k1 ECDH while spending stays on secp256k1",
         "status": "Draft",
         "type": "Standards Track",
         "category": "ERC",
@@ -117862,7 +117862,8 @@
         "authors": [
           "namnc",
           "Pierre",
-          "kassandra.eth"
+          "kassandra.eth",
+          "hynd"
         ],
         "requires": [
           5564,
@@ -117870,9 +117871,9 @@
         ],
         "discussionsTo": "https://ethereum-magicians.org/t/erc-8441-hybrid-post-quantum-stealth-address-scheme/29923"
       },
-      "sourceHash": "d8e3107361b005d3",
+      "sourceHash": "8e8eefaeac8986d5",
       "model": "sonnet",
-      "generatedAt": "2026-11-20T14:12:42.170Z"
+      "generatedAt": "2026-12-22T14:04:48.684Z"
     },
     {
       "number": 8443,
