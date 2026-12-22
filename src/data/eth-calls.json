@@ -1,6 +1,450 @@
 {
-  "updatedAt": "2026-12-18T00:52:24.671Z",
+  "updatedAt": "2026-12-22T01:16:46.732Z",
   "calls": [
+    {
+      "id": "acdt-108",
+      "series": "acdt",
+      "number": 108,
+      "date": "2026-12-21",
+      "title": "AllCoreDevs - Testing #108",
+      "forkcastUrl": "https://forkcast.org/calls/acdt/108/",
+      "videoUrl": "https://www.youtube.com/watch?v=3aVP708fl0w",
+      "issueUrl": "https://github.com/ethereum/pm/issues/2348",
+      "kind": "full",
+      "durationMin": 88,
+      "headline": "셀프디스트럭트\n금지 대신 센드올",
+      "lead": "프레임 트랜잭션의 셀프디스트럭트 금지를 센드올 전환으로 대체",
+      "intro": "이더리움 코어 개발자들이 테스트넷 현황과 다음 포크 사양을 점검하는 올코어데브 테스팅(ACDT) 콜이다.",
+      "summary": "헤고타 데브넷-1에 EIP-8565 VOUCH 옵코드와 EIP-4758(SENDALL)을 추가하고 프레임 트랜잭션의 셀프디스트럭트 전면 금지를 철회하기로 했다.",
+      "whyItMatters": "프레임은 다음 포크 헤고타의 핵심 기능인데, 코드 실행 없이 잔액을 보내는 기능까지 막으면 빌더의 수수료 정산과 솔레이디 등 실제 운영 중인 지갑 컨트랙트가 깨질 수 있었다. 이번 결정으로 그런 충돌은 피하면서 논스를 초기화해 트랜잭션을 재사용하는 보안 취약점은 그대로 차단한다.",
+      "decisions": [
+        {
+          "label": "EIP-8565 VOUCH",
+          "text": "EIP-8565(VOUCH 옵코드)가 헤고타 데브넷-1에 추가됐다. 프레임마다 초기화되는 일시적 저장소(transient storage) 때문에 깨지던 서명 승인(vouch) 전달을, ecRecover 뒤에서만 읽을 수 있는 새 옵코드로 해결한다.",
+          "original": "EIP-8565 (VOUCH opcode) added to Hegota devnet-1",
+          "eips": [
+            8565
+          ],
+          "status": "CFI",
+          "timestamp": "00:44:43"
+        },
+        {
+          "label": "EIP-4758 SENDALL",
+          "text": "EIP-4758(셀프디스트럭트를 SENDALL로 전환)이 헤고타 데브넷-1에 추가되고 EIP-8141 프레임 트랜잭션의 셀프디스트럭트 전면 금지는 철회됐다. 계좌를 완전히 지우는 위험한 동작은 막되, 코드 실행 없이 잔액을 보내는 기능은 그대로 남긴다.",
+          "original": "EIP-4758 (SENDALL/deactivate self-destruct) added to Hegota devnet-1; self-destruct ban removed from EIP-8141 frame transactions",
+          "eips": [
+            4758
+          ],
+          "status": "CFI",
+          "timestamp": "01:08:02"
+        },
+        {
+          "label": "콜 일정 확정",
+          "text": "12월 28일 ACDT는 예정대로 진행하고 PQCL 브레이크아웃은 1월 5일까지 취소한다. 연말 휴가로 참석이 줄어드는 가운데서도 다음 콜 운영 방식을 정한 것이다.",
+          "original": "ACDT on December 28th will proceed; PQCL breakouts cancelled until January 5th",
+          "eips": [],
+          "status": "일정",
+          "timestamp": "00:25:35"
+        }
+      ],
+      "targets": [
+        {
+          "key": "hegota-devnet-1-spec",
+          "text": "헤고타 데브넷-1 사양을 오늘 또는 내일(12월 21~22일) 공개하고, 이번 주 중반쯤 낙관적으로 가동을 목표로 한다(제안 단계).",
+          "timestamp": "01:30:31"
+        },
+        {
+          "key": "hegota-devnet-2",
+          "text": "스테판이 제안한 EL 일정표상 헤고타 데브넷-2는 1월 14일이다(제안 단계).",
+          "timestamp": "01:27:00"
+        },
+        {
+          "key": "acdc-pq-orbit-izar",
+          "text": "12월 22일 ACDC에서 의견이 모이면 PQ 오르빗이 이자르(Izar) 헤드라이너로 채택될 수 있다(가능성, 확정 아님).",
+          "timestamp": "00:27:37"
+        }
+      ],
+      "actions": [
+        {
+          "owner": "Jochem",
+          "text": "임시 컨트랙트(ephemeral contract) 이용자를 위한 CREATE+DELEGATECALL 우회법을 ephemeral-accounts 채널에 게시",
+          "timestamp": "01:04:59"
+        },
+        {
+          "owner": "관심 있는 클라이언트 팀",
+          "text": "SSZ 트리 해시 Kurtosis 데브넷(Nethermind·Nimbus 기 추가)을 사용해보고 다음 주 ACDE 전에 Etan에게 피드백 전달",
+          "timestamp": "01:19:50"
+        },
+        {
+          "owner": "모든 EL 팀",
+          "text": "리저버 가스 제안(EIPs/pull/12981)을 검토해 데브넷-2 포함 여부 결정에 대비",
+          "timestamp": "01:08:42"
+        }
+      ],
+      "agenda": [
+        {
+          "timestamp": "00:09:34",
+          "heading": "후디(Hoodi) 네트워크 현황"
+        },
+        {
+          "timestamp": "00:11:12",
+          "heading": "헤고타 데브넷-0 및 데브넷-1 계획"
+        },
+        {
+          "timestamp": "00:12:23",
+          "heading": "오브(Orb) 데브넷-0 및 데브넷-1"
+        },
+        {
+          "timestamp": "00:15:44",
+          "heading": "헤고타 데브넷-1을 위한 EIP-8565 VOUCH 옵코드",
+          "discussion": true,
+          "decision": true
+        },
+        {
+          "timestamp": "00:25:36",
+          "heading": "향후 콜 일정"
+        },
+        {
+          "timestamp": "00:28:55",
+          "heading": "이자르(Izar) 이후 비콘 상태의 BLS 키 루트",
+          "decision": true
+        },
+        {
+          "timestamp": "00:45:02",
+          "heading": "프레임 트랜잭션의 SELFDESTRUCT 금지와 EIP-4758",
+          "discussion": true,
+          "decision": true
+        },
+        {
+          "timestamp": "01:08:33",
+          "heading": "프레임 트랜잭션의 리저버 가스 대 상태 가스",
+          "discussion": true
+        },
+        {
+          "timestamp": "01:19:00",
+          "heading": "프레임 트랜잭션 서명을 위한 SSZ 트리 해싱"
+        }
+      ],
+      "topics": [
+        {
+          "title": "VOUCH 옵코드, EVM에 새 저장공간을 더하는 것인가",
+          "intro": "프레임(Frames)이 일시적 저장소(transient storage)를 프레임마다 초기화하면서 서명 승인(vouch) 정보가 다음 프레임으로 전달되지 못하는 문제를 어떻게 풀지를 두고 설계 철학 차이가 드러났다.",
+          "decision": "CFI 결정 00:44:43",
+          "positions": [
+            {
+              "speaker": "Paweł Bylica",
+              "text": "이것은 EVM에 새 메모리를 더하는 것일 뿐이며 EIP-8141 하나만을 위한 땜질이다. 프레임이 애초에 일시적 저장소의 범위를 바꾼 것 자체가 문제이므로 또 다른 해시맵을 추가하는 이 방식은 제정신이 아니다.",
+              "timestamp": "00:19:40",
+              "original": "Yeah, I would like to say some words. I don't know, I'm completely lost what's going on, actually, because… I mean, this is not new opcode, it's, like, new memory you add to EVM. And it's only for work around 21 EIP, And it's not even in this main EIP, it's some new EIP. That adds some new memory that's… Whatever the fuck is this going on, and I'm… I'm really, like… If, like, I've lost confidence, we know what we actually want to do. Mmm. None of this EIP can go alone, right? But you separate it to new EIP for new number for… I don't know what's the reason for that. I don't even understand why Frames actually decided to transient storage, which, by the name, is the memory the transaction actually can access as a whole. now, somehow, frames decided, okay, yeah, fuck that, we will, like, do per frame, we'll modify this memory, and now it will be per frame. Which concept didn't exist before, and now we have issue, because… The frames modify it, and nobody actually, like… Yeah, I… I didn't… I didn't see any, like, good explanation what's going on. Now this kind of backfires, because we need, like. across frames, apparently, memory, which transient storage was for, but it's not anymore, so we added one more, but we can only write to it, and, like, some piece of system will read from it. And this is, like, another hash map that we'll add to the EVM, and it's, like, some new state, and yeah, honestly, this is insane! I, I got. Yeah, vouching is super fine. I really, I really…",
+              "translation": "네, 몇 말씀 드리고 싶습니다. 모르겠습니다, 사실 지금 무슨 일이 벌어지고 있는지 완전히 갈피를 못 잡겠습니다. 왜냐하면... 이건 새로운 오피코드(opcode)가 아니라 EVM에 추가하는 새로운 메모리이기 때문입니다. 그리고 이건 EIP 21 관련 작업을 우회하기 위한 것일 뿐이고, 심지어 이 메인 EIP에 있는 것도 아니라 어떤 새로운 EIP에 있습니다. 거기에 새로운 메모리를 추가하는데... 도대체 지금 무슨 일이 벌어지고 있는 건지, 저는... 정말... 자신감을 잃었습니다, 우리가 실제로 뭘 하려는 건지 알고 있는 건지조차. 음... 이 EIP들 중 어느 것도 단독으로 갈 수 없는 거죠? 그런데 그걸 새로운 번호의 새로운 EIP로 분리했는데... 그 이유를 모르겠습니다. 저는 프레임(frames)이 왜 트랜지언트 스토리지(transient storage)를 사용하기로 했는지조차 이해가 안 됩니다. 이름 그대로라면 그건 트랜잭션 전체가 접근할 수 있는 메모리인데, 이제 프레임이 어쩌다 보니, 그래, 그거 됐고, 프레임 단위로 하자, 이 메모리를 수정해서 이제 프레임 단위로 만들자고 결정했습니다. 이런 개념은 이전에 존재하지 않았고, 이제 문제가 생겼습니다. 왜냐하면... 프레임이 그것을 수정하는데, 아무도 실제로... 네, 저는... 무슨 일이 벌어지고 있는지에 대한 제대로 된 설명을 보지 못했습니다. 이제 이게 역효과를 내고 있는데, 왜냐하면 우리는 프레임을 가로지르는 메모리가 필요한데, 그게 바로 트랜지언트 스토리지가 원래 하려던 역할이었지만 이제는 아니게 되었고, 그래서 하나를 더 추가했는데, 거기엔 쓰기만 할 수 있고 시스템의 어떤 부분이 거기서 읽게 됩니다. 그리고 이건 EVM에 추가할 또 다른 해시맵 같은 거고, 일종의 새로운 상태(state)인데, 솔직히 이건 미친 짓입니다! 저는... 알겠습니다. 네, 바우칭(vouching)은 아주 괜찮습니다. 저는 정말, 정말..."
+            },
+            {
+              "speaker": "Toni Wahrstätter",
+              "text": "VOUCH는 새로운 것이 아니라 이미 EIP-8151에 있던 서명 승인 메커니즘을 TSTORE 대신 새 옵코드로 구현만 바꾼 것이다.",
+              "timestamp": "00:21:34",
+              "original": "So just to provide you the context, because, of course, this feels like it just popped up, but it has been in EIP8151, for a few weeks already, and we have been discussing this at Interop last week, so I get that it feels very, very fresh to many. Whereas some have, like, discussed it, for quite some time, and this came from, like, the vouching was introduced because Carlos did this analysis and identified that, like. I don't remember the numbers, but it was like… Yeah, I see your point. It's basically, you would like that we took the path where TSTORE works across frames instead of now creating a vouch opcode. temporal storage space that actually works across frames, but is then only readable behind ecRecover. Is that, is that, like, correct?",
+              "translation": "맥락을 좀 말씀드리면, 물론 이게 갑자기 튀어나온 것처럼 느껴지시겠지만, 사실 EIP8151에 벌써 몇 주째 있었던 내용이고, 지난주 인터롭(Interop)에서도 이걸 논의했었습니다. 그래서 많은 분들께 아주 생소하게 느껴지실 거라는 건 이해합니다. 반면 어떤 분들은 이미 꽤 오랫동안 이걸 논의해 왔습니다. 그리고 이게 나온 배경은, 바우칭(vouching)이 도입된 이유가 카를로스(Carlos)가 분석을 해서 뭔가를 발견했기 때문인데... 숫자는 기억이 안 나지만, 대략 이랬습니다... 네, 말씀하신 요점은 이해했습니다. 기본적으로, 바우치 오피코드(vouch opcode)를 새로 만드는 대신 TSTORE가 프레임을 가로질러 작동하는 경로를 택하길 원하시는 거죠. 프레임을 가로질러 실제로 작동하지만 ecRecover 뒤에서만 읽을 수 있는 임시 저장 공간(temporal storage space) 말입니다. 맞습니까?"
+            },
+            {
+              "speaker": "lightclient",
+              "text": "오히려 트랜잭션 전체에 범위가 걸리는 기존 TSTORE 설계 자체가 잘못됐다고 본다. 프레임은 그 범위를 콜 스택 단위로 바로잡는 것뿐이다.",
+              "timestamp": "00:23:48",
+              "original": "I mean, we're not redesigning the transient storage. I feel like this is what transient storage kind of was supposed to be like. I think the Transient Storage implementation that we ended up with makes zero sense. Like, it should have been scoped to the call. Not to this, like, entire transaction, no matter where you are. No, no, I mean, like, it can be scoped to the call stack. Like, once you make it in a specific frame, all of the child frames get the transient storage. It makes no sense that it affects the parent frames. No, no, I'm talking about call frames. Like…",
+              "translation": "제 말은, 우리가 트랜지언트 스토리지(transient storage)를 다시 설계하는 게 아니라는 겁니다. 이게 원래 트랜지언트 스토리지가 의도했던 모습이라고 생각합니다. 저는 우리가 결국 갖게 된 트랜지언트 스토리지 구현이 전혀 말이 안 된다고 생각합니다. 콜(call)에 범위가 한정되어야 했는데, 어디에 있든 상관없이 트랜잭션 전체에 적용되는 건 아니었어야 합니다. 아니, 아니, 제 말은 콜 스택(call stack)에 범위를 한정할 수 있다는 겁니다. 특정 프레임에서 만들면 모든 자식 프레임이 그 트랜지언트 스토리지를 갖게 되는 식으로요. 부모 프레임에 영향을 주는 건 말이 안 됩니다. 아니, 아니, 저는 콜 프레임(call frame)을 말하는 겁니다. 그러니까..."
+            },
+            {
+              "speaker": "Ben Adams",
+              "text": "기존 컨트랙트들은 트랜잭션 종료 시 TSTORE를 정리하지 않을 수 있는데, 프레임이 여러 트랜잭션을 배치로 묶으면 이 정보가 다음 사용자에게 새어나갈 위험이 있다. 그래서 프레임별로 초기화하는 쪽을 지지한다.",
+              "timestamp": "00:31:14",
+              "original": "I mean, I'd go further than that and say, the expectation is… that we've set from temporary storage is that it is cleaned at If you're at the end of the transaction, you don't have to worry about it bleeding through somewhere else, and so contracts might not necessarily clean up their temporal storage. At their end of the call frame, and now, as part of frames, we're essentially allowing you to batch what were previously independent transactions. So now, you get that bleed-through It's almost like a behavior change. I mean… I… I like… I like the idea, just, just to follow up on that. I mean, I do… Prefer, like, a non… Vouch-specific? So, like, a frame… storage that would go across frames, so that… because there are other uses for… for doing it, but, vouch is, like, limited in scope. I don't know whether it could be expanded later.",
+              "translation": "제 말은, 거기서 한 발 더 나아가서, 우리가 템퍼러리 스토리지(temporary storage)에 대해 설정한 기대치는, 트랜잭션이 끝나면 정리된다는 것이고, 그래서 다른 곳으로 새어나갈 걱정을 할 필요가 없다는 겁니다. 그래서 컨트랙트들이 콜 프레임이 끝날 때 반드시 자신의 템퍼러리 스토리지를 정리할 필요는 없을 수도 있었던 거죠. 그런데 이제 프레임의 일부로서, 우리는 사실상 이전에는 독립적이었던 트랜잭션들을 묶어서 처리할 수 있게 해주고 있습니다. 그래서 이제 그 새어나감(bleed-through) 현상이 생기는 건데, 이건 거의 동작 자체가 바뀌는 것과 같습니다. 제 말은... 저는... 저는 좋습니다... 그 아이디어가 마음에 듭니다, 그냥 이어서 말씀드리면요. 제 말은, 저는... 바우치(vouch)에 특정되지 않은 쪽을 선호합니다. 그러니까 프레임을 가로지르는 프레임 스토리지(frame storage) 같은 거요. 왜냐하면 그걸 쓸 다른 용도들도 있는데, 바우치는 범위가 한정되어 있으니까요. 나중에 확장될 수 있을지는 모르겠습니다."
+            },
+            {
+              "speaker": "Marius Van Der Wijden (M)",
+              "text": "다른 저장 구간과 다르게 동작하는 새 저장 구간을 만든다는 게 여전히 이상하게 느껴지지만 지금으로서는 이보다 나은 방법이 보이지 않는다.",
+              "timestamp": "00:36:08",
+              "original": "Hmm, not really. I… I just don't… like, I don't know, it feels so weird to me to create a new storage segment that… Hmm. behaves, differently, than, than the other storage segments. Mmm… I… as I said, as I wrote, I don't really see a better way right now to doing this. I don't think the argument that, like, we don't want to change the 3,000 gases Is that valid? Like, we should be… able to change the cost of a precompile quite easily, and we have been, and we have to, in some circumstances, so that's not really an argument for me, but… yeah, even… even… even giving that, I don't… I don't really see a much better way than… than… than… than… than doing this right now. I'm… Even though I don't see a better way, I still find it incredibly ugly.",
+              "translation": "음, 딱히 그렇지는 않습니다. 저는... 그냥... 모르겠습니다, 다른 스토리지 세그먼트(storage segment)들과 다르게 동작하는 새로운 스토리지 세그먼트를 만든다는 게 제게는 너무 이상하게 느껴집니다. 음... 저는... 말씀드렸듯이, 글로 썼듯이, 지금으로서는 이것보다 더 나은 방법이 딱히 보이지 않습니다. 3,000 가스를 바꾸고 싶지 않다는 논거가 타당하다고는 생각하지 않습니다. 우리는 프리컴파일(precompile)의 비용을 꽤 쉽게 바꿀 수 있어야 하고, 실제로 그렇게 해왔고, 어떤 상황에서는 그래야만 하기 때문에, 제게는 그게 그다지 논거가 되지 않습니다. 하지만... 네, 그렇다 하더라도, 저는... 지금 이렇게 하는 것보다 훨씬 나은 방법은 딱히 보이지 않습니다. 저는... 더 나은 방법이 보이지 않긴 하지만, 그래도 이건 여전히 몹시 추하다고 생각합니다."
+            },
+            {
+              "speaker": "Ansgar Dietrichs",
+              "text": "제안된 대로 데브넷에 넣는 것을 추천하지만 최근 결정들에 대한 확신을 얻기 위해 이번 주 후반이나 다음 주 초에 한 번 더 검토 라운드가 필요하다.",
+              "timestamp": "00:37:16",
+              "original": "Yeah, plus one to what Marius Cisner said. I basically, I think I would recommend that we put it into the devnet as is, as proposed by… as proposed in this latest version. I would also, though, say, and that, I think applies, actually. like, no one wants to hear this, but I do believe… I see this pattern on quite a few related topics right now, where basically, like, we, in some sense, really need to sprint, obviously, to get this out of the door, but we are also making a lot of, like. decisions that everyone kind of, like, has a feeling, like, a little bit like Marius. I think there's several of these topics, I do think, realistically. we need to have one last round, like, maybe that's later this week, maybe that's early next week, I don't know, where we look at everything and we really get to at least some sort of reasonably high level of confidence that the approaches we have chosen are the right approaches. there's two… two failure cases, right? We can be too slow with Hegota, but we can also ship a Hegota that we regret for the next 20 years. I don't want us to make either case, either… basically to follow either trap, or not right now, I'm… I'm even more worried about us making the wrong decisions rather than us being slow. So just wanted to say that we can't just blindly rush either.",
+              "translation": "네, 마리우스 시스너(Marius Cisner)가 말씀하신 것에 더하고 싶습니다. 기본적으로 저는 이걸 제안된 그대로, 즉 이 최신 버전에서 제안된 대로 데브넷(devnet)에 넣는 것을 추천드립니다. 다만 이것도 말씀드리고 싶은데, 실제로 해당된다고 생각합니다. 아무도 듣고 싶어 하지 않겠지만, 저는... 지금 꽤 여러 관련 주제들에서 이런 패턴을 보고 있습니다. 즉 우리는 어떤 의미에서는 이걸 세상에 내놓기 위해 정말로 스프린트를 해야 하지만, 동시에 다들 마리우스와 좀 비슷한 느낌을 받는 그런 결정들을 많이 내리고 있다는 겁니다. 이런 주제가 여러 개 있다고 생각하고, 현실적으로 우리는 마지막으로 한 번 더 라운드를 가져야 한다고 생각합니다. 어쩌면 이번 주 후반이나 다음 주 초가 될 수도 있는데, 모르겠습니다만, 거기서 모든 것을 살펴보고 우리가 선택한 접근법들이 옳은 접근법이라는 데 대해 적어도 어느 정도 합리적으로 높은 수준의 확신을 얻어야 합니다. 실패 사례는 두 가지가 있죠? 우리는 헤고타(Hegota)를 너무 늦게 할 수도 있지만, 반대로 앞으로 20년간 후회할 헤고타를 출시할 수도 있습니다. 저는 우리가 둘 중 어느 쪽의 함정에도 빠지지 않기를 바랍니다. 지금은... 저는 우리가 느린 것보다 잘못된 결정을 내리는 것을 더 걱정하고 있습니다. 그래서 우리가 무작정 서둘러서는 안 된다는 말씀을 드리고 싶었습니다."
+            }
+          ],
+          "quote": {
+            "text": "이것은 EVM에 또 다른 해시맵을 더하는 것이고, 일종의 새로운 상태다. 솔직히 말해 이건 제정신이 아니다.",
+            "original": "This is another hash map that we'll add to the EVM, and it's some new state, and yeah, honestly, this is insane.",
+            "speaker": "Paweł Bylica",
+            "timestamp": "00:19:40"
+          }
+        },
+        {
+          "title": "프레임 안에서 셀프디스트럭트를 금지할 것인가",
+          "intro": "셀프디스트럭트 옵코드는 계좌를 지우는 위험한 동작과 코드 실행 없이 잔액을 보내는 유용한 동작을 공유하는데, EIP-8141이 둘 다 프레임 안에서 금지하면서 실제 운영 중인 컨트랙트가 깨질 위험이 불거졌다.",
+          "decision": "CFI 결정 01:08:02",
+          "positions": [
+            {
+              "speaker": "jochem-brouwer",
+              "text": "셀프디스트럭트는 사실 같은 옵코드를 공유하는 두 동작이다. 실행의 89%는 잔액만 보내는 센드올이고 11%만이 계좌를 지우는 위험한 동작이다. 지금처럼 둘 다 프레임에서 금지하면 솔레이디의 강제송금 폴백 같은 실사용 기능이 깨지므로, 전부 센드올로 바꾸는 EIP-4758을 대신 적용해야 한다.",
+              "timestamp": "00:45:04",
+              "original": "Yeah, thanks, thanks, Mario. I… first one general comment I wanted to make regarding the frame transactions, because, this is just a comment, I don't want to start a discussion on this, but seeing frames as ineffable transactions is, I think, a very dangerous take, because this is not true. There are certain things, certain mechanics which leak into the next frame, like the warm slots and the warm addresses, and also stuff like a state gas of previous frames being updated, which you can't carry via the frame barrel. So, I think it is not entirely correct to see frames like this, so it can be seen somewhat as, like. A new kind of transactions, but we have to realize that things are leak from previous transactions. So that's a general comment. Okay, I want to talk about protocol's most favorite opcode, which is the self-destruct opcode. 10 people see their screen. Yeah, thank you, thank you, okay. What I want to do in this short presentation is I want to first remove, I think, some confusion about this opcode, because I think that there's a lot of confusion about this thing. And then I want to propose against what we are proposing now, that is banning the self-destruct opcodes in frames. The first thing is that I want to… To revisit, like, what is the self-destruct opcode, because currently it's actually two opcodes, which… well, two operations which share the same opcodes, that's how it should be seen. If you call the consensus the opcode, which is the opCode 0xFF, so OpCode…",
+              "translation": "네, 감사합니다, 마리오. 저는... 먼저 프레임 트랜잭션(frame transactions)에 관해 일반적인 코멘트 하나를 드리고 싶습니다. 이건 그냥 코멘트일 뿐이고 이걸로 토론을 시작하고 싶지는 않습니다만, 프레임을 형언할 수 없는(ineffable) 트랜잭션으로 보는 것은 제 생각에 매우 위험한 관점입니다. 왜냐하면 이건 사실이 아니기 때문입니다. 다음 프레임으로 새어나가는 특정한 것들, 특정한 메커니즘들이 있습니다. 웜 슬롯(warm slot)과 웜 어드레스(warm address) 같은 것들, 그리고 프레임 배럴(frame barrel)을 통해서는 가져갈 수 없는, 이전 프레임의 스테이트 가스(state gas)가 업데이트되는 것과 같은 것들이 있습니다. 그래서 프레임을 이렇게 보는 것은 완전히 옳지는 않다고 생각합니다. 어느 정도는 새로운 종류의 트랜잭션으로 볼 수는 있지만, 이전 트랜잭션들로부터 새어나오는 것들이 있다는 걸 인식해야 합니다. 이게 일반적인 코멘트였고요. 자, 이제 프로토콜에서 가장 인기 있는 오피코드(opcode), 즉 셀프디스트럭트 오피코드(self-destruct opcode)에 대해 이야기하고 싶습니다. 열 분 정도 화면이 보이시네요. 네, 감사합니다, 감사합니다, 좋습니다. 이 짧은 발표에서 제가 하고 싶은 것은, 먼저 이 오피코드에 대한 혼란을 좀 없애고 싶습니다. 이것에 대해 혼란이 많다고 생각하기 때문입니다. 그러고 나서 지금 우리가 제안하고 있는 것, 즉 프레임에서 셀프디스트럭트 오피코드를 금지하는 것에 반대하는 제안을 드리고 싶습니다. 먼저 하고 싶은 것은... 셀프디스트럭트 오피코드가 무엇인지 다시 짚어보는 것입니다. 왜냐하면 현재 이건 사실 두 개의 오피코드이기 때문입니다. 즉... 같은 오피코드를 공유하는 두 개의 연산(operation)이라고 보는 게 맞습니다. 컨센서스(consensus)에서 부르는 오피코드, 즉 오피코드 0xFF를 호출하면, 그러니까 오피코드..."
+            },
+            {
+              "speaker": "Ben Adams",
+              "text": "결국 임시 컨트랙트 사용 사례가 깨지는 셈이다. 커뮤니티가 이미 TCREATE를 요구하며 반발했던 전례가 있는데, 이번엔 준비 기간이 6개월이 아니라 2개월밖에 안 된다는 점을 유의해야 한다.",
+              "timestamp": "00:54:23",
+              "original": "Yeah, on the… so, essentially, we're breaking the ephemeral contract use case, and so if you have something set up so that it's constantly using the same address. You called it… It's broken, and we had a lot of pushback on that for… from the community. And hence TCREATE, etc. And I'm just wondering… You know, since we've taken everything else out to ship this fork sooner, it's… it's like a very short notice to, you know, they might have had 6 months before, but now they've only got 2 months. To be prepared for it. It's just something to be aware of. Well, the… so if you're using an ephemeral contract, it's probably because you're trying to save gas, and you'd probably want to keep using the legacy transactions to do this in the meantime, rather than… I mean, I do prefer Jochem's proposal to… Other than the downsides, to do it for… Everything, so that there isn't a behavior difference between frames and, Legacy transactions, but it does mean, yeah, we are closing off. Thanks.",
+              "translation": "네, 그 부분에 대해서는... 그러니까 본질적으로 우리는 이페머럴 컨트랙트(ephemeral contract) 사용 사례를 깨뜨리고 있는 겁니다. 그래서 계속 같은 주소를 사용하도록 뭔가를 설정해 놓았다면... 그걸 뭐라고 부르셨죠... 그게 깨지는 거고, 커뮤니티로부터 그에 대한 반발이 많았습니다. 그래서 TCREATE 등이 나온 거고요. 그래서 저는 그냥 궁금한데... 이 포크를 더 빨리 출시하려고 다른 모든 걸 다 빼버렸으니, 이건... 통지 기간이 매우 짧은 셈입니다. 그러니까 전에는 6개월 정도 여유가 있었을 수도 있는데, 이제는 2개월밖에 없는 거죠. 그에 대비할 시간이요. 그냥 알아두셔야 할 부분입니다. 음, 그... 이페머럴 컨트랙트를 쓰고 있다면, 그건 아마 가스를 아끼려는 거고, 그동안에는 아마 레거시 트랜잭션(legacy transaction)을 계속 쓰고 싶으실 겁니다, 그보다는... 제 말은, 저는 요헴(Jochem)의 제안을 선호합니다... 단점들은 있지만, 이걸 모든 것에 대해 적용해서, 프레임과 레거시 트랜잭션 사이에 동작 차이가 없도록 하는 것 말입니다. 다만 그건 결국 문을 닫는다는 뜻이 되겠네요. 감사합니다."
+            },
+            {
+              "speaker": "Maria Silva",
+              "text": "임시 컨트랙트뿐 아니라 센드올 기능까지 같이 막히는 셈이라 더 나쁘다. 레거시 트랜잭션의 가스 문제를 해결하려고 프레임 트랜잭션의 기능을 희생시키는 거래는 공평해 보이지 않는다.",
+              "timestamp": "00:55:09",
+              "original": "I, I, I was going to ask, like. Because we will be doing that if we ship frames, thing. We'll be doing that for all self-destructs within frames, which will very soon Become the… the deep, like. after PQ, all the transactions will have to go through frames, right? And so I, I, I'm not sure I really… but, like, the developers will need to, like, do something anyways. And then you add on to the issues that Jochem discussed with the… with the send-all. Where now, not only the ephemeral accounts don't work, but the send-all also doesn't work, which is worse, in my opinion, so… I don't know, I don't think I'm very convinced by that argument, to be honest. It won't save you any gas after 8037, and that is the whole point, like… They… they wanted… initially, what they wanted was not to create, was to have the refunds. Which we didn't do in Glamsterdam. So it's not about functionality, it's really about the gas, but the issue is that if we do the frames thing, then we will be hurting functionality. So, this is to say, like, I'm not saying that ephemeral accounts is a use case that we shouldn't try to solve, but I'm saying, like, we are trying to… To help that use case in the legacy transac- transactions by hurting the send-all in frame transactions, and I… I… the trade-off doesn't seem… Fair, I guess.",
+              "translation": "저는, 저는, 여쭤보려던 게... 왜냐하면 프레임을 출시하면 우리가 그렇게 할 거니까요. 프레임 안의 모든 셀프디스트럭트에 대해 그렇게 할 건데, 이게 아주 곧... PQ 이후에는 모든 트랜잭션이 프레임을 거쳐야 하게 될 거잖아요? 그래서 저는, 저는 정말 확신이 안 서는데... 어쨌든 개발자들은 어떻게든 뭔가를 해야 할 겁니다. 그리고 거기에 요헴(Jochem)이 말씀하신 센드올(send-all) 관련 문제까지 더해지는데요. 이제는 이페머럴 어카운트(ephemeral account)만 작동하지 않는 게 아니라 센드올도 작동하지 않게 되는데, 제 생각엔 그게 더 나쁩니다. 그래서... 모르겠습니다만, 솔직히 저는 그 논거에 그다지 설득되지 않습니다. 8037 이후로는 어차피 가스를 전혀 절약해주지 못하는데, 그게 핵심이죠... 그들이... 그들이 원했던 건... 애초에 원했던 건 생성하지 않는 게 아니라 리펀드(refund)를 받는 거였습니다. 그건 우리가 글램스테르담(Glamsterdam)에서 하지 않았죠. 그러니까 이건 기능의 문제가 아니라 실제로는 가스의 문제인데, 문제는 우리가 프레임 작업을 하면 기능을 해치게 된다는 겁니다. 그러니까 이건, 제가 이페머럴 어카운트가 우리가 풀려고 하지 말아야 할 사용 사례라고 말하는 게 아니라, 우리가 레거시 트랜잭션에서 그 사용 사례를 돕기 위해 프레임 트랜잭션에서 센드올을 해치고 있다는 말씀을 드리는 거고, 저는... 저는... 그 트레이드오프가 공정해 보이지 않는다고 생각합니다."
+            },
+            {
+              "speaker": "Paweł Bylica",
+              "text": "TCREATE를 도입해도 새 옵코드라는 차이만 있을 뿐, 계좌를 비우고 논스를 0으로 되돌리는 동일한 문제를 프레임에서 그대로 일으킬 것이다.",
+              "timestamp": "00:57:58",
+              "original": "Yeah, I think we're missing the… TCREATE will cause the same issues with frames. It doesn't matter if it's new opcodes, like… self-destruct. It will… it will empty an account, and it will do zero in the nonce.",
+              "translation": "네, 저는 우리가... 놓치고 있다고 생각합니다. TCREATE도 프레임과 똑같은 문제를 일으킬 겁니다. 새로운 오피코드든 아니든 상관없습니다, 셀프디스트럭트처럼요. 그건... 계정을 비울 것이고, 논스(nonce)를 0으로 만들 겁니다."
+            },
+            {
+              "speaker": "spencer",
+              "text": "레거시 트랜잭션과 프레임 트랜잭션이 동일하게 동작하는 편이 낫다고 보고 데브넷-1에 EIP-4758을 추가하는 데 찬성한다.",
+              "timestamp": "01:01:57",
+              "original": "Yeah, I guess I just wanted to, like, put my understanding in on this. So, like, I guess there's, like, 3 things, so… There's obviously… so, with banning self-destructors, the issue with the fallback for… for the safes, with… Only doing the deactivate self-destruct, then… people that rely on it, like, see Milos in the chat. requires TCREATE, And I guess we can't… on the third thing, like, we can't… I guess the feeling is we can't… we don't want to spend time to add TCREATE this fork just because it has complications with frames and will slow us down, so… There seems to be, like, a trade-off in both cases, but personally… Mmm… I feel like adding… Jochem's changes feels… feels good, and kind of what… what Ben said, it is nice to have legacy transactions and frame transactions do the same thing. But yeah, so personally, I would be in favor of adding it to devnet1.",
+              "translation": "네, 저는 그냥 이것에 대한 제 이해를 말씀드리고 싶었습니다. 제 생각에는 세 가지가 있는 것 같은데... 먼저 명백히... 셀프디스트럭터(self-destructor)를 금지하면, 세이프(safe)들에 대한 폴백(fallback) 문제가 생기고... 디액티베이트 셀프디스트럭트(deactivate self-destruct)만 하게 되면, 그걸 의존하는 사람들은, 채팅에 보이는 밀로스(Milos)처럼, TCREATE가 필요하게 됩니다. 그리고 세 번째로는, 우리는... 이번 포크에 TCREATE를 추가하는 데 시간을 쓰고 싶지 않다는 느낌인 것 같습니다. 그게 프레임과 복잡한 문제를 일으키고 우리를 늦출 거니까요. 그래서... 양쪽 다 일종의 트레이드오프가 있는 것 같습니다만, 개인적으로는... 음... 요헴(Jochem)의 변경 사항을 추가하는 게 좋게 느껴지고, 벤(Ben)이 말씀하신 것처럼 레거시 트랜잭션과 프레임 트랜잭션이 같은 동작을 하는 게 좋다고 생각합니다. 그래서 개인적으로는 이걸 데브넷1(devnet1)에 추가하는 것에 찬성합니다."
+            }
+          ],
+          "quote": {
+            "text": "지금 우리가 하려는 건 매우 파괴적인 행동이다. 프레임 트랜잭션에서 이 옵코드의 두 동작, 즉 센드올과 셀프디스트럭트를 둘 다 금지하려 하기 때문이다.",
+            "original": "What we are currently doing is a very destructive behavior, because we are going to ban this opcode in all behaviors, both the send-all and the self-destruct, in-frame transactions.",
+            "speaker": "jochem-brouwer",
+            "timestamp": "00:45:04"
+          }
+        },
+        {
+          "title": "프레임의 가스 회계, 상태 가스인가 리저버 가스인가",
+          "intro": "프레임 트랜잭션은 실행 가스와 상태 가스를 분리해 쓰는데 레거시 트랜잭션의 리저버(reservoir)와 동작이 달라, 앱 개발자가 두 가지 코드 경로를 따로 짜야 하는 문제가 제기됐다.",
+          "positions": [
+            {
+              "speaker": "jochem-brouwer",
+              "text": "프레임의 상태 가스는 레거시 트랜잭션의 리저버처럼 동작하지 않아, 상태 가스가 바닥나면 실행 가스가 남아 있어도 즉시 아웃오브가스가 난다. 이는 클라이언트가 두 가지 가스 회계 모델을 구현해야 한다는 뜻이므로, 프레임 가스도 EIP-8037처럼 리저버 가스로 재정의하자고 제안하지만 데브넷-1에 넣기엔 너무 큰 변경이다.",
+              "timestamp": "01:08:42",
+              "original": "Yes, that's about this change to frames, which is… I don't have slides for this one. I will be quick about this. The current way our frame is specified is that we have two, A frame has two gas limits. The first is execution gas limit, the second is state gas limit. The problem is that in the current way, how frames are defined, the state gas varies differently than the state gas in non-frame transactions, and with this, I mean that the state gas is not a direct map to the reservoir of the non-framed transactions. I think this is problematic, because we could For instance, we already know that many apps are inspecting the gas left opcode. In-frame transactions, if we would, for instance, do a gas check, like, if gas left is more than 10 million, for instance, then we assume that almost… well, most normal operations would succeed. The problem is, in current definition, in frame transactions, if there is no state gas left, and you are going to create, like, an account or a new storage slot. Then this goes out of gas, immediately, because there's no state gas available. So, the rule in frame transactions is that you cannot spend execution gas to be used on state gas, and this is different than what we are doing in non-frame transactions, because you can spend execution gas on frame transactions just fine. The problem with this is… so this problem is both on the app side and also on the client side, because now clients have to develop two different kinds of EVM. The one with…",
+              "translation": "네, 이건 프레임에 대한 이 변경 사항에 관한 건데... 이건 슬라이드가 없습니다. 빨리 말씀드리겠습니다. 현재 우리의 프레임이 명시된 방식은, 프레임이 두 개의 가스 리밋(gas limit)을 가진다는 겁니다. 첫 번째는 실행 가스 리밋(execution gas limit)이고, 두 번째는 스테이트 가스 리밋(state gas limit)입니다. 문제는 현재 프레임이 정의된 방식에서는, 스테이트 가스가 비프레임 트랜잭션(non-frame transaction)의 스테이트 가스와 다르게 변동한다는 겁니다. 이 말은 스테이트 가스가 비프레임 트랜잭션의 리저버(reservoir)에 직접 매핑되지 않는다는 뜻입니다. 저는 이게 문제가 된다고 생각하는데, 왜냐하면... 예를 들어, 우리는 이미 많은 앱들이 가스레프트 오피코드(gas left opcode)를 검사한다는 걸 알고 있습니다. 프레임 내 트랜잭션에서, 예를 들어 가스 체크를 해서, 가스레프트가 가령 1천만보다 많으면, 거의... 뭐, 대부분의 정상적인 작업이 성공할 거라고 가정한다고 해봅시다. 문제는, 현재 정의에서는, 프레임 트랜잭션에서 스테이트 가스가 남아있지 않은데 계정이나 새로운 스토리지 슬롯 같은 걸 생성하려고 하면, 스테이트 가스가 전혀 없기 때문에 즉시 아웃오브가스(out of gas)가 된다는 겁니다. 그래서 프레임 트랜잭션의 규칙은 실행 가스를 스테이트 가스에 쓸 수 없다는 건데, 이건 우리가 비프레임 트랜잭션에서 하는 것과 다릅니다. 왜냐하면 비프레임 트랜잭션에서는 실행 가스를 그냥 잘 쓸 수 있기 때문입니다. 이것의 문제는... 그러니까 이 문제는 앱 쪽에도 있고 클라이언트 쪽에도 있는데, 왜냐하면 이제 클라이언트들이 두 가지 다른 종류의 EVM을 개발해야 하기 때문입니다. 하나는..."
+            },
+            {
+              "speaker": "lightclient",
+              "text": "이 방향에는 동의한다. 레거시 EOA 트랜잭션을 몇 년 안에 비활성화한다면, EVM에서 리저버 자체를 완전히 없앨 수도 있다는 게 장기적으로 좋은 목표다.",
+              "timestamp": "01:11:28",
+              "original": "I'll do it a little bit. I feel… I feel like it's something that we may just end up having to do. Fundamentally, it may be too much of a breaking change to ship. But I would say, like. I would say we should spend the next week or two looking into this more. So on devnet 1, we kind of keep as is, and we kind of tentatively plan for this for devnet 2. Like, my ideal outcome is that We're able to see the breakage that would come from leaving it as is, and if we're able to determine that it's not significant enough to not go forward with, we should think about a world where you know, in the next few years, we might actually totally disable the legacy EOA transactions. Which would kind of give us this ability to fully remove the reservoir from the EVM. So, that's, like, one… one thing to keep in the back of the mind, like, one goal to have with the frame transaction here is that if we… do this correctly, we might be able to fully remove that reservoir, which I think is good, because I think the reservoir adds a lot of complication, and it's very unclear to users and developers how it actually works.",
+              "translation": "조금 말씀드리겠습니다. 저는... 이건 결국 우리가 해야만 하게 될 일일 수도 있다고 느낍니다. 근본적으로 출시하기엔 브레이킹 체인지(breaking change)가 너무 클 수도 있습니다. 하지만 저는, 앞으로 한두 주 정도 이걸 더 들여다봐야 한다고 말씀드리고 싶습니다. 그래서 데브넷1에서는 일단 현재 그대로 유지하고, 데브넷2에서 이걸 잠정적으로 계획해보는 겁니다. 제 이상적인 결과는, 현재 그대로 두었을 때 생길 브레이키지(breakage)를 확인할 수 있고, 그게 진행을 막을 만큼 심각하지 않다고 판단할 수 있다면, 앞으로 몇 년 안에 레거시 EOA 트랜잭션을 완전히 비활성화하는 세상을 생각해볼 수 있다는 겁니다. 그렇게 되면 EVM에서 리저버(reservoir)를 완전히 제거할 수 있는 능력을 갖게 되는 거죠. 그러니까 이게, 마음 한켠에 간직해야 할 한 가지인데, 프레임 트랜잭션에 대해 가져야 할 목표 중 하나는, 우리가 이걸 제대로 해낸다면 그 리저버를 완전히 제거할 수 있을지도 모른다는 겁니다. 저는 이게 좋다고 생각하는데, 왜냐하면 리저버가 많은 복잡성을 더하고, 사용자와 개발자들에게 그게 실제로 어떻게 작동하는지 매우 불명확하기 때문입니다."
+            },
+            {
+              "speaker": "Maria Silva",
+              "text": "원칙적으로는 동의하지만 상태 가스 환급분이 프레임 경계를 넘어 다음 프레임으로 새어 들어갈 수 있다는 점이 마음에 걸린다. 환급은 각 프레임 안에 가두고 지금은 호환성을 위해 리저버를 프레임에 추가했다가 사람들이 프레임으로 충분히 옮겨간 뒤 분리된 한도 방식으로 전환하는 단계적 접근을 제안한다.",
+              "timestamp": "01:12:47",
+              "original": "So I am still reviewing the proposal exactly, but I do agree that this is something that we might need to do, so this is not, like, the ideal way, because ideally, like, transactions would set different limits, and then track them really separately. So, but I think what we can try to do is, like, if we need for now to make the two gas accounting similar, we introduce the reservoir into frames, but we try to do it in a way that then we can change in the future. So we already put the… and I think Jochem's PR already does this, in a way, Where we try to keep the structure of frames in a way that is extendable in the future to the multi-limits use case. And then we have everyone That's… after we launch Hegota, people will start to migrate to PQ, then they will start to use frames, and… use more and more frames, and the legacy transactions will stop being used. And so that is a time where it might be a good point in time where we actually introduce A design where we just… Stop the reservoir, and that will… would make legacy transactions work worse. But because everyone is already using frames, then the accounting in frames could be the split limit accounting that we want. So I think this could be, like, a… Sort of a compromise, where for now we make frames a little less optimal, so that we don't break a lot of… contracts while people are still using legacy and frames, and then as time bonds and more and more people use frames, we kind of switch and have the two limits. And the……",
+              "translation": "그래서 저는 아직 이 제안을 정확히 검토하는 중이긴 합니다만, 이게 우리가 해야 할 수도 있는 일이라는 데는 동의합니다. 다만 이게 이상적인 방법은 아닌데, 이상적으로는 트랜잭션이 서로 다른 리밋을 설정하고 그걸 완전히 별도로 추적해야 하기 때문입니다. 하지만 저는 우리가 시도해볼 수 있는 건, 지금 당장 두 가스 어카운팅(accounting)을 비슷하게 맞출 필요가 있다면, 리저버(reservoir)를 프레임에 도입하되 나중에 바꿀 수 있는 방식으로 하는 거라고 생각합니다. 그래서 우리는 이미... 요헴(Jochem)의 PR이 어느 정도 이미 이렇게 하고 있다고 생각하는데, 거기서는 프레임의 구조를 나중에 멀티리밋(multi-limit) 사용 사례로 확장 가능한 방식으로 유지하려 하고 있습니다. 그리고 그 다음에 우리는 모두가... 그러니까, 헤고타(Hegota)를 출시하고 나면 사람들이 PQ로 마이그레이션(migration)하기 시작할 거고, 그러면 프레임을 사용하기 시작할 거고, 프레임을 점점 더 많이 사용하게 되면서 레거시 트랜잭션은 점점 쓰이지 않게 될 겁니다. 그리고 그때가 바로 우리가 실제로... 그냥 리저버를 중단하는 설계를 도입하기에 좋은 시점일 수 있습니다. 그렇게 되면 레거시 트랜잭션은 더 나쁘게 작동하게 되겠지만, 이미 모두가 프레임을 쓰고 있을 것이기 때문에, 프레임에서의 어카운팅은 우리가 원하는 분리된 리밋 어카운팅(split limit accounting)이 될 수 있습니다. 그래서 저는 이게 일종의... 타협안이 될 수 있다고 생각합니다. 지금은 프레임을 조금 덜 최적화된 상태로 만들어서, 사람들이 아직 레거시와 프레임을 둘 다 쓰고 있는 동안 많은 컨트랙트들이 깨지지 않도록 하고, 시간이 지나면서 점점 더 많은 사람들이 프레임을 쓰게 되면 전환해서 두 개의 리밋을 갖도록 하는 겁니다. 그리고..."
+            }
+          ],
+          "quote": {
+            "text": "다음 한두 주는 이 문제를 더 들여다봐야 한다고 본다. 이상적으로는, 레거시 EOA 트랜잭션을 완전히 비활성화할 수 있는 세상이 와서 EVM에서 리저버 자체를 완전히 없앨 수 있는 것이다.",
+            "original": "I would say we should spend the next week or two looking into this more. My ideal outcome is that we're able to... totally disable the legacy EOA transactions, which would give us this ability to fully remove the reservoir from the EVM.",
+            "speaker": "lightclient",
+            "timestamp": "01:11:28"
+          }
+        }
+      ],
+      "speakers": [
+        {
+          "label": "Mario Vega",
+          "name": "Mario Vega",
+          "org": "EF",
+          "role": "테스팅, ACDT 진행",
+          "handle": "elbuenmayini",
+          "avatar": "https://pbs.twimg.com/profile_images/1616232824415342592/Wly-1ddA_400x400.jpg",
+          "share": 0.228
+        },
+        {
+          "label": "jochem-brouwer",
+          "name": "Jochem Brouwer",
+          "org": "EF",
+          "role": "EthereumJS · EIP-8037 공동 저자",
+          "share": 0.159
+        },
+        {
+          "label": "Justin Traglia",
+          "name": "Justin Traglia",
+          "org": "EF",
+          "role": "보안",
+          "handle": "JustinTraglia",
+          "avatar": "https://pbs.twimg.com/profile_images/1648459994256543744/fn_SnKW5_400x400.jpg",
+          "share": 0.09
+        },
+        {
+          "label": "Maria Silva",
+          "name": "Maria Silva",
+          "role": "EIP-8037 제1저자",
+          "handle": "misilva73",
+          "avatar": "https://pbs.twimg.com/profile_images/1551690804594458624/elGlKFpy_400x400.jpg",
+          "share": 0.084
+        },
+        {
+          "label": "lightclient",
+          "name": "lightclient (Matt Garnett)",
+          "org": "EF",
+          "role": "geth",
+          "handle": "lightclients",
+          "avatar": "https://pbs.twimg.com/profile_images/1554130973935030274/wHWuxuTT_400x400.jpg",
+          "share": 0.075
+        },
+        {
+          "label": "Toni Wahrstätter",
+          "name": "Toni Wahrstätter",
+          "org": "EF",
+          "role": "리서처",
+          "handle": "nero_eth",
+          "avatar": "https://pbs.twimg.com/profile_images/1858347774129094657/xUc7IS2K_400x400.jpg",
+          "share": 0.069
+        },
+        {
+          "label": "Paweł Bylica",
+          "name": "Paweł Bylica",
+          "org": "EF",
+          "role": "evmone",
+          "handle": "chfast",
+          "avatar": "https://pbs.twimg.com/profile_images/849982543982145536/mRbvphSB_400x400.jpg",
+          "share": 0.059
+        },
+        {
+          "label": "Ben Adams",
+          "name": "Ben Adams",
+          "org": "Nethermind",
+          "handle": "ben_a_adams",
+          "avatar": "https://pbs.twimg.com/profile_images/1282411238602006529/l4lHaQHE_400x400.jpg",
+          "share": 0.05
+        },
+        {
+          "label": "spencer",
+          "name": "Spencer Taylor-Brown",
+          "org": "EF",
+          "role": "테스팅",
+          "share": 0.048
+        },
+        {
+          "label": "Parithosh Jayanthi",
+          "name": "Parithosh Jayanthi",
+          "org": "EF DevOps",
+          "handle": "parithosh_j",
+          "avatar": "https://pbs.twimg.com/profile_images/1257719305459904512/x5MkzrAf_400x400.jpg",
+          "share": 0.042
+        },
+        {
+          "label": "Etan (Nimbus)",
+          "name": "Etan",
+          "share": 0.021
+        },
+        {
+          "label": "Ansgar Dietrichs",
+          "name": "Ansgar Dietrichs",
+          "org": "EF",
+          "role": "리서처",
+          "handle": "adietrichs",
+          "avatar": "https://pbs.twimg.com/profile_images/1575685906786402304/P5UbjDt6_400x400.jpg",
+          "share": 0.018
+        },
+        {
+          "label": "Marius Van Der Wijden (M)",
+          "name": "Marius van der Wijden",
+          "org": "EF",
+          "role": "geth",
+          "handle": "vdWijden",
+          "avatar": "https://pbs.twimg.com/profile_images/1334610351976026113/o0FQPHZX_400x400.jpg",
+          "share": 0.017
+        },
+        {
+          "label": "frangio",
+          "name": "frangio",
+          "share": 0.015
+        },
+        {
+          "label": "Ben Edgington",
+          "name": "Ben Edgington",
+          "share": 0.012
+        },
+        {
+          "label": "Dima Gusakov | Lido",
+          "name": "Dima Gusakov",
+          "org": "Lido",
+          "share": 0.009
+        }
+      ],
+      "chat": [
+        {
+          "speaker": "Sirius",
+          "text": "EIP-8151과 EIP-8141 간 지갑 마이그레이션 관점에서 보면, VOUCH가 어떤 저장 방식을 쓰든 같은 프레임 트랜잭션 안에서 VERIFY 프레임에서 실행 프레임으로 정보가 넘어가면서도 트랜잭션 끝에서는 깨끗이 지워져야 한다. 그렇지 않으면 프레임 간 온보딩이 깨진다.",
+          "timestamp": "00:24:03"
+        },
+        {
+          "speaker": "Ansgar Dietrichs",
+          "text": "개인적으로는 프레임에 묶이지 않는 더 단순한 방식, 즉 누구나 호출해 자신의 ECDSA 서명을 유효하다고 저장할 수 있는 범용 컨트랙트를 ecRecover가 조회하는 방식을 선호한다. 다른 체인에서도 그대로 쓸 수 있고 새 장치가 필요 없다는 장점이 있다.",
+          "timestamp": "00:32:35"
+        },
+        {
+          "speaker": "Marius Van Der Wijden (M)",
+          "text": "언젠가 우리 발목을 잡을 꽤 끔찍한 땜질이라고 생각하지만, 지금으로서는 더 나은 방법이 보이지 않는다.",
+          "timestamp": "00:35:46"
+        }
+      ],
+      "glossary": [
+        {
+          "term": "프레임(Frames)",
+          "def": "여러 사용자의 서명과 호출을 하나의 트랜잭션 단위로 묶어 실행하는 새 트랜잭션 형식, EIP-8141의 핵심"
+        },
+        {
+          "term": "SFI/CFI/PFI/DFI",
+          "def": "포크 후보 EIP의 단계 표시. SFI(포함 확정) · CFI(포함 검토, 데브넷 테스트) · PFI(포함 제안) · DFI(제외)"
+        },
+        {
+          "term": "VOUCH 옵코드",
+          "def": "프레임 간에 서명 승인 여부를 전달하되 ecRecover 뒤에서만 읽을 수 있게 만든 새 EVM 명령(EIP-8565)"
+        },
+        {
+          "term": "일시적 저장소(Transient Storage, TSTORE)",
+          "def": "트랜잭션이 끝나면 자동으로 지워지는 임시 저장 공간"
+        },
+        {
+          "term": "SENDALL",
+          "def": "수신자의 코드를 실행하지 않고 계좌 잔액 전체를 보내는, 셀프디스트럭트의 비파괴적 동작"
+        },
+        {
+          "term": "리저버 가스(Reservoir gas)",
+          "def": "EIP-8037에서 정의된, 남은 실행 가스를 상태 변경 비용에도 쓸 수 있게 하는 가스 회계 모델"
+        },
+        {
+          "term": "헤고타(Hegota)",
+          "def": "현재 준비 중인 다음 이더리움 포크의 코드명"
+        },
+        {
+          "term": "이자르(Izar)",
+          "def": "헤고타 이후를 겨냥한 포크 코드명, 양자내성(PQ) 기능 후보가 논의되는 단계"
+        }
+      ],
+      "eips": [
+        4758,
+        8141,
+        8151,
+        8565
+      ]
+    },
     {
       "id": "acde-251",
       "series": "acde",
@@ -25148,14 +25592,14 @@
   "status": {
     "currentFork": {
       "name": "글램스테르담",
-      "stage": "메인넷 대기 단계",
-      "line": "후디 12월15일 포크 완료 · 메인넷 1월26일 확정"
+      "stage": "메인넷 준비 단계",
+      "line": "후디 12월15일 포크 성공 · 메인넷 2027년1월26일 확정"
     },
     "nextFork": {
       "name": "헤고타",
-      "stage": "범위 확정 중",
-      "line": "SFI 6건 확정 · 데브넷1 12/21 목표 · 스펙동결 12/29 시도"
+      "stage": "데브넷1 준비 중",
+      "line": "데브넷1 스펙 12월21~22일 공개 · 동결목표 12월29일"
     },
-    "basis": "acde-251"
+    "basis": "acdt-108"
   }
 }
