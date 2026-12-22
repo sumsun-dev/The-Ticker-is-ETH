@@ -128,12 +128,12 @@ const Roadmap: React.FC = () => {
                             <li className="flex items-center gap-1.5"><span className="font-bold text-amber-400" aria-hidden>?</span>{T('실현 여부 불확실', 'Uncertain')}</li>
                         </ul>
                     </div>
-                    <p className="md:hidden mb-2 text-xs text-theme-text-muted">{T('옆으로 밀어서 보기', 'Swipe to see more')}</p>
+                    <p className="xl:hidden mb-2 text-xs text-theme-text-muted">{T('옆으로 밀어서 보기', 'Swipe to see more')}</p>
                     <div className="overflow-x-auto rounded-xl border border-theme-border">
                         <table className="w-full min-w-[1040px] table-fixed border-collapse text-sm">
                             <thead>
                                 <tr className="bg-theme-surface">
-                                    <th scope="col" className="sticky left-0 z-10 bg-theme-bg shadow-[6px_0_8px_-6px_rgba(0,0,0,0.6)] md:shadow-none w-20 p-3 text-left text-xs font-medium text-theme-text-muted">{T('층', 'Layer')}</th>
+                                    <th scope="col" className="sticky left-0 z-10 bg-theme-bg shadow-[6px_0_8px_-6px_rgba(0,0,0,0.6)] xl:shadow-none w-20 p-3 text-left text-xs font-medium text-theme-text-muted">{T('층', 'Layer')}</th>
                                     {STRAWMAP_FORKS.map((f) => (
                                         <th key={f.name} scope="col" className="p-3 text-left align-bottom">
                                             {'slug' in f ? (
@@ -151,7 +151,7 @@ const Roadmap: React.FC = () => {
                             <tbody>
                                 {LAYERS.map((l) => (
                                     <tr key={l.key} className="border-t border-theme-border">
-                                        <th scope="row" className={`sticky left-0 z-10 bg-theme-bg shadow-[6px_0_8px_-6px_rgba(0,0,0,0.6)] md:shadow-none p-3 text-left align-top text-xs font-bold ${LAYER_TEXT[l.key]}`}>
+                                        <th scope="row" className={`sticky left-0 z-10 bg-theme-bg shadow-[6px_0_8px_-6px_rgba(0,0,0,0.6)] xl:shadow-none p-3 text-left align-top text-xs font-bold ${LAYER_TEXT[l.key]}`}>
                                             {l.name}
                                         </th>
                                         {grid[l.key as 'cl' | 'dl' | 'el'].map((cell, i) => (

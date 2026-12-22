@@ -6,9 +6,9 @@ import { eipUrl, loadEips, type EipRecord } from '../data/eipsData';
 import { loadErcIndex, loadErcList } from '../data/ercsData';
 import { standardHref } from '../utils/ercs';
 import { loadEthCalls, type CallRecord } from '../data/ethCallsData';
-import { inclusionLabel, inclusionOf, journeyOf } from '../utils/eips';
+import { eipTerm, inclusionLabel, inclusionOf, journeyOf } from '../utils/eips';
 import { dotDate, STATUS_DOT, STATUS_TEXT } from '../utils/calls';
-import { LT } from '../utils/lang';
+import { LT, T } from '../utils/lang';
 
 const H2 = 'text-xl md:text-2xl font-bold';
 const SIDE_H = 'text-sm font-bold mb-3';
@@ -38,9 +38,11 @@ const EipDetail: React.FC = () => {
     usePageMeta({
         title: r ? `EIP-${n} ${r.titleKo}` : `EIP-${number ?? ''}`,
         description: r?.summary ?? t('description'),
+        descriptionHint: T('EIP 원문과 코어 개발자 콜 기록을 바탕으로 쉽게, 그리고 깊게 풀어 쓴 한국어 해설입니다.', 'A plain-language and in-depth explainer written from the EIP spec and core developer call records.'),
         canonical: `/eips/${number ?? ''}`,
         type: 'article',
         publishedTime: r?.generatedAt.slice(0, 10),
+        noindex: records !== null && !r,
     });
 
     if (records === null) {
@@ -224,9 +226,9 @@ const EipDetail: React.FC = () => {
                             <h2 className={SIDE_H}>{t('detail.facts')}</h2>
                             <dl className="grid grid-cols-[5rem_minmax(0,1fr)] gap-x-3 gap-y-2.5 text-sm">
                                 <dt className="text-theme-text-muted">{t('detail.type')}</dt>
-                                <dd>{[r.meta.type, r.meta.category].filter(Boolean).join(' · ')}</dd>
+                                <dd>{[r.meta.type, r.meta.category].filter((x): x is string => !!x).map(eipTerm).join(' · ')}</dd>
                                 <dt className="text-theme-text-muted">{t('detail.status')}</dt>
-                                <dd>{r.meta.status}</dd>
+                                <dd>{eipTerm(r.meta.status)}</dd>
                                 <dt className="text-theme-text-muted">{t('detail.created')}</dt>
                                 <dd className="tabular-nums">{dotDate(r.meta.created)}</dd>
                                 {inc?.fork && (

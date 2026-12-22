@@ -181,6 +181,7 @@ const EventDevcon8: React.FC = () => {
     usePageMeta({
         title: T('Devcon 8 India 현장 리포트', 'Devcon 8 India report'),
         description: T('뭄바이에서 열린 Devcon 8의 주요 발표와 소식, 다음 Devcon 리스본 개최 소식을 정리했습니다.', 'Key talks and news from Devcon 8 in Mumbai, plus the announcement of the next Devcon in Lisbon.'),
+        descriptionHint: T('Devcon 8 주요 발표 요약과 행사 기간 공식 소식을 한국어로 모았습니다.', 'Summaries of the key Devcon 8 talks and the official news from the week.'),
         image: DEVCON8_IMAGES.keyVisual,
     });
     const [topic, setTopic] = useState<Devcon8Topic | 'all'>('all');
@@ -189,13 +190,13 @@ const EventDevcon8: React.FC = () => {
     return (
         <div className="min-h-screen pt-20 pb-20">
             <header className="relative overflow-hidden border-b border-theme-border-secondary">
-                <img src={DEVCON8_IMAGES.keyVisual} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover opacity-45" />
+                <img src={DEVCON8_IMAGES.keyVisual} alt="" aria-hidden fetchPriority="high" decoding="async" className="absolute inset-0 h-full w-full object-cover opacity-45" />
                 <div className="absolute inset-0 bg-gradient-to-r from-theme-bg via-theme-bg/80 to-theme-bg/30" />
                 <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-theme-bg" />
                 <div className="container relative mx-auto grid max-w-5xl items-center gap-10 px-6 pt-10 pb-12 md:grid-cols-[1.15fr_0.85fr]">
                     <div>
                         <Link to="/events?type=global" className="mb-8 inline-flex items-center gap-1.5 text-sm text-theme-text-muted hover:text-theme-text">
-                            <ArrowLeft size={14} /> Events
+                            <ArrowLeft size={14} /> {T('행사', 'Events')}
                         </Link>
                         <div className="text-xs font-semibold uppercase tracking-widest text-brand-accent">{T('외부 행사 리포트 · Ethereum Foundation', 'Event report · Ethereum Foundation')}</div>
                         <h1 className="mt-2 text-4xl font-bold tracking-tight text-theme-text sm:text-6xl">Devcon 8 India</h1>

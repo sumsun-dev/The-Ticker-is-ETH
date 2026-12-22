@@ -51,6 +51,13 @@
     background-color: var(--bg-primary);
     color: var(--text-primary);
   }
+
+  /* 제목 마지막 줄에 한 어절만 남지 않게 줄 길이를 고르게 나눈다 (text-balance 와 같은 값) */
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
 }
 
 /* Custom Scrollbar for a premium feel */

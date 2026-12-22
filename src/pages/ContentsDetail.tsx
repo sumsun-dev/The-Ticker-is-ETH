@@ -12,7 +12,9 @@ import { loadContentsIndex, loadResearchContent, type ResearchIndexItem } from '
 import { getAvatarFallbackUrl } from '../utils/members';
 import EthThumbnail from '../components/shared/EthThumbnail';
 import type { NewsFeedData } from '../types/news';
+import { T } from '../utils/lang';
 import usePageMeta from '../hooks/usePageMeta';
+import { parseReadMinutes } from '../utils/readTime';
 import { cleanCardText } from '../utils/cardText';
 import JsonLd from '../components/common/JsonLd';
 import { articleLd, breadcrumbLd } from '../utils/structuredData';
@@ -113,6 +115,7 @@ const ContentsDetail: React.FC = () => {
     usePageMeta({
         title: clean?.title ?? 'Contents',
         description: clean?.summary,
+        descriptionHint: T('Ethereum Collective Korea가 큐레이션한 이더리움 리서치·뉴스 콘텐츠입니다.', 'Ethereum research and news curated by Ethereum Collective Korea.'),
         image: post?.thumbnailUrl || undefined,
         canonical: id ? `/contents/${id}` : undefined,
         type: 'article',
@@ -171,6 +174,10 @@ const ContentsDetail: React.FC = () => {
         };
     }, [id, location.state, sessionEntry, isNewsItem]);
 
+    const hasImage = !!post?.thumbnailUrl;
+    // 본문에 같은 이미지가 이미 있으면 위에 한 번 더 깔지 않는다
+    const showLead = hasImage && !(content + htmlContent).includes(post!.thumbnailUrl);
+
     if (!post) {
         return (
             <div className="min-h-screen flex items-center justify-center text-theme-text">
@@ -186,21 +193,16 @@ const ContentsDetail: React.FC = () => {
         <div className="min-h-screen pb-20 overflow-x-hidden bg-theme-bg">
             {structuredData && <JsonLd data={structuredData} id="contents-detail" />}
             {/* Hero Header */}
-            <div className="relative h-[60vh] min-h-[400px] w-full overflow-hidden">
-                {post.thumbnailUrl ? (
-                    <img
-                        src={post.thumbnailUrl}
-                        alt={post.title}
-                        decoding="async"
-                        className="w-full h-full object-cover"
-                    />
-                ) : (
-                    <EthThumbnail articleId={post.id} />
+            <div className={`relative w-full overflow-hidden ${hasImage ? 'pt-28' : 'h-[60vh] min-h-[400px]'}`}>
+                {!hasImage && (
+                    <>
+                        <EthThumbnail articleId={post.id} />
+                        <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg-primary)] via-[var(--bg-primary)]/40 to-transparent" />
+                    </>
                 )}
-                <div className="absolute inset-0 bg-gradient-to-t from-[var(--bg-primary)] via-[var(--bg-primary)]/40 to-transparent" />
 
-                <div className="absolute inset-0 flex flex-col justify-end">
-                    <div className="container mx-auto px-6 pb-12">
+                <div className={hasImage ? '' : 'absolute inset-0 flex flex-col justify-end'}>
+                    <div className="container mx-auto px-6 pb-10">
                         <motion.div
                             initial={{ opacity: 0, y: 20 }}
                             animate={{ opacity: 1, y: 0 }}
@@ -208,21 +210,21 @@ const ContentsDetail: React.FC = () => {
                         >
                             <Link
                                 to="/contents"
-                                className="inline-flex items-center gap-2 text-brand-primary mb-6 hover:text-theme-text transition-colors group"
+                                className="inline-flex items-center gap-2 text-theme-text mb-6 hover:text-brand-primary transition-colors group py-2"
                             >
                                 <ArrowLeft size={18} className="transition-transform group-hover:-translate-x-1" />
                                 {t('detail.backToContents')}
                             </Link>
                             <div className="flex items-center gap-3 mb-6">
-                                <span className="px-3 py-1 rounded-full bg-brand-primary/20 backdrop-blur-md border border-theme-border text-xs font-bold text-brand-primary uppercase">
+                                <span className="px-3 py-1 rounded-full bg-brand-primary/20 backdrop-blur-md border border-theme-border text-xs font-bold text-theme-text uppercase">
                                     {post.category}
                                 </span>
                                 {'forwardedFrom' in post && post.forwardedFrom && (
-                                    <span className="px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-theme-border text-xs text-theme-text-secondary">
+                                    <span className="px-3 py-1 rounded-full bg-brand-primary/10 backdrop-blur-md border border-theme-border text-xs text-theme-text-secondary">
                                         via {post.forwardedFrom === 'Unknown' ? t('forwardedFromUnknown') : post.forwardedFrom}
                                     </span>
                                 )}
-                                <span className="text-theme-text-muted text-sm">{post.readTime} {t('detail.read')}</span>
+                                <span className="text-theme-text-muted text-sm">{t('detail.readMinutes', { count: parseReadMinutes(post.readTime) })}</span>
                             </div>
                             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-theme-text mb-8 leading-tight">
                                 {clean?.title ?? post.title}
@@ -255,6 +257,15 @@ const ContentsDetail: React.FC = () => {
             {/* Content Area */}
             <div className="container mx-auto px-6 mt-12">
                 <div className="max-w-3xl mx-auto">
+                    {showLead && (
+                        <img
+                            src={post.thumbnailUrl}
+                            alt={post.title}
+                            decoding="async"
+                            fetchPriority="high"
+                            className="w-full max-h-[480px] object-contain rounded-xl mb-10"
+                        />
+                    )}
                     <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}

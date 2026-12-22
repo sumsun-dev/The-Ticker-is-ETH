@@ -1,14 +1,14 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, ExternalLink } from 'lucide-react';
-import { LT } from '../utils/lang';
+import { ArrowLeft, ChevronDown, ExternalLink } from 'lucide-react';
+import { LT, T } from '../utils/lang';
 import { useTranslation } from 'react-i18next';
 import usePageMeta from '../hooks/usePageMeta';
 import { loadEthCallsFull, type CallRecord, type CallSpeaker } from '../data/ethCallsData';
 import { eipUrl, loadEipList } from '../data/eipsData';
 import Avatar from '../components/calls/Avatar';
 import RemarkModal from '../components/calls/RemarkModal';
-import { STATUS_DOT, STATUS_TEXT, callLabel, dotDate, holderOfSpeaker, laterTargetUpdates, nextCallEstimate, remarksOf, seriesInfo, speakerOf, splitDuration, videoAt, type Remark } from '../utils/calls';
+import { STATUS_DOT, adjacentCalls, STATUS_TEXT, callLabel, dotDate, holderOfSpeaker, laterTargetUpdates, nextCallEstimate, remarksOf, seriesInfo, speakerOf, splitDuration, videoAt, type Remark } from '../utils/calls';
 
 interface ModalState {
     entries: Remark[];
@@ -94,9 +94,11 @@ const CallDetail: React.FC = () => {
     usePageMeta({
         title: call ? `${callLabel(call)} · ${call.headline?.replace(/\n/g, ' ') ?? call.title}` : 'Core Dev Calls',
         description: call?.summary ?? t('description'),
+        descriptionHint: T('이더리움 코어 개발자 콜의 결정과 쟁점을 한국어로 정리한 기록입니다.', 'Decisions and points of contention from this Ethereum core developer call.'),
         canonical: `/calls/${id ?? ''}`,
         type: 'article',
         publishedTime: call?.date,
+        noindex: calls !== null && !call,
     });
 
     const updates = useMemo(() => (call && calls ? laterTargetUpdates(call, calls) : {}), [call, calls]);
@@ -105,6 +107,7 @@ const CallDetail: React.FC = () => {
         const later = calls.filter((c) => c.series === call.series && c.date > call.date).sort((a, b) => a.date.localeCompare(b.date))[0];
         return later ? { label: callLabel(later), date: later.date, id: later.id } : nextCallEstimate([call], call.date);
     }, [call, calls]);
+    const { prev, next } = useMemo(() => (call && calls ? adjacentCalls(calls, call) : {}), [call, calls]);
     const host = useMemo(() => call?.speakers.find((s) => /진행|host/i.test(s.role ?? '')) ?? call?.speakers[0], [call]);
     const forks = useMemo(() => [...new Set((call?.decisions ?? []).map((d) => d.fork).filter((f): f is string => Boolean(f)))], [call]);
     const eipStatus = useMemo(() => {
@@ -272,7 +275,7 @@ const CallDetail: React.FC = () => {
                             </span>
                         </div>
                         <h1 className="text-3xl md:text-4xl font-bold leading-tight">{call.headline?.replace(/\n/g, ' ') ?? call.title}</h1>
-                        {call.summary && <p className="text-sm md:text-base text-theme-text-secondary leading-relaxed max-w-4xl">{call.summary}</p>}
+                        {call.summary && <p className="text-sm md:text-base text-theme-text-secondary leading-relaxed max-w-[68ch]">{call.summary}</p>}
                         {!isFull && <p className="text-sm text-theme-text-muted">{t('detail.recordOnly')}</p>}
                         {isFull && (
                             <dl className="flex flex-wrap items-center gap-x-6 gap-y-1 text-sm mt-1">
@@ -319,6 +322,28 @@ const CallDetail: React.FC = () => {
                             </dl>
                         )}
                     </div>
+
+                    {/* 모바일·태블릿 목차 (lg 이상은 사이드 목차) */}
+                    {isFull && toc.length > 0 && (
+                        <details className="lg:hidden rounded-xl border border-theme-border bg-theme-surface group">
+                            <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between px-4 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+                                {t('detail.onThisPage')}
+                                <ChevronDown size={16} aria-hidden className="transition-transform group-open:rotate-180" />
+                            </summary>
+                            <nav aria-label={t('detail.onThisPage')} className="flex flex-col border-t border-theme-border py-1">
+                                {toc.map((item) => (
+                                    <a
+                                        key={item.id}
+                                        href={`#${item.id}`}
+                                        onClick={(e) => e.currentTarget.closest('details')?.removeAttribute('open')}
+                                        className={`flex min-h-[44px] items-center px-4 text-sm text-theme-text-secondary hover:text-theme-text ${item.sub ? 'pl-8' : ''}`}
+                                    >
+                                        {item.label}
+                                    </a>
+                                ))}
+                            </nav>
+                        </details>
+                    )}
 
                     {/* 참여자: 작은 칩, 줄바꿈으로 전부. 소속은 툴팁 */}
                     {isFull && speakersSorted.length > 0 && (
@@ -560,6 +585,26 @@ const CallDetail: React.FC = () => {
                                 ))}
                             </dl>
                         </section>
+                    )}
+                    {(prev || next) && (
+                        <nav aria-label={T('앞뒤 콜', 'Adjacent calls')} className="border-t border-theme-border pt-8 mt-4 grid grid-cols-2 gap-3">
+                            {prev ? (
+                                <Link to={`/calls/${prev.id}`} className="rounded-xl border border-theme-border bg-theme-surface p-4 min-h-[44px] hover:border-brand-accent">
+                                    <span className="block text-xs text-theme-text-muted">{T('이전 콜', 'Previous call')}</span>
+                                    <span className="font-bold">{callLabel(prev)}</span>
+                                    <span className="block text-xs text-theme-text-muted tabular-nums">{dotDate(prev.date)}</span>
+                                </Link>
+                            ) : (
+                                <span />
+                            )}
+                            {next && (
+                                <Link to={`/calls/${next.id}`} className="rounded-xl border border-theme-border bg-theme-surface p-4 min-h-[44px] text-right hover:border-brand-accent">
+                                    <span className="block text-xs text-theme-text-muted">{T('다음 콜', 'Next call')}</span>
+                                    <span className="font-bold">{callLabel(next)}</span>
+                                    <span className="block text-xs text-theme-text-muted tabular-nums">{dotDate(next.date)}</span>
+                                </Link>
+                            )}
+                        </nav>
                     )}
                 </article>
             </div>

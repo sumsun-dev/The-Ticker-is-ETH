@@ -18,7 +18,7 @@ const RoadmapTopic: React.FC = () => {
     const [topics, setTopics] = useState<Record<string, Topic> | null>(null);
     const [titles, setTitles] = useState<Map<number, string>>(new Map());
     const topic = topics ? (topics[slug] ?? null) : undefined;
-    usePageMeta({ title: topic?.title ?? it?.name ?? T('로드맵', 'Roadmap'), description: topic?.summary ?? '', canonical: `/roadmap/${slug}` });
+    usePageMeta({ title: topic?.title ?? it?.name ?? T('로드맵', 'Roadmap'), description: topic?.summary ?? '', canonical: `/roadmap/${slug}`, noindex: !it });
 
     useEffect(() => {
         let alive = true;

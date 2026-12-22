@@ -204,6 +204,10 @@ const EfMandate: React.FC = () => {
                         <img
                             src={`${IMG}/cover.webp`}
                             alt={T('EF Mandate 표지 그림', 'EF Mandate cover art')}
+                            width={300}
+                            height={400}
+                            fetchPriority="high"
+                            decoding="async"
                             className="block aspect-[3/4] w-full rounded-2xl border border-white/15 object-cover shadow-2xl shadow-black/60"
                         />
                     </figure>

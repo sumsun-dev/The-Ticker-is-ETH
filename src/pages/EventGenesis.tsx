@@ -6,7 +6,7 @@ import usePageMeta from '../hooks/usePageMeta';
 import SessionPhotos from '../components/events/SessionPhotos';
 import JustifiedGallery from '../components/events/JustifiedGallery';
 import Lightbox from '../components/events/Lightbox';
-import { LT } from '../utils/lang';
+import { LT, T } from '../utils/lang';
 import {
     GENESIS_BANNER,
     GENESIS_PHOTOS,
@@ -45,7 +45,7 @@ const SessionRow: React.FC<SessionRowProps> = ({ s, onPhoto }) => {
                 <h3 className="text-[17px] font-semibold leading-snug text-theme-text">{s.title}</h3>
                 {s.titleEn && <div className="mt-0.5 text-[13px] text-theme-text-muted">{s.titleEn}</div>}
                 <div className="mt-1.5 text-[13px] text-theme-text-secondary">{s.speakers}</div>
-                {s.summary && <p className="mt-3 text-sm leading-relaxed text-theme-text-secondary">{s.summary}</p>}
+                {s.summary && <p className="mt-3 max-w-[65ch] text-sm leading-relaxed text-theme-text-secondary">{s.summary}</p>}
                 {s.track !== '4f' && (
                     <p className="mt-3 inline-block rounded-full border border-theme-border-secondary px-3 py-1 text-[12.5px] text-theme-text-muted">{t('genesis.contentPending')}</p>
                 )}
@@ -77,10 +77,10 @@ const EventGenesis: React.FC = () => {
     return (
         <div className="min-h-screen pt-20 pb-20">
             <header className="border-b border-theme-border-secondary">
-                <img src={GENESIS_BANNER} alt={t('genesis.bannerAlt')} className="block h-auto w-full" />
+                <img src={GENESIS_BANNER} alt={t('genesis.bannerAlt')} fetchPriority="high" decoding="async" className="block h-auto w-full" />
                 <div className="container mx-auto max-w-5xl px-6 pt-7 pb-8">
                     <Link to="/events" className="mb-5 inline-flex items-center gap-1.5 text-sm text-theme-text-muted hover:text-theme-text">
-                        <ArrowLeft size={14} /> Events
+                        <ArrowLeft size={14} /> {T('행사', 'Events')}
                     </Link>
                     <div className="text-xs font-semibold uppercase tracking-widest text-brand-accent">Ethereum Korea One</div>
                     <h1 className="mt-2 text-4xl font-bold tracking-tight text-theme-text sm:text-6xl">Genesis</h1>

@@ -24,7 +24,7 @@ const ForkDetail: React.FC = () => {
     const [calls, setCalls] = useState<CallRecord[]>([]);
     const [impact, setImpact] = useState<ForkImpact | null>(null);
     const [topics, setTopics] = useState<ReadonlySet<string>>(new Set());
-    usePageMeta({ title: f ? T(`${f.name} 하드포크`, `${f.name} hard fork`) : T('하드포크', 'Hard Forks'), description: f?.summary ?? '', canonical: `/forks/${slug}` });
+    usePageMeta({ title: f ? T(`${f.name} 하드포크`, `${f.name} hard fork`) : T('하드포크', 'Hard Forks'), description: f?.summary ?? '', descriptionHint: T('이더리움 하드포크에서 무엇이 바뀌었는지, 어떤 EIP가 들어갔는지 정리한 해설입니다.', 'What changed in this Ethereum hard fork and which EIPs it included.'), canonical: `/forks/${slug}`, noindex: !f });
 
     useEffect(() => {
         loadEipList().then((x) => setTitles(new Map(x.eips.map((e) => [e.number, e.titleKo])))).catch(() => undefined);
@@ -121,7 +121,7 @@ const ForkDetail: React.FC = () => {
                             {impact.impact.map((x) => (
                                 <div key={x.who} className="grid sm:grid-cols-[8rem_minmax(0,1fr)] gap-1 sm:gap-4 py-3 border-b border-theme-border">
                                     <dt className="font-bold text-sm">{x.who}</dt>
-                                    <dd className="text-sm leading-relaxed text-theme-text-secondary">{x.text}</dd>
+                                    <dd className="max-w-[68ch] text-[15px] leading-relaxed text-theme-text-secondary">{x.text}</dd>
                                 </div>
                             ))}
                         </dl>

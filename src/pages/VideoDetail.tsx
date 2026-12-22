@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ExternalLink } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { T } from '../utils/lang';
 import usePageMeta from '../hooks/usePageMeta';
 import useVideoLang from '../hooks/useVideoLang';
 import SpokenLangBadge from '../components/contents/SpokenLangBadge';
@@ -52,8 +53,9 @@ const VideoDetail: React.FC = () => {
     const detail = details?.[lang] ?? null;
 
     usePageMeta({
-        title: video?.title ?? t('video.notFound'),
+        title: video ? `${video.title} · Ethereum Korea One: Genesis` : t('video.notFound'),
         description: video?.summary,
+        descriptionHint: T('Ethereum Korea One Genesis 세션 영상과 핵심 요약, 챕터를 정리했습니다.', 'Session video, key takeaways and chapters from Ethereum Korea One Genesis.'),
         image: video ? maxThumbUrl(video.id) : undefined,
         type: video ? 'video.other' : 'website',
         canonical: video ? videoPagePath(video.id) : undefined,

@@ -85,3 +85,11 @@ export function inclusionLabel(inc: Inclusion | undefined, metaStatus: string, e
     // 영어 라벨은 약어를 풀어 쓴 것이라 약어를 다시 붙이지 않는다
     return en ? `${fork}${text}` : `${fork}${text} (${inc.status})`;
 }
+
+const EIP_TERMS: Record<string, string> = {
+    Draft: '초안', Review: '검토', 'Last Call': '마지막 의견 수렴', Final: '확정', Living: '상시 갱신', Stagnant: '정체', Withdrawn: '철회',
+    'Standards Track': '표준 트랙', Informational: '정보', Meta: '메타',
+    Core: '코어', Networking: '네트워킹', Interface: '인터페이스', ERC: 'ERC',
+};
+/** EIP·ERC 유형·상태 라벨: 한국어는 「초안(Draft)」 처럼 한글 병기, 영어는 원문 */
+export const eipTerm = (v: string): string => (!IS_EN && EIP_TERMS[v] ? `${EIP_TERMS[v]}(${v})` : v);

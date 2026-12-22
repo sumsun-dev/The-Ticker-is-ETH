@@ -48,6 +48,7 @@ import { GENESIS_SESSIONS as GENESIS_SESSIONS_KO } from '../src/data/ek1GenesisD
 import { DEVCON8_IMAGES, DEVCON8_NEWS as DEVCON8_NEWS_KO, DEVCON8_TALKS as DEVCON8_TALKS_KO } from '../src/data/devcon8Data';
 import { callLabel } from '../src/utils/calls';
 import { cleanCardText } from '../src/utils/cardText';
+import { seoDescription, seoTitle } from '../src/utils/seoText';
 import { PAST_EVENTS } from '../src/data/pastEvents';
 import { collectKo, hashKo, localize, type Dict } from '../src/utils/localize';
 
@@ -307,6 +308,8 @@ function setMeta(html: string, attr: 'name' | 'property', key: string, content: 
 interface ShellOptions {
     title: string;
     description: string;
+    /** 설명이 80자 미만일 때 덧붙일 페이지 종류별 한 줄 */
+    hint?: string;
     url: string;
     image: string;
     type: 'article' | 'profile' | 'website' | 'video.other';
@@ -325,7 +328,8 @@ const enUrl = (koUrl: string) => `${SITE_URL}${EN_PREFIX}${koUrl.slice(SITE_URL.
 /** 영어 shell 이 있는 주소만 /en 주소로 바꾼다. 없는 주소(커뮤니티 글·멤버·아직 번역되지 않은 글·그림)는 그대로 둔다: /en 으로 걸면 홈 shell 이 나간다 */
 const toEnPath = (path: string) => (enPaths.has(path.split(/[?#]/)[0].replace(/(.)\/$/, '$1')) ? `${EN_PREFIX}${path === '/' ? '' : path}` : path);
 
-function buildShell(o: ShellOptions): string {
+function buildShell(o0: ShellOptions): string {
+    const o = { ...o0, title: seoTitle(o0.title), description: seoDescription(o0.description, o0.hint) };
     const fullTitle = o.title ? `${o.title} | ${SITE_NAME}` : EN ? `${SITE_NAME} | Korea's Ethereum research, news & community` : SITE_NAME;
     let html = template;
     html = html.replace(/<title>[\s\S]*?<\/title>/, () => `<title>${esc(fullTitle)}</title>`);
@@ -403,6 +407,7 @@ for (const raw of EN ? [] : contents) {
     const html = buildShell({
         title: item.title,
         description: item.summary || item.title,
+        hint: T('Ethereum Collective Korea가 큐레이션한 이더리움 리서치·뉴스 콘텐츠입니다.', 'Ethereum research and news curated by Ethereum Collective Korea.'),
         url,
         image: item.thumbnailUrl ? (/^https?:/.test(item.thumbnailUrl) ? item.thumbnailUrl : `${SITE_URL}${item.thumbnailUrl}`) : DEFAULT_IMAGE,
         type: 'article',
@@ -444,6 +449,7 @@ for (const e of eips) {
     const html = buildShell({
         title: `EIP-${e.number} ${e.titleKo}`,
         description: e.summary,
+        hint: T('EIP 원문과 코어 개발자 콜 기록을 바탕으로 쉽게, 그리고 깊게 풀어 쓴 한국어 해설입니다.', 'A plain-language and in-depth explainer written from the EIP spec and core developer call records.'),
         url: `${SITE_URL}${path}`,
         image: DEFAULT_IMAGE,
         type: 'article',
@@ -483,6 +489,7 @@ for (const e of ercs) {
     const html = buildShell({
         title: `ERC-${e.number} ${e.titleKo}`,
         description: e.summary,
+        hint: T('ERC 원문을 바탕으로 쉽게, 그리고 깊게 풀어 쓴 한국어 해설입니다.', 'A plain-language and in-depth explainer written from the ERC spec.'),
         url: `${SITE_URL}${path}`,
         image: DEFAULT_IMAGE,
         type: 'article',
@@ -523,7 +530,8 @@ for (const f of FORKS) {
         buildShell({
             title: T(`${f.name} 하드포크`, `${f.name} hard fork`),
             description: f.summary,
-            url: `${SITE_URL}${path}`,
+            hint: T('이더리움 하드포크에서 무엇이 바뀌었는지, 어떤 EIP가 들어갔는지 정리한 해설입니다.', 'What changed in this Ethereum hard fork and which EIPs it included.'),
+        url: `${SITE_URL}${path}`,
             image: DEFAULT_IMAGE,
             type: 'article',
             en: ready,
@@ -647,6 +655,7 @@ interface StaticPage {
     path: string;
     title: string;
     description: string;
+    hint?: string;
     bodyHtml: string;
     jsonLd: object[];
     /** 공유 미리보기 그림 (사이트 기준 경로). 생략하면 기본 그림 */
@@ -957,6 +966,7 @@ const staticPages: StaticPage[] = [
         path: 'events/devcon-8',
         title: T('Devcon 8 India 현장 리포트', 'Devcon 8 India report'),
         description: T('뭄바이에서 열린 Devcon 8의 주요 발표와 소식, 다음 Devcon 리스본 개최 소식을 정리했습니다.', 'Key talks and news from Devcon 8 in Mumbai, plus the announcement of the next Devcon in Lisbon.'),
+        hint: T('Devcon 8 주요 발표 요약과 행사 기간 공식 소식을 한국어로 모았습니다.', 'Summaries of the key Devcon 8 talks and the official news from the week.'),
         image: DEVCON8_IMAGES.keyVisual,
         bodyHtml:
             `<h1>${T('Devcon 8 India 현장 리포트', 'Devcon 8 India report')}</h1>` +
@@ -1008,6 +1018,7 @@ for (const sp of staticPages) {
     const html = buildShell({
         title: sp.title,
         description: sp.description,
+        hint: sp.hint,
         url: fullUrl,
         image: sp.image ? `${SITE_URL}${sp.image}` : DEFAULT_IMAGE,
         type: 'website',
@@ -1048,6 +1059,7 @@ for (const c of fullCalls) {
     const html = buildShell({
         title,
         description: summary,
+        hint: T('이더리움 코어 개발자 콜의 결정과 쟁점을 한국어로 정리한 기록입니다.', 'Decisions and points of contention from this Ethereum core developer call.'),
         url: `${SITE_URL}${path}`,
         image: DEFAULT_IMAGE,
         type: 'article',
@@ -1093,8 +1105,9 @@ for (const v of videos) {
         `</article>`;
 
     const html = buildShell({
-        title: v.title,
+        title: `${v.title} · Ethereum Korea One: Genesis`,
         description: oneLine(v.summary),
+        hint: T('Ethereum Korea One Genesis 세션 영상과 핵심 요약, 챕터를 정리했습니다.', 'Session video, key takeaways and chapters from Ethereum Korea One Genesis.'),
         url: `${SITE_URL}${path}`,
         image: maxThumbUrl(v.id),
         type: 'video.other',
