@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-22T14:00:25.516Z",
+  "updatedAt": "2026-12-23T14:00:28.656Z",
   "ercs": [
     {
       "number": 20,
@@ -5578,7 +5578,7 @@
     {
       "number": 8226,
       "title": "Regulated Agent Mandate",
-      "status": "Draft",
+      "status": "Review",
       "created": "2026-04-12",
       "requires": [
         165,
@@ -5910,7 +5910,7 @@
     {
       "number": 8376,
       "title": "Token Launch Abuse Detection and Remediation",
-      "status": "Review",
+      "status": "Last Call",
       "created": "2026-08-07",
       "requires": [
         20,

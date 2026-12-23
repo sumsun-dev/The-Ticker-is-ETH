@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-22T14:04:48.763Z",
+  "updatedAt": "2026-12-23T14:08:57.189Z",
   "ercs": [
     {
       "number": 20,
@@ -106678,7 +106678,7 @@
       "meta": {
         "title": "Regulated Agent Mandate",
         "description": "A compliance delegation layer for AI agents operating on tokenized regulated assets.",
-        "status": "Draft",
+        "status": "Review",
         "type": "Standards Track",
         "category": "ERC",
         "created": "2026-04-12",
@@ -113605,178 +113605,204 @@
     },
     {
       "number": 8376,
-      "titleKo": "토큰 발행 사기 탐지·환불 표준",
+      "titleKo": "토큰 런칭 사기 탐지·환불 표준",
       "topic": "금고·DeFi",
-      "summary": "토큰 발행자의 러그풀 등 부정행위를 체인 데이터로 점수화해 공개하고, 거래소가 판매 대금을 잠시 보관했다가 부정행위가 확정되면 구매자에게 비례 환불하도록 하는 표준입니다.",
-      "why": "토큰 발행자는 익명이고, 돈을 챙기면 바로 사라집니다. 반면 거래소는 이름이 알려져 있고 계속 영업하며 누가 얼마에 샀는지 유일하게 기록을 쥐고 있습니다. 그런데 지금까지 세 가지가 비어 있었습니다. 첫째, 디플로이어가 유동성을 잠갔는지, 민팅 권한을 쥐고 있는지, 모은 돈을 이미 빼갔는지는 체인에서 알 수 있지만 구매자가 비교할 수 있는 공통 형식으로 공개되지 않습니다. 둘째, 거래소가 구매 대금을 같은 트랜잭션에서 바로 발행자에게 넘기기 때문에 사기가 드러나기도 전에 돈이 사라집니다. 셋째, 피해자에게는 익명 발행자를 상대로 한 사회적 비난 외에 실질적 구제 수단이 없습니다. 피해는 소액·다수로 흩어져 있어 개별 소송은 손해를 보지만, 발행 사기는 돈이 아직 거래소에 머물러 있어 다른 사고 유형보다 되돌릴 여지가 큽니다.",
+      "summary": "런치패드 같은 토큰 판매처가 배포자의 러그풀 등 부정행위를 점수로 탐지하고 판매 대금을 에스크로에 보관했다가 부정행위가 확인되면 구매자에게 비례로 환불해 주는 표준입니다.",
+      "why": "토큰을 발행한 사람이 유동성을 몰래 빼가거나(러그풀), 팔지 못하게 막아 놓거나(허니팟), 발행 물량을 자신에게 유리하게 늘리는 일이 반복되지만 구매자는 이를 막을 방법이 없습니다. 첫째, 배포자가 유동성을 잠갔는지, 민트 같은 특권 함수를 남겼는지, 모금액을 얼마나 빼냈는지는 체인에 다 남아 있는데도 비교 가능한 형태로 공개되지 않아 구매 순간에 확인할 길이 없습니다. 둘째, 판매처가 결제를 받는 즉시 대금을 배포자에게 넘기면 부정행위가 드러나기도 전에 돈은 이미 사라진 뒤입니다. 셋째, 익명의 배포자를 상대로 한 구제 수단이 전혀 없어 피해자는 사회적 비난 말고는 할 수 있는 일이 없습니다. 피해 금액은 건별로는 작지만 빈도가 높고 돈이 아직 판매처에 남아 있어 되돌릴 수 있다는 점을 이 표준에서 다룹니다.",
       "before": [
-        "디플로이어의 유동성 잠금 여부, 민팅 권한, 자금 인출 비율을 구매 시점에 알 방법이 없습니다.",
-        "거래소가 대금을 즉시 발행자에게 넘겨 사기가 드러나기 전에 돈이 사라집니다.",
-        "구매자는 익명 발행자를 상대로 사회적 비난 외에 구제 수단이 없습니다.",
-        "탐지 정보가 있어도 각자 다른 비공개 대시보드에 갇혀 비교하거나 책임을 물을 수 없습니다."
+        "배포자가 유동성을 잠갔는지, 민트 권한을 남겼는지 구매자가 확인할 방법이 없습니다.",
+        "판매 대금이 결제 즉시 배포자에게 넘어가 부정행위가 드러나도 돌려받을 돈이 남아 있지 않습니다.",
+        "익명의 배포자를 상대로 한 보상 수단이 없어 피해자는 사회적 비난 외에 할 수 있는 일이 없습니다."
       ],
       "after": [
-        "열두 가지 신호로 계산된 abuseScore와 confidence, 근거 URI를 구매 시점에 공개합니다.",
-        "거래소가 대금을 에스크로에 보관하고 일정에 따라 분할 지급하며, 의심되면 지급을 동결합니다.",
-        "디플로이어가 사전에 bond를 걸고, claim이 인용되면 구매자가 pro-rata로 환불받고 부족분은 bond로 충당됩니다.",
-        "탐지자도 bond를 걸고 체인에서 검증 가능한 증거로 리포트를 공개하며, 거짓이면 bond가 몰수됩니다."
+        "탐지 기관이 보증금을 걸고 12개 신호로 계산한 abuseScore·confidence 보고서를 공개합니다.",
+        "판매처가 대금을 에스크로에 넣고 정해진 일정에 따라 나눠서만 배포자에게 풀어줍니다.",
+        "의심 점수가 높으면 대금 방출을 멈추거나 완전히 얼리고 청구가 인정되면 구매자에게 비례로 환불합니다.",
+        "배포자는 런칭 전 본드를 걸어야 하며 환불이 부족하면 이 본드에서 충당합니다."
       ],
       "impact": [
         {
           "who": "토큰 구매자",
-          "text": "구매 시점에 위험 점수를 확인하고, 부정행위가 확정되면 pro-rata로 환불받을 길이 생깁니다."
+          "text": "구매 시점에 abuseScore·confidence·증거 링크를 보고 위험을 가늠할 수 있고 완전 준수 벤더에서는 부정행위가 인정되면 실제로 환불받습니다."
         },
         {
-          "who": "런치패드·거래소",
-          "text": "등급별 의무(점수 공개, 등록, 에스크로·동결)에 따라 역할이 나뉘고, 충족하지 못하는 등급을 자처할 수 없습니다."
+          "who": "런치패드·판매 컨트랙트(벤더)",
+          "text": "구매 전 점수 조회, 공시, 런칭 등록 세 단계 중 자신의 준수 수준을 선택하고 그에 맞는 의무를 집니다."
         },
         {
-          "who": "탐지자",
-          "text": "bond를 걸고 체인에서 검증 가능한 리포트를 올려 보상을 얻지만, 거짓 리포트는 bond가 몰수됩니다."
+          "who": "탐지 기관(디텍터)",
+          "text": "체인 데이터를 분석해 보증금을 걸고 보고서를 올리며 거짓 보고가 밝혀지면 보증금을 잃습니다."
         },
         {
-          "who": "토큰 발행자(디플로이어)",
-          "text": "발행 전 bond를 걸어야 하고, 유동성·권한·인출 내역이 공개 신호로 드러납니다."
+          "who": "토큰 배포자",
+          "text": "런칭 전 본드를 걸어야 하고 청구가 인정되면 그 본드에서 환불 부족분이 충당됩니다."
         }
       ],
       "iface": [
         {
           "sig": "function submitReport(AbuseReport calldata report) external returns (bytes32 reportId);",
-          "ko": "탐지자가 최소 bond를 보유한 상태에서 남용 리포트를 레지스트리에 발행합니다."
+          "ko": "탐지 기관이 abuseScore·신호 벡터·증거를 담은 보고서를 레지스트리에 제출합니다."
+        },
+        {
+          "sig": "function submitReportFor(AbuseReport calldata report, address detector) external returns (bytes32 reportId);",
+          "ko": "런칭을 동결하면서 동시에 보고서를 제출하는 신고-청구 동시 처리 경로에서, 지정된 디텍터 명의로 보고서를 올립니다."
+        },
+        {
+          "sig": "function setSubmitter(address submitter) external;",
+          "ko": "디텍터가 자신을 대신해 보고서를 제출할 핫키를 지정하거나, 영 주소를 넘겨 권한을 거둬들입니다."
+        },
+        {
+          "sig": "function approveRelay(address relay, bool permitted) external;",
+          "ko": "디텍터가 자신의 이름으로 보고서를 중계할 컨트랙트를 허가하거나 거둬들입니다."
+        },
+        {
+          "sig": "function detectorAdjudicator() external view returns (address);",
+          "ko": "디텍터의 보증금을 몰수할 수 있는 유일한 주체의 주소를 반환합니다."
         },
         {
           "sig": "function activeScore(bytes32 launchId) external view returns (uint8 abuseScore, uint8 confidence, bytes32 reportId);",
-          "ko": "해당 launch에 대해 살아 있는 리포트 중 가장 높은 abuseScore와 confidence를 반환합니다."
+          "ko": "해당 런칭에 대해 살아 있는 보고서 중 점수가 가장 높은 보고서의 abuseScore·confidence·reportId를 반환합니다."
         },
         {
           "sig": "function launchesOf(address token) external view returns (bytes32[] memory);",
-          "ko": "특정 토큰 주소에 연결된 모든 launch 기록을 오래된 순으로 반환합니다."
+          "ko": "한 토큰 주소에 연결된 모든 런칭 기록을 오래된 순으로 반환합니다."
+        },
+        {
+          "sig": "function escrowOf(bytes32 launchId) external view returns (address);",
+          "ko": "해당 런칭의 대금을 보관하는 에스크로 컨트랙트 주소를 반환합니다."
+        },
+        {
+          "sig": "function recordSale(bytes32 launchId, address buyer, uint256 realised) external;",
+          "ko": "구매자가 산 토큰을 되팔아 회수한 금액을 기록해, 이미 일부 손실을 만회한 구매자를 환불 계산에 반영합니다."
         },
         {
           "sig": "function releaseProceeds(bytes32 launchId) external returns (uint256 amount);",
-          "ko": "정해진 일정에 따라 그만큼의 판매 대금을 디플로이어에게 풀어줍니다."
+          "ko": "정해진 일정만큼 쌓인 대금을 배포자에게 풀어 줍니다. 동결 상태에서는 실행되지 않습니다."
         },
         {
           "sig": "function freezeLaunch(bytes32 launchId, bytes32 reportId) external;",
-          "ko": "구제 컨트랙트의 승인을 받아 해당 launch의 대금 지급을 중지시킵니다."
+          "ko": "구제 컨트랙트가 심사를 진행하는 동안 대금 방출을 멈춥니다."
         },
         {
           "sig": "function claimRefund(bytes32 launchId) external returns (uint256 amount);",
-          "ko": "환불 풀이 열린 뒤 구매자가 자신의 pro-rata 몫을 직접 인출합니다."
+          "ko": "구매자가 열린 환불 풀에서 자신의 비례 몫을 인출합니다."
         },
         {
           "sig": "function returnBond(bytes32 launchId) external returns (uint256 amount);",
-          "ko": "launch가 끝나고 구매자가 더 이상 claim할 수 없을 때 디플로이어에게 남은 bond를 돌려줍니다."
+          "ko": "더 이상 어떤 구매자도 청구할 수 없게 된 런칭에서 배포자가 남은 본드를 돌려받습니다."
+        },
+        {
+          "sig": "function markLinked(bytes32 launchId, address account) external;",
+          "ko": "구제 컨트랙트의 승인을 받아, 배포자와 연결된 구매자를 환불 대상에서 제외합니다."
+        },
+        {
+          "sig": "function stateOf(bytes32 launchId) external view returns (LaunchState);",
+          "ko": "런칭이 지금 Active·Releasing·Frozen·Settled·Refunding 중 어느 상태인지 반환합니다."
         }
       ],
       "flow": {
-        "title": "탐지, 에스크로, 구제로 이어지는 흐름",
+        "title": "탐지부터 환불까지",
         "steps": [
           {
-            "label": "디플로이어",
-            "title": "launch 등록과 bond 예치",
-            "body": "디플로이어가 venue를 통해 registerLaunch로 launch를 만들고 사전에 bond를 겁니다."
+            "label": "벤더",
+            "title": "런칭 등록과 본드 요구",
+            "body": "런칭 전 배포자에게 본드를 걸게 하고 디렉터리에 토큰·배포자·에스크로 정보로 런칭을 등록합니다."
           },
           {
-            "label": "구매자",
-            "title": "구매와 대금 에스크로",
-            "body": "구매자가 토큰을 사면 venue가 recordPurchase로 결제액과 수량을 에스크로에 기록하고 대금을 보관합니다."
+            "label": "디텍터",
+            "title": "신호 수집과 보고서 제출",
+            "body": "체인 데이터를 분석해 12개 신호로 abuseScore·confidence를 계산하고 보증금을 건 채 레지스트리에 보고서를 올립니다."
           },
           {
-            "label": "탐지자",
-            "title": "신호 분석과 리포트 제출",
-            "body": "탐지자가 12개 기본 신호로 abuseScore와 confidence를 계산해 bond를 걸고 submitReport로 레지스트리에 공개합니다."
+            "label": "벤더",
+            "title": "구매 시점 공시와 에스크로 예치",
+            "body": "구매자에게 점수·신뢰도·증거 링크를 보여주고 받은 대금을 에스크로에 기록해 바로 넘기지 않고 보관합니다."
           },
           {
-            "label": "거래소",
-            "title": "점수 밴드에 따른 대응",
-            "body": "venue가 구매 전 점수와 근거를 공개하고, 밴드에 따라 대금 방출을 늦추거나 freezeLaunch로 동결합니다."
+            "label": "벤더",
+            "title": "점수에 따른 방출 제어",
+            "body": "점수가 Strong 밴드면 대금 방출을 멈추고 Conclusive 밴드면 완전히 동결한 뒤 청구를 받습니다."
           },
           {
-            "label": "구매자·조정자",
-            "title": "구제 청구와 심사",
-            "body": "구매자가 bond를 걸고 claim을 제기하면 adjudicator가 심사하고, 인용되면 환불 풀이 열립니다."
-          },
-          {
-            "label": "구매자",
-            "title": "환불 인출",
-            "body": "claim이 인용되면 구매자는 claimRefund로 자신의 pro-rata 몫을 직접 인출하고, 부족분은 디플로이어 bond로 충당됩니다."
+            "label": "조정자",
+            "title": "청구 심사와 비례 환불",
+            "body": "청구를 심사해 인정하면 에스크로가 구매자에게 순부담액 비례로 환불하고 모자란 금액은 배포자 본드에서 충당합니다."
           }
         ]
       },
       "deep": [
         {
-          "title": "세 단계 준수(conformance) 레벨",
-          "body": "명세는 Consumer, Detection, Full 세 단계의 준수 레벨을 정의합니다. Consumer 레벨은 별도 컨트랙트 배포 없이 checkLaunch를 호출해 abuseScore, confidence, evidenceURI를 구매 시점에 공개하기만 하면 되고, 리포트가 없을 때는 반드시 '알 수 없음'으로 표시해야 하며 '안전'이라고 표시해서는 안 됩니다. 이 레벨은 환불이나 구제를 제공한다고 말할 수 없습니다. Detection 레벨은 ILaunchDirectory와 ILaunchAbuseRegistry를 추가해 자신이 상장한 launch를 디렉토리에 등록하지만 역시 대금을 보관하지 않고 구제를 제공하지 않습니다. Full 레벨은 ILaunchEscrow와 ILaunchRemediation까지 구현해야 구매자가 실제로 환불받을 수 있는 유일한 단계입니다. venue는 실제로 충족하지 못하는 레벨을 주장할 수 없고, 'verified'나 'protected' 같은 표현은 구제가 따를 때만 쓸 수 있습니다.",
-          "ref": "원문: Overview, What a Venue Must Do"
-        },
-        {
-          "title": "11개 남용 패턴과 keccak256 식별자",
-          "body": "명세는 열한 가지 디플로이어 남용 패턴을 정의하고, 각각을 네임스페이스 문자열의 keccak256 해시로 식별합니다. PATTERN_HARD_RUG, PATTERN_SOFT_RUG, PATTERN_INSIDER_ALLOCATION, PATTERN_SNIPER_COORDINATION, PATTERN_HONEYPOT, PATTERN_MINT_DILUTION, PATTERN_RETAINED_CONTROL, PATTERN_WASH_LAUNCH, PATTERN_UNLOCK_EXIT, PATTERN_SERIAL_DEPLOYER, PATTERN_IMPERSONATION이 그것입니다. 'erc.' 접두사는 ERC로 정의된 패턴 전용이며, 구현체가 패턴을 추가로 정의할 때는 자신이 소유한 도메인 같은 다른 네임스페이스를 써야 합니다. 소비자는 인식하지 못하는 식별자를 정보성으로만 취급해야 하며 그것을 근거로 자동 봉쇄 조치를 적용해서는 안 됩니다. PATTERN_HONEYPOT과 PATTERN_IMPERSONATION은 기본 12신호 벡터로는 점수화할 수 없고 별도 확장 스키마가 필요합니다.",
+          "title": "열한 가지 어뷰징 패턴",
+          "body": "이 표준은 배포자 어뷰징을 하드러그(유동성 탈취), 소프트러그(보유 물량을 매수세에 풀기), 내부자 배분, 스나이퍼 공조, 허니팟, 민트 희석, 특권 유지, 워시런칭, 언락 이그짓, 연쇄 배포자, 사칭 11가지로 분류합니다. 각 패턴 ID는 namespaced 문자열을 keccak256으로 해싱한 bytes32이며 erc. 접두사는 ERC 본문에서 정의한 패턴 전용입니다. 누구나 자신이 소유한 도메인 같은 접두사로 새 패턴을 추가할 수 있고 소비자는 모르는 패턴 ID를 참고용으로만 취급하며 이를 근거로 자동 조치를 하면 안 됩니다.",
           "ref": "원문: Pattern Taxonomy"
         },
         {
-          "title": "12개 기본 신호 벡터와 결과 배제 원칙",
-          "body": "모든 탐지자는 기본 12개 신호(deployerSupplyShare, insiderAllocationShare, sniperConcentration, lpLockedShare, lpLockRemaining, liquidityRemoved, deployerSellRatio, proceedsWithdrawnShare, privilegedPowers, priorUpheldClaims, supplyInflation, washTradeRatio)를 계산해 점수와 함께 공개해야 합니다. 가격 하락, 손실 규모, 시가총액 등 결과(outcome)는 어떤 신호로도 점수화해서는 안 됩니다. 대부분의 발행이 남용 없이도 하락하기 때문에, 결과를 점수화하면 정상적인 발행까지 남용으로 분류되어 점수의 가치가 사라집니다. 값을 계산할 수 없는 신호는 0이 아니라 uint16 또는 uint32의 최댓값으로 표시되는 명시적 측정 불가 신호로 보고해야 합니다. 신호 벡터는 버전이 있으며 리포트는 자신이 계산된 버전을 선언해야 합니다.",
-          "ref": "원문: Conduct, Not Outcome / Signal Vector"
+          "title": "열두 개 기본 신호",
+          "body": "탐지 기관은 deployerSupplyShare, insiderAllocationShare, sniperConcentration, lpLockedShare, lpLockRemaining, liquidityRemoved, deployerSellRatio, proceedsWithdrawnShare, privilegedPowers, priorUpheldClaims, supplyInflation, washTradeRatio 열두 개 기본 신호를 계산해 공개해야 합니다. 값은 대부분 베이시스포인트(bps) 단위이고 측정할 수 없는 신호는 0이 아니라 uint16 최댓값(또는 lpLockRemaining의 경우 uint32 최댓값) 같은 측정 불가 값을 써야 합니다. 보고서는 자신이 따르는 벡터 버전을 밝혀야 하며 신호마다 불리한 방향(Adverse)인지 보호적 방향(Protective)인지가 정해져 있습니다.",
+          "ref": "원문: Signal Vector"
         },
         {
-          "title": "abuseScore 계산과 범주형 신호에 대한 안전장치",
-          "body": "abuseScore는 각 신호를 활성화 임계값에 대해 0부터 1까지로 정규화한 값에 패턴별 가중치를 곱한 가중평균으로 계산되는 0부터 100까지의 uint8입니다. Protective 신호는 반전해서 더하고, 측정 불가 신호는 분자와 분모 양쪽에서 제외합니다. privilegedPowers처럼 범주형 신호만으로 확정된 패턴은 점수화할 수 없고 측정 불가로 보고해야 하며, 확정된 신호가 프로필 가중치의 절반에 못 미치는 패턴이나 행위를 설명하는 신호 없이 확정된 패턴은 Elevated 밴드를 넘어 보고할 수 없습니다. confidence는 abuseScore와 별개의 uint8이며, 낮은 confidence에서는 자동 봉쇄 조치를 걸 수 없습니다.",
+          "title": "abuseScore 계산과 예외 규칙",
+          "body": "abuseScore는 0~100 사이 uint8로, 각 신호를 활성화 임계값으로 정규화한 값에 패턴별 가중치를 곱한 가중평균으로 계산하며 나눗셈은 분자를 한 번만 반올림합니다. 보호적 신호는 역으로 뒤집고 측정 불가 신호는 분자·분모 양쪽에서 제외합니다. confidence는 abuseScore와 별개인 0~100 수치로 통계적 확실성을 나타내며 낮은 confidence에서는 자동 조치를 걸면 안 됩니다. 세 가지 예외가 있습니다. 확인된 신호가 모두 범주형이면 점수를 매기지 말고 unavailable로 보고해야 합니다. 확인된 신호의 가중치 합이 패턴 전체 가중치의 절반 미만이면 Elevated 밴드를 넘어 보고하면 안 됩니다. 행위를 나타내는 신호가 하나도 확인되지 않았으면 역시 Elevated를 넘기면 안 됩니다. 점수는 None(0-20), Weak(21-40), Elevated(41-60), Strong(61-80), Conclusive(81-100) 다섯 밴드로 해석되며 Strong은 대금 방출 중단을, Conclusive는 대금 동결과 청구 접수를 권고합니다.",
           "ref": "원문: Score Computation"
         },
         {
-          "title": "레지스트리 권한 구조: 발행, 슬래싱, 릴레이",
-          "body": "ILaunchAbuseRegistry에서 세 가지 권한은 각각 그 권한이 영향을 미치는 당사자가 승인합니다. 탐지자 이름으로 리포트를 내는 submitReportFor는 그 탐지자 본인, 탐지자가 지명하고 수락한 submitter, 또는 탐지자가 approveRelay로 승인한 relay만 호출할 수 있습니다. 탐지자의 bond를 몰수하는 권한은 레지스트리 배포 시 지정된 단일 detectorAdjudicator만 가지며, 이는 venue의 구제 컨트랙트가 될 수 없고 리포트를 제출하는 주소도 될 수 없습니다. 거부된 claim에서 몰수된 디플로이어 bond는 그 bond를 받은 구제 컨트랙트만 인출할 수 있습니다. 이 구조는 리포트가 비난하는 쪽이 작성자를 처벌하지 못하게 막습니다.",
+          "title": "확장 스키마: 허니팟과 사칭",
+          "body": "기본 열두 신호로는 점수를 매길 수 없는 패턴이 있습니다. 허니팟(PATTERN_HONEYPOT)은 유동성도 잠겨 있고 특권 함수도 없이 깨끗하게 읽히면서도 보유자가 팔지 못하게 막는 경우라, 판매 가능성(sellability) 확장 스키마가 필요합니다. 이 스키마는 표본으로 뽑은 보유자 중 매도가 막힌 비율을 보되, 표본이 세 명 미만이면 측정 불가로 보고해야 하고 표본은 반드시 외부소유계정(EOA)이어야 합니다. 사칭(PATTERN_IMPERSONATION)도 배포자가 물량을 하나도 안 갖고 있어도 발생할 수 있어, 이름 유사도 등을 보는 별도 확장 스키마를 따릅니다. 확장 신호는 스키마 식별자(bytes32)와 ABI 인코딩된 필드값으로 보고서에 담기며 기본 신호와 동일하게 가중치를 받아 abuseScore 계산에 들어갑니다.",
+          "ref": "원문: Extension Signals"
+        },
+        {
+          "title": "증거는 체인에서 재현 가능해야 함",
+          "body": "evidenceRoot는 개별적으로 체인 상태와 대조해 검증할 수 있는 리프들의 머클 루트여야 합니다. 리프는 keccak256(abi.encode(0x00, chainId, blockNumber, txHash, logIndex, fieldId, value)) 형태로, 리프는 0x00, 내부 노드는 0x01로 접두를 구분해 내부 노드를 리프로 위장해 제시하는 것을 막습니다. 리프 수가 홀수면 남는 하나는 복제하지 않고 다음 단계로 그대로 올립니다. 체인에서 재현할 수 없는 값에 대한 약속은 내부적 일관성만 보여줄 뿐 정확성을 보장하지 않으므로, 체인에 닻을 내린 리프라야 제3자가 신호 벡터를 다시 계산해 거짓 보고를 증명할 수 있고 그래야 탐지 기관의 보증금이 실제로 작동합니다.",
+          "ref": "원문: Evidence"
+        },
+        {
+          "title": "레지스트리에서 누가 무엇을 할 수 있는가",
+          "body": "레지스트리에서 행사되는 권한은 셋이며 각각 그 권한이 영향을 미치는 당사자만 허가합니다. 디텍터 명의로 보고서를 올리는 submitReportFor는 그 디텍터 본인, 디텍터가 지명하고 수락한 제출자, 디텍터가 승인한 중계 컨트랙트만 호출할 수 있습니다. 디텍터의 보증금을 몰수하는 권한은 레지스트리 배포 시 지정된 단 하나의 detectorAdjudicator만 가지며 이는 벤더의 구제 컨트랙트가 될 수 없고 같은 레지스트리에 보고서를 올리는 주소도 될 수 없습니다. 자기 자신을 심판하는 디텍터는 절대 스스로를 몰수하지 않기 때문입니다. 청구가 기각되며 몰수된 본드는 그 본드를 받은 구제 컨트랙트만 인출할 수 있습니다.",
           "ref": "원문: Who May Act on the Registry"
         },
         {
-          "title": "디플로이어 식별과 사전 리포트의 한계",
-          "body": "디플로이어는 venue가 ILaunchDirectory를 통해 deployerOf(launchId)로 선언한 주소이며, 탐지자는 반드시 이 값을 사용해야 하고 토큰을 만든 트랜잭션에서 직접 유추해서는 안 됩니다. 대부분의 venue에서는 factory가 신청자 대신 토큰을 만들기 때문에, 생성 주소로 디플로이어를 추정하면 모든 launch가 venue 자신에게 귀속됩니다. launch가 아직 열리기 전에 공개되는 리포트는 12개 신호 중 8개가 판매 중이나 이후의 행위를 설명하므로 아직 존재할 수 없고, 이런 신호는 0이 아니라 측정 불가로 보고해야 합니다. launch가 디렉토리에 없거나 디렉토리가 디플로이어를 기록하지 않은 경우에도 디플로이어 관련 신호는 전부 측정 불가로 보고해야 합니다.",
-          "ref": "원문: Identifying the Deployer"
+          "title": "런칭 식별자와 디렉터리",
+          "body": "launchId는 keccak256(abi.encode(block.chainid, escrow, token, deployer, nonce))로 계산되어, 체인ID를 포함해 한 체인에 묶이고 네 요소를 모두 거쳐야 재현할 수 있습니다. 체인마다 하나씩 있는 ILaunchDirectory가 토큰·배포자 주소를 런칭으로 풀어 주며 허가 없이 아무나 배포할 수 있고 불변이며 소유자가 없어야 합니다. EIP-7997 팩토리가 있는 체인에서는 CREATE2로 배포해 deploymentSalt와 initCodeHash를 공개함으로써, 누구나 그 주소가 맞는 바이트코드인지 스스로 확인할 수 있게 합니다. 한 토큰이 여러 번 런칭(재런칭 포함)되었다면 소비자는 launchesOf가 반환한 모든 런칭 중 살아 있는 보고서의 abuseScore가 가장 높은 것을 봐야 하며 임의로 하나만 골라서는 안 됩니다.",
+          "ref": "원문: Launch Identity and Discovery"
         },
         {
-          "title": "증거 커밋먼트와 체인 앵커링",
-          "body": "evidenceRoot는 각 리프가 체인 상태로부터 독립적으로 검증 가능한 머클 루트여야 하며, 리프는 keccak256(abi.encode(0x00, chainId, blockNumber, txHash, logIndex, fieldId, value)) 형태를 가져야 합니다. 리프와 내부 노드는 각각 0x00과 0x01 프리픽스로 도메인을 분리해야 하며, 리프 개수가 홀수일 때 짝 없는 리프는 복제하지 않고 다음 레벨로 올려야 합니다. 체인에 앵커링되지 않은 커밋먼트는 내부 일관성만 보장할 뿐 정확성을 보장하지 않으므로, 누구나 공개 데이터로 신호 벡터를 재계산해 거짓 리포트를 입증할 수 있어야 탐지자의 bond가 실제로 집행력을 갖습니다.",
-          "ref": "원문: Evidence / Evidence Commitment"
-        },
-        {
-          "title": "아직 변경될 수 있는 Review 단계 제안",
-          "body": "ERC-8376은 2026년 8월 7일 작성되었고 현재 status가 Review입니다. Review 단계는 내용이 아직 확정되지 않았으며, 커뮤니티 논의 과정에서 함수 시그니처나 신호 정의, 점수 밴드 기준 등이 바뀌거나 제안 자체가 더 진행되지 않고 멈출 수 있음을 뜻합니다.",
-          "ref": "원문: Preamble (status)"
+          "title": "에스크로 상태와 동결 규칙",
+          "body": "런칭은 None, Active, Releasing, Frozen, Settled, Refunding 여섯 상태를 가집니다. Settled는 종결 상태라 대금이 전부 풀리고 방출 기간이 끝나면 다시 Frozen이나 Refunding으로 돌아갈 수 없습니다. releaseProceeds는 releaseStart에서 releaseEnd까지 선형 일정이 허용하는 만큼만 풀 수 있고 Frozen 동안에는 실행되지 않습니다. freezeLaunch는 구제 컨트랙트만 호출할 수 있고 청구가 열릴 때와 청구가 인정될 때만 동결 창을 연장할 수 있으며 그 외 이유로는 연장할 수 없습니다. maxFreezeDuration 안에 아무 청구도 결론나지 않으면 자동으로 Releasing으로 돌아갑니다. 방출 기간은 90일을 넘을 수 없는데, 그보다 길면 정산이 아니라 사실상 무기한 자금 억류이기 때문입니다.",
+          "ref": "원문: Launch Escrow invariants"
         }
       ],
       "safety": [],
       "glossary": [
         {
-          "term": "러그풀(rug pull)",
-          "def": "토큰 발행자가 유동성을 빼가거나 보유 물량을 팔아 투자자에게 손실을 입히고 사라지는 전형적인 사기 수법입니다."
+          "term": "러그풀",
+          "def": "배포자가 유동성을 빼내거나 보유 물량을 팔아 던져 가격을 무너뜨리는 행위입니다."
         },
         {
-          "term": "에스크로(escrow)",
-          "def": "거래소가 판매 대금을 바로 발행자에게 주지 않고 일정 기간 보관했다가 조건에 따라 지급하거나 환불하는 보관 장치입니다."
+          "term": "허니팟",
+          "def": "매수는 되지만 매도는 막혀 있도록 만들어진 토큰입니다."
         },
         {
-          "term": "본드(bond)",
-          "def": "탐지자나 디플로이어가 사전에 예치해 두는 담보로, 거짓 리포트나 입증된 사기가 있으면 몰수됩니다."
+          "term": "본드(보증금)",
+          "def": "디텍터나 배포자가 책임을 담보로 미리 걸어 두는 자금으로, 거짓 보고나 어뷰징이 확인되면 몰수됩니다."
         },
         {
-          "term": "프로레이타(pro rata) 환불",
-          "def": "환불 가능한 금액을 각 구매자가 낸 금액 비율대로 나눠 돌려주는 방식입니다."
+          "term": "에스크로",
+          "def": "판매 대금을 제3의 컨트랙트가 보관했다가 정해진 규칙대로 내주는 장치입니다."
         },
         {
-          "term": "abuseScore",
-          "def": "디플로이어의 행위를 열두 가지 신호로 계산해 0부터 100까지로 나타낸 남용 의심도 점수입니다."
+          "term": "베이시스포인트(bps)",
+          "def": "1만분의 1을 뜻하는 단위로, 100bps는 1%입니다."
         },
         {
-          "term": "슬래싱(slashing)",
-          "def": "거짓으로 입증된 리포트를 낸 탐지자의 예치금을 몰수하는 조치입니다."
+          "term": "머클 루트",
+          "def": "여러 증거 조각을 하나의 해시값으로 묶어, 개별 조각이 그 안에 포함돼 있음을 검증할 수 있게 하는 구조입니다."
         }
       ],
       "meta": {
         "title": "Token Launch Abuse Detection and Remediation",
         "description": "Attested detection of rug pulls and other deployer abuse, with escrowed proceeds enabling pro-rata refunds and bonded restitution.",
-        "status": "Review",
+        "status": "Last Call",
         "type": "Standards Track",
         "category": "ERC",
         "created": "2026-08-07",
@@ -113792,9 +113818,9 @@
         ],
         "discussionsTo": "https://ethereum-magicians.org/t/erc-8376-token-launch-abuse-detection-and-remediation/29359"
       },
-      "sourceHash": "19fe2f0e72ee4b4b",
+      "sourceHash": "7962be3b43426d02",
       "model": "sonnet",
-      "generatedAt": "2026-11-17T14:06:36.691Z"
+      "generatedAt": "2026-12-23T14:08:57.092Z"
     },
     {
       "number": 8377,
