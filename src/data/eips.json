@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-24T00:44:41.609Z",
+  "updatedAt": "2026-12-24T14:10:26.500Z",
   "eips": [
     {
       "number": 1,
@@ -92220,7 +92220,7 @@
       "meta": {
         "title": "Temporarily Disable Attester Slashings",
         "description": "Reject blocks that contain an attester slashing and ignore attester slashings received outside a block",
-        "status": "Draft",
+        "status": "Last Call",
         "type": "Standards Track",
         "category": "Core",
         "created": "2026-12-16",
@@ -92551,6 +92551,176 @@
       "sourceHash": "8da9b28e927927cf",
       "model": "sonnet",
       "generatedAt": "2026-12-18T14:08:43.235Z"
+    },
+    {
+      "number": 8571,
+      "titleKo": "미니멀 이더리움 키스토어",
+      "topic": "계정 추상화",
+      "summary": "모든 이더리움 계정의 키를 id·config·authenticator 행으로 저장하는 공유 컨트랙트(Keystore)를 정의해, 계정이 코드나 키 타입을 바꿔도 주소와 키를 그대로 유지하게 합니다.",
+      "why": "코드가 없는 이더리움 계정은 주소가 secp256k1 키에서 그대로 파생되기 때문에 키를 바꿀 수 없습니다. ERC-4337로 계정에 코드를 둘 수 있게 됐지만 키 저장 방식, 서명 형식, 이벤트를 지갑마다 다르게 정해서 계정은 자신을 만든 지갑의 코드에서만 제대로 동작했습니다. 그런데 이더리움은 양자 컴퓨터에 견디는 PQAI(포스트 퀀텀, 포스트 AI) 암호로 옮겨가는 중이고 그 과정에서 계정은 지금보다 훨씬 자주 키를 바꾸게 됩니다. 첫 전환은 secp256k1에서 해시 기반 서명인 leanSPHINCS로 이어집니다. 다음은 leanPCS로 이어지는데, 여기서는 블록 전체의 증명이 서명을 대신합니다. EIP-7851로 secp256k1 키를 완전히 끄고 나면, 계정이 등록해 둔 키만이 그 계정에 들어갈 유일한 길이 됩니다. 이 EIP는 그 키들을 둘 단 하나의 장소와 형식을 정해, 계정이 코드나 지갑을 바꿔도 키와 주소를 잃지 않게 합니다.",
+      "before": [
+        "코드 없는 계정은 주소가 secp256k1 키에서 파생되어 키를 바꿀 수 없음",
+        "지갑마다 키 저장 레이아웃·서명 형식·이벤트가 달라 계정은 그 지갑 코드에서만 제대로 동작함",
+        "키를 가진 사용자가 자신이 통제하는 계정을 찾으려면 지갑의 레지스트리나 서비스가 필요함",
+        "새 키 타입을 쓰려면 계정 코드 자체를 바꿔야 함"
+      ],
+      "after": [
+        "모든 계정의 키가 Keystore라는 하나의 공유 컨트랙트에 행으로 저장되어, 코드나 키 타입이 바뀌어도 주소와 키가 유지됨",
+        "키 변경은 행을 추가하고 지우는 트랜잭션 한 번으로 끝남",
+        "사용자는 개인키와 Keystore 이벤트 로그만으로 자신이 통제하는 모든 계정을 레지스트리 없이 찾을 수 있음",
+        "새 키 타입은 새 authenticator 컨트랙트를 배포하는 것만으로 추가되고, Keystore나 계정 코드는 바뀌지 않음"
+      ],
+      "impact": [
+        {
+          "who": "지갑 개발자",
+          "text": "공통 Keystore를 읽도록 코드를 짜면 다른 지갑이 만든 계정도 다룰 수 있고 표준 호출로 계정을 다른 지갑 코드로 옮길 수 있습니다."
+        },
+        {
+          "who": "사용자",
+          "text": "지갑을 바꾸거나 키 타입을 바꿔도 주소와 키가 유지되고 개인키만으로 자신의 계정을 찾을 수 있습니다."
+        },
+        {
+          "who": "클라이언트·프로토콜 팀",
+          "text": "EIP-8141의 기본 계정 코드가 이 Keystore를 키 저장소로 쓸 수 있고 네트워크 업그레이드가 Keystore를 시스템 컨트랙트로 설치합니다."
+        },
+        {
+          "who": "ERC-4337 번들러",
+          "text": "서명이 proof frame에 있을 때 사용자 오퍼레이션을 frame transaction으로 묶어 보내야 합니다."
+        }
+      ],
+      "example": {
+        "title": "코드 없는 계정이 처음으로 새 키로 전환하는 과정",
+        "steps": [
+          {
+            "label": "1단계",
+            "title": "새 키를 Keystore에 등록",
+            "body": "계정이 하나의 frame transaction 안에서 addSigner를 호출해 새로운 키(예: leanSPHINCS)를 행으로 추가합니다."
+          },
+          {
+            "label": "2단계",
+            "title": "secp256k1 키를 끔",
+            "body": "같은 트랜잭션의 다음 frame이 계정에 EIP-7851 위임을 주어 기존 secp256k1 키를 끕니다."
+          },
+          {
+            "label": "3단계",
+            "title": "두 frame이 하나의 배치로 확정됨",
+            "body": "두 frame은 원자적 배치로 실행되어 키 추가와 secp256k1 비활성화가 동시에 확정됩니다. 이후 계정은 새 키로만 서명합니다."
+          }
+        ]
+      },
+      "deep": [
+        {
+          "title": "행과 auth의 구조",
+          "body": "Keystore는 계정마다 키를 'id(32바이트) | config(12바이트) | authenticator(20바이트)'로 이루어진 행 하나로 저장합니다. id는 공개키에서 유도된 키의 이름이며 0이 될 수 없고 Keystore는 공개키 자체는 저장하지 않습니다. config는 지금은 전부 0으로 고정된 예약 영역으로, 0이면 '전권 키(full key)'를 뜻하고 0이 아닌 값은 아직 정의되지 않은 채 나중의 EIP가 세션 키나 제한된 키 같은 용도로 쓰도록 남겨 두었습니다. authenticator는 그 행의 서명을 검증하는 컨트랙트 주소입니다. 계정이 Keystore에 서명 검증을 요청할 때 넘기는 값은 auth로, 앞 20바이트가 authenticator 주소이고 나머지가 그 authenticator가 필요로 하는 data입니다.",
+          "ref": "원문: Specification · Rows and auth"
+        },
+        {
+          "title": "authenticator 인터페이스와 proof frame",
+          "body": "authenticator는 authenticate(hash, data)와 authenticateTransaction(data) 두 함수를 가진 컨트랙트로, 각각 어떤 키가 해시 또는 현재 트랜잭션에 서명했는지 그 키의 id를 돌려줍니다. 서명이 EIP-8141의 proof frame 안에 있을 때는 authenticator가 직접 서명을 보는 대신 HASCLAIM 명령어로 '이 proof frame이 특정 검증자·키·메시지에 대한 주장을 증명하는가'만 묻습니다. authenticateTransaction은 트랜잭션 자체에 대한 주장을 묻는데, EIP-8141이 트랜잭션 자체를 0바이트 메시지로 쓰기 때문입니다. 두 함수로 나눈 이유는, 만약 0 해시 하나로 이를 처리하면 ECDSA 서명은 0 해시에 대해 개인키 없이도 아무 공개키용으로나 위조할 수 있어 구멍이 생기기 때문입니다.",
+          "ref": "원문: Specification · Authenticators, Proof frames"
+        },
+        {
+          "title": "Keystore의 addSigner와 removeSigner",
+          "body": "Keystore는 쓰기 함수가 addSigner와 removeSigner 두 개뿐이고 각각 호출자 자신의 행만 바꿉니다. 소유자가 없고 코드도 바뀌지 않으며 쓰기 시점에 서명을 검사하지도 않습니다. addSigner는 id가 0이거나 authenticator가 0이거나 이미 같은 id의 행이 있으면 되돌리고 config가 0이 아닌데 계정에 아직 전권 키가 하나도 없으면 역시 되돌립니다. 즉 계정의 첫 행은 반드시 전권 키입니다. removeSigner는 그런 행이 없거나, 그 행이 계정의 마지막 전권 키이면 되돌립니다. 그래서 행을 가진 계정은 언제나 전권 키를 적어도 하나 유지하며 모든 행을 지워 버릴 수 없습니다. 키를 교체하려면 새 키를 추가한 뒤 옛 키를 지웁니다.",
+          "ref": "원문: Specification · Keystore"
+        },
+        {
+          "title": "고정된 저장 레이아웃과 canonical instance",
+          "body": "canonical 인스턴스는 모든 체인에서 같은 주소, 같은 코드로 존재하는 단 하나의 Keystore이며 네트워크 업그레이드로 시스템 컨트랙트로 설치되거나 결정론적 배포자로 배포됩니다. 주소는 이 EIP가 최종화되기 전에 정해집니다. 행의 저장 슬롯은 keccak256(abi.encode(account, keccak256(abi.encode(id, 2))))로 고정되어 있어, 노드가 Keystore의 코드를 실행하지 않고도 상태에서 바로 한 행을 읽을 수 있습니다. 계정별 카운트(전체 행 수와 전권 키 수)도 keccak256(abi.encode(account, 0))의 한 슬롯에 고정되어 있습니다. 두 지갑이 같은 계정의 키를 공유하려면 둘 다 이 같은 Keystore를 읽어야 하므로, 키 타입마다 하나의 canonical authenticator가 모든 체인에서 같은 주소를 쓰는 것도 전제입니다.",
+          "ref": "원문: Specification · Storage, Canonical instance, Key types"
+        },
+        {
+          "title": "ERC-4337과 EIP-8141에서 서명을 확인하는 경로",
+          "body": "계정은 서명을 확인할 때 자신의 address(this)를 넣어 Keystore의 authenticate 또는 authenticateTransaction을 호출합니다. ERC-4337 경로에서는 계정이 authenticate를 호출하고 hash는 userOpHash, auth는 userOp.signature입니다. 서명이 proof frame에 있으면 auth에는 authenticator 주소와 키만 남고 번들러가 그 userOpHash에 대한 proof frame을 가진 frame transaction으로 번들을 보냅니다. EIP-8141 경로에서는 계정이 VERIFY frame 안에서 authenticateTransaction을 호출하고, proof frame이 서명을 증명하면 계정이 APPROVE를 호출해야 트랜잭션이 유효해집니다. 이후 SENDER frame들이 실제 계정의 호출이고 키 변경은 Keystore를 호출하는 SENDER frame으로 이뤄집니다. 코드 없는 계정의 첫 전환은 addSigner를 호출하는 frame과 EIP-7851로 secp256k1 키를 끄는 frame을 하나의 원자적 배치로 묶어 처리합니다.",
+          "ref": "원문: Specification · Accounts"
+        },
+        {
+          "title": "레지스트리 없이 계정을 찾는 방법",
+          "body": "사용자는 자신의 개인키와 Keystore의 SignerAdded 로그만으로, 다른 레지스트리나 지갑의 서비스 없이 자신이 직접 통제하는 모든 계정을 찾을 수 있습니다. 키의 id와 그 키 타입의 authenticator 주소로 SignerAdded 로그를 걸러내면 각 로그가 계정 하나를 가리킵니다. 다만 로그는 그 행이 한 번 쓰였다는 사실만 보여 주고 누구나 아무 id로나 자신이 통제하는 계정에 행을 쓸 수 있으므로 세 가지를 추가로 확인해야 합니다. signer(account, id)로 그 행이 여전히 config 0, 같은 authenticator로 남아 있는지, 계정의 코드가 실제로 canonical Keystore를 통해 서명을 확인하는지, 그리고 signerCount로 다른 로그를 놓치지 않았는지를 봅니다.",
+          "ref": "원문: Specification · Finding accounts"
+        },
+        {
+          "title": "왜 이렇게 최소한으로 설계했는가",
+          "body": "Keystore가 서명 검증 시 읽는 저장소는 그 계정 자신만 쓸 수 있는 한 슬롯뿐이라서, 어떤 다른 쓰기도 그 답을 바꾸지 못합니다. 이는 ERC-7562가 말하는 계정의 '연관 저장소'와 같은 성질로, 한 계정의 서명 확인은 다른 계정의 상태 변화에 영향받지 않습니다. 멤풀이 어떤 트랜잭션을 받아들일지는 ERC-7562나 EIP-8141 같은 다른 표준에 맡기는데, 그런 규칙은 시간이 지나며 바뀌지만 Keystore의 코드는 한 번 심사된 뒤 바뀌지 않기 때문입니다. 키 관리 로직을 계정 코드 밖, Keystore와 authenticator로 빼놓은 이유도 같습니다. 코드를 한 번 작성해서 한 번 감사하면 되고 계정이 코드를 바꿔도 키를 잃거나 바뀌지 않습니다. 지금은 secp256k1 키가 새 코드로 계정을 복구할 수 있지만 EIP-7851로 그 키가 꺼지면 그런 복구 수단이 사라지기 때문에 이 설계가 필요합니다.",
+          "ref": "원문: Rationale"
+        },
+        {
+          "title": "아직 변경될 수 있는 초안",
+          "body": "이 EIP는 상태가 Draft이며 초록에서 스스로 '진행 중인 작업(work in progress)'이라 밝히고 인터페이스를 포함한 모든 부분이 바뀔 수 있다고 말합니다. Security Considerations 항목도 '논의 필요(Needs discussion)'로만 적혀 있어 보안 검토가 아직 끝나지 않았습니다. leanSPHINCS·leanPCS용 canonical authenticator, Keystore의 배포 주소도 아직 정해지지 않은 상태입니다.",
+          "ref": "원문: Abstract, Security Considerations"
+        }
+      ],
+      "glossary": [
+        {
+          "term": "authenticator",
+          "def": "서명을 검증하고 서명한 키의 id를 돌려주는 컨트랙트. 누구나 배포할 수 있고 키 타입마다 하나씩 둡니다."
+        },
+        {
+          "term": "proof frame",
+          "def": "EIP-8141에서 서명을 담는 트랜잭션의 한 구획. 프로토콜이나 검증 컨트랙트가 그 안의 서명을 확인합니다."
+        },
+        {
+          "term": "HASCLAIM",
+          "def": "현재 트랜잭션의 proof frame이 특정 검증자·키·메시지에 대한 주장(claim)을 증명하는지 묻는 명령어입니다."
+        },
+        {
+          "term": "전권 키(full key)",
+          "def": "config가 0인 행으로, 키 변경과 코드 변경을 포함해 계정의 모든 행동을 승인할 수 있는 키입니다."
+        },
+        {
+          "term": "PQAI 암호",
+          "def": "양자 컴퓨터에 견디고(post-quantum) 가능한 한 적은 수학적 가정에 의존하는(post-AI) 다음 세대 서명 방식입니다."
+        },
+        {
+          "term": "연관 저장소(associated storage)",
+          "def": "keccak256(abi.encode(account, x)) 형태로 계정별로 분리된 저장 슬롯. ERC-7562가 정의한 개념으로, 그 계정 자신만 쓸 수 있습니다."
+        }
+      ],
+      "related": [
+        {
+          "number": 4337,
+          "note": "같은 Keystore 행이 ERC-4337 사용자 오퍼레이션의 서명 검증에도 쓰입니다."
+        },
+        {
+          "number": 7851,
+          "note": "secp256k1 키를 완전히 끄는 수단으로, 이후에는 Keystore에 등록된 키만 계정 접근 수단이 됩니다."
+        },
+        {
+          "number": 8141,
+          "note": "서명이 proof frame에 담기는 frame transaction 표준으로, Keystore의 authenticateTransaction과 HASCLAIM이 여기에 의존합니다."
+        },
+        {
+          "number": 7702,
+          "note": "위임을 통해 코드 없는 계정이 코드를 갖게 하는 표준으로, secp256k1 키가 꺼지기 전까지는 원래 키가 전권을 유지합니다."
+        },
+        {
+          "number": 7562,
+          "note": "멤풀 규칙과 계정별 연관 저장소 개념을 정의해, 이 EIP가 그런 규칙 결정을 맡기는 표준입니다."
+        }
+      ],
+      "meta": {
+        "title": "Minimal Ethereum Keystore",
+        "description": "A shared contract that holds the keys of every account as rows and tells an account which of its keys signed",
+        "status": "Draft",
+        "type": "Standards Track",
+        "category": "Core",
+        "created": "2026-12-16",
+        "authors": [
+          "Mislav Javor",
+          "Chris Hunter"
+        ],
+        "requires": [
+          4337,
+          7562,
+          7702,
+          7851,
+          8141
+        ],
+        "discussionsTo": "https://ethereum-magicians.org/t/eip-8571-minimal-ethereum-keystore/30902"
+      },
+      "sourceHash": "93a34023fea82eea",
+      "model": "sonnet",
+      "generatedAt": "2026-12-24T14:10:26.415Z"
     }
   ]
 }

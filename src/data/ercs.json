@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-23T14:08:57.189Z",
+  "updatedAt": "2026-12-24T14:14:25.822Z",
   "ercs": [
     {
       "number": 20,
@@ -112018,163 +112018,171 @@
     },
     {
       "number": 8342,
-      "titleKo": "검증 가능한 인보이스 커밋먼트",
-      "topic": "기타",
-      "summary": "스테이블코인 결제에 세금·거래 내역 같은 인보이스 정보를 EIP-712로 서명해 온체인 결제와 해시로 묶어 독립적으로 검증할 수 있게 하는 표준입니다.",
-      "why": "스테이블코인이 국경 간 송금이나 기계 간 상거래 같은 상업적 결제에 점점 더 많이 쓰이지만 전통적인 결제에 늘 따라붙는 인보이스 같은 회계 정보는 EVM 생태계에 표준화된 형태가 없습니다. 거래 해시와 그 거래가 충당하는 인보이스 사이의 대사는 당사자 간의 사적인 오프체인 문제로 남아, 감사 추적이 흩어지고 세무 당국이나 감사인, 거래상대가 결제와 인보이스를 독립적으로 대응시켜 검증할 수 없게 됩니다. ERC-7699의 bytes reference, ERC-223·ERC-777·ERC-1363의 bytes data 같은 필드들은 임의의 메모를 붙일 수는 있지만 그 의미 구조를 표준화하지 않고, ERC-681·ERC-7856의 결제 요청 URI는 결제 전 메타데이터일 뿐 온체인에 남지 않습니다.",
+      "titleKo": "검증 가능 인보이스 커밋먼트",
+      "topic": "이름·메타데이터",
+      "summary": "스테이블코인 등 온체인 결제에 EIP-712로 서명한 인보이스(세금계산서) 메타데이터의 해시를 레지스트라 컨트랙트에 묶어, 토큰 계약을 바꾸지 않고도 회계 증빙을 온체인에서 대조·검증할 수 있게 합니다.",
+      "why": "스테이블코인이 국경 간 송금이나 기계 간 상거래 결제에 점점 더 쓰이지만 결제에 따라오는 회계 문서인 인보이스는 EVM 생태계에 표준 표현이 없습니다. 트랜잭션 해시와 그 트랜잭션이 이행하는 인보이스를 대조하는 일은 당사자 간의 비공개 기록에만 의존해 세무당국이나 감사인, 거래상대방이 독립적으로 검증할 방법이 없고 감사 추적이 흩어집니다. ERC-7699의 opaque한 reference 필드, ERC-7943의 컴플라이언스 훅, ERC-223/777/1363의 bytes data 확장은 모두 구조를 정의하지 않은 채 임의 페이로드만 허용하고 ERC-681/7856의 결제 요청 URI는 온체인에 메타데이터를 남기지 않습니다. ITU-T F.751.4나 W3C Traceability Vocabulary 같은 비이더리움 표준도 EVM에 특화된 온체인 커밋 방식을 제공하지 않습니다.",
       "before": [
-        "결제 트랜잭션과 인보이스를 연결하는 방법이 당사자 간 사적인 오프체인 합의에만 의존합니다.",
-        "세무 당국이나 감사인이 거래 해시만으로 어떤 인보이스에 대한 결제인지 독립적으로 확인할 수 없습니다.",
-        "각 프로젝트가 bytes data 같은 임의 필드에 서로 다른 방식으로 메모를 넣어 상호운용이 되지 않습니다."
+        "인보이스와 트랜잭션 해시의 대조가 당사자 간 비공개 기록에만 의존합니다",
+        "세무당국·감사인·거래상대방이 독립적으로 결제와 인보이스를 대조할 방법이 없습니다",
+        "ERC-7699의 reference 필드 등 기존 bytes data 확장은 구조가 정의되지 않습니다",
+        "ERC-681/7856의 결제 요청 URI는 온체인에 메타데이터를 남기지 않습니다"
       ],
       "after": [
-        "발행자가 EIP-712로 서명한 Invoice가 레지스트라 컨트랙트에 해시로 커밋되어 온체인 기록이 남습니다.",
-        "검증자가 invoiceHash와 서명, 결제 트랜잭션을 대조해 결제가 어떤 인보이스를 충당했는지 독립적으로 확인할 수 있습니다.",
-        "인보이스 원문은 기본적으로 오프체인에 남아 상업적 기밀성이 유지됩니다.",
-        "ERC-7730 디스크립터로 하드웨어 지갑에서 서명 전에 인보이스 내용을 읽을 수 있습니다."
+        "EIP-712로 서명한 인보이스의 해시를 레지스트라 컨트랙트에 커밋해 온체인에 남깁니다",
+        "인보이스 내용은 off-chain에 두고 해시와 URI만 공개해 상업적 기밀을 지킵니다",
+        "발급자 서명, 논스, 결제 트랜잭션 참조로 제3자가 독립적으로 검증할 수 있습니다",
+        "기존 ERC-20 토큰과 전송 로직을 바꾸지 않고도 선택적으로 채택할 수 있습니다"
       ],
       "impact": [
         {
-          "who": "기업·판매자(발행자)",
-          "text": "EIP-712로 인보이스에 서명하고 레지스트라에 커밋해 결제와 연결된 회계 기록을 남길 수 있습니다."
-        },
-        {
-          "who": "구매자·결제자(recipient)",
-          "text": "결제와 동시에, 또는 결제 후 별도 트랜잭션으로 커밋에 참여해 자신의 결제를 입증할 수 있습니다."
-        },
-        {
-          "who": "감사인·세무 당국·거래상대",
-          "text": "온체인 커밋과 서명을 통해 결제와 인보이스의 연결을 독립적으로 검증할 수 있습니다."
+          "who": "스테이블코인으로 결제하는 기업·상인",
+          "text": "결제에 세금계산서를 묶어 온체인 감사 증빙을 남길 수 있습니다"
         },
         {
           "who": "지갑·하드웨어 지갑 개발자",
-          "text": "ERC-7730 디스크립터를 지원해 서명 전 인보이스 내용을 사람이 읽을 수 있게 보여줄 수 있습니다."
+          "text": "ERC-7730 설명자를 이용해 서명 시 인보이스 내용을 사람이 읽을 수 있는 형태로 보여줄 수 있습니다"
+        },
+        {
+          "who": "세무당국·감사인·대출기관",
+          "text": "커밋먼트와 서명을 대조해 결제와 인보이스가 맞는지 독립적으로 확인할 수 있습니다"
+        },
+        {
+          "who": "컨트랙트·계정추상화 개발자",
+          "text": "ERC-4337이나 EIP-7702 스마트 계정으로 결제와 커밋 호출을 한 트랜잭션에 묶을 수 있습니다"
         }
       ],
       "iface": [
         {
+          "sig": "event InvoiceCommitted(\n    bytes32 indexed invoiceHash,\n    address indexed issuer,\n    address indexed recipient,\n    bytes32 paymentTxRef,\n    PayloadMode payloadMode,\n    string uri,\n    bytes encryptedPayload,\n    bytes issuerSignature\n);",
+          "ko": "인보이스가 레지스트라에 커밋될 때 발생하며 인보이스 해시와 발급자·수취인 주소, 결제 참조, 페이로드 모드, URI, 암호화 페이로드, 발급자 서명을 함께 기록합니다."
+        },
+        {
+          "sig": "function commitInvoice(\n    Invoice calldata invoice,\n    bytes32 paymentTxRef,\n    PayloadMode payloadMode,\n    string calldata uri,\n    bytes calldata encryptedPayload,\n    bytes calldata issuerSignature\n) external returns (bytes32 invoiceHash);",
+          "ko": "서명된 인보이스와 결제 참조를 검증한 뒤 레지스트라에 커밋하고 invoiceHash를 반환합니다."
+        },
+        {
           "sig": "function isNonceUsed(address issuer, uint256 nonce) external view returns (bool);",
-          "ko": "특정 발행자(issuer)의 nonce가 이미 사용되었는지 확인합니다."
+          "ko": "특정 발급자의 논스가 이미 커밋에 사용되었는지 조회합니다."
+        },
+        {
+          "sig": "function getCommitment(bytes32 invoiceHash) external view returns (\n    address issuer,\n    address recipient,\n    bytes32 paymentTxRef\n);",
+          "ko": "커밋된 invoiceHash에 대해 기록된 발급자, 수취인, 결제 참조를 조회합니다."
         }
       ],
       "flow": {
-        "title": "인보이스 커밋과 검증 흐름",
+        "title": "인보이스 커밋 및 검증 흐름",
         "steps": [
           {
-            "label": "발행자(issuer)",
+            "label": "발급자",
             "title": "인보이스 서명",
-            "body": "발행자가 EIP-712 형식의 Invoice 데이터에 서명해 invoiceHash를 만듭니다."
+            "body": "Invoice 타입 데이터를 EIP-712로 서명해 invoiceHash를 만듭니다. 이 해시가 커밋의 식별자입니다."
           },
           {
-            "label": "결제자(recipient)",
+            "label": "결제자(수취인)",
             "title": "결제 실행",
-            "body": "결제자가 ERC-20 토큰 등으로 실제 대금을 지급합니다."
+            "body": "paymentToken으로 paymentAmount를 발급자에게 전송합니다. 같은 트랜잭션(Mode A) 또는 별도 트랜잭션(Mode B)일 수 있습니다."
           },
           {
-            "label": "발행자 또는 결제자",
-            "title": "레지스트라에 커밋",
-            "body": "commitInvoice를 호출해 서명, nonce, 결제 참조(paymentTxRef)를 온체인에 기록합니다."
-          },
-          {
-            "label": "검증자",
-            "title": "해시·서명 검증",
-            "body": "이벤트의 invoiceHash와 서명을 재계산해 인보이스 원문과 일치하는지 확인합니다."
+            "label": "발급자 또는 수취인",
+            "title": "commitInvoice 호출",
+            "body": "서명된 인보이스와 paymentTxRef를 레지스트라에 제출합니다. 제3자는 이 호출을 할 수 없습니다."
           },
           {
             "label": "검증자",
-            "title": "결제 매칭 확인",
-            "body": "paymentTxRef가 실제로 해당 금액을 이전했는지, 품목·세금 합계가 맞는지 확인합니다."
+            "title": "대조 및 검증",
+            "body": "invoiceHash, 발급자 서명, paymentTxRef가 실제 결제와 일치하는지 확인하고 라인아이템 합계를 검산합니다."
           }
         ]
       },
       "deep": [
         {
-          "title": "EIP-712 Invoice 타입 데이터 구조",
-          "body": "Invoice는 invoiceId, issueDate, dueDate, paymentTerms, purchaseOrderRef, issuer, issuerTaxId, recipient, recipientTaxId, paymentToken, paymentAmount, fiatCurrency, fiatAmountMilliUnits, fxRateScaled, fxOracle, fxTimestamp, taxes, lineItems, jurisdiction, regulatoryData, nonce 필드로 구성됩니다. TaxIdentity는 scheme과 id로 세무상 신원을 나타내고 TaxEntry는 taxType, taxScheme, rateBps, baseAmountMilliUnits, taxAmountMilliUnits로 세금 항목을 표현하며 LineItem은 description, quantityScaled, unit, unitPriceMilliUnits, lineTotalMilliUnits, taxRefIndex로 품목 단위를 표현합니다. lineItems가 비어 있지 않으면 lineTotalMilliUnits 합과 taxAmountMilliUnits 합이 fiatAmountMilliUnits와 같아야 합니다. fiat 금액은 1밀리단위가 0.001 fiat 단위인 milli-units로 표기하고, fxRateScaled는 토큰 1개당 fiat 단위에 10^8을 곱한 값으로 표기합니다.",
+          "title": "EIP-712 Invoice 타입 스키마",
+          "body": "Invoice 타입은 invoiceId, issueDate, dueDate, paymentTerms, purchaseOrderRef 같은 상업 조건과 issuer·recipient 주소, issuerTaxId·recipientTaxId(TaxIdentity: scheme, id)로 구성된 세무 신원, paymentToken·paymentAmount·fiatCurrency·fiatAmountMilliUnits·fxRateScaled·fxOracle·fxTimestamp로 이루어진 결제·환율 정보, TaxEntry[] taxes와 LineItem[] lineItems로 구성된 세금·라인아이템 배열, jurisdiction과 opaque한 regulatoryData, 그리고 재전송 방지를 위한 nonce를 포함합니다. paymentAmount는 토큰의 최소 단위, fiatAmountMilliUnits는 1 milli-unit = 0.001 법정화폐 단위, fxRateScaled는 (토큰 1단위당 법정화폐 금액) × 10^8로 정의됩니다. lineItems가 비어 있지 않으면 라인 합계와 세금 합계의 합이 fiatAmountMilliUnits와 같아야 합니다.",
           "ref": "원문: Specification 1"
         },
         {
           "title": "invoiceHash 계산",
-          "body": "invoiceHash는 EIP-712 서명 다이제스트로, typeHash는 encodeType(Invoice)의 keccak256, structHash는 typeHash와 encodeData(invoice)를 이어붙인 것의 keccak256, invoiceHash는 0x1901 바이트 프리픽스와 domainSeparator, structHash를 이어붙인 것의 keccak256로 계산합니다. domainSeparator는 name \"VerifiableInvoiceCommitment\", version \"1\", chainId, verifyingContract(레지스트라 주소)로 구성되어, 같은 서명이 다른 체인이나 다른 레지스트라 인스턴스에서는 재사용될 수 없습니다.",
+          "body": "invoiceHash는 typeHash = keccak256(encodeType(Invoice)), structHash = keccak256(typeHash || encodeData(invoice)), invoiceHash = keccak256(\"\\x19\\x01\" || domainSeparator || structHash)로 계산되는 EIP-712 서명 다이제스트입니다. 참조되는 하위 타입(LineItem, TaxEntry, TaxIdentity)은 알파벳 순으로 encodeType에 이어 붙습니다. invoiceHash는 서명된 Invoice 메시지 자체의 식별자이지 상업 인보이스 자체의 식별자가 아니어서 같은 invoiceId를 다른 nonce로 다시 서명하면 다른 invoiceHash가 나옵니다.",
           "ref": "원문: Specification 2"
         },
         {
-          "title": "commitInvoice의 7단계 검증",
-          "body": "commitInvoice는 호출자가 invoice.issuer나 invoice.recipient인지 확인하고 레지스트라 자신의 chainId와 주소로 invoiceHash를 계산하고 isNonceUsed(issuer, nonce)가 true면 되돌리고 이미 커밋된 invoiceHash면 되돌리고 payloadMode와 encryptedPayload의 유무가 맞지 않으면 되돌리고 issuerSignature가 invoiceHash에 대한 유효한 ECDSA 서명으로 issuer를 복원하지 못하면 되돌립니다. 모두 통과하면 nonce를 사용 처리하고 issuer, recipient, paymentTxRef를 기록하며 InvoiceCommitted를 발생시키고 invoiceHash를 반환합니다. 레지스트라는 paymentTxRef나 실제 결제, 품목 합계는 검사하지 않습니다.",
+          "title": "레지스트라 commitInvoice 동작",
+          "body": "commitInvoice는 호출자가 invoice.issuer 또는 invoice.recipient가 아니면 되돌리고 레지스트라 자신의 chainId와 주소를 도메인으로 invoiceHash를 계산하며 해당 (issuer, nonce)가 이미 쓰였거나 invoiceHash가 이미 커밋됐으면 되돌립니다. payloadMode가 EncryptedOnChain인데 encryptedPayload가 비어 있거나 OffChain인데 비어 있지 않으면 되돌리고 issuerSignature가 invoiceHash에 대한 유효한 ECDSA 서명으로 issuer를 복원하지 못하면 되돌립니다. 모든 검사를 통과하면 nonce를 사용 처리하고 issuer·recipient·paymentTxRef를 기록한 뒤 InvoiceCommitted를 발생시킵니다. 레지스트라는 paymentTxRef나 실제 결제, 라인아이템 합계 불변식은 검사하지 않습니다.",
           "ref": "원문: Specification 3.2"
         },
         {
-          "title": "결제와의 바인딩 모드",
-          "body": "Mode A(동시 바인딩)는 결제와 커밋을 같은 트랜잭션에서 수행하는 방식으로 paymentTxRef를 bytes32(0)으로 둘 수 있으며 ERC-4337 스마트 계정이나 EIP-7702로 위임된 계정처럼 결제자 본인이 두 호출을 모두 해야 합니다. 별도의 배칭 컨트랙트를 거치면 호출자가 그 컨트랙트가 되어 되돌립니다. Mode B(사후 바인딩)는 결제를 먼저 실행한 뒤, 결제 트랜잭션 해시를 paymentTxRef로 지정해 별도 트랜잭션으로 커밋합니다.",
+          "title": "결제-인보이스 바인딩 모드",
+          "body": "Mode A(같은 트랜잭션 바인딩)는 커밋 호출이 결제와 같은 트랜잭션에서 이뤄지며 paymentTxRef는 bytes32(0)일 수 있고 바인딩은 트랜잭션 포함 자체로 암묵적입니다. 호출자가 issuer 또는 recipient로 제한되므로 결제를 하는 계정 자신이 두 호출을 모두 해야 하며 이를 위해 ERC-4337 스마트 계정이나 EIP-7702로 코드가 위임된 계정이 결제와 커밋을 배치로 묶을 수 있습니다. 별도의 배칭 컨트랙트를 거치면 호출자가 그 컨트랙트가 되어 되돌립니다. Mode B(결제 후 바인딩)는 결제를 먼저 실행한 뒤 그 결제의 트랜잭션 해시를 paymentTxRef로 지정해 후속 트랜잭션에서 커밋합니다.",
           "ref": "원문: Specification 4"
         },
         {
-          "title": "검증 절차 7단계",
-          "body": "검증자는 uri나 오프체인, 또는 encryptedPayload 복호화로 인보이스를 확보하고 이벤트를 발생시킨 레지스트라 인스턴스의 도메인으로 invoiceHash를 재계산하고 이벤트의 invoiceHash와 일치하는지 확인하고 issuerSignature가 선언된 issuer로 복원되는지 확인하고 paymentTxRef(또는 Mode A의 해당 트랜잭션)가 recipient에서 issuer로 paymentAmount만큼 paymentToken을 이전했는지 확인하고 lineItems가 있으면 금액 합계 불변식을 확인하고 ENS·증명·ERC-8004 에이전트 신원·오프체인 KYC 등 이 ERC 밖의 방법으로 issuer 주소가 실제 법적 주체에 속하는지 확인해야 합니다. fxRateScaled, fxOracle, fxTimestamp는 발행자의 주장일 뿐 레지스트라나 위 절차가 검증하지 않으므로, fiat 가치를 신뢰하려는 검증자는 별도로 신뢰하는 소스에서 환율을 확인해야 합니다.",
+          "title": "검증 절차",
+          "body": "검증자는 인보이스를 uri, 오프체인 경로 또는 encryptedPayload 복호화로 확보하고 InvoiceCommitted를 발생시킨 레지스트라 인스턴스의 도메인으로 invoiceHash를 다시 계산해 이벤트 값과 일치하는지, issuerSignature가 선언된 issuer로 복원되는지 확인합니다. 이어 paymentTxRef(또는 Mode A의 경우 포함 트랜잭션)가 recipient에서 issuer로 paymentAmount만큼 paymentToken을 이전했는지, lineItems가 있다면 그 합계 불변식을 검증합니다. 마지막으로 ENS, 어테스테이션, ERC-8004 에이전트 신원 또는 오프체인 KYC 같은 이 ERC 밖의 수단으로 issuer 주소가 실제 법인격과 연결되는지 확인해야 합니다. fxRateScaled·fxOracle·fxTimestamp는 발급자의 진술일 뿐 레지스트라나 위 절차가 가격 소스와 대조하지 않습니다.",
           "ref": "원문: Specification 5"
         },
         {
-          "title": "ERC-7730 클리어사이닝 연동",
-          "body": "구현체는 EIP-712 Invoice 타입을 참조하는 ERC-7730 디스크립터를 함께 공개해 하드웨어 지갑이 서명 시 인보이스 내용을 사람이 읽을 수 있는 형태로 표시할 수 있도록 하는 것이 권장됩니다.",
-          "ref": "원문: Specification 6"
+          "title": "암호화 온체인 페이로드와 다중 체인 배포",
+          "body": "EncryptedOnChain 모드에서는 encryptedPayload가 수취인에게 암호화된 인보이스를 담으며 암호화 방식은 구현에 맡기되 수취인의 secp256k1 공개키로 ECIES를 쓰는 것이 권장됩니다. 레지스트라는 CREATE2와 고정 salt 등으로 여러 체인에서 같은 주소에 배포될 수 있지만 EIP-712 도메인이 chainId와 verifyingContract를 포함하므로 하나의 서명은 정확히 하나의 체인·레지스트라 인스턴스에만 유효합니다.",
+          "ref": "원문: Specification 3.3, 3.4"
         },
         {
-          "title": "왜 발행자나 수취인만 커밋할 수 있는가",
-          "body": "발행자의 서명은 인보이스 자체만 보장하고 paymentTxRef·payloadMode·uri·encryptedPayload 같은 커밋 매개변수는 서명 범위 밖입니다. 누구나 커밋할 수 있다면 멤풀 등에서 서명된 인보이스를 얻은 제3자가 임의의 매개변수로 먼저 커밋해 nonce를 소진시키고 인보이스를 잘못된 결제에 영구히 묶어버릴 수 있습니다. 호출자를 발행자와 수취인으로 제한하면 이런 선점을 막으면서도 결제자가 결제 트랜잭션 안에서 바로 커밋하는 Mode A를 허용할 수 있습니다. 레지스트라가 실제 결제를 검증하지 않는 이유도 같은 맥락인데, Mode B처럼 다른 트랜잭션을 참조해야 하는 검사를 컨트랙트가 할 수 없기 때문에 서명·nonce·페이로드 검사만 맡고 결제 확인은 이를 신뢰하는 쪽이 한 번 수행하도록 설계되었습니다.",
-          "ref": "원문: Rationale"
+          "title": "다른 표준과의 조합",
+          "body": "invoiceHash는 ERC-7699의 reference 필드에 넣거나 ERC-3009 transferWithAuthorization의 nonce로 쓸 수 있고 커밋 호출은 ERC-4337의 UserOperation으로 결제와 함께 번들링할 수 있습니다. ERC-7943(uRWA)의 canTransfer를 통과한 RWA 전송에 대해서도 인보이스를 커밋할 수 있는데, canTransfer가 view 함수이므로 커밋은 토큰 컨트랙트가 아니라 issuer나 recipient가 수행합니다. ERC-7730을 이용한 클리어 사이닝이 권장 UX 경로로 제시됩니다.",
+          "ref": "원문: Backwards Compatibility"
         },
         {
           "title": "표준 상태",
-          "body": "이 ERC는 2026년 4월 제안된 Draft 상태로, 아직 검토와 논의가 진행 중이며 세부 사항이 바뀌거나 제안이 멈출 수 있습니다.",
-          "ref": "원문: Preamble(status)"
+          "body": "이 ERC는 현재 Draft 상태로 아직 확정된 표준이 아니며, 세부 필드나 절차가 앞으로 바뀌거나 논의가 멈출 수 있는 제안 단계입니다.",
+          "ref": "원문: Preamble status"
         }
       ],
       "safety": [
         {
-          "title": "서명되지 않은 커밋 매개변수",
-          "body": "paymentTxRef, payloadMode, uri, encryptedPayload는 발행자의 서명 범위 밖이라 호출자가 임의로 정할 수 있습니다. 호출자가 발행자·수취인으로 제한되어 제3자의 선점은 막히지만 두 당사자 중 한쪽이 상대가 예상하지 못한 paymentTxRef로 커밋할 수는 있으며 이 경우 검증 5단계에서 실패합니다."
+          "title": "서명되지 않은 커밋 파라미터",
+          "body": "paymentTxRef, payloadMode, uri, encryptedPayload는 발급자 서명이 덮지 않는 호출자 선택 값입니다. 호출자를 issuer와 recipient로 제한해 제3자가 서명된 인보이스를 가로채 먼저 엉뚱한 값으로 커밋하는 것은 막지만 두 당사자 중 하나가 상대가 예상치 못한 paymentTxRef로 커밋할 수는 있고 이 경우 검증 5단계에서 실패합니다."
         },
         {
           "title": "결제-인보이스 불일치",
-          "body": "레지스트라는 paymentTxRef가 실제로 선언된 paymentAmount를 이전했는지 검사하지 않으므로, 결제를 확인하지 않은 커밋은 발행자가 서명했다는 사실만 증명합니다."
+          "body": "레지스트라는 paymentTxRef가 실제로 선언된 paymentAmount를 이전했는지 검증하지 않습니다. 커밋되었다는 사실은 발급자가 그 인보이스에 서명했다는 것만 증명하며 결제가 맞는지는 이를 신뢰하는 쪽이 별도로 확인해야 합니다."
         },
         {
-          "title": "발행자가 주장하는 환율",
-          "body": "발행자는 임의의 fxRateScaled와 fxOracle을 기재할 수 있고, 이를 검증 없이 받아들이면 잘못된 fiat 금액으로 처리될 수 있습니다."
+          "title": "발급자가 명시한 환율",
+          "body": "fxRateScaled와 fxOracle은 발급자의 진술일 뿐이고 레지스트라도, 검증 절차도 이를 실제 가격 소스와 대조하지 않습니다. 이를 그대로 받아들이면 잘못된 법정화폐 금액으로 계상될 수 있습니다."
         },
         {
-          "title": "컨트랙트 계정 발행자 미지원",
-          "body": "서명 검증이 ECDSA로 한정되어 있어, ERC-1271로 서명하는 컨트랙트 계정은 이번 버전에서는 발행자로 지원되지 않습니다."
+          "title": "인보이스 식별자 재사용",
+          "body": "invoiceId의 유일성은 발급자 책임일 뿐 레지스트라는 (issuer, nonce)와 invoiceHash의 유일성만 강제합니다. 발급자가 같은 인보이스를 새 nonce로 다시 서명하면 두 번째 invoiceHash가 생길 수 있어 인보이스를 금융화하는 쪽은 invoiceHash가 아니라 issuerTaxId, invoiceId, issueDate로 식별하고 다른 커밋이 없는지 별도로 확인해야 합니다."
         },
         {
-          "title": "암호화 페이로드와 키 분실",
-          "body": "EncryptedOnChain 모드에서 수취인이 개인키를 잃으면 인보이스를 영구히 복구할 수 없으므로 별도의 오프체인 백업이 필요합니다."
+          "title": "컨트랙트 계정 미지원",
+          "body": "서명 검증이 ECDSA로만 이뤄지므로 issuer는 ECDSA 서명을 낼 수 있는 계정이어야 합니다. ERC-1271로 서명하는 컨트랙트 계정은 이번 버전에서 지원되지 않습니다."
         }
       ],
       "glossary": [
         {
           "term": "EIP-712",
-          "def": "이더리움에서 구조화된 데이터를 표준 방식으로 해싱하고 서명하는 규격입니다."
+          "def": "구조화된 데이터를 표준화된 방식으로 서명하는 규격으로, 지갑이 서명할 내용을 사람이 읽을 수 있게 보여줄 수 있게 합니다."
         },
         {
           "term": "커밋먼트(commitment)",
-          "def": "값을 숨긴 채로 특정 값에 대한 약속을 하고, 나중에 그 값이 맞는지 검증할 수 있게 하는 암호학적 기법입니다."
+          "def": "값 자체를 공개하지 않으면서 그 값에 구속되는 암호학적 기법으로, 여기서는 인보이스의 해시만 온체인에 남기는 방식을 가리킵니다."
         },
         {
-          "term": "레지스트라(registrar)",
-          "def": "인보이스 커밋을 기록하고 조회할 수 있게 해 주는 온체인 컨트랙트입니다."
-        },
-        {
-          "term": "nonce",
-          "def": "같은 서명이나 요청이 중복 사용되는 것을 막기 위해 한 번만 쓰이는 값입니다."
+          "term": "논스(nonce)",
+          "def": "같은 서명이 재사용되는 것을 막기 위해 한 번만 사용되는 값입니다."
         },
         {
           "term": "ERC-7730",
-          "def": "EIP-712 서명 데이터를 하드웨어 지갑 등에서 사람이 읽기 쉽게 표시하도록 돕는 디스크립터 표준입니다."
+          "def": "EIP-712 서명 메시지를 하드웨어 지갑 등에서 사람이 읽을 수 있는 형태로 표시하기 위한 설명자 표준입니다."
         },
         {
-          "term": "클리어사이닝(clear signing)",
-          "def": "사용자가 서명할 내용을 암호화된 바이트가 아니라 읽을 수 있는 형태로 보여 주는 것입니다."
+          "term": "ECIES",
+          "def": "타원곡선 공개키를 이용해 데이터를 암호화하는 방식입니다."
+        },
+        {
+          "term": "기준점(basis points, bps)",
+          "def": "1/10000 단위로 세율 등 비율을 표현하는 방법입니다."
         }
       ],
       "meta": {
@@ -112194,9 +112202,9 @@
         ],
         "discussionsTo": "https://ethereum-magicians.org/t/erc-verifiable-invoice-commitment-vic-fiscal-metadata-anchored-to-on-chain-payments-via-eip-712-singleton-registrar/28547"
       },
-      "sourceHash": "d6ded8c477f1f88f",
+      "sourceHash": "1744695f2a145ec2",
       "model": "sonnet",
-      "generatedAt": "2026-11-26T14:05:45.533Z"
+      "generatedAt": "2026-12-24T14:05:58.414Z"
     },
     {
       "number": 8348,
@@ -121620,309 +121628,252 @@
     },
     {
       "number": 8467,
-      "titleKo": "에이전트 신용 보증자(백커)",
+      "titleKo": "에이전트 신용한도 보증자",
       "topic": "금고·DeFi",
-      "summary": "제3자(백커)가 AI 에이전트의 신용 라인 뒤에 서서 대출 부도 손실을 대신 떠안게 해 주는 공통 인터페이스입니다. 한 백커가 여러 대출자(lender)에서 같은 방식으로 동작할 수 있습니다.",
-      "why": "에이전트 아이덴티티에 대한 신용 라인은 결국 그 뒤에 누가 서 있느냐에 대한 베팅입니다. 지금도 스테이커나 금고, 대출자 자신의 재원이 라인을 뒷받침하는 경우가 있지만 이는 각 대출자가 자체적으로 작성한 훅(hook)을 통해서만 이루어집니다. 그래서 한 백커가 어느 대출자에서 에이전트를 지원해도 다른 대출자에서는 같은 에이전트를 지원할 수 없고 대출자도 남이 짠 컨트랙트용 백커를 받아들일 수 없습니다. 대출 승인 여부, 대출 발생, 부도와 손실, 라인 해제라는 네 가지 신호를 공통 규격으로 못 박지 않으면, 백커는 매번 새 대출자용 연동을 다시 만들어야 하고 누가 실제로 신용 라인의 위험을 지고 있는지도 체인 위에서 확인하기 어렵습니다.",
+      "summary": "제3자(백커)가 에이전트 신원의 신용 한도 뒤에 서서 부실 손실을 대신 떠안게 하여, 하나의 백커가 여러 대출자에서 같은 방식으로 에이전트를 보증할 수 있게 하는 표준입니다.",
+      "why": "에이전트 신원에 대한 신용 한도는 결국 그 뒤에 누가 서 있는지에 대한 베팅입니다. 지금도 스테이커, 볼트, 대출자 자신의 트레저리 같은 제3자가 손실을 떠안는 역할을 하지만 이는 각 대출자가 자체적으로 작성한 훅을 통해서만 이루어집니다. 그 결과 한 대출자에서 어떤 에이전트를 보증하는 백커가 다른 대출자에서는 같은 에이전트를 보증할 수 없고 대출자도 다른 사람이 만든 컨트랙트용 백커를 받아들일 수 없습니다. 대출자와 백커가 주고받아야 할 내용은 사실 어디서나 같습니다. 이 대출을 진행해도 되는지, 대출이 실행되었다는 사실, 부실이 발생했고 이만큼이 손실이라는 사실, 한도의 이 부분은 더 이상 백커의 책임이 아니라는 사실입니다. 이 네 가지 호출과 손실 처리 방식, 소유자 동의 방식을 표준화하면 하나의 백커가 어떤 대출자에서든 에이전트를 보증할 수 있고 신용 한도의 위험을 누가 지고 있는지 누구나 체인상에서 확인할 수 있습니다.",
       "before": [
-        "각 대출자가 백커 연동용 훅을 자체적으로 따로 구현해야 합니다",
-        "한 백커가 어느 대출자에서 에이전트를 지원해도 다른 대출자에서는 지원할 수 없습니다",
-        "신용 라인의 위험을 실제로 누가 지고 있는지 체인 위에서 확인하기 어렵습니다",
-        "부도 시 손실 처리와 통지 방식이 대출자마다 달라 예측하기 어렵습니다"
+        "백커(스테이커, 볼트, 자체 트레저리)가 대출자마다 따로 작성한 훅에 묶여 있음",
+        "한 대출자에서 어떤 에이전트를 보증하는 백커가 다른 대출자에서는 같은 에이전트를 보증할 수 없음",
+        "대출자가 다른 사람이 만든 컨트랙트용 백커를 받아들일 수 없음",
+        "신용 한도의 위험을 누가 지고 있는지 체인상에서 알 수 없음"
       ],
       "after": [
-        "ICreditBacker, IBackedCreditLine 같은 공통 인터페이스로 백커가 여러 대출자에서 동일하게 동작합니다",
-        "소유자의 EIP-712 서명 동의가 있어야만 백커가 라인 뒤에 설 수 있습니다",
-        "대출 전 canBorrow, 대출 시 onBorrow, 부도 시 onDefault, 해제 시 onRelease로 네 가지 신호가 통일됩니다",
-        "부도 손실은 백커의 잔액과 허용량에서 자동으로 회수되고 이후 들어오는 돈은 payLoss와 recover로 정산됩니다"
+        "표준화된 네 함수(canBorrow/onBorrow/onDefault/onRelease)로 백커가 어느 대출자와도 연동",
+        "한 백커가 여러 대출자에서 여러 에이전트의 신용 한도를 보증 가능",
+        "부실 발생 시 대출자가 백커의 잔고·허용량에서 바로 원금을 징수",
+        "신용 한도의 위험 부담 주체가 체인상에 기록되어 누구나 확인 가능"
       ],
       "impact": [
         {
-          "who": "에이전트 신용 대출자(lender)",
-          "text": "표준 훅만 구현하면 누가 만든 백커든 받아들여 라인을 뒷받침받을 수 있습니다."
+          "who": "대출자(렌더)",
+          "text": "ICreditBacker와의 네 가지 호출 규약을 구현하면 자체 훅 없이도 여러 백커를 받아들일 수 있습니다."
         },
         {
-          "who": "백커(스테이커, 보험 성격의 금고 등)",
-          "text": "하나의 컨트랙트로 여러 대출자에서 동일한 방식으로 신용 라인을 지원할 수 있습니다."
+          "who": "백커(보증인)",
+          "text": "스테이커, 보험 성격의 볼트 등은 하나의 컨트랙트로 여러 대출자의 여러 에이전트 신용 한도를 보증할 수 있습니다."
         },
         {
-          "who": "에이전트 아이덴티티 소유자",
-          "text": "서명 동의로 백커를 지정하거나 해지하며 라인 뒤의 위험 주체를 직접 통제합니다."
+          "who": "에이전트 소유자",
+          "text": "EIP-712 서명으로 누가 자신의 신용 한도를 보증하는지 직접 동의하고 필요하면 동의를 철회할 수 있습니다."
         },
         {
-          "who": "온체인 분석가·투자자",
-          "text": "backerOf, backedLine, lossInfo 등을 읽어 신용 라인의 실제 위험 주체와 손실 내역을 확인할 수 있습니다."
+          "who": "컨트랙트·지갑 개발자",
+          "text": "표준 인터페이스를 구현해 백커와 대출자 간 연동 코드를 매번 새로 작성하지 않아도 됩니다."
         }
       ],
       "iface": [
         {
-          "sig": "event Borrowed(uint256 indexed loanId, uint256 indexed agentId, address indexed to, uint256 principal, uint256 fee, uint64 dueAt);",
-          "ko": "대출이 실행되었을 때 본금, 수수료, 상환기한을 남기는 이벤트입니다."
-        },
-        {
-          "sig": "event Repaid(uint256 indexed loanId, uint256 indexed agentId, address indexed payer, uint256 principal, uint256 fee);",
-          "ko": "대출이 상환되었을 때 남는 이벤트입니다."
-        },
-        {
-          "sig": "event Defaulted(uint256 indexed loanId, uint256 indexed agentId, address indexed owner, uint256 principal);",
-          "ko": "대출이 부도로 확정되었을 때 남는 이벤트입니다."
-        },
-        {
-          "sig": "function identityRegistry() external view returns (address);",
-          "ko": "아이덴티티의 agentId를 발행하는 ERC-721 레지스트리 주소를 돌려줍니다."
-        },
-        {
-          "sig": "function asset() external view returns (address);",
-          "ko": "빌리고 갚는 데 쓰이는 ERC-20 토큰 주소를 돌려줍니다."
-        },
-        {
-          "sig": "function isController(uint256 agentId, address account) external view returns (bool);",
-          "ko": "주어진 주소가 해당 아이덴티티의 소유자이거나 승인된 위임자인지 확인합니다."
-        },
-        {
-          "sig": "function availableCredit(uint256 agentId) external view returns (uint256);",
-          "ko": "지금 당장 더 빌릴 수 있는 최대 금액을 돌려줍니다."
-        },
-        {
-          "sig": "function quote(uint256 agentId, uint256 amount, uint64 term) external view returns (uint256 fee);",
-          "ko": "주어진 금액과 기간으로 빌릴 때 매겨질 수수료를 미리 계산합니다."
-        },
-        {
-          "sig": "function borrow(uint256 agentId, uint256 amount, uint64 term, address to, uint256 maxFee) external returns (uint256 loanId);",
-          "ko": "아이덴티티의 컨트롤러가 호출해 실제로 대출을 일으키고 loanId를 받습니다."
-        },
-        {
-          "sig": "function amountDue(uint256 loanId) external view returns (uint256);",
-          "ko": "현재 대출을 상환하는 데 필요한 금액을 돌려줍니다."
-        },
-        {
-          "sig": "function repay(uint256 loanId, uint256 maxDue) external returns (uint256 paid);",
-          "ko": "누구나 호출해 대출을 전액 상환합니다."
-        },
-        {
-          "sig": "function markDefault(uint256 loanId) external;",
-          "ko": "상환기한이 지난 대출을 누구나 부도로 확정시킵니다."
-        },
-        {
-          "sig": "function loanInfo(uint256 loanId) external view returns (LoanInfo memory);",
-          "ko": "대출의 본금, 수수료, 기한, 상태 등 상세 정보를 돌려줍니다."
-        },
-        {
           "sig": "function canBorrow(address lender, uint256 agentId, uint256 amount, uint64 term, uint256 fee, address caller, address owner, address to) external view returns (bool);",
-          "ko": "이 대출이 실행되어도 되는지 백커에게 미리 물어보는 조회 함수입니다."
+          "ko": "대출자가 대출을 실행하기 전 백커에게 이 조건으로 대출해도 되는지 물어보는 조회 함수입니다."
         },
         {
           "sig": "function onBorrow(address lender, uint256 agentId, uint256 loanId) external;",
-          "ko": "대출이 실제로 일어났음을 백커에게 알립니다."
+          "ko": "대출이 실행된 뒤 대출자가 백커에게 이 대출이 나갔음을 알리는 함수입니다."
         },
         {
           "sig": "function onDefault(address lender, uint256 agentId, uint256 loanId, uint256 principal, uint256 paid) external;",
-          "ko": "대출이 부도나 본금을 백커에게서 이미 가져갔음을 알립니다."
+          "ko": "대출이 부실로 확정되고 원금을 가져간 뒤 대출자가 백커에게 손실 내역을 알리는 함수입니다."
         },
         {
           "sig": "function onRelease(address lender, uint256 agentId, uint256 amount, uint8 reason) external;",
-          "ko": "라인 중 일부가 더 이상 이 백커의 책임이 아니게 되었음을 알립니다."
+          "ko": "한도 중 일부가 더 이상 백커의 책임이 아니게 되었을 때 대출자가 보내는 알림입니다."
         },
         {
           "sig": "event BackerSet(uint256 indexed agentId, address indexed backer, uint256 line);",
-          "ko": "어떤 아이덴티티의 백커와 라인 규모가 새로 정해졌을 때 남는 이벤트입니다."
+          "ko": "백커가 등록되거나 한도가 바뀔 때 발생하는 이벤트입니다."
         },
         {
           "sig": "event BackerCharged(uint256 indexed loanId, uint256 indexed agentId, address indexed backer, uint256 principal, uint256 paid);",
-          "ko": "부도난 대출의 본금을 백커에게서 얼마나 가져갔는지 남기는 이벤트입니다."
+          "ko": "부실 발생 시 백커에게서 원금을 징수했을 때 발생하는 이벤트입니다."
         },
         {
           "sig": "event BackerHookFailed(uint256 indexed agentId, address indexed backer, bytes4 selector);",
-          "ko": "백커에게 보낸 통지 호출이 실패했을 때 남는 이벤트입니다."
+          "ko": "백커에게 보낸 알림 호출이 실패했을 때 발생하는 이벤트입니다."
         },
         {
           "sig": "event LossPaid(uint256 indexed loanId, address indexed backer, address indexed payer, uint256 amount);",
-          "ko": "백커가 미납분을 뒤늦게 납부했을 때 남는 이벤트입니다."
+          "ko": "백커나 다른 누군가가 부실 손실 중 미납분을 갚았을 때 발생하는 이벤트입니다."
         },
         {
           "sig": "event Recovered(uint256 indexed loanId, address indexed backer, address indexed payer, uint256 amount, uint256 toBacker);",
-          "ko": "부도 후 들어온 돈이 어떻게 배분되었는지 남기는 이벤트입니다."
+          "ko": "부실 대출에 대해 돈이 회수되어 미납분·백커·수수료 순으로 배분되었을 때 발생하는 이벤트입니다."
         },
         {
           "sig": "event BackerPaid(address indexed backer, uint256 amount);",
-          "ko": "적립되어 있던 백커 몫이 실제로 지급되었을 때 남는 이벤트입니다."
+          "ko": "회수금 중 백커 몫이 실제로 백커에게 지급되었을 때 발생하는 이벤트입니다."
         },
         {
           "sig": "event ConsentsRevoked(uint256 indexed agentId, address indexed owner, uint256 nonce);",
-          "ko": "소유자가 자신이 서명한 동의들을 모두 무효화했을 때 남는 이벤트입니다."
+          "ko": "소유자가 자신이 서명한 동의를 모두 무효화했을 때 발생하는 이벤트입니다."
         },
         {
           "sig": "function backerOf(uint256 agentId) external view returns (address);",
-          "ko": "해당 아이덴티티의 현재 백커 주소를 돌려줍니다."
+          "ko": "어떤 에이전트의 현재 백커 주소를 반환합니다."
         },
         {
           "sig": "function backedLine(uint256 agentId) external view returns (uint256 line, uint256 outstanding);",
-          "ko": "해당 백커 관계의 전체 라인과 현재 미상환 본금을 돌려줍니다."
+          "ko": "백커가 서 있는 한도 전체와 현재 대출 중인 원금(outstanding)을 반환합니다."
         },
         {
           "sig": "function backerOfLoan(uint256 loanId) external view returns (address);",
-          "ko": "특정 대출이 어느 백커 아래에서 실행되었는지 돌려줍니다."
+          "ko": "특정 대출이 어느 백커 아래에서 실행되었는지 반환합니다."
         },
         {
           "sig": "function consentNonce(uint256 agentId) external view returns (uint256);",
-          "ko": "다음 동의 서명에 쓰여야 할 일회용 번호를 돌려줍니다."
+          "ko": "다음 동의 서명에 쓰여야 하는 현재 nonce 값을 반환합니다."
         },
         {
           "sig": "function lossInfo(uint256 loanId) external view returns (uint256 paid, uint256 unpaid, uint256 recovered, uint256 returned);",
-          "ko": "부도난 대출에 대해 백커가 낸 금액, 미납분, 회수금, 백커에게 배분된 몫을 돌려줍니다."
+          "ko": "부실 대출 하나에 대해 백커가 낸 금액, 미납액, 회수된 금액, 백커에게 적립된 금액을 반환합니다."
         },
         {
           "sig": "function dueToBacker(address backer) external view returns (uint256);",
-          "ko": "회수금 중 아직 지급되지 않고 백커에게 적립되어 있는 금액을 돌려줍니다."
+          "ko": "회수금 중 아직 지급되지 않고 백커에게 적립되어 있는 금액을 반환합니다."
         },
         {
           "sig": "function payLoss(uint256 loanId, uint256 amount) external returns (uint256 taken);",
-          "ko": "백커를 대신해 누구나 미납분을 채워 넣을 수 있습니다."
+          "ko": "백커나 다른 누구나 부실 손실 중 미납분의 일부를 대신 갚을 수 있게 하는 함수입니다."
         },
         {
           "sig": "function recover(uint256 loanId, uint256 amount) external returns (uint256 taken);",
-          "ko": "부도 후 들어오는 돈을 미납분, 백커, 수수료 순으로 배분합니다."
+          "ko": "부실 대출에 대해 이후 들어오는 돈을 받아 미납분, 백커, 수수료 순으로 배분하는 함수입니다."
         },
         {
           "sig": "function payBacker(address backer) external returns (uint256 amount);",
-          "ko": "적립된 백커 몫을 실제로 백커 주소로 송금합니다."
+          "ko": "백커에게 적립된 금액을 실제로 백커 주소로 지급하는 함수입니다."
         },
         {
           "sig": "function setBacker(uint256 agentId, address backer, uint256 line, uint256 deadline, bytes calldata ownerConsent) external;",
-          "ko": "소유자의 서명 동의를 가지고 백커 자신이 라인을 설정합니다."
+          "ko": "소유자의 서명 동의로 백커 본인이 호출해 자신을 등록하고 한도를 정하는 함수입니다."
         },
         {
           "sig": "function removeBacker(uint256 agentId) external;",
-          "ko": "백커 본인이나 소유자가 백커 관계를 끝냅니다."
+          "ko": "대출이 남아 있지 않을 때 백커나 소유자가 보증 관계를 끝내는 함수입니다."
         },
         {
           "sig": "function revokeConsents(uint256 agentId) external;",
-          "ko": "소유자가 자신이 서명해 둔 모든 동의를 무효화합니다."
+          "ko": "소유자가 자신이 서명했던 모든 동의를 미리 무효화하는 함수입니다."
         }
       ],
       "flow": {
-        "title": "백커가 신용 라인을 뒷받침하는 흐름",
+        "title": "신용 한도 보증의 흐름",
         "steps": [
           {
             "label": "소유자",
-            "title": "백커 지정에 서명 동의",
-            "body": "에이전트 아이덴티티 소유자가 EIP-712로 특정 백커, 라인 규모, 대출자, 유효기간에 서명해 동의합니다."
+            "title": "서명으로 동의",
+            "body": "소유자가 EIP-712 서명으로 백커·한도·대출자를 지정하는 BackerConsent 구조에 서명합니다."
           },
           {
             "label": "백커",
             "title": "setBacker 호출",
-            "body": "백커가 소유자의 동의 서명을 가지고 setBacker를 호출해 스스로 라인 뒤에 등록됩니다."
-          },
-          {
-            "label": "차입자(소유자나 위임자)",
-            "title": "대출 실행",
-            "body": "borrow를 호출하면 대출자가 먼저 백커의 canBorrow로 승인 여부를 묻고 승인되면 자산을 보내고 onBorrow로 알립니다."
-          },
-          {
-            "label": "누구나",
-            "title": "만기 후 부도 선언",
-            "body": "상환 기한이 지나도 갚히지 않으면 누구나 markDefault를 호출해 대출을 부도로 확정합니다."
+            "body": "백커가 스스로 setBacker를 호출해 소유자 동의와 함께 자신을 해당 신용 한도의 보증인으로 등록합니다."
           },
           {
             "label": "대출자",
-            "title": "백커에게서 본금 회수",
-            "body": "대출자가 백커의 잔액과 허용량에서 대출 본금만큼 transferFrom으로 가져가고 onDefault로 알립니다."
+            "title": "대출 실행 전 확인",
+            "body": "에이전트가 대출을 요청하면 대출자가 백커의 canBorrow를 호출해 승인 여부를 묻고 승인되면 대출을 내준 뒤 onBorrow로 알립니다."
           },
           {
-            "label": "백커 또는 누구나",
+            "label": "대출자",
+            "title": "부실 처리",
+            "body": "대출이 상환되지 않고 defaultableAt이 지나 markDefault가 호출되면 대출자가 백커의 잔고·허용량에서 원금을 가져가고 onDefault로 알립니다."
+          },
+          {
+            "label": "누구나",
             "title": "손실 정산",
-            "body": "남은 미납분은 payLoss로 채우고 이후 들어오는 상환금은 recover로 미납분, 백커, 수수료 순으로 배분한 뒤 payBacker로 백커에게 지급합니다."
+            "body": "백커나 다른 누구나 payLoss로 남은 손실을 갚을 수 있고 이후 들어오는 돈은 recover를 통해 미납분·백커·수수료 순으로 배분되어 payBacker로 백커에게 지급됩니다."
           }
         ]
       },
       "deep": [
         {
-          "title": "네 가지 훅으로 묶인 대출자-백커 관계",
-          "body": "백커는 ICreditBacker를 구현해 canBorrow, onBorrow, onDefault, onRelease 네 함수만 노출합니다. canBorrow는 view 함수로 대출자가 자산을 보내기 전에 호출해 true가 아니면 대출이 거부됩니다. onBorrow는 대출이 기록되고 자산이 보내진 뒤 호출되며 revert하면 대출 자체가 되돌려집니다. canBorrow와 onBorrow는 사실상 거부권이고 onDefault와 onRelease는 거부할 수 없는 통지입니다. 이 네 함수와 호출 순서를 고정함으로써 백커 하나가 어떤 대출자와도 동일한 방식으로 통신할 수 있습니다.",
-          "ref": "원문: Specification, Interfaces"
+          "title": "동의 구조: EIP-712 서명",
+          "body": "백커를 세우려면 에이전트 소유자가 BackerConsent(address lender,uint256 agentId,address backer,uint256 line,uint256 nonce,uint256 deadline) 구조에 EIP-712로 서명해야 합니다. nonce는 consentNonce(agentId)이며 setBacker 성공 시 1 증가해 같은 서명이 두 번 쓰이지 못하게 합니다. 소유자가 EOA면 ecrecover로, 컨트랙트(ERC-1271)면 isValidSignature가 0x1626ba7e를 반환해야 유효합니다. EIP-7702로 위임된 주소도 코드가 있는 것으로 취급되어 ERC-1271 경로만 인정됩니다. ecrecover가 영주소를 반환하면 어떤 서명도 매칭되지 않습니다.",
+          "ref": "원문: Owner consent"
         },
         {
-          "title": "소유자의 EIP-712 서명 동의",
-          "body": "백커가 라인 뒤에 서려면 BackerConsent(address lender,uint256 agentId,address backer,uint256 line,uint256 nonce,uint256 deadline) 구조에 아이덴티티 소유자가 서명해야 합니다. 서명은 표준 ECDSA(r,s,v, s는 secp256k1 차수의 절반 이하) 또는 소유자가 컨트랙트인 경우 ERC-1271의 isValidSignature로 검증됩니다. setBacker가 성공하면 consentNonce가 1 증가해 같은 서명이 두 번 쓰이지 못합니다. 도메인 이름은 Agent Credit Backers, 버전은 1입니다.",
-          "ref": "원문: Specification, Owner consent"
+          "title": "setBacker: 백커 등록과 한도 설정",
+          "body": "setBacker(agentId, backer, line, deadline, ownerConsent)는 호출자가 backer 본인이어야 하고 backer가 ERC-165로 ICreditBacker를 지원한다고 알려야 하며 line이 0이 아니고 deadline이 지나지 않았고 ownerConsent가 유효해야 성공합니다. 기존에 백커가 없거나 다른 백커였다면 outstanding(대출 중 원금)이 0이어야 교체할 수 있고 같은 백커가 한도만 바꿀 때는 새 line이 outstanding보다 작을 수 없습니다. 성공하면 BackerSet을 내보내고 onRelease로 변경분을 알립니다. 한 에이전트는 한 대출자에서 한 번에 최대 한 명의 백커만 가질 수 있습니다.",
+          "ref": "원문: Setting a backer"
         },
         {
-          "title": "백커 설정과 해제의 제약",
-          "body": "setBacker는 반드시 백커 자신이 호출해야 하고 line이 0이거나 데드라인이 지났거나 동의가 무효면 되돌립니다. 새 백커로 바꿀 때는 미상환 본금이 0이어야 하고 기존 백커의 라인을 조정할 때는 새 라인이 현재 미상환 본금보다 작으면 안 됩니다. removeBacker는 백커 본인이나 소유자만 호출할 수 있고 역시 미상환 본금이 0이어야 하며 consentNonce를 올려 이전 서명을 무효화합니다. 한 아이덴티티는 한 대출자에서 한 번에 백커를 하나만 가질 수 있습니다.",
-          "ref": "원문: Specification, Setting a backer, Removing a backer"
+          "title": "대출 실행: canBorrow와 onBorrow",
+          "body": "백커가 있는 에이전트가 borrow를 호출하면, 자산을 보내기 전에 대출자가 canBorrow(lender, agentId, amount, term, fee, caller, owner, to)를 호출해 true가 와야 진행됩니다. 되돌리거나 true가 아닌 값을 반환하면 거절로 간주되어 아무것도 보내지 않습니다. amount는 line에서 outstanding을 뺀 값을 넘을 수 없고 availableCredit도 그 차이를 넘어 반환할 수 없습니다. 자산을 보낸 뒤에는 onBorrow(lender, agentId, loanId)를 호출하며 이 호출이 되돌려지면 대출 자체도 되돌려집니다. canBorrow와 onBorrow는 알림이 아니라 백커가 대출을 막을 수 있는 유일한 지점입니다.",
+          "ref": "원문: Drawing"
         },
         {
-          "title": "대출 집행 시 라인 확인 순서",
-          "body": "백커가 있는 상태에서 borrow가 호출되면, 먼저 요청 금액이 라인에서 미상환분을 뺀 여유분을 넘지 않는지 확인하고 자산을 보내기 전에 canBorrow를 호출해 true를 받아야 합니다. availableCredit은 백커에게 묻지 않고 라인과 미상환분의 차이만 보여주므로, 실제로 승인될지 알고 싶은 쪽은 canBorrow를 직접 호출해야 합니다. 대출이 기록되고 자산이 보내진 뒤에 onBorrow가 호출되며 이 호출이 revert하면 대출 전체가 되돌려집니다.",
-          "ref": "원문: Specification, Drawing"
+          "title": "부실(default) 처리와 손실 징수",
+          "body": "markDefault가 백커 보유 대출을 부실로 표시하면, 대출자는 먼저 원금(수수료는 제외)을 line과 outstanding에서 차감하고 transferFrom(backer, lender, amount)로 원금·백커 잔고·허용량 중 가장 작은 금액을 가져갑니다. 이때 자산 호출마다 고정된 가스 한도를 주어야 하며 그 한도를 줄 수 없으면 아예 되돌립니다. 반환값은 32바이트까지만 읽고 자산이 무슨 일을 해도 전체 트랜잭션은 되돌리지 않습니다. 이후 BackerCharged를 내보내고 onDefault를 통지(알림이라 실패해도 전체 동작은 진행)합니다.",
+          "ref": "원문: Defaults"
         },
         {
-          "title": "부도 처리: 본금 청구와 고정 가스 한도",
-          "body": "markDefault로 대출이 부도 처리되면 대출자는 라인과 미상환분에서 본금을 빼고 백커의 잔액과 대출자에게 준 허용량 중 더 적은 쪽만큼 transferFrom으로 가져갑니다. 수수료는 청구 대상이 아닙니다. 자산에 거는 세 번의 호출(잔액 조회, 허용량 조회, transferFrom)은 모두 대출자가 정한 고정 가스 한도로 이루어지고 그 한도를 줄 수 없으면 차라리 되돌립니다. 반환값은 앞 32바이트만 읽고 자산 쪽에서 무슨 일이 나도 되돌리지 않습니다. 이후 BackerCharged를 남기고 onDefault로 백커에게 알립니다.",
-          "ref": "원문: Specification, Defaults"
+          "title": "부실 이후: lossInfo, payLoss, recover, payBacker",
+          "body": "각 부실 대출에 대해 lossInfo(loanId)가 paid(백커가 낸 부분), unpaid(미납분), recovered(회수된 전체), returned(백커에게 적립된 부분)를 반환합니다. payLoss는 백커나 누구나 미납분을 나중에 갚을 수 있게 하며 낸 돈은 paid에 더해지고 unpaid에서 빠집니다. 부실 이후 들어오는 돈은 recover를 통해서만 처리되며(상환 repay가 아님), 들어온 금액은 먼저 unpaid를 줄이고(대출자 몫), 그다음 백커가 낸 만큼(paid-returned)을 dueToBacker에 적립하고 마지막으로 수수료로 갑니다. payBacker는 dueToBacker(backer)에 쌓인 금액을 백커 주소로만 전송합니다. 이 세 함수는 백커를 호출하지 않습니다.",
+          "ref": "원문: After a default"
         },
         {
-          "title": "부도 후 정산: 미납분, 백커, 수수료 순",
-          "body": "각 부도 대출마다 lossInfo가 paid(백커가 낸 금액), unpaid(남은 미납분), recovered(회수된 전체), returned(백커에게 배분된 몫)를 관리합니다. payLoss는 백커를 대신해 누구나 미납분을 채울 수 있고 낸 만큼 paid로 집계됩니다. recover는 부도 후 들어오는 돈을 먼저 미납분에, 그다음 백커가 이미 낸 몫(최대 paid까지)에, 마지막으로 수수료에 배분합니다. 백커 몫은 바로 송금되지 않고 dueToBacker에 적립되며 payBacker를 누구나 호출해야 실제로 백커 주소로 송금됩니다.",
-          "ref": "원문: Specification, After a default"
+          "title": "한도 축소 통지: onRelease",
+          "body": "백커가 서 있는 한도가 줄어들 때마다 onRelease(lender, agentId, amount, reason)가 정확히 한 번 호출됩니다. reason 1(Lowered)은 같은 백커가 setBacker로 한도를 낮출 때 줄어든 만큼, 2(Removed)는 removeBacker로 보증이 끝날 때 전체 한도, 3(Replaced)은 다른 백커로 교체될 때 교체된 백커의 전체 한도입니다. 부실에 의한 감소는 onDefault로, 그 외 감소는 onRelease로 알려지므로, 백커는 받은 알림만으로 자신이 서 있는 금액을 정확히 계산할 수 있습니다.",
+          "ref": "원문: Releases"
         },
         {
-          "title": "라인 해제 통지(onRelease)와 세 가지 이유",
-          "body": "라인이 줄어드는 경우는 반드시 백커에게 정확히 한 번 통지됩니다. 부도로 줄 때는 onDefault가, 그 외의 감소는 onRelease가 맡습니다. onRelease의 reason은 1(Lowered, 백커 본인이 라인을 낮춤, 줄어든 만큼), 2(Removed, 백커 관계 종료, 전체 라인), 3(Replaced, 다른 백커로 교체됨, 교체된 백커의 전체 라인) 세 가지뿐입니다. onDefault와 onRelease는 대출자가 정한 최소 100,000 가스로 호출되고 실패해도 되돌리지 않는 대신 BackerHookFailed를 남겨, 백커가 자신의 장부를 복원할 수 있게 합니다.",
-          "ref": "원문: Specification, Releases, Notifications"
+          "title": "알림 호출의 가스와 재진입 안전장치",
+          "body": "onDefault와 onRelease는 알림으로, 대출자는 최소 100,000 가스를 고정 한도로 주어야 하며 그 한도를 줄 수 없으면 되돌립니다. 호출이 되돌려지거나 가스를 모두 쓰거나 큰 데이터를 반환해도 대출자는 전체 트랜잭션을 되돌리지 않고 대신 BackerHookFailed를 내보내며 원래 하던 일(부실 처리, 제거 등)을 완료합니다. 반면 canBorrow와 onBorrow는 알림이 아니라서 되돌리면 그대로 대출이 거절됩니다. 이 설계로 백커 쪽 코드가 대출자의 핵심 동작을 막을 수 없습니다.",
+          "ref": "원문: Notifications"
         },
         {
-          "title": "아직 확정되지 않은 제안",
-          "body": "ERC-8467은 현재 Draft 상태로, 세부 규격이 앞으로 바뀌거나 논의가 멈출 수 있는 제안입니다. 또한 이 제안이 의존하는 Agent Credit Lines 자체도 아직 초안 단계입니다.",
-          "ref": "원문: 머리말 status"
+          "title": "표준 상태",
+          "body": "이 제안은 2026년 10월에 작성된 Draft 상태로, 아직 검토와 수정이 진행 중이며 최종 확정된 표준이 아닙니다. 의존하고 있는 Agent Credit Lines 초안 자체도 함께 바뀔 수 있습니다.",
+          "ref": "원문: Preamble (status)"
         }
       ],
       "safety": [
         {
-          "title": "백커의 보장은 잔액과 허용량뿐입니다",
-          "body": "대출자는 부도 시점의 백커 잔액과 허용량에서만 손실을 가져가므로, 백커는 그 전에 자금을 옮기거나 허용량을 낮출 수 있습니다. 대출자는 매 대출 전에 백커의 잔액과 허용량을 확인하고 라인이 열려 있는 동안 자금이 빠져나갈 수 없는 백커를 우선해야 합니다."
+          "title": "백커의 보증은 잔고와 허용량뿐",
+          "body": "대출자는 부실 시 백커가 그 순간 보유한 잔고와 허용량만큼만 가져갈 수 있어, 백커가 미리 자금을 빼거나 허용량을 낮추면 보증이 무력화될 수 있습니다. 대출자는 매 대출 전 백커의 잔고·허용량을 확인하고 묶여 있어 뺄 수 없는 담보를 쓰는 백커를 우선해야 합니다."
         },
         {
-          "title": "대출자는 허용량을 신뢰받습니다",
-          "body": "대출자는 허용량 안에서 언제든 가져갈 수 있고 회수금 중 백커 몫도 payBacker로 지급하기 전까지 들고 있습니다. 백커는 충분히 검토한 대출자에게만, 그곳에서 실제로 서는 라인만큼만 승인해야 합니다."
+          "title": "대출자에게 맡겨진 허용량",
+          "body": "대출자는 백커의 허용량 한도까지 언제든 가져갈 수 있고 회수금 중 백커 몫도 payBacker로 지급할 때까지 보관합니다. 백커는 검토를 마친 대출자에게만, 그것도 자신이 서는 한도만큼만 승인해야 합니다."
         },
         {
-          "title": "동의 서명은 데드라인까지 유효합니다",
-          "body": "서명 동의는 데드라인 전까지 그 백커가 쓸 수 있으므로 소유자는 짧은 데드라인으로 서명해야 합니다. 더 이상 쓰이지 않길 원하는 서명은 데드라인을 기다리지 말고 revokeConsents로 직접 무효화해야 합니다."
+          "title": "동의서 관리",
+          "body": "서명된 동의는 만료 전까지 유효하므로 소유자는 짧은 기한을 설정해야 합니다. setBacker 성공, removeBacker, revokeConsents는 모두 nonce를 올려 이전 서명을 무효화하며 더 이상 쓰이지 않길 바라는 동의는 기한을 기다리기보다 revokeConsents로 직접 무효화해야 합니다."
         },
         {
-          "title": "소유자가 바뀌어도 백커 관계는 자동으로 끝나지 않습니다",
-          "body": "아이덴티티가 팔려도 기존 백커 관계는 그대로 남습니다. 특정 소유자를 보고 백업하는 백커는 draw의 owner 값이 동의한 소유자와 다르면 거부해야 하고 아이덴티티를 사려는 쪽은 사기 전에 backerOf를 확인해야 합니다."
+          "title": "폐기된 키",
+          "body": "소유자가 EIP-7702 위임 등으로 자신의 주소에 코드를 두고 기존 ECDSA 키를 더 이상 받아들이지 않게 할 수 있습니다. 이 경우 동의는 ERC-1271 경로로만 확인되어야 하며 ecrecover를 코드 확인보다 먼저 시도하면 폐기된 키가 계속 동의할 수 있게 되는 문제가 생깁니다."
         },
         {
-          "title": "모든 훅은 재진입 위험이 있는 외부 호출입니다",
-          "body": "canBorrow, onBorrow, onDefault, onRelease는 대출자가 작성하지 않은 컨트랙트로의 호출입니다. 대출자는 자신의 상태 변경을 끝낸 뒤에 이 호출들을 하고 borrow, repay, markDefault, setBacker, removeBacker를 재진입으로부터 보호해야 합니다."
+          "title": "소유자 변경과 재진입",
+          "body": "에이전트 소유권이 바뀌어도 보증 관계는 자동으로 끝나지 않으므로, 소유자를 보증하려는 백커는 draw 시 owner 값을 확인해 거절해야 하고 구매자는 매매 전 backerOf를 확인해야 합니다. 모든 훅은 대출자가 작성하지 않은 컨트랙트를 호출하는 것이므로, 대출자는 상태 변경 후에 호출하고 재진입을 막아야 합니다."
         }
       ],
       "glossary": [
         {
-          "term": "에이전트 아이덴티티",
-          "def": "ERC-721 토큰으로 표현되는 AI 에이전트의 온체인 신원입니다."
+          "term": "에이전트 아이디",
+          "def": "ERC-721 신원 레지스트리의 토큰으로 표현되는 에이전트의 식별자입니다."
         },
         {
-          "term": "신용 라인(credit line)",
-          "def": "상환을 전제로 미리 정해 둔, 빌릴 수 있는 한도입니다."
+          "term": "신용 한도(line)",
+          "def": "에이전트가 동시에 빌릴 수 있는 최대 원금 총액입니다."
         },
         {
           "term": "백커(backer)",
-          "def": "신용 라인 뒤에 서서 대출이 부도났을 때 손실을 대신 떠안는 제3자입니다."
+          "def": "신용 한도 뒤에 서서 대출이 부실화될 때 손실을 떠안는 제3자입니다."
         },
         {
-          "term": "부도(default)",
-          "def": "대출이 만기와 유예기간을 넘기고도 갚히지 않아 손실로 확정되는 상태입니다."
+          "term": "부실(default)",
+          "def": "대출이 만기와 유예 기간이 지나도록 상환되지 않아 markDefault로 확정되는 상태입니다."
         },
         {
           "term": "EIP-712",
-          "def": "지갑이 사람이 읽을 수 있는 구조로 서명하도록 하는 타입드 데이터 서명 표준입니다."
+          "def": "사람이 읽을 수 있는 구조화된 데이터에 서명하는 표준입니다."
         },
         {
-          "term": "허용량(allowance)",
-          "def": "ERC-20 토큰에서 다른 주소가 내 잔액 중 가져갈 수 있도록 미리 승인한 한도입니다."
+          "term": "ERC-1271",
+          "def": "컨트랙트 주소가 서명의 유효성을 스스로 검증하도록 하는 표준입니다."
         }
       ],
       "meta": {
@@ -121944,9 +121895,9 @@
         ],
         "discussionsTo": "https://ethereum-magicians.org/t/erc-8467-agent-credit-backers/30062"
       },
-      "sourceHash": "ce72986ab762e858",
+      "sourceHash": "4cb56844dbfa19e6",
       "model": "sonnet",
-      "generatedAt": "2026-12-10T14:18:04.608Z"
+      "generatedAt": "2026-12-24T14:14:25.666Z"
     },
     {
       "number": 8468,
