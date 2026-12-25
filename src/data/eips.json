@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-24T14:10:26.500Z",
+  "updatedAt": "2026-12-25T14:08:51.229Z",
   "eips": [
     {
       "number": 1,
@@ -87200,151 +87200,158 @@
     },
     {
       "number": 8394,
-      "titleKo": "양자내성 검증자 예치 계약",
+      "titleKo": "양자내성 대비 예치 컨트랙트",
       "topic": "합의·스테이킹",
-      "summary": "검증자 예치에 양자컴퓨터에도 안전한 leanXMSS 서명을 쓰는 전용 사전배포 컨트랙트를 새로 추가합니다. 기존 EIP-6110 예치 계약은 그대로 둡니다.",
-      "why": "지금 검증자 예치 계약(EIP-6110)은 48바이트 공개키와 96바이트 서명 크기에 맞춰 만들어졌습니다. 그런데 양자컴퓨터가 발전하면 지금 쓰는 서명 방식이 위협받을 수 있어서 양자컴퓨터로도 뚫기 어려운 leanXMSS라는 서명 방식으로 옮겨가는 논의가 진행 중입니다. leanXMSS는 공개키가 36바이트이고 신원 증명은 1894바이트에 달해서 기존 계약의 고정된 크기 틀에 들어가지 않습니다. 또한 이미 양자내성 방식으로 등록을 마친 검증자가 스테이크만 추가하려 할 때, 신원 증명을 다시 만들 필요 없이 간단하게 증액만 할 수 있는 길도 필요합니다. 이 EIP는 이런 문제를 풀기 위해 양자내성 전용 예치 계약을 새로 만듭니다.",
+      "summary": "양자 컴퓨터에도 안전한 leanXMSS 서명을 쓰는 검증자 예치·추가납입 전용 컨트랙트를 미리 배포해, 큰 서명은 온체인에서 검증 후 버리고 작은 레코드만 합의계층으로 넘깁니다.",
+      "why": "지금의 검증자 예치 컨트랙트는 48바이트 공개키와 96바이트 서명 크기에 맞춰 고정되어 있고, EIP-6110 이전 방식의 머클트리 구조가 그대로 남아 있습니다. 그런데 leanXMSS 서명 방식은 양자 컴퓨터 공격에 견디도록 설계됐는데, 공개키가 36바이트, 증명(서명)이 1894바이트로 기존보다 훨씬 큽니다. 이렇게 큰 데이터를 그대로 합의계층 블록에 실으면 블록이 무거워지므로, 실행계층 컨트랙트가 증명을 미리 검증하고 버린 뒤 작은 결과만 전달하는 구조가 필요합니다. 또한 이미 등록된 검증자가 단순히 스테이크를 늘릴 때는 한 번만 쓸 수 있는 leanXMSS 키를 낭비하지 않도록 서명 없는 경로가 따로 필요합니다. 이번 EIP는 이런 구조를 비활성 상태로 미리 배포해, 실제 양자내성 포크가 오기 전에 안전하게 준비해 두자는 것입니다.",
       "before": [
-        "검증자 예치는 48바이트 공개키·96바이트 서명 크기에 맞춘 기존 계약 하나로만 처리됩니다",
-        "양자내성 서명(leanXMSS)은 공개키 36바이트, 증명 1894바이트로 기존 계약 틀에 들어가지 않습니다",
-        "기존 검증자에 스테이크를 더하려 해도 신규 등록과 똑같은 절차를 거쳐야 합니다"
+        "예치 컨트랙트는 48바이트 공개키, 96바이트 서명 크기에 고정되어 있음",
+        "EIP-6110 이전 폴링 방식의 머클트리 구조가 그대로 남아 있음",
+        "양자내성 leanXMSS 서명(1894바이트)을 받을 전용 컨트랙트가 없음",
+        "기존 검증자 추가 납입도 매번 서명 검증 구조를 거쳐야 함"
       ],
       "after": [
-        "양자내성 전용 사전배포 계약이 추가되어 36바이트 공개키와 1894바이트 증명을 받아 검증 후 그 자리에서 버립니다",
-        "신원 증명 없이 기존 검증자에 스테이크만 더하는 44바이트짜리 간단한 증액 경로가 따로 생깁니다",
-        "기존 EIP-6110 예치 계약은 그대로 유지되어 두 방식이 나란히 돌아갑니다"
+        "leanXMSS 공개키와 1894바이트 증명을 받는 전용 predeploy 컨트랙트 등장",
+        "증명은 온체인에서 검증 후 바로 버리고 113바이트 고정 레코드만 큐에 저장",
+        "기존 검증자는 서명 없는 44바이트 top-up 경로로 leanXMSS leaf 소모 없이 스테이크 추가",
+        "활성화 전까지 INHIBITOR로 비활성 상태를 유지해 안전하게 미리 배포 가능"
       ],
       "impact": [
         {
-          "who": "검증자·스테이커",
-          "text": "양자내성 키로 신규 예치를 하거나 기존 검증자에 스테이크를 증액할 때 이 계약을 쓰게 됩니다."
+          "who": "검증자",
+          "text": "향후 양자내성 키로 전환하면 이 컨트랙트로 신규 예치 또는 서명 없는 추가 납입을 하게 됩니다."
         },
         {
-          "who": "클라이언트 개발팀",
-          "text": "실행계층에 새 사전배포 컨트랙트와 요청 타입을, 합의계층에 새 요청 처리 로직을 구현해야 합니다."
+          "who": "클라이언트 팀",
+          "text": "predeploy 컨트랙트, 새 EIP-7685 요청 타입, 블록 끝 시스템콜 로직을 구현해야 합니다."
         },
         {
-          "who": "향후 포크 설계자",
-          "text": "leaf 0 재사용 금지 같은 불변식을 지키는 합의 처리 규칙(process_credential_deposit_request)을 별도로 정의해야 합니다."
+          "who": "합의계층 연구자",
+          "text": "process_credential_deposit_request 등 요청 처리 로직은 이 EIP를 활성화할 별도의 양자내성 합의 EIP에서 정의해야 합니다."
         },
         {
-          "who": "일반 이더리움 사용자",
-          "text": "지금 쓰는 예치·인출 절차에는 변동이 없고 이 계약은 양자내성 검증자 쪽에만 적용됩니다."
+          "who": "지갑·앱 개발자",
+          "text": "미래에 2006바이트 예치 calldata, 44바이트 top-up calldata 포맷을 지원해야 합니다."
         }
       ],
       "example": {
-        "title": "양자내성 예치가 처리되는 순서",
+        "title": "예치 요청이 처리되는 순서",
         "steps": [
           {
             "label": "1",
-            "title": "예치 신청",
-            "body": "검증자가 2006바이트짜리 트랜잭션으로 공개키, 메타데이터, 인출 자격증명, 금액, leanXMSS 증명을 한 번에 보냅니다."
+            "title": "서명 생성",
+            "body": "검증자가 leanXMSS 키 쌍을 만들고, pubkey·credential_metadata·withdrawal_credentials를 묶어 proof of possession 서명을 만듭니다."
           },
           {
             "label": "2",
-            "title": "증명 검증 후 폐기",
-            "body": "컨트랙트가 증명이 유효한지 확인하고 확인이 끝나면 증명 자체는 버리고 113바이트짜리 요약 기록만 큐에 남깁니다."
+            "title": "컨트랙트 호출",
+            "body": "2006바이트 calldata와 수수료+예치금을 담아 예치 컨트랙트를 호출합니다."
           },
           {
             "label": "3",
-            "title": "블록 끝 일괄 처리",
-            "body": "블록의 모든 트랜잭션이 끝나면 시스템 호출이 큐에서 최대 64건을 꺼내 하나의 요청 묶음으로 만듭니다."
+            "title": "온체인 검증",
+            "body": "컨트랙트가 금액과 수수료를 확인하고 leanXMSS 증명을 검증한 뒤, 서명은 버리고 113바이트 레코드만 큐에 저장합니다."
           },
           {
             "label": "4",
+            "title": "블록 끝 처리",
+            "body": "블록의 모든 트랜잭션이 끝나면 시스템콜이 큐에서 최대 64건을 꺼내 요청 목록에 담습니다."
+          },
+          {
+            "label": "5",
             "title": "합의계층 반영",
-            "body": "합의계층이 요청을 받아 leaf 0은 서명 의무에서 제외한 채 새 검증자를 등록하거나 기존 검증자 스테이크에 더합니다."
+            "body": "합의계층이 요청을 읽어 증명된 예치는 새 검증자로 등록하고, top-up은 기존 검증자 잔고만 늘립니다."
           }
         ]
       },
       "deep": [
         {
-          "title": "113바이트 고정 레코드",
-          "body": "예치든 증액이든 컨트랙트 내부 큐에는 pubkey(36) + credential_metadata(36) + withdrawal_credentials(32) + amount(8, big-endian uint64, gwei) + is_topup(1바이트) 순서로 총 113바이트, 네 개의 스토리지 슬롯에 맞춘 레코드만 쌓입니다. 1894바이트짜리 증명은 검증 즉시 버려지고 큐에는 남지 않아 블록 처리나 엔진 API로 큰 데이터를 옮길 필요가 없습니다.",
+          "title": "요청 큐와 저장 구조",
+          "body": "컨트랙트는 솔리디티 ABI 없이 msg.sender와 calldatasize만으로 분기합니다. 슬롯 0은 stored_excess, 슬롯 1은 count, 슬롯 2는 queue_head, 슬롯 3은 queue_tail이며, 이후 슬롯은 인덱스당 4개씩 묶여 113바이트 레코드를 저장합니다. 레코드는 pubkey(36바이트), credential_metadata(36바이트), withdrawal_credentials(32바이트), amount(8바이트), is_topup(1바이트)로 구성되고, 큰 leanXMSS 증명은 검증 직후 버려져 저장되지 않습니다. EIP-7002, EIP-7251과 같은 슬롯 레이아웃을 그대로 재사용합니다.",
           "ref": "원문: Specification · Request queue and dispatch"
         },
         {
-          "title": "2006바이트 예치 경로와 증명 검증",
-          "body": "신규 예치는 pubkey(36) + credential_metadata(36) + withdrawal_credentials(32) + amount(8) + signature(1894) 총 2006바이트 콜데이터로 제출합니다. 컨트랙트는 amount >= MIN_CREDENTIAL_DEPOSIT_AMOUNT, msg.value >= fee, msg.value - fee >= amount*1gwei를 확인하고 signature가 leanXMSS:n18:h32:w4v72T147 포맷으로 leaf 0에서 pubkey가 keccak256(POP_DOMAIN || chain_id || pubkey || credential_metadata || withdrawal_credentials) || 0x00000000에 서명했는지 EIP-8483의 검증 알고리즘으로 확인합니다. credential_metadata와 withdrawal_credentials 자체의 유효성은 검사하지 않습니다.",
+          "title": "수수료 계산",
+          "body": "수수료는 EIP-1559, EIP-7002와 같은 fake_exponential 방식을 따릅니다. stored_excess에 현재 블록에서 TARGET_CREDENTIAL_DEPOSIT_REQUESTS_PER_BLOCK(8건)을 넘은 count를 더해 effective_excess를 구하고, 이를 REQUEST_FEE_UPDATE_FRACTION(17)으로 나눈 지수 함수에 넣어 fee를 계산합니다. count는 시스템콜 전에 읽히므로 같은 블록 안에서도 요청이 쌓일수록 수수료가 오를 수 있습니다. 최소 수수료는 MIN_REQUEST_FEE(1 wei)입니다.",
+          "ref": "원문: Specification · Request fee"
+        },
+        {
+          "title": "예치 쓰기 경로 (2006바이트)",
+          "body": "새 검증자를 등록하려면 정확히 2006바이트 calldata를 보내야 합니다. 앞부분은 pubkey(36바이트), credential_metadata(36바이트), withdrawal_credentials(32바이트), amount(8바이트)이고 나머지 1894바이트는 leanXMSS proof of possession입니다. 컨트랙트는 amount가 MIN_CREDENTIAL_DEPOSIT_AMOUNT(1 ETH) 이상이고 msg.value가 수수료와 예치금을 충당하는지 확인한 뒤, leanXMSS:n18:h32:w4v72T147 알고리즘으로 POP_DOMAIN·chain_id·pubkey·credential_metadata·withdrawal_credentials를 keccak256으로 묶어 메시지를 만들고, 이 메시지에 대한 증명을 검증합니다. 검증에 성공하면 서명은 버리고 113바이트 레코드만 큐에 남깁니다.",
           "ref": "원문: Specification · Deposit write path (2006 bytes)"
         },
         {
-          "title": "44바이트 증액 경로",
-          "body": "이미 등록된 검증자의 pubkey(36)와 amount(8)만 담은 44바이트 콜데이터로도 스테이크를 더할 수 있습니다. 서명 검증이 전혀 없고 is_topup 플래그를 1로 세워 기록합니다. EIP-8483으로 이미 leaf 0을 등록에 썼던 검증자나, leaf 0 증명을 또 보관하고 싶지 않은 검증자가 이 경로로 추가 납입만 할 수 있습니다. is_topup이 True인 레코드는 합의계층에서 새 검증자를 만들 수 없고 이미 등록된 pubkey에만 금액이 더해집니다.",
+          "title": "서명 없는 top-up 경로 (44바이트)",
+          "body": "이미 등록된 검증자에게 스테이크를 추가할 때는 pubkey(36바이트)와 amount(8바이트)만 담은 44바이트 calldata로 충분하며 서명 검증이 없습니다. is_topup 바이트를 1로 표시해 레코드를 큐에 넣으며, 합의계층은 이 바이트가 True인 레코드는 이미 등록된 pubkey일 때만 잔고를 더하고 모르는 공개키는 무시합니다. 이 경로 덕분에 기존 검증자는 한 번만 쓸 수 있는 leanXMSS leaf를 소모하지 않고도 스테이크를 늘릴 수 있습니다.",
           "ref": "원문: Specification · Top-up write path (44 bytes)"
         },
         {
-          "title": "수수료와 큐 처리량",
-          "body": "요청 수수료는 EIP-1559·EIP-7002와 같은 방식으로 effective_excess = stored_excess + max(0, count - TARGET_CREDENTIAL_DEPOSIT_REQUESTS_PER_BLOCK)에 fake_exponential(MIN_REQUEST_FEE, effective_excess, REQUEST_FEE_UPDATE_FRACTION)을 적용해 정합니다. 블록당 TARGET_CREDENTIAL_DEPOSIT_REQUESTS_PER_BLOCK(8)건을 넘으면 수수료가 오르고 블록 끝 시스템 호출은 MAX_CREDENTIAL_DEPOSIT_REQUESTS_PER_BLOCK(64)건까지만 큐에서 꺼내 묶습니다. 64건을 한 번에 처리해도 70만 가스 미만으로 끝나 SYSTEM_CALL_GAS_LIMIT(30,000,000) 안에 넉넉히 들어갑니다.",
-          "ref": "원문: Specification · Request fee, Rationale"
+          "title": "블록 끝 시스템콜과 INHIBITOR",
+          "body": "모든 트랜잭션 처리 후 실행계층은 SYSTEM_ADDRESS로부터 빈 calldata로 컨트랙트를 호출해 큐에서 최대 MAX_CREDENTIAL_DEPOSIT_REQUESTS_PER_BLOCK(64)개 레코드를 꺼내 request_data로 묶습니다. 컨트랙트는 배포 시 stored_excess를 INHIBITOR(2^256-1)로 초기화해 활성화 직후 블록에서는 사용자 호출이 모두 revert되며, 첫 시스템콜이 이를 0으로 바꾼 다음 블록부터 정상 동작합니다. 향후 포크에서 은퇴시키려면 시스템콜에 비어 있지 않은 calldata(예: 0x01)를 보내 stored_excess를 다시 INHIBITOR로 고정하고 큐가 빌 때까지 드레인합니다.",
+          "ref": "원문: Specification · End-of-block system call, Contract upgrade"
         },
         {
-          "title": "억제 상태(INHIBITOR)와 배포·폐기",
-          "body": "컨트랙트는 EIP-7997의 CREATE2 사전배포 팩토리로 활성화 전에 미리 깔리는데, 초기 stored_excess가 INHIBITOR(2**256-1)로 설정돼 있어 사용자 호출이 전부 거부됩니다. 활성화 후 첫 블록 끝 시스템 호출이 이를 0으로 풀어야 그다음 블록부터 예치가 가능해집니다. 반대로 미래 포크가 이 계약을 바꾸거나 없애려면 시스템 호출에 빈 칼데이터 대신 0x01 같은 값을 보내 다시 INHIBITOR 상태로 만들고 큐가 빌 때까지 매 블록 레코드를 비웁니다.",
-          "ref": "원문: Specification · Deployment, Contract upgrade"
-        },
-        {
-          "title": "합의계층 처리와 leaf 0 제외 규칙",
-          "body": "실행계층이 반환한 request_data는 합의계층에서 CredentialDepositRequest(pubkey, credential_metadata, withdrawal_credentials, amount, is_topup) 레코드의 SSZ 리스트로 디코딩되어 ExecutionRequests.credential_deposits에 담깁니다. 이 계약을 쓰는 미래의 양자내성 합의 EIP는 process_credential_deposit_request를 정의하고 leaf 0을 모든 합의 서명 의무에서 제외하는 것, is_topup이 False면 등록·증액 모두 가능하지만 True면 이미 등록된 pubkey에만 증액하고 모르는 pubkey는 무시하는 것을 지켜야 합니다.",
+          "title": "합의계층 처리",
+          "body": "합의계층은 request_data를 113바이트 고정 레코드의 SSZ List[CredentialDepositRequest, MAX_CREDENTIAL_DEPOSIT_REQUESTS_PER_PAYLOAD]로 해석하고, 활성화하는 포크는 ExecutionRequests에 credential_deposits 필드를 추가합니다. process_credential_deposit_request는 is_topup이 False면(증명이 이미 검증됨) 새 검증자를 등록하거나 기존 검증자에 반영할 수 있고, is_topup이 True면 이미 등록된 pubkey일 때만 amount를 반영하고 모르는 공개키는 무시해야 합니다. 이 처리 로직 자체는 이 EIP가 아니라 이를 활성화하는 별도의 양자내성 합의계층 EIP가 정의합니다.",
           "ref": "원문: Specification · Consensus layer processing"
         },
         {
-          "title": "leaf 0 재사용과 잠기는 자금 위험",
-          "body": "leanXMSS의 leaf는 한 번만 쓸 수 있는 일회성 키라서 같은 leaf 0으로 다른 메시지에 두 번 서명하면(예: EIP-8483 등록과 이 EIP의 예치를 같은 leaf로 서명) 비밀키가 노출되어 공격자가 자신의 인출 자격증명으로 위조 증명을 만들 수 있습니다. 또한 컨트랙트는 credential_metadata, withdrawal_credentials의 유효성이나 증액 대상 pubkey가 실제 존재하는지 확인하지 않으므로, 모르는 pubkey로 보낸 증액분이나 잘못된 인출 자격증명으로 보낸 예치금, 초과 지불한 수수료는 영구히 컨트랙트에 묶입니다.",
-          "ref": "원문: Security Considerations · Reusing leaf 0, Locked funds"
+          "title": "보안 고려사항",
+          "body": "leanXMSS의 leaf는 한 번만 써야 하는 키라서 같은 leaf로 서로 다른 메시지에 두 번 서명하면 비밀키가 새어나가 위조가 가능해집니다. 컨트랙트는 credential_metadata, withdrawal_credentials, top-up 대상 pubkey가 실제 등록된 것인지 검사하지 않으므로, 모르는 pubkey로 보낸 top-up, 잘못된 withdrawal_credentials로 보낸 예치금, 초과 수수료는 영구히 컨트랙트에 묶입니다. 2006바이트 예치 calldata를 제3자가 그대로 재전송해도 pubkey·credential_metadata·withdrawal_credentials가 증명으로 묶여 있어 추가 자금을 댄 사람의 ETH로 같은 검증자를 top-up하는 결과만 나옵니다. 큐 적체는 1 ETH 최소 예치금과 오르는 수수료로 제한되며 64건 드레인에는 700,000 가스 미만이 듭니다.",
+          "ref": "원문: Security Considerations"
         },
         {
-          "title": "아직 Draft 상태",
-          "body": "이 EIP는 현재 Draft 단계로, 사전배포 주소·솔트·초기화 코드·요청 타입 바이트가 모두 TBD로 비어 있고 테스트 케이스도 아직 없습니다. 실제 바이트코드와 배포 상수가 정해지고 leaf 0을 서명 의무에서 빼는 별도의 양자내성 합의 EIP가 함께 확정돼야 동작합니다. 포크 포함 여부를 논의한 코어 개발자 콜 기록은 이번 자료에 없습니다.",
-          "ref": "원문: Specification · Constants, Status"
+          "title": "상태와 전제 조건",
+          "body": "이 EIP는 현재 status: Draft이며 CREDENTIAL_DEPOSIT_CONTRACT_ADDRESS 등 핵심 상수와 Test Cases가 TBD로 남아 있어 세부 사항이 바뀔 수 있습니다. EIP-1559, 6110, 7002, 7251, 7685, 7997, 8483을 전제(requires)로 하며, 기존 EIP-6110 예치 컨트랙트와 요청 타입은 그대로 둔 채 추가되는 방식이라 레거시 예치 폐기 일정과는 독립적입니다. 이번 자료에는 포크 포함 여부를 다룬 코어 개발자 콜 기록이 없습니다.",
+          "ref": "원문: status, requires, Backwards Compatibility"
         }
       ],
       "glossary": [
         {
           "term": "leanXMSS",
-          "def": "양자컴퓨터로도 깨기 어렵도록 설계된 해시 기반 서명 방식으로, 각 키 조각(leaf)을 한 번만 쓸 수 있습니다."
+          "def": "양자 컴퓨터 공격에도 안전하도록 설계된 해시 기반 서명 방식(eXtended Merkle Signature Scheme)의 경량 버전입니다."
         },
         {
-          "term": "증명(proof of possession)",
-          "def": "공개키의 진짜 주인만 만들 수 있는 서명으로, 등록 시점에 키를 실제로 갖고 있다는 것을 보입니다."
+          "term": "proof of possession",
+          "def": "어떤 공개키에 대응하는 비밀키를 실제로 갖고 있음을 증명하는 서명입니다."
         },
         {
-          "term": "사전배포(predeploy)",
-          "def": "네트워크가 업그레이드로 활성화되기 전에 미리 특정 주소에 깔아 두는 컨트랙트입니다."
+          "term": "EIP-7685 요청 버스",
+          "def": "실행계층에서 합의계층으로 검증자 관련 요청을 표준화된 형식으로 전달하는 통로입니다."
         },
         {
-          "term": "인출 자격증명(withdrawal credentials)",
-          "def": "검증자가 예치한 ETH를 나중에 어디로 뺄지 지정하는 정보입니다."
+          "term": "INHIBITOR",
+          "def": "컨트랙트를 일시적으로 비활성화해 사용자 호출을 모두 막아두는 상수값입니다."
         },
         {
-          "term": "시스템 호출(system call)",
-          "def": "블록의 모든 트랜잭션이 끝난 뒤 프로토콜이 직접 특정 컨트랙트를 호출하는 특수한 호출입니다."
+          "term": "SSZ",
+          "def": "이더리움 합의계층에서 데이터를 직렬화하는 표준 포맷(Simple Serialize)입니다."
         },
         {
-          "term": "VRF(verifiable random function)",
-          "def": "검증 가능한 방식으로 무작위 값을 만들어내는 함수로, 검증자 선출 등에 쓰입니다."
+          "term": "withdrawal credentials",
+          "def": "검증자가 예치금을 인출할 주소나 조건을 지정하는 자격 정보입니다."
         }
       ],
       "related": [
         {
           "number": 6110,
-          "note": "기존 검증자 예치 계약으로, 이 EIP가 활성화돼도 그대로 유지됩니다."
+          "note": "기존 예치 컨트랙트와 요청 타입은 이 EIP와 별개로 그대로 유지됩니다."
         },
         {
           "number": 7002,
-          "note": "큐·수수료·시스템콜 패턴을 그대로 가져온 검증자 탈퇴 요청 계약입니다."
+          "note": "큐·수수료·시스템콜 패턴을 그대로 재사용합니다."
+        },
+        {
+          "number": 7251,
+          "note": "슬롯 레이아웃과 요청 처리 패턴을 함께 참고합니다."
         },
         {
           "number": 7685,
-          "note": "이 EIP가 새 요청 타입을 등록하는 실행계층 요청 버스입니다."
-        },
-        {
-          "number": 7997,
-          "note": "이 컨트랙트를 활성화 전에 미리 배포하는 CREATE2 사전배포 팩토리입니다."
+          "note": "이 컨트랙트가 발행하는 요청이 지나가는 요청 버스 표준입니다."
         },
         {
           "number": 8483,
-          "note": "leanXMSS 검증 알고리즘과 VRF 메타데이터 개념을 가져온 양자내성 검증자 등록 EIP입니다."
+          "note": "leanXMSS 서명 검증 알고리즘과 VRF 메타데이터 설계를 그대로 사용합니다."
         }
       ],
       "meta": {
@@ -87369,9 +87376,9 @@
         ],
         "discussionsTo": "https://ethereum-magicians.org/t/pq-deposit/30728"
       },
-      "sourceHash": "5d570743c78b1c87",
+      "sourceHash": "57757973dfda644c",
       "model": "sonnet",
-      "generatedAt": "2026-12-11T14:09:39.943Z"
+      "generatedAt": "2026-12-25T14:07:46.310Z"
     },
     {
       "number": 8397,
@@ -88751,125 +88758,130 @@
     },
     {
       "number": 8442,
-      "titleKo": "EVM용 64비트 옵코드",
+      "titleKo": "EVM용 64비트 전용 명령어",
       "topic": "EVM·실행",
-      "summary": "EIP-8442는 기존 EVM 연산 명령어와 짝을 이루는 64비트 전용 명령어 28개를 추가해, 64비트면 충분한 계산을 더 적은 가스로 처리하게 합니다.",
-      "why": "대부분의 스마트컨트랙트 연산은 64비트면 충분한데도 EVM은 모든 계산을 256비트 단위로 처리해 매번 불필요하게 많은 자원을 씁니다. 64비트 컴퓨터에서 256비트 더하기는 4개 토막과 3번의 캐리를 거치고 곱하기는 10번의 부분곱을 계산해야 하지만, 같은 작업을 64비트로 하면 명령어 한 번으로 끝납니다. 인터프리터로 실행할 때는 명령어를 고르는 과정(디스패치) 비용이 이 차이를 가려주지만, 컴파일된 코드나 모든 실행 단계를 증명해야 하는 영지식(ZK) 가상머신에서는 이 차이가 그대로 비용으로 드러납니다. 이 제안의 목적은 64비트면 충분한 코드가 64비트만큼의 비용을 치르게 하는 것입니다.",
+      "summary": "EVM에 64비트 전용 산술·비교·비트연산·메모리 명령어 28개를 추가해 256비트까지 필요 없는 계산을 더 싼 비용으로 처리하게 하는 제안입니다.",
+      "why": "이더리움 가상머신(EVM)은 모든 계산을 256비트 단위로 처리합니다. 하지만 실제 컨트랙트가 다루는 카운터, 배열 길이, 메모리 오프셋 같은 값은 대부분 64비트 안에 들어갑니다. 인터프리터로 실행할 때는 256비트 연산의 추가 비용이 내부 처리에 숨어 크게 드러나지 않지만 컴파일된 코드나 영지식(ZK) 증명기에서는 다릅니다. 256비트 덧셈은 네 개의 리밋과 세 번의 캐리 처리가 필요하고 곱셈은 열 번의 부분곱이 필요한 반면, 같은 계산을 64비트로 하면 명령어 한 개로 끝납니다. ZK 증명기는 실행된 RISC-V 명령어 하나하나를 증명해야 하므로 이 차이가 곧바로 증명 비용으로 이어집니다. 이 제안은 64비트 안에 들어가는 계산이 실제로 64비트만큼만 비용을 치르도록 전용 명령어를 추가합니다.",
       "before": [
-        "덧셈, 곱셈, 비교 같은 간단한 연산도 256비트 단위로 처리돼 매번 큰 비용을 치름",
-        "컴파일된 EVM 코드나 영지식(ZK) 가상머신에서는 256비트 연산의 오버헤드가 그대로 증명·실행 비용으로 남음",
-        "카운터, 오프셋, 길이처럼 64비트면 충분한 값에도 256비트용 자원을 들여야 함"
+        "모든 연산이 256비트 단위로만 처리되어 64비트면 충분한 카운터·오프셋 계산도 256비트 비용을 그대로 지불합니다.",
+        "컴파일된 코드와 ZK 증명기는 256비트 값을 네 개 리밋으로 나눠 캐리까지 처리해야 해서 작업량이 늘어납니다.",
+        "64비트로 충분한 계산도 256비트 전용 명령어밖에 쓸 수 없어 선택의 여지가 없습니다."
       ],
       "after": [
-        "같은 연산을 64비트로 수행하는 28개 명령어(옵코드 0xC1~0xDE)가 추가되어 값이 64비트에 맞으면 더 적은 가스로 처리 가능",
-        "산술·비교·비트연산·메모리 접근 등 기존 명령어마다 '짝(twin)' 명령어가 생겨 기존 코드와 자유롭게 섞어 쓸 수 있음",
-        "컴파일된 코드와 ZK 증명 비용이 측정상 최대 수십 배 줄어듦"
+        "기존 28개 명령어마다 64비트 전용 쌍둥이 명령어가 생깁니다. 옵코드는 기존 값에 0xC0을 더한 자리를 씁니다.",
+        "결과는 항상 256비트로 제로 확장되어 나오므로 기존 명령어와 아무 제약 없이 섞어 쓸 수 있습니다.",
+        "새 가스 등급 verylow64·low64·mid64·exp64가 생겨 각각 기존보다 한 단계 낮은 비용을 매깁니다."
       ],
       "impact": [
         {
-          "who": "컴파일러·툴체인 개발자",
-          "text": "값이 64비트 안에 들어온다는 것을 증명한 경우에만 이 명령어들을 안전하게 쓸 수 있어, 컴파일러가 별도 분석 로직을 추가해야 합니다."
+          "who": "컴파일러·JIT 개발자",
+          "text": "값이 64비트 안에 들어간다는 것을 증명할 수 있으면 더 싼 명령어를 생성해 코드를 줄일 수 있습니다."
         },
         {
-          "who": "영지식(ZK) 롤업·증명 시스템",
-          "text": "RISC-V 명령어 수가 줄어 증명 비용이 낮아지므로 가장 큰 수혜를 받습니다."
+          "who": "ZK 프루버·롤업",
+          "text": "RISC-V 명령어 수가 줄어 증명 비용이 함께 내려갑니다."
         },
         {
-          "who": "레이어2·EVM 호환 체인",
-          "text": "오버헤드가 최소인 환경일수록 가스 절감 효과가 크게 나타납니다."
+          "who": "스마트컨트랙트·Yul 개발자",
+          "text": "64비트 명령어를 직접 쓸 수 있지만 오버플로우 체크는 64비트 기준으로 새로 작성해야 합니다."
         },
         {
-          "who": "클라이언트·EVM 구현팀",
-          "text": "옵코드 테이블에 새 행을 추가하면 되고, JUMPDEST 분석 등 기존 로직은 바뀌지 않습니다."
+          "who": "클라이언트 구현팀",
+          "text": "옵코드 테이블에 28개 행만 추가하면 되고 JUMPDEST 분석 등 기존 로직은 바뀌지 않습니다."
         }
       ],
       "example": {
-        "title": "ADD64 실행 예시",
+        "title": "64비트 카운터를 ADD64로 늘리는 과정",
         "steps": [
           {
-            "label": "입력",
-            "title": "스택에 두 값 올리기",
-            "body": "스택 맨 위에 0xffffffffffffffff, 그 아래에 0x1이 있습니다."
+            "label": "준비",
+            "title": "스택에 값 올리기",
+            "body": "카운터 값 5와 증가량 1을 스택에 올립니다. 둘 다 256비트 워드지만 실제 값은 64비트 안에 있습니다."
           },
           {
-            "label": "연산",
-            "title": "낮은 64비트만 더함",
-            "body": "ADD64는 두 값의 낮은 64비트만 더해 2^64로 나눈 나머지를 결과로 만듭니다."
+            "label": "실행",
+            "title": "ADD64 호출",
+            "body": "ADD64는 두 값의 하위 64비트만 더합니다. 비용은 verylow64 등급인 2로, 기존 ADD의 3보다 쌉니다."
           },
           {
             "label": "결과",
-            "title": "0x0 반환, 가스 2 소비",
-            "body": "오버플로된 결과는 0이 되고, 256비트 연산보다 적은 가스(verylow64=2)만 소비합니다."
+            "title": "제로 확장된 결과",
+            "body": "결과 6은 상위 192비트가 0으로 채워진 256비트 워드로 스택에 남아 이후 다른 256비트 명령어와 자유롭게 섞여 쓰입니다."
           }
         ]
       },
       "deep": [
         {
-          "title": "28개 명령어와 인코딩 규칙",
-          "body": "각 명령어는 기존 산술(0x01~0x0B)·비교·비트연산(0x10~0x1E, BYTE 제외) 명령어의 '짝(twin)'으로, 기존 옵코드에 0xC0을 더한 값을 씁니다. 0xC1~0xCB와 0xD0~0xDE에 배치되며 0xC0, 0xCF, 0xDA, 0xDF는 비워둡니다. 짝 명령어는 즉시값(immediate data)을 받지 않고 별도 모드로 들어가지 않아 기존 명령어와 자유롭게 섞어 쓸 수 있습니다.",
+          "title": "28개 명령어, 쌍둥이 옵코드 규칙",
+          "body": "이 제안은 산술(ADD~SIGNEXTEND), 비교·비트(LT~CLZ), 메모리·calldata 접근(CALLDATALOAD, MLOAD, MSTORE) 등 기존 명령어 28개 각각에 64비트 전용 쌍둥이를 둡니다. 옵코드는 기존 명령어의 옵코드에 0xC0을 더한 값으로, 0xC1부터 0xDE까지를 차지합니다. 0xC0, 0xCF, 0xDA, 0xDF는 비워 둡니다. 쌍둥이는 즉시 데이터를 받지 않고 별도 모드로 들어가지도 않아 기존 명령어와 임의로 섞어 쓸 수 있습니다.",
           "ref": "원문: Specification · The instructions"
         },
         {
-          "title": "낮은 64비트만 읽고 상위는 0으로 채움",
-          "body": "각 명령어는 피연산자의 낮은 64비트(2^64로 나눈 나머지)만 읽고, 결과를 0으로 확장한 256비트 워드로 스택에 올립니다. 즉 결과의 상위 192비트는 항상 0입니다. 부호 있는(Signed) 명령어는 낮은 64비트를 2의 보수 정수로 해석합니다. 구현체는 이 값을 64비트 레지스터 하나에 저장해도 되며, 256비트 명령어가 읽을 때 상위 0을 채워주면 됩니다.",
+          "title": "하위 64비트만 읽고 제로 확장해 돌려줍니다",
+          "body": "각 명령어는 피연산자를 2^64로 나눈 나머지, 즉 하위 64비트만 읽습니다. 결과는 64비트 연산 후 상위 192비트를 0으로 채운 256비트 워드로 푸시됩니다. SDIV64, SMOD64, SAR64, SLT64, SGT64 같은 부호 있는 명령어는 하위 64비트를 2의 보수 정수로 해석합니다. 나눗셈은 0을 향해 버림되고 0으로 나누면 결과는 0입니다. ADDMOD64와 MULMOD64는 합과 곱을 64비트로 줄이지 않은 채 모듈러 연산을 하며 모듈러스가 0이면 결과는 0입니다.",
           "ref": "원문: Specification"
         },
         {
-          "title": "네 가지 새 가스 티어",
-          "body": "verylow64은 2(기존 verylow은 3), low64은 3(기존 low은 5), mid64은 5(기존 mid은 8)이며, exp64은 5에 지수 바이트당 25를 더한 값(기존 EXP은 10에 바이트당 50)입니다. 지수는 2^64로 나눈 나머지라 최대 8바이트입니다. MLOAD64와 MSTORE64는 MLOAD, MSTORE와 동일하게 메모리 확장 비용을 추가로 냅니다. 이 수치는 근사치로, 실제 균형은 벤치마킹이 필요하다고 명시합니다.",
-          "ref": "원문: Specification · Costs"
+          "title": "메모리·calldata 명령어는 같은 32바이트 창을 씁니다",
+          "body": "CALLDATALOAD64, MLOAD64, MSTORE64는 기존 명령어와 같은 오프셋, 같은 32바이트 창, 같은 메모리 확장 규칙을 그대로 쓰고 값만 2^64로 줄입니다. MLOAD64는 MLOAD가 읽을 워드의 하위 8바이트를 읽어 MSTORE가 저장한 64비트 값을 그대로 읽어내고 CALLDATALOAD64는 ABI로 인코딩된 64비트 인자를 제자리에서 읽습니다. MSTORE64는 32바이트 워드 전체를 쓰되 상위 24바이트를 0으로 채웁니다. 저자들은 8바이트 단위로 촘촘히 패킹하는 방식도 검토했지만 기존 코드와 컴파일러가 쓰는 자리를 그대로 읽도록 32바이트 창을 유지하는 쪽을 택했습니다.",
+          "ref": "원문: Specification · The instructions, Rationale · Why these instructions?"
         },
         {
-          "title": "메모리·콜데이터 접근은 기존 32바이트 창을 그대로 사용",
-          "body": "MLOAD64는 MLOAD가 읽을 같은 32바이트 워드 중 낮은 8바이트를 읽고, MSTORE64는 32바이트 워드 전체를 쓰되 상위 24바이트를 0으로 채웁니다. CALLDATALOAD64도 같은 방식입니다. 8바이트 단위로 촘촘히 패킹하는 방식은 배열을 4배 밀도 있게 채울 수 있지만, 메모리 확장 규칙을 새로 만들어야 하고 ABI로 인코딩된 콜데이터를 24바이트 어긋나게 읽게 되어 채택하지 않았습니다.",
-          "ref": "원문: Rationale · Why these instructions"
+          "title": "네 가지 새 가스 등급",
+          "body": "verylow64는 2, low64는 3, mid64는 5로 각각 기존 verylow(3), low(5), mid(8)보다 한 단계 낮습니다. exp64는 5에 지수의 바이트당 25를 더하는데, 지수는 b를 2^64로 줄인 값이라 최대 8바이트까지만 과금되어 기존 EXP의 10+바이트당 50보다 쌉니다. MLOAD64와 MSTORE64는 MLOAD, MSTORE와 똑같이 메모리 확장 비용을 추가로 냅니다. 원문은 이 수치가 네 리밋짜리 연산을 한 워드로 줄인 작업량을 반영한 근사치이며 정확한 값은 벤치마킹으로 정해야 한다고 밝힙니다.",
+          "ref": "원문: Specification · Costs, Rationale · Why these costs?"
         },
         {
-          "title": "제외된 명령어들",
-          "body": "JUMP·JUMPI의 짝은 넣지 않았습니다. 점프 대상은 이미 64비트 안에 들어오고 JUMPI는 0 여부만 판단하므로 0으로 확장된 값에서도 같은 결과가 나와 가스만 아낄 뿐이기 때문입니다. PUSH는 이미 최대 8바이트를 상위 0으로 채워 push하므로 짝이 필요 없고, DUP·SWAP·POP은 워드를 그대로 옮길 뿐 좁힐 대상이 없습니다. BYTE도 이미 빅엔디안 워드를 인덱싱해 짝을 만들어도 가스만 아낄 뿐이라 제외했지만, CLZ64는 64비트 코드에서 흔히 쓰이고 256이 아닌 64까지 세는 성격이라 포함했습니다.",
-          "ref": "원문: Rationale · Why these instructions"
-        },
-        {
-          "title": "측정된 성능 개선",
-          "body": "EIP-7979의 측정 도구로 5개 소규모 프로그램을 돌린 결과, 인터프리터 실행에서는 1.1~1.5배, 레지스터 코드에서는 1.5~2.2배, 컴파일된 코드에서는 2.8~11배 저렴해집니다. 정적 제어흐름 검증과 결합하면 컴파일된 코드는 오늘날 인터프리터 대비 RISC-V 명령어를 19~49배 덜 실행하고, Zisk zkVM 기준으로는 영지식 증명 비용도 17~50배 줄어듭니다.",
+          "title": "측정된 성능 효과",
+          "body": "EIP-7979의 RISC-V 카운팅 하네스로 측정한 결과, 곱셈 체인·호출 트리·xorshift·유클리드 나눗셈·메모리 저장합산·상태머신·피보나치 7개 프로그램에서 256비트 전용 명령어로 짠 단순 컴파일 코드 대비 이 명령어들을 쓰면 RISC-V 명령어 수가 2.8배에서 11배 줄었습니다. 스트리밍 JIT로 컴파일한 경우는 1.9배에서 19배 줄었고 그 결과 JIT는 7개 중 5개 프로그램에서 손으로 짠 C 코드의 1.6배 이내까지 따라붙었습니다. Zisk zkVM 에뮬레이터로 측정한 ZK 증명 비용도 같은 방향으로 줄어 롤업이나 EVM 호환 체인처럼 오버헤드를 최소화할 수 있는 환경에서 효과가 가장 크게 나타날 것으로 봅니다.",
           "ref": "원문: Rationale · Are there real-time performance gains?"
         },
         {
-          "title": "하위호환성과 현재 상태",
-          "body": "0xC0~0xDF는 현재 미할당 옵코드로, 오늘 실행하면 예외로 중단되고 가스를 모두 소비합니다. 따라서 이 코드를 실행하던 기존 코드는 원래 깨진 코드였고, 이 변경 후에도 기존 명령어의 동작이나 JUMPDEST 분석은 바뀌지 않습니다. 이 EIP는 현재 Draft 상태로, 가스 비용 수치 등은 추가 벤치마킹에 따라 달라질 수 있다고 원문에 명시되어 있습니다.",
-          "ref": "원문: Backwards Compatibility, 메타데이터 status"
+          "title": "쌍둥이를 만들지 않은 명령어들",
+          "body": "JUMP, JUMPI의 쌍둥이는 넣지 않았습니다. 점프 대상은 이미 64비트 안에 들어가고 JUMPI는 0 여부만 보므로 제로 확장된 값에서도 같은 답이 나와 쌍둥이를 둬도 가스만 아낄 뿐입니다. PUSH는 최대 8바이트를 밀어 넣어도 이미 상위 비트가 0인 64비트 값을 만들므로 쌍둥이가 필요 없고 DUP·SWAP·POP은 워드를 옮기기만 할 뿐 줄일 값이 없습니다. BYTE는 이미 빅엔디안 워드를 인덱싱하므로 64비트 값의 j번째 바이트는 BYTE의 24+j번째 인자로 얻을 수 있어 쌍둥이를 둬도 가스 1만 아낍니다.",
+          "ref": "원문: Rationale · Why these instructions?"
+        },
+        {
+          "title": "하위호환성과 보안",
+          "body": "0xC0부터 0xDF까지는 현재 할당되지 않은 옵코드라, 지금 실행하면 예외로 중단되며 가스를 전부 소모합니다. 이 코드는 원래부터 깨진 코드였으므로 이번 변경으로 28개가 대신 실행되더라도 기존 코드의 의미는 바뀌지 않습니다. 새 명령어는 상태나 자원을 추가하지 않고 각자 워드 하나만큼의 제한된 작업만 하므로 새로운 소모 공격 표면은 없습니다. 다만 EQ64, ISZERO64와 비교 명령어들은 하위 64비트만 보므로 비트 63 위에서만 다른 두 워드는 EQ64에서 같다고 나오고 64비트 안에 들어간다는 것을 증명하지 않은 값에 이 명령어를 쓰는 컴파일러는 잘못된 코드를 만들게 됩니다.",
+          "ref": "원문: Backwards Compatibility, Security Considerations"
+        },
+        {
+          "title": "아직 Draft 상태입니다",
+          "body": "이 제안은 현재 Draft 상태로, 코어 개발자 콜에서 포크 포함이 결정된 기록은 없습니다. 원문 스스로도 가스 비용은 벤치마킹을 거쳐 확정해야 한다고 밝히고 있어 표에 제시된 verylow64·low64·mid64·exp64 수치는 바뀔 수 있습니다.",
+          "ref": "원문: 머리말 status, Rationale · Why these costs?"
         }
       ],
       "glossary": [
         {
+          "term": "쌍둥이 명령어(twin)",
+          "def": "기존 명령어와 같은 연산을 더 좁은 비트폭에서 수행하는 짝 명령어"
+        },
+        {
+          "term": "제로 확장(zero-extend)",
+          "def": "작은 비트폭 결과의 남는 상위 비트를 0으로 채워 256비트 워드로 만드는 것"
+        },
+        {
           "term": "옵코드(opcode)",
-          "def": "EVM이 실행하는 한 바이트짜리 명령어 코드입니다."
+          "def": "EVM이 실행하는 명령어를 가리키는 1바이트 코드"
         },
         {
-          "term": "짝 명령어(twin)",
-          "def": "기존 명령어와 같은 연산을 하지만 더 좁은 비트폭(64비트)에서 동작하는 명령어입니다."
+          "term": "영지식(ZK) 증명기",
+          "def": "프로그램이 올바르게 실행됐음을 암호학적으로 증명하는 장치로, 실행된 명령어 수에 비례해 비용이 듭니다"
         },
         {
-          "term": "영지식(ZK) 가상머신",
-          "def": "실행한 모든 명령어를 수학적으로 증명해야 하는 가상머신으로, 명령어 수가 늘어날수록 증명 비용이 커집니다."
+          "term": "가스 등급(tier)",
+          "def": "EVM 명령어들을 비용별로 묶은 분류, verylow·low·mid 등이 있습니다"
         },
         {
-          "term": "RISC-V",
-          "def": "ZK 증명 등에서 EVM 실행을 재현하는 데 쓰이는 간단한 명령어 집합 구조입니다."
-        },
-        {
-          "term": "JUMPDEST 분석",
-          "def": "EVM이 유효한 점프 목적지를 미리 찾아두는 사전 분석 과정입니다."
-        },
-        {
-          "term": "가스 티어",
-          "def": "명령어의 기본 실행 비용을 묶어 부르는 단위(예: verylow, low, mid)입니다."
+          "term": "JIT 컴파일러",
+          "def": "실행 중에 코드를 기계어로 번역하는 컴파일 방식"
         }
       ],
       "related": [
         {
           "number": 7979,
-          "note": "이 EIP의 성능 수치를 측정한 벤치마킹 도구(RISC-V 명령어 수 측정 harness)를 제공한 원문입니다."
+          "note": "이 제안의 성능 수치를 측정한 RISC-V 명령어 카운팅 하네스를 제공합니다"
         }
       ],
       "meta": {
@@ -88886,9 +88898,9 @@
         "requires": [],
         "discussionsTo": "https://ethereum-magicians.org/t/eip-8442-64-bit-opcodes-for-the-evm/29982"
       },
-      "sourceHash": "e508e2c7380842ef",
+      "sourceHash": "e8f25c6c0e61ce6f",
       "model": "sonnet",
-      "generatedAt": "2026-12-11T14:07:04.707Z"
+      "generatedAt": "2026-12-25T14:08:51.176Z"
     },
     {
       "number": 8449,
