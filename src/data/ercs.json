@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-25T14:15:33.869Z",
+  "updatedAt": "2026-12-26T14:05:50.522Z",
   "ercs": [
     {
       "number": 20,
@@ -101518,56 +101518,64 @@
     },
     {
       "number": 8100,
-      "titleKo": "컨트랙트 상태 XML 표현 표준",
+      "titleKo": "컨트랙트 상태 XML 표현",
       "topic": "이름·메타데이터",
-      "summary": "스마트컨트랙트가 자신의 상태를 가스 비용 없이 표준화된 XML 문서로 변환할 수 있도록 하는 인터페이스와 바인딩 규칙을 정의합니다.",
-      "why": "파생상품이나 채권 같은 금융상품을 체인 위에서 직접 운영하는 스마트컨트랙트가 늘고 있지만 밸류에이션 오라클이나 정산 엔진, 법적 조건서, 감독 보고서 등은 사람이 읽고 기계가 처리할 수 있는 문서 형태가 필요합니다. 지금까지는 프로젝트마다 자체 뷰 함수와 오프체인 변환 규칙을 따로 만들어 클라이언트가 컨트랙트 상태를 XML이나 JSON, PDF로 바꾸는 맞춤 코드를 매번 새로 작성해야 했습니다. 그 결과 프로젝트 간 상호운용성이 떨어지고 독립적인 감사나 기존 금융권 XML 도구(FpML, ISDA CDM 등)의 재사용이 어려워졌습니다.",
+      "summary": "컨트랙트가 자신의 상태를 표준 XML 템플릿으로 노출해, 오프체인 렌더러가 가스 비용 없이 특정 블록 시점의 상태를 사람이 읽고 기계가 처리할 수 있는 XML로 재구성하게 합니다.",
+      "why": "스마트 컨트랙트는 파생상품이나 채권 같은 금융상품의 생애주기를 처리하지만 밸류에이션 오라클이나 법률 문서, 규제 보고서처럼 사람이 읽을 수 있는 표현이 필요한 곳도 많습니다. 지금까지는 프로젝트마다 자체 뷰 함수와 변환 규칙을 따로 만들어 컨트랙트 상태를 XML, JSON, PDF로 옮겼기 때문에 클라이언트마다 맞춤 코드가 필요했고 상호운용성과 독립적인 감사, 기존 도구의 재사용이 어려웠습니다. 표준 인터페이스와 XML 바인딩 규칙이 없으면 각 팀이 같은 문제를 반복해서 풀어야 하고 상태 표현이 실제 컨트랙트 로직과 동기화됐는지 검증할 공통 기준도 없습니다.",
       "before": [
-        "프로젝트마다 다른 뷰 함수와 변환 규칙을 따로 설계",
-        "상태를 XML·JSON·PDF로 바꾸는 맞춤 코드를 매번 작성",
-        "독립 감사나 기존 금융 XML 도구를 재사용하기 어려움",
-        "상태 변경 시 오프체인 문서를 수동으로 동기화해야 함"
+        "프로젝트마다 자체 뷰 함수와 변환 규칙을 만들어 상태를 XML/JSON/PDF로 옮김",
+        "클라이언트마다 상태를 매핑하는 맞춤 코드가 필요함",
+        "상태 표현이 컨트랙트 로직과 일치하는지 검증할 공통 기준이 없음",
+        "이벤트에 전체 거래 데이터를 매번 기록해 가스가 낭비됨"
       ],
       "after": [
-        "컨트랙트가 표준 XML 템플릿과 바인딩을 직접 노출",
-        "범용 렌더러가 eth_call만으로 가스 없이 XML을 생성",
-        "특정 블록 기준으로 상태가 체인에 암호학적으로 고정됨",
-        "FpML 등 기존 금융 XML 워크플로에 바로 연결 가능"
+        "컨트랙트가 표준 인터페이스로 하나의 XML 템플릿을 노출함",
+        "범용 렌더러가 eth_call만으로 가스 비용 없이 상태를 XML로 재구성함",
+        "stateHash·stateVersion으로 오프체인 표현의 무결성과 변경 여부를 검증함",
+        "이벤트가 상태를 값이 아닌 참조(URI)로 가리켜 가스를 절감함"
       ],
       "impact": [
         {
-          "who": "금융 스마트컨트랙트 개발자",
-          "text": "파생상품, 채권 등의 상태를 표준 방식으로 노출할 수 있습니다."
+          "who": "금융 컨트랙트 개발자",
+          "text": "스마트 파생상품·채권 컨트랙트에 IXMLRepresentableState를 구현해 법률 문서와 정산 데이터를 표준 방식으로 노출할 수 있습니다."
         },
         {
-          "who": "밸류에이션·정산 오라클 운영자",
-          "text": "프로젝트별 변환 코드 없이 표준화된 입력 데이터를 얻습니다."
+          "who": "밸류에이션·정산 오라클",
+          "text": "프로젝트별 어댑터 없이 표준 XML 바인딩만으로 컨트랙트 상태를 읽어 정산과 평가에 사용할 수 있습니다."
         },
         {
-          "who": "감사자·규제기관",
-          "text": "특정 블록 시점의 재현 가능한 문서 스냅샷을 확보합니다."
+          "who": "감사자·레지스트리 운영자",
+          "text": "재현 가능한 문서형 스냅숏으로 컨트랙트 상태를 감사하고 규제 보고서를 생성할 수 있습니다."
         },
         {
-          "who": "오프체인 툴 개발자",
-          "text": "프로젝트별 어댑터 없이 범용 렌더러를 만들 수 있습니다."
+          "who": "오프체인 렌더러·도구 개발자",
+          "text": "프로젝트별 맞춤 코드 없이 공통 XML 바인딩 스키마로 호환되는 모든 컨트랙트를 처리할 수 있습니다."
         }
       ],
       "iface": [
         {
           "sig": "function stateXmlTemplate() external view returns (string memory);",
-          "ko": "바인딩이 포함된 XML 템플릿 문자열을 반환합니다."
+          "ko": "evmstate 네임스페이스 바인딩이 담긴 XML 템플릿 문자열을 반환합니다."
         },
         {
           "sig": "function stateVersion() external view returns (uint256);",
-          "ko": "표현 대상 상태가 바뀔 때마다 증가하는 버전 번호를 반환합니다."
+          "ko": "표현에 반영되는 상태가 바뀔 때마다 증가하는 버전 번호를 반환합니다."
         },
         {
           "sig": "function stateHash() external view returns (bytes32);",
-          "ko": "표현에 쓰이는 정규 상태 튜플의 해시를 반환합니다."
+          "ko": "표현에 쓰이는 정규화된 상태 튜플의 해시를 반환해 무결성 검증에 씁니다."
         },
         {
           "sig": "function statePartXmlTemplate(uint256 partId) external view returns (string memory);",
-          "ko": "partId로 지정된 부분 상태 뷰의 XML 템플릿을 반환합니다."
+          "ko": "지정한 partId에 해당하는 부분 상태 뷰의 XML 템플릿을 반환합니다."
+        },
+        {
+          "sig": "function statePartIndexXmlTemplate() external view returns (string memory);",
+          "ko": "사용 가능한 상태 부분들을 찾아볼 수 있는 색인 XML 템플릿을 반환합니다."
+        },
+        {
+          "sig": "event SettlementRequested(address indexed initiator, string tradeData, string lastSettlementData);",
+          "ko": "정산 처리를 트리거하는 이벤트 예시로, 거래 데이터와 직전 정산 데이터를 담습니다."
         }
       ],
       "flow": {
@@ -101576,118 +101584,114 @@
           {
             "label": "렌더러",
             "title": "블록 번호 고정",
-            "body": "렌더링을 시작할 때 eth_getBlockByNumber로 블록 번호 B를 하나 정해 이후 모든 호출에 동일하게 사용합니다."
+            "body": "eth_getBlockByNumber로 단일 블록 번호 B를 정하고 이후 모든 호출에 같은 블록을 써서 상태가 뒤섞이지 않게 합니다."
           },
           {
             "label": "렌더러",
             "title": "템플릿 조회",
-            "body": "블록 B를 기준으로 stateXmlTemplate()을 호출해 바인딩이 담긴 XML 템플릿을 받습니다."
-          },
-          {
-            "label": "렌더러",
-            "title": "외부 포함 해석",
-            "body": "템플릿에 xi:include가 있으면 evmstate:integrity 해시로 무결성을 확인한 뒤 외부 문서를 병합합니다."
+            "body": "컨트랙트의 stateXmlTemplate()을 호출해 evmstate 바인딩이 담긴 XML 템플릿을 가져옵니다."
           },
           {
             "label": "렌더러",
             "title": "바인딩 평가",
-            "body": "evmstate:call 등으로 지정된 함수를 블록 B 기준 eth_call로 호출해 값을 채웁니다."
+            "body": "템플릿 안의 evmstate:call/selector 바인딩마다 eth_call을 실행해 값을 가져오고 텍스트나 속성에 채웁니다."
           },
           {
             "label": "렌더러",
-            "title": "체인 정보 기록",
-            "body": "루트 요소에 chain-id, contract-address, block-number를 기록해 결과를 체인에 고정합니다."
+            "title": "체인 정보 기입",
+            "body": "evmstate:chain-id, contract-address, block-number를 루트 엘리먼트에 채워 결과를 체인 컨텍스트에 고정합니다."
+          },
+          {
+            "label": "소비자",
+            "title": "완성된 XML 사용",
+            "body": "밸류에이션, 정산, 보고서 등에 가스 비용 없이 완성된 XML 표현을 활용합니다."
           }
         ]
       },
       "deep": [
         {
-          "title": "기본 인터페이스 IXMLRepresentableState",
-          "body": "stateXmlTemplate()은 UTF-8로 인코딩된 올바른 XML 1.0(또는 1.1) 문서를 문자열로 반환해야 합니다. 이 문자열 자체는 evmstate 바인딩이 평가되기 전의 '템플릿'이며 변경 가능한 상태나 환경 변수에 독립적으로, 즉 실질적으로 상수여야 합니다(SHOULD). 실제 상태값은 템플릿 안의 evmstate:* 속성을 렌더러가 eth_call로 채워 넣는 과정에서 반영됩니다.",
-          "ref": "원문: Interface"
+          "title": "인터페이스 구조",
+          "body": "기본 인터페이스는 stateXmlTemplate() 하나만 요구하는 IXMLRepresentableState입니다. 여기에 상태가 바뀔 때마다 증가하는 stateVersion()을 더한 IRepresentableStateVersioned, 상태를 해시로 검증하는 stateHash()를 더한 IRepresentableStateHashed가 선택적 확장으로 정의됩니다. 이 둘을 조합한 IXMLRepresentableStateVersioned, IXMLRepresentableStateHashed, IXMLRepresentableStateVersionedHashed 편의 인터페이스도 제공되며 이 확장들을 구현한 컨트랙트는 모두 IXMLRepresentableState 구현체로 간주됩니다.",
+          "ref": "원문: Specification - Interface"
         },
         {
-          "title": "버전·해시 확장 인터페이스",
-          "body": "IRepresentableStateVersioned의 stateVersion()은 표현에 반영되는 변경 가능한 상태가 바뀔 때마다 증가해야 하며(SHOULD) 오프체인 도구가 렌더링 결과를 캐시하거나 변경 순서를 판단하는 데 쓰입니다. IRepresentableStateHashed의 stateHash()는 표현에 쓰이는 상태 튜플의 해시를 반환하며 당사자들이 (chainId, contract, blockNumber, stateHash)에 서명하거나 렌더러가 같은 해시를 재계산해 무결성을 검증하는 용도로 쓰입니다. 저장소에 저장해 두기보다 pure/view로 즉석 계산하는 방식이 권장됩니다(RECOMMENDED).",
-          "ref": "원문: Versioned Extension / Hashed Extension"
+          "title": "바인딩 문법",
+          "body": "XML 엘리먼트에 evmstate:call='notional()(uint256)' 같은 서명 형태나 evmstate:selector/returns 저수준 형태로 함수를 바인딩합니다. 값은 evmstate:target이 없으면 엘리먼트 텍스트에, 있으면 지정한 속성에 씁니다. 한 엘리먼트에 여러 바인딩이 필요하면 evmstate:calls, formats, scales, targets처럼 세미콜론으로 구분한 복수형 속성을 써서 위치 기반으로 각 값을 처리합니다.",
+          "ref": "원문: Specification - Bindings"
         },
         {
-          "title": "바인딩 문법: call과 selector",
-          "body": "바인딩은 두 형태 중 하나로 지정합니다. 서명 형태(선호)는 evmstate:call=\"notional()(uint256)\"처럼 함수 시그니처를 그대로 쓰고 렌더러가 선택자를 계산해 디코딩 타입도 함께 얻습니다. 저수준 형태는 evmstate:selector로 4바이트 선택자를, evmstate:returns로 반환 타입을 따로 지정합니다. 둘 다 있으면 call이 우선합니다. 값은 evmstate:target이 없으면 요소의 텍스트 내용으로, 있으면 지정한 이름의 속성으로 들어갑니다. 여러 바인딩이 필요한 요소는 evmstate:calls/selectors/formats/scales/targets처럼 세미콜론으로 구분한 복수형 속성을 써서 위치 순서대로 매칭합니다.",
-          "ref": "원문: Bindings / Multiple Bindings per Element"
+          "title": "포맷팅과 스케일",
+          "body": "evmstate:format으로 decimal, hex, iso8601-date, iso8601-datetime, address(ERC-55 체크섬), boolean, base64, string 등 타입별 출력 형식을 지정합니다. evmstate:scale은 정수값을 10의 음수 거듭제곱으로 나눠 소수로 표현할 때 쓰며 예를 들어 scale=2이면 12345가 123.45로 렌더링됩니다. 소수점 이하 끝자리 0은 의미상 무시됩니다.",
+          "ref": "원문: Specification - Formatting"
         },
         {
-          "title": "값 표시 형식(formatting)",
-          "body": "evmstate:format은 디코딩된 값을 문자열로 바꾸는 방식을 정합니다. 정수형은 decimal(필요 시 evmstate:scale로 10의 음수 거듭제곱 배율 적용), hex, iso8601-date, iso8601-datetime을 지원해야 합니다. address는 ERC-55 체크섬 포함 hex, bool은 true/false 문자열, bytes류는 hex 또는 base64, string은 UTF-8 그대로를 지원해야 합니다(MUST). scale이 있으면 소수점 뒤 자릿수를 정확히 맞춰 출력하는 것이 권장되며 후행 0은 의미상 무시됩니다.",
-          "ref": "원문: Formatting"
+          "title": "배열 바인딩 프로파일",
+          "body": "선택적 확장으로, 반환 타입이 T[] 또는 tuple(...)[] 인 바인딩을 반복되는 자식 엘리먼트로 렌더링할 수 있습니다. evmstate:item-element로 반복할 자식 태그 이름을 지정하고 그 안의 템플릿 행(template row)을 배열 길이만큼 복제합니다. 각 행 안의 노드는 evmstate:item-field='k'로 튜플의 k번째 필드 값을 가져옵니다. 중첩 배열은 이 프로파일 범위 밖입니다.",
+          "ref": "원문: Specification - Array Binding Profile"
         },
         {
-          "title": "배열 바인딩 프로파일(선택)",
-          "body": "구현체가 지원을 선택할 수 있는 확장으로, 배열이나 튜플 배열을 반환하는 바인딩을 반복되는 자식 요소로 펼쳐 줍니다. evmstate:item-element로 지정한 이름의 '템플릿 행' 요소를 배열 길이만큼 복제하고 각 복제본 안의 evmstate:item-field=\"k\"가 튜플의 k번째 값(스칼라면 k=0만 허용)을 채웁니다. 중첩 배열은 이 프로파일의 범위를 벗어나며 오류로 처리해야 합니다. 이 프로파일을 지원하지 않는 구현체는 배열형 반환 타입을 쓰는 바인딩을 오류로 처리해야 합니다.",
-          "ref": "원문: Array Binding Profile"
+          "title": "부분 뷰와 색인",
+          "body": "IXMLRepresentableStatePart를 구현하면 statePartXmlTemplate(partId)로 정산 컨텍스트 같은 특정 뷰만 노출할 수 있고 완전성 보장은 요구되지 않습니다. IXMLRepresentableStatePartIndex는 statePartIndexXmlTemplate()으로 사용 가능한 부분들을 찾아볼 색인을 제공합니다. evmstate:include-parts 엘리먼트를 쓰면 first/last 범위에 속한 여러 part를 오름차순으로 불러와 합칠 수 있습니다.",
+          "ref": "원문: Specification - Partial XML State Views / State Part Composition"
         },
         {
-          "title": "외부 템플릿 포함(선택)",
-          "body": "온체인 바이트코드 크기 제한 때문에 큰 템플릿을 전부 담기 어려울 때, xi:include로 외부에 호스팅된 XML을 템플릿에 병합할 수 있습니다. xi:include는 절대 URI를 가진 href와 keccak256-0x{64자 16진수} 형식의 evmstate:integrity 속성을 반드시 가져야 하고 렌더러는 가져온 콘텐츠의 keccak256 해시가 이 값과 일치하는지 확인해야 합니다(MUST). 포함 루프는 탐지해 오류로 처리해야 하며 이 프로파일을 지원하지 않는 렌더러는 xi:include 자체를 오류로 처리해야 합니다.",
-          "ref": "원문: External template includes"
+          "title": "외부 템플릿 포함(XInclude)",
+          "body": "컨트랙트 코드 크기 제한 때문에 템플릿 전체를 온체인에 담기 어려울 때, xi:include 엘리먼트로 외부에 호스팅된 XML 문서를 템플릿에 끼워 넣을 수 있습니다. 이때 반드시 evmstate:integrity='keccak256-0x{64자리 hex}' 속성으로 가져온 콘텐츠의 해시를 검증해야 하며 xpointer는 쓸 수 없고 포함 루프는 오류로 처리됩니다. 이 포함 처리는 evmstate 바인딩을 평가하기 전에 모두 끝나야 합니다.",
+          "ref": "원문: Specification - External template includes"
         },
         {
-          "title": "체인 식별과 스냅샷 일관성, XML-완전성",
-          "body": "루트 요소에는 evmstate:chain-id(EIP-155 체인ID), evmstate:contract-address(체크섬 주소), evmstate:block-number가 채워져야 합니다. 렌더러가 바인딩마다 'latest' 블록으로 개별 호출하면 블록 사이에 상태가 바뀌어 서로 다른 블록을 섞어 보는 경쟁 상태가 생길 수 있으므로, 렌더링 시작 시 블록 번호 B를 하나 고정해 템플릿 조회와 모든 바인딩 호출에 동일하게 써야 합니다(MUST). 'XML-완전' 컨트랙트란 이 표현만으로 미래 동작에 영향을 주는 모든 변경 가능한 상태를 재구성할 수 있다는 의미적 속성이며 EVM이 강제할 수 없어 감사로 확인해야 합니다.",
-          "ref": "원문: Chain and Contract Identification / Race Conditions / XML-Complete Contracts"
+          "title": "블록 고정과 일관성, XML 완전성",
+          "body": "렌더러가 각 바인딩마다 'latest' 블록으로 eth_call하면 블록 사이에 상태가 바뀌어 서로 다른 시점이 섞일 수 있습니다. 이를 막기 위해 렌더러는 렌더링 시작 시 블록 번호 B를 한 번 고정하고 이후 모든 호출에 같은 B를 써야 합니다. 또한 컨트랙트가 미래 동작에 영향을 주는 모든 변경 가능한 상태를 템플릿 바인딩으로 노출하면 'XML-complete' 컨트랙트라고 부르는데, 이는 EVM이 강제할 수 없는 의미론적 속성이라 감사와 테스트로 확인해야 합니다.",
+          "ref": "원문: Specification - Race Conditions / XML-Complete Contracts"
         },
         {
-          "title": "제안 현황",
-          "body": "이 ERC는 현재 Draft 상태로, 아직 확정되지 않았으며 바뀌거나 중단될 수 있는 제안입니다.",
-          "ref": "원문: Preamble"
+          "title": "아직 바뀔 수 있는 제안",
+          "body": "이 ERC는 현재 Draft 상태입니다. 인터페이스, 바인딩 문법, 배열 프로파일 등 세부 내용이 아직 확정되지 않았고 향후 수정되거나 중단될 수 있습니다.",
+          "ref": "원문: Preamble - status"
         }
       ],
       "safety": [
         {
-          "title": "비결정적 view 함수",
-          "body": "block.timestamp나 외부 호출에 의존하는 view 함수를 바인딩하면 같은 블록이라도 표현이 안정적이지 않을 수 있어, 순수하거나 실질적으로 순수한 getter로 제한하는 것이 강력히 권장됩니다."
+          "title": "비결정적 뷰 함수",
+          "body": "block.timestamp 같은 비결정적 환경 변수나 외부 호출에 의존하는 view 함수를 바인딩하면 같은 블록에서도 표현이 안정적이지 않을 수 있어, 고정된 블록에서 결과가 변하지 않는 순수한 게터만 쓰는 것이 권장됩니다."
         },
         {
           "title": "템플릿 크기와 복잡도",
-          "body": "템플릿이 크거나 바인딩 수가 많으면 eth_call 비용이 커지거나 공개 RPC에서 타임아웃이 발생할 수 있어 템플릿을 적절히 작게 유지하는 것이 권장됩니다."
+          "body": "템플릿이 크거나 바인딩 수가 많으면 eth_call 비용과 공개 RPC 엔드포인트에서의 타임아웃 위험이 커지므로 템플릿을 적당히 작게 유지하는 것이 권장됩니다."
         },
         {
-          "title": "외부 템플릿 포함의 위험",
-          "body": "xi:include로 가져오는 외부 자원은 신뢰할 수 없는 입력으로 취급해야 하며 가져오기 크기·재귀 깊이·전체 확장 크기에 합리적인 제한을 두고 허용 URI 스킴을 제한해 SSRF 위험을 줄이는 것이 권장됩니다. 무결성 검증은 변조를 막지만 자원 소실이나 과대 용량을 이용한 서비스 거부는 막지 못합니다."
+          "title": "외부 템플릿 포함의 신뢰 문제",
+          "body": "xi:include로 가져오는 외부 리소스는 신뢰할 수 없는 입력으로 다뤄야 하며 렌더러는 가져오기 크기와 재귀 깊이, 허용 URI 스킴을 제한해 SSRF 같은 위험을 줄여야 합니다. evmstate:integrity는 변조는 막지만 리소스 불가용이나 과도한 크기로 인한 서비스 거부는 막지 못합니다."
         },
         {
-          "title": "허위 완전성 주장",
-          "body": "악의적인 컨트랙트가 관련 상태를 누락한 채 XML-완전함을 주장하는 것을 이 ERC가 막을 수 없으므로, 사용자와 감사자는 XML만 믿지 말고 컨트랙트 코드와 stateHash() 인코딩을 함께 검토해야 합니다."
+          "title": "완전성 주장의 오남용",
+          "body": "악의적인 컨트랙트가 XML 완전성을 주장하면서 실제로는 관련 상태를 빠뜨리는 것을 이 표준 자체는 막을 수 없으므로, XML만 믿지 말고 컨트랙트 코드와 제공된 stateHash()를 함께 검토해야 합니다."
         },
         {
-          "title": "렌더러 구현의 정확성",
+          "title": "렌더러 구현 정확성",
           "body": "최종 XML 표현의 보안과 정확성은 오프체인 렌더러 구현의 정확성에 좌우되므로 독립적인 구현과 테스트가 권장됩니다."
         }
       ],
       "glossary": [
         {
-          "term": "evmstate 바인딩",
-          "def": "XML 요소에 붙는 evmstate:* 속성으로, 렌더러가 컨트랙트 값을 가져와 문서에 채워 넣도록 지시합니다."
-        },
-        {
           "term": "eth_call",
-          "def": "트랜잭션을 만들지 않고 컨트랙트의 view 함수를 호출해 값을 읽어오는 RPC 메서드입니다."
+          "def": "상태를 바꾸지 않고 컨트랙트의 view 함수를 호출해 결과만 읽어오는 JSON-RPC 호출입니다."
         },
         {
           "term": "XInclude",
-          "def": "다른 XML 문서를 현재 문서 안에 끼워 넣는 W3C 표준 포함 메커니즘입니다."
+          "def": "XML 문서 안에서 다른 XML 문서를 가져와 합치는 W3C 표준 방식입니다."
         },
         {
           "term": "keccak256",
-          "def": "이더리움에서 널리 쓰이는 해시 함수로, 여기서는 외부에서 가져온 문서의 무결성을 검증하는 데 사용됩니다."
+          "def": "이더리움에서 널리 쓰이는 해시 함수로, 임의 데이터를 32바이트 값으로 압축합니다."
         },
         {
           "term": "ABI 타입",
-          "def": "uint256, address처럼 이더리움 컨트랙트 함수의 입출력 데이터 형식을 나타내는 표기법입니다."
+          "def": "이더리움 컨트랙트 함수의 입출력 데이터 형식을 나타내는 표준 타입 체계입니다(uint256, address 등)."
         },
         {
-          "term": "정규 표현(canonical representation)",
-          "def": "바이트까지 완전히 같지는 않아도 같은 의미 내용을 갖는 XML 결과물을 뜻합니다."
+          "term": "체크섬 주소",
+          "def": "ERC-55 규칙으로 대소문자를 섞어 오타를 검출할 수 있게 만든 이더리움 주소 표기입니다."
         }
       ],
       "meta": {
@@ -101707,9 +101711,9 @@
         ],
         "discussionsTo": "https://ethereum-magicians.org/t/erc-8100-representable-contract-state/26974"
       },
-      "sourceHash": "017e9558e671e4b3",
+      "sourceHash": "574340e14f9b2521",
       "model": "sonnet",
-      "generatedAt": "2026-12-06T14:05:48.308Z"
+      "generatedAt": "2026-12-26T14:05:50.455Z"
     },
     {
       "number": 8106,
