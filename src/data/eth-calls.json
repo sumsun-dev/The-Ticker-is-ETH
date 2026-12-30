@@ -1,6 +1,583 @@
 {
-  "updatedAt": "2026-12-29T01:16:06.294Z",
+  "updatedAt": "2026-12-30T00:50:41.513Z",
   "calls": [
+    {
+      "id": "acde-252",
+      "series": "acde",
+      "number": 252,
+      "date": "2026-12-29",
+      "title": "AllCoreDevs - Execution #252",
+      "forkcastUrl": "https://forkcast.org/calls/acde/252/",
+      "videoUrl": "https://youtube.com/watch?v=zRsJqvyQwfc",
+      "issueUrl": "https://github.com/ethereum/pm/issues/2353",
+      "kind": "full",
+      "durationMin": 105,
+      "headline": "EIP-8483 분리\n헤제 동반포크 편입",
+      "lead": "양자내성 전환을 서두르려 EL 포크 하나를 미리 뺐다",
+      "intro": "이더리움 실행 계층(EL) 클라이언트 개발자들이 모이는 올 코어 데브스(All Core Devs) 콜이다.",
+      "summary": "양자내성(post-quantum) 위협에 대응해 CL 전환을 EL 프레임(Frames) 포크보다 앞당기기로 했고 EIP-8483(PQ 키 등록)은 헤제(Heze) 동반 EL 포크로 분리됐다. 보고타(Bogotá)에서는 SELFDESTRUCT 전면 삭제가 철회되고 SSZ 트리 해싱이 채택됐다.",
+      "whyItMatters": "스테이커는 1월 초부터 매우 좁은 창 안에 PQ 키를 등록해야 하고 늦으면 일시적으로 검증에서 제외된다. 지갑과 거래소, L2는 SELFDESTRUCT가 완전히 사라지지 않고 보고타의 트랜잭션 해시 계산 방식이 SSZ 트리 해싱으로 바뀐다는 점에 맞춰 준비해야 한다.",
+      "decisions": [
+        {
+          "label": "EIP-8483 분리",
+          "text": "EIP-8483(PQ 키 등록)이 보고타에서 빠져 헤제와 함께 가는 별도의 이른 EL 동반 포크로 옮겨졌다. CL의 양자내성 안전 전환을 앞당기기 위해서다.",
+          "original": "EIP-8483 moved out of Bogotá into a separate earlier EL fork (Heze EL companion)",
+          "eips": [
+            8483
+          ],
+          "status": "확정",
+          "timestamp": "00:21:27"
+        },
+        {
+          "label": "포크 이름",
+          "text": "프레임 포크의 이름은 그대로 보고타로 유지되고, 헤제와 함께 가는 EL 동반 포크는 별도 이름(미정)을 받는다. 생태계 혼선을 피하려는 결정이다.",
+          "original": "Fork naming: Bogotá stays the name of the frame transactions fork; the EL companion of Heze gets a separate name (TBD)",
+          "eips": [],
+          "status": "확정",
+          "timestamp": "01:05:01"
+        },
+        {
+          "label": "SELFDESTRUCT 존치",
+          "text": "EIP-4758(SELFDESTRUCT 전면 삭제)이 철회되고 PR-13016이 채택됐다. 트랜잭션은 자신을 보낸 주소(tx.sender)를 자가소멸시키지 못하고 대신 논스만 올라간다.",
+          "original": "SELFDESTRUCT: EIP-4758 dropped; PR-13016 adopted — tx.sender address never deleted, nonce bumped instead",
+          "eips": [
+            4758
+          ],
+          "status": "DFI",
+          "fork": "Bogota",
+          "timestamp": "01:18:56"
+        },
+        {
+          "label": "SSZ 트리 해시 채택",
+          "text": "프레임 트랜잭션의 서명 해시와 트랜잭션 해시 계산에 SSZ 트리 해싱이 보고타에 포함된다. 인코딩 방식 자체는 RLP 그대로 유지된다.",
+          "original": "SSZ tree hashing for frame transaction signing hash and TX hash included in Bogotá; encoding stays RLP",
+          "eips": [
+            8141
+          ],
+          "status": "SFI",
+          "timestamp": "01:28:51"
+        }
+      ],
+      "targets": [
+        {
+          "key": "eip-8560-soft-fork",
+          "text": "EIP-8560 소프트포크(어테스터 슬래싱 자동처리 일시정지) 2027-01-07로 확정, 원래 글램스테르담과 같은 1/26에서 앞당겨짐",
+          "timestamp": "00:03:38"
+        },
+        {
+          "key": "glamsterdam-mainnet",
+          "text": "글램스테르담 메인넷 2027-01-26로 확정",
+          "timestamp": "00:13:42"
+        },
+        {
+          "key": "heze-mainnet-tentative",
+          "text": "헤제(잠정) 메인넷 약 2027-01-27, 운영자는 약 1/17-18까지 새 소프트웨어 설치 필요 (가안)",
+          "timestamp": "00:24:46"
+        },
+        {
+          "key": "bogota-spec-freeze",
+          "text": "보고타 스펙 프리즈 목표 2027-01-16~18 (인터롭 데드라인), 제안 단계",
+          "timestamp": "01:06:52"
+        }
+      ],
+      "actions": [
+        {
+          "owner": "EF / 관련 ERC 저자",
+          "text": "ERC-8517과 ERC-8519을 즉시 최종화할 것. 키 생성·키스토어 툴링이 이 두 표준에 막혀 있다.",
+          "timestamp": "00:57:22"
+        },
+        {
+          "owner": "Besu, Reth",
+          "text": "프레임 트랜잭션용 SSZ 트리 해시를 구현할 것 (이번 콜에서 결정됨)",
+          "timestamp": "01:27:58"
+        },
+        {
+          "owner": "EL 스펙/클라이언트 팀",
+          "text": "tx.sender SELFDESTRUCT 예외를 담은 PR-13016을 보고타 스펙에 병합할 것",
+          "timestamp": "01:18:56"
+        }
+      ],
+      "agenda": [
+        {
+          "timestamp": "00:03:00",
+          "heading": "EIP-8560 어테스터 슬래싱 소프트포크 가속"
+        },
+        {
+          "timestamp": "00:07:07",
+          "heading": "PQAI 이후의 속도와 거버넌스 기본값"
+        },
+        {
+          "timestamp": "00:13:31",
+          "heading": "글램스테르담 메인넷 날짜 확정"
+        },
+        {
+          "timestamp": "00:14:05",
+          "heading": "포크 재편: CL 우선 PQAI 마이그레이션",
+          "discussion": true,
+          "decision": true
+        },
+        {
+          "timestamp": "00:22:48",
+          "heading": "헤제/이자르 일정과 PQAI 위협 배경",
+          "discussion": true
+        },
+        {
+          "timestamp": "00:46:22",
+          "heading": "스테이커 준비 상태와 PQ 등록 안내"
+        },
+        {
+          "timestamp": "01:02:59",
+          "heading": "포크 이름",
+          "decision": true
+        },
+        {
+          "timestamp": "01:05:49",
+          "heading": "보고타 스펙 프리즈 일정"
+        },
+        {
+          "timestamp": "01:10:16",
+          "heading": "보고타의 SELFDESTRUCT 처리",
+          "discussion": true,
+          "decision": true
+        },
+        {
+          "timestamp": "01:19:13",
+          "heading": "프레임 트랜잭션을 위한 SSZ 트리 해시",
+          "discussion": true,
+          "decision": true
+        },
+        {
+          "timestamp": "01:29:24",
+          "heading": "기본 계정과 PQ 계정 제안"
+        },
+        {
+          "timestamp": "01:43:14",
+          "heading": "프레임 이후 포크 범위 설정"
+        }
+      ],
+      "topics": [
+        {
+          "title": "EL/CL 포크 순서 재편",
+          "intro": "암호팀의 권고로 CL의 PQ 안전 전환을 EL 프레임 포크보다 앞당기는 안이 상정됐다. 교차 계층 EIP인 8483만 떼어내 먼저 내보내는 방식이다.",
+          "decision": "확정 00:21:27",
+          "positions": [
+            {
+              "speaker": "Ansgar Dietrichs",
+              "text": "암호팀 권고에 따라 CL의 PQAI 안전 전환을 EL 프레임 포크보다 앞당기자고 제안했다. 교차 계층 EIP인 8483만 보고타에서 분리해 헤제와 함께 가는 작은 EL 동반 포크로 옮기면 EL 쪽은 거의 바뀌는 게 없다고 설명했다.",
+              "timestamp": "00:14:05",
+              "original": "Okay, sounds good, sounds good. Yeah, I think we are all aligned here. Thanks for bringing that up. Then, just a quick housekeeping item. I also saw there is an open PR to the Meta EIP to just confirm the January 26th Glamsterdam date, I, I'll merge that, that, PR later today, if there's no, nothing wrong with it, if no one. Tells me to stop. Okay, then with that, I think we have the kind of Glamsterdam items here, done for now. Then I think the next… the second big block for the call would be the… fork order. And there, maybe just to briefly zoom out again, because, again, there was some discussion yesterday on ACDT, but not everyone attended ACDT. So, just in general, Basically, I think, obviously, PQAI is a bit of a special moment in time. I think the way, we've all been talking about this in general, is that there is, kind of, the challenge, the difficulty is always to basically choose the right approach, kind of based on a pretty uncertain information environment. So there, already over the past few weeks, there have always been conversations about, okay. basically, this is our current default plan. What would it look like to move faster if we at some point decide that we should move faster? What would it look like to move slower if we decide we want to basically take more time to get our decisions right? So basically, always, like, a spectrum of different approaches. Specifically on the CL, there was this recommendation by the cryptography team, some other people that…",
+              "translation": "알겠습니다, 좋습니다, 좋습니다. 네, 저희 모두 여기에 합의된 것 같습니다. 짚어주셔서 감사합니다. 그럼, 간단한 운영 안건이 하나 있습니다. 1월 26일 Glamsterdam 날짜를 확정하는 Meta EIP에 열린 PR이 있는 것을 보았는데, 문제가 없다면, 아무도 멈추라고 하지 않으면 오늘 중으로 그 PR을 머지하겠습니다. 알겠습니다, 그럼 이것으로 Glamsterdam 관련 안건은 일단 마무리된 것 같습니다. 그럼 이번 콜의 다음, 두 번째 큰 블록은 포크 순서(fork order)가 되겠습니다. 거기서 다시 한번 간단히 조망해 보면, 어제 ACDT에서 논의가 있었지만 모두가 ACDT에 참석한 것은 아니기 때문입니다. 그래서 전반적으로 말씀드리면, 분명히 PQAI는 다소 특별한 시점입니다. 저희 모두가 전반적으로 이야기해 온 방식은, 과제이자 어려움은 항상 꽤 불확실한 정보 환경에 기반해서 올바른 접근법을 선택하는 것이라는 점입니다. 그래서 지난 몇 주 동안 이미, 기본적으로 이것이 현재 저희의 기본 계획인데, 어느 시점에 더 빨리 움직여야 한다고 결정하면 어떤 모습이 될지, 그리고 결정을 제대로 내리기 위해 시간을 더 들이고 싶다고 결정하면 더 느리게 움직이는 것은 어떤 모습이 될지에 대한 대화가 계속 있었습니다. 그래서 기본적으로 항상 다양한 접근법의 스펙트럼이 있는 것입니다. 구체적으로 CL(합의 계층, Consensus Layer)에 대해서는, 암호학 팀과 다른 몇몇 분들이 다음과 같은 권고를 했는데..."
+            },
+            {
+              "speaker": "Justin Florentine",
+              "text": "브쑤 입장에서 이 변경에 문제가 없다고 동의했다.",
+              "timestamp": "00:19:50",
+              "original": "This is Justin from Besu, I don't see any reason that this is a problem.",
+              "translation": "Besu의 Justin입니다. 이것이 문제가 될 이유는 없다고 봅니다."
+            },
+            {
+              "speaker": "Marius Van Der Wijden (M)",
+              "text": "게스도 이 이동에 동의한다는 입장을 밝혔다.",
+              "timestamp": "00:20:40",
+              "original": "This seems to be in agreement with moving. Which points, no.",
+              "translation": "이는 진행하는 쪽에 동의하는 것으로 보입니다. 어느 쪽이냐면, 아닙니다."
+            },
+            {
+              "speaker": "Dima Gusakov | Lido",
+              "text": "보고타와 이자르가 각각 언제 오는지 되물으며 일정에 대한 우려를 제기했다.",
+              "timestamp": "00:20:51",
+              "original": "Yeah, quick question regarding that. By what time you expect Bogota then? What about that, sorry. And you expect that Izar would come when?",
+              "translation": "네, 그것과 관련해서 간단한 질문입니다. 그럼 Bogota는 언제쯤으로 예상하십니까? 그 부분이 궁금한데, 죄송합니다. 그리고 Izar는 언제 올 것으로 예상하십니까?"
+            }
+          ],
+          "quote": {
+            "text": "그러면 EIP-8483을 공유 헤고타 포크에서 떼어내 별도 EL 포크로 옮겨, 보고타 프레임 포크보다 먼저 오게 하는 것을 결정으로 확정한다.",
+            "original": "that remove the one EIP8483 out of the shared Hegota fork, and instead into a separate EL fork, so that it can come earlier than the main Bogota fork",
+            "speaker": "Ansgar Dietrichs",
+            "timestamp": "00:14:05"
+          }
+        },
+        {
+          "title": "스테이커 준비와 PQ 등록 일정 논쟁",
+          "intro": "PQ 등록 계약과 일정이 공개되면서 스테이커가 현실적으로 얼마나 빨리 등록을 마칠 수 있는지를 두고 이견이 나왔다.",
+          "positions": [
+            {
+              "speaker": "Kevaundray Wedderburn",
+              "text": "가장 빠른 시나리오로 후사카 소프트포크와 PQ 등록 계약 배포를 1/7, 재조정된 헤고타(8483·8015·8365) 메인넷을 약 1/27, 이자르(PQ 오빗)를 1월 말~2월 초로 제시했다. 패닉이 아니라 위험조정형 일정이라고 강조했다.",
+              "timestamp": "00:22:54",
+              "original": "Yeah, I can… Let's see… Do I share my screen? Can you see my screen? Okay, one second. Yeah, so I can go over what the fastest timeline looks like, and then go over some of the trade-offs. So, this somewhat reads like a blog post, just cause, I think it's also important to just say why we're moving faster, and also somewhat note that, this is not a panic situation, like, we don't have any practical attacks on EIPs today, and this is more of a… what I like to call a risk-adjusted timeline. So if I just, go down to the TLDR table… So, yeah, I guess as we've already agreed on, the Fusaka soft fork will ideally go into play on the 7th of January. The EL contract for PQ registrations would also ideally be deployed on the 7th of January. Glamsterdam, is unaffected, ships on the 26th of January. And then, yeah, without bikeshedding on the names, Hegotar, which, you can… the R is actually intentional, but re-scoped Hegotar. would just be 8483, 8015, and 8365, as Ansgar noted. And here are some tentative dates for when Sepolia and Hoodi would need to ship. This importantly means that, operators will likely need to download the new software around the 17th, 18th, in order to be in line with the 27th of January. And then what we are now calling the Izar fork, which is a PQ orbit. width. target window would be end of Jan slash early Feb. Now. What this means in terms of… risk, or what the trade-off here, is that if you are a staker, you have from the 7th of January until the end of…",
+              "translation": "네, 제가... 잠시만요... 화면을 공유할까요? 제 화면이 보이십니까? 네, 잠시만요. 네, 그럼 가장 빠른 타임라인이 어떤 모습인지 살펴보고, 그다음 몇 가지 트레이드오프를 살펴보겠습니다. 이것이 다소 블로그 글처럼 읽히는 이유는, 저희가 왜 더 빠르게 움직이는지 설명하는 것도 중요하다고 생각하기 때문이고, 또한 이것이 패닉 상황은 아니라는 점, 즉 오늘날 EIP에 대한 실질적인 공격은 없다는 점을 어느 정도 짚어두고 싶었기 때문입니다. 그래서 이것은 제가 즐겨 부르는 표현으로 리스크 조정 타임라인(risk-adjusted timeline)에 더 가깝습니다. 그럼 바로 요약 표(TLDR table)로 내려가 보겠습니다. 네, 저희가 이미 합의한 대로, Fusaka 소프트 포크는 이상적으로 1월 7일에 적용될 것입니다. PQ 등록을 위한 EL(실행 계층, Execution Layer) 컨트랙트도 이상적으로 1월 7일에 배포될 것입니다. Glamsterdam은 영향을 받지 않고 1월 26일에 출시됩니다. 그리고, 이름을 두고 왈가왈부하지 않고 말씀드리면, Hegotar는, R이 실제로 의도된 것입니다만, 범위가 재조정된 Hegotar는 Ansgar가 언급한 대로 8483, 8015, 8365로만 구성될 것입니다. 그리고 여기 Sepolia와 Hoodi가 언제 출시되어야 하는지에 대한 잠정 날짜가 있습니다. 이것은 중요하게는, 운영자들이 1월 27일 일정에 맞추기 위해 17일, 18일경에 새 소프트웨어를 다운로드해야 할 가능성이 높다는 것을 의미합니다. 그리고 저희가 지금 Izar 포크라고 부르는, PQ 오빗(PQ orbit)의 목표 윈도우는 1월 말에서 2월 초가 될 것입니다. 이제 이것이 리스크 측면에서 무엇을 의미하는지, 혹은 여기서 트레이드오프가 무엇인지 말씀드리면, 만약 여러분이 스테이커(staker)라면, 1월 7일부터 말까지의 기간을 갖게 됩니다..."
+            },
+            {
+              "speaker": "Dima Gusakov | Lido",
+              "text": "이 일정이 끔찍하다며 리도 운영자가 현실적으로 등록을 마칠 수 있는 최소 시점은 2월 중순이라고 반박했다. 1월 말 활성화는 리도를 포함한 대부분 프로토콜을 파탄낼 것이라고 경고했다.",
+              "timestamp": "00:33:01",
+              "original": "It looks absolutely, like, horrifically terrible. Like, the worst thing possible. So, the… the closest timeline that we were able to come up with, assuming that none of, like, most of, like, the people haven't had holidays or Christmas or whatever, is to have our counterpart of registrations ready by January 20th. Which leaves, I don't know, like, a week for Lido operators to register. We can try to move it, like, by week. Which would bring it to 13th, or something like that. But again, we need to have the contract deployed by that time, or something like that, or have, like, strict confidence that nothing would change. And still, it would leave 2 weeks for the operators to register. And, I mean, I'm super… Glad that you guys are trying to speed it… speed things up, but think twice about the… how feasible it will be for the operators to actually register within the proposed timeline. And how much stake would you lose because of that? And how much other issues you would cause because of that. So my realistic proposal is that either happens not earlier than middle of February. Otherwise, you are putting all of the ecosystem and, like, basically all of the staking participants into a terrible situation. That's the minimal, realistic timeline that I see. like, the minimal one. End of February batter. Like, end of January, it would not work. Like, I mean, you will basically ruin, like, not just Lido. But most of the other protocols that will not be able to come up with the…",
+              "translation": "정말로 절대적으로, 끔찍할 정도로 나빠 보입니다. 가능한 최악의 상황인 것 같습니다. 그래서, 대부분의 사람들이 휴가나 크리스마스 등을 보내지 않았다고 가정했을 때, 저희가 찾아낼 수 있었던 가장 근접한 타임라인은, 저희 쪽 등록(registrations) 대응 작업을 1월 20일까지 준비하는 것입니다. 그러면 Lido 운영자들이 등록할 수 있는 기간이, 잘 모르겠지만, 1주일 정도 남게 됩니다. 저희가 그것을 1주일 정도 당길 수는 있을 것 같은데, 그러면 13일 정도가 될 것입니다. 하지만 그렇게 하려면 그 시점까지는 컨트랙트가 배포되어 있거나, 아무것도 바뀌지 않을 것이라는 엄격한 확신이 있어야 합니다. 그렇게 하더라도 운영자들에게는 등록할 시간이 2주 정도 남게 됩니다. 그리고, 저는 여러분이 속도를 내려고 하시는 것에 대해 정말 기쁘게 생각합니다만, 운영자들이 제안된 타임라인 내에 실제로 등록하는 것이 얼마나 현실적일지 다시 한번 생각해 보시기 바랍니다. 그리고 그로 인해 얼마나 많은 스테이크(stake)를 잃게 될지, 그리고 그로 인해 얼마나 많은 다른 문제들을 일으키게 될지도요. 그래서 저의 현실적인 제안은, 이것이 2월 중순보다 이르게 이루어지지 않아야 한다는 것입니다. 그렇지 않으면 여러분은 전체 생태계와, 사실상 거의 모든 스테이킹 참여자들을 끔찍한 상황에 몰아넣게 됩니다. 이것이 제가 보는 최소한의, 현실적인 타임라인입니다. 정말 최소한의 것입니다. 2월 말이 더 낫습니다. 1월 말로는 작동하지 않을 것입니다. 그렇게 하면 여러분은 사실상 Lido뿐만 아니라, 대응책을 마련하지 못할 대부분의 다른 프로토콜들까지 망가뜨리게 될 것입니다..."
+            },
+            {
+              "speaker": "Fredrik",
+              "text": "스테이커 부담은 이해하지만 더 일찍 조치하지 않으면 이더리움 생태계 전체가 위험해진다는 반대 근거도 있다고 맞섰다.",
+              "timestamp": "00:34:57",
+              "original": "I think the other, like… Well, I am very… I understand the issue, but I mean, the counter-argument here is that we also are putting, you know, potentially the Ethereum ecosystem at risk if we do not do these upgrades earlier. Of course, it's hard to To put a specific number. On this, But this is also something that we need to take into account. I mean, unless there was some type of an urgency, I think everyone would agree that we should not be doing this In the speed that we're doing this, But there is a reason that we are… Accelerating, as well.",
+              "translation": "다른 측면에서 보면... 저도 그... 문제를 이해합니다만, 여기서 반론은, 이러한 업그레이드를 더 일찍 하지 않으면 저희도 이더리움 생태계를 잠재적으로 리스크에 빠뜨리게 된다는 것입니다. 물론 여기에 구체적인 수치를 붙이기는 어렵습니다만, 이것 또한 저희가 고려해야 할 부분입니다. 제 말은, 어떤 형태의 긴급성이 없었다면, 저희가 지금 하는 속도로 이것을 하지 않아야 한다는 데 모두가 동의할 것이라고 생각합니다. 하지만 저희가 가속화하고 있는 데에도 이유가 있습니다."
+            },
+            {
+              "speaker": "Potuz",
+              "text": "해피 패스에서는 운영자가 계약 배포 전부터 키 생성과 등록 서명을 미리 준비할 수 있어 실제로는 트랜잭션 전송만 촉박하다며 Dima의 우려에 반박했다.",
+              "timestamp": "00:46:22",
+              "original": "I just wanted to… to question or clarify, on one of Dima's comments. I have no saying on the, like, if it's going… the fork is going to be January 27th, or February 1st, or February 28th. I think it's clear that we want to have the possibility of doing it as early as possible, because an attack might even start happening. But what I do question is this thing that, that was said, that operators would only have a few days to prepare and have these PQ registrations, and I think that's just false. We, on the happy path. We are deploying the contract on the 7th. I understand that Lido's governance would preclude operators from submitting anything before the 20th. But everything can be prepared much in advance. Like, you can do essentially everything, prepare your keys in a safely manner on January 7th, or even before that. You can store your keys, you can prepare the PQ registration, none of that has… will change. And then, yes, in the unhappy path that we find a security problem with the contract, then we're gonna have to revisit the fork anyways altogether. But in the happy path, operators can have everything ready before even the vote starts on the Lido governance. So, you will still have weeks to prepare this thing, and only a few days in the rush part to just send the transaction, that you can have pre-signed and pre-ready to go. This is as confident as a contract, right? So if there's nothing that is found substantial, that is found on the audits, that's the software that…",
+              "translation": "저는 그저 Dima의 발언 중 하나에 대해 질문하거나 명확히 하고 싶었습니다. 저는 포크가 1월 27일이 될지, 2월 1일이 될지, 2월 28일이 될지에 대해서는 의견이 없습니다. 공격이 실제로 시작될 수도 있기 때문에, 가능한 한 빨리 할 수 있는 가능성을 확보하고 싶다는 것은 분명하다고 생각합니다. 하지만 제가 의문을 갖는 부분은, 운영자들이 이러한 PQ 등록을 준비할 시간이 단 며칠밖에 없을 것이라고 말씀하신 부분인데, 저는 그것이 사실이 아니라고 생각합니다. 저희는, 해피 패스(happy path)상에서는 7일에 컨트랙트를 배포합니다. Lido의 거버넌스가 운영자들이 20일 이전에는 아무것도 제출하지 못하게 막는다는 것은 이해합니다. 하지만 모든 것을 훨씬 미리 준비할 수 있습니다. 즉, 1월 7일에, 혹은 그 이전에도, 키를 안전한 방식으로 준비하는 것을 포함해서 사실상 모든 것을 할 수 있습니다. 키를 보관할 수 있고, PQ 등록을 준비할 수 있으며, 그중 어느 것도 바뀌지 않을 것입니다. 그리고 그렇습니다, 컨트랙트에서 보안 문제를 발견하는 언해피 패스(unhappy path)의 경우에는, 어쨌든 포크 전체를 재검토해야 할 것입니다. 하지만 해피 패스에서는, 운영자들이 Lido 거버넌스 투표가 시작되기도 전에 모든 것을 준비해둘 수 있습니다. 그래서 이것을 준비할 시간은 여전히 몇 주가 있을 것이고, 다급한 부분에서는 단지 며칠 동안, 미리 서명해 두고 준비해 둔 트랜잭션을 전송하기만 하면 됩니다. 이것은 컨트랙트만큼 확실한 것 아닙니까? 그러니 감사(audit)에서 실질적인 것이 발견되지 않는다면, 그것이 바로 그 소프트웨어가..."
+            },
+            {
+              "speaker": "vitalik",
+              "text": "프론티어랩과 EF 내부 분석을 종합하면 일반 타원곡선엔 세제곱근급 공격이, 페어링 기반 BLS 곡선엔 훨씬 심각한 구조적 약점이 있다는 증거가 쌓이고 있어 CL 전환을 앞당길 근거가 된다고 설명했다.",
+              "timestamp": "00:36:30",
+              "original": "Yeah, so, We have been, both, closely following, everything that we can, learn about, the attacks on elliptic curves so that, happened inside of the Frontier Labs and that are known, inside of, Minnow Frontier Labs and, of relevant U.S. government groups. And at the same time, there's an EF cryptography team that has been attempting, to. re-engineer the, attest- the same kinds of attacks all on its own. And kind of the total sum of the evidence, basically points to a situation where there are something similar to cube root attacks on regular elliptic curves, and at the same time, something significantly more serious than that for pairing-based curves. And so, I think about I believe a week… a week and a half ago, right, like where Yann mentioned that we have an attack on regular elliptic curves, where the crossover at which it becomes faster than black box attacks is, Over 2,000 bits, or somewhere around 2,000 bits, and now it's sort of much lower than that. And so, like, these are basically not galactic attacks, these are attacks that, do not, kind of, yet, totally, like, enable actual, real-life breaking of things, but, like, that are actually relevant for, kind of… parameter sizes that people are consi… are considering using, right? And for… now, of course, you know, we've been trying to do our best also to put all of these things into a EF, like, I mean. basically finds ways of, I mean, like, proving that these attacks exist, and then a lot of that itself has been…",
+              "translation": "네, 그래서, 저희는 둘 다, Frontier Labs 내부에서 일어난, 그리고 Minnow Frontier Labs와 관련된 미국 정부 그룹들 내부에 알려진, 타원곡선에 대한 공격에 관해 알 수 있는 모든 것을 면밀히 따라가고 있었습니다. 그리고 동시에, EF 암호학 팀이 같은 종류의 공격을 독자적으로 재구현하려고 시도해 왔습니다. 그리고 이러한 증거의 총합은, 기본적으로 일반 타원곡선에 대해서는 세제곱근 공격(cube root attack)과 유사한 무언가가 있고, 동시에 페어링 기반 곡선(pairing-based curve)에 대해서는 그보다 상당히 더 심각한 무언가가 있는 상황을 가리키고 있습니다. 그래서, 제 생각에는 한 주, 아니 한 주 반 전쯤에, Yann이 일반 타원곡선에 대한 공격이 있는데, 그것이 블랙박스 공격(black box attack)보다 빨라지는 교차점이 2,000비트를 넘는, 혹은 2,000비트 근방이라고 언급했었는데, 지금은 그보다 훨씬 낮아졌습니다. 그래서, 이것들은 기본적으로 은하적(galactic) 공격이 아니라, 아직 실제 생활에서 무언가를 완전히 깨뜨릴 수 있게 하지는 않지만, 사람들이 사용을 고려하고 있는 파라미터 크기에 실제로 관련이 있는 공격들입니다. 그리고 지금, 물론, 저희는 이러한 모든 것들을 EF에 담아내기 위해서도 최선을 다하려고 노력해 왔습니다. 즉, 기본적으로 이러한 공격들이 존재한다는 것을 증명하는 방법을 찾아내는 것이고, 그리고 그중 상당 부분 자체가..."
+            },
+            {
+              "speaker": "Francesco D'Amato",
+              "text": "늦은 등록은 하지 않기로 전날 대략 결정됐다고 채팅으로 확인했다.",
+              "timestamp": "00:27:03",
+              "viaChat": true,
+              "original": "We more or less decided yesterday to not do late registrations",
+              "translation": "저희는 어제 늦은 등록(late registration)은 하지 않기로 거의 결정했습니다."
+            }
+          ],
+          "quote": {
+            "text": "정말 끔찍해 보인다. 최악의 상황이다.",
+            "original": "It looks absolutely horrifically terrible. The worst thing possible.",
+            "speaker": "Dima Gusakov | Lido",
+            "timestamp": "00:33:01"
+          }
+        },
+        {
+          "title": "보고타의 SELFDESTRUCT 처리",
+          "intro": "거래소의 CREATE2 입금 스윕 방식이 EIP-4758(SELFDESTRUCT 전면 삭제)로 깨진다는 신고가 들어오면서 완전 삭제 결정이 뒤집혔다.",
+          "decision": "DFI 결정 01:18:56",
+          "positions": [
+            {
+              "speaker": "jochem-brouwer",
+              "text": "한 거래소가 CREATE2로 만든 입금주소를 자가소멸로 스윕하는데 4758이 배포되면 같은 주소에 들어오는 두 번째 입금이 영구히 묶인다고 전했다. 약 120만 개 입금주소, 90일간 8만 7천 건의 스윕(40%가 재스윕)이 영향을 받는다며 tx.sender는 자가소멸시키지 않고 논스만 올리는 PR-13016을 제안했다.",
+              "timestamp": "01:11:42",
+              "original": "Yes, so the thing is that yesterday, an exchange reached out to us. And they say that, if we ship EIP4758, Then this breaks one of their use cases, because they, sweep deposits by having CREATE2 address. So what they do is they use CREATE2 and then self-sweep these funds, and if we ship 4758, Then, this deposit can only happen once, or this sweep can only happen once, because if users deposit to the same address twice after this initial sweep, then these, these funds are being stuck. Just from the email, about 1.2 million deposit addresses are issued. There were 87,000 sweeps in the last 90 days, and about 40% of them are repeated sweeps of them. And given the fork timeline, because we want to ship this in Q1, They say, this is too fast to disable it. They say, we are okay with moving away from self-destruct, but this timing is simply too fast. So if we ship 4758, then we have the risk that funds are being stuck, and I think that we will then, if we go for 4758, we are actively breaking the user space, which I think personally, I think we should not do. We have one PR from milos, which I will… share here also with my comment. This makes frames compatible with self-destruct. It preserves this invariant, but we technically are always already had. A transaction never deletes its own sender. And we can also think about this a little bit in the EIP7702 way, because it is also not possible for an EIP7702 authorized account, which is fresh, to self-destruct that one. So this makes…",
+              "translation": "네, 그러니까 어제 한 거래소(exchange)가 저희에게 연락해 왔습니다. 그리고 그들이 말하기를, 저희가 EIP4758을 출시하면, 이것이 그들의 사용 사례 중 하나를 깨뜨린다고 합니다. 왜냐하면 그들은 CREATE2 주소를 가지고 입금을 스윕(sweep)하기 때문입니다. 그래서 그들이 하는 방식은, CREATE2를 사용한 다음 이 자금을 셀프 스윕(self-sweep)하는 것입니다. 그리고 저희가 4758을 출시하면, 이 입금은 한 번만 일어날 수 있거나, 이 스윕은 한 번만 일어날 수 있는데, 왜냐하면 이 최초 스윕 이후에 사용자들이 같은 주소에 두 번 입금하면, 이 자금이 묶이게(stuck) 되기 때문입니다. 그 이메일에 따르면, 약 120만 개의 입금 주소가 발급되었습니다. 지난 90일 동안 87,000건의 스윕이 있었고, 그중 약 40%가 반복된 스윕입니다. 그리고 포크 타임라인을 고려할 때, 저희가 이것을 1분기(Q1)에 출시하고 싶어하기 때문에, 그들은 이것을 비활성화하기에는 너무 빠르다고 말합니다. 그들은 셀프디스트럭트(self-destruct)에서 벗어나는 것은 괜찮다고 하지만, 이 타이밍은 그야말로 너무 빠르다고 합니다. 그래서 저희가 4758을 출시하면, 자금이 묶이게 될 위험이 있고, 저는 저희가 4758로 간다면, 저희가 사용자 영역(user space)을 적극적으로 깨뜨리는 것이라고 생각하며, 개인적으로는 저희가 그렇게 해서는 안 된다고 생각합니다. 저희에게는 Milos가 작성한 PR이 하나 있는데, 이것도 제 코멘트와 함께 여기서 공유하겠습니다. 이것은 프레임(frame)을 셀프디스트럭트와 호환되게 만듭니다. 이것은 이 불변성(invariant)을 보존하는데, 다만 저희가 기술적으로는 이미 항상 가지고 있던 것입니다. 트랜잭션은 자신의 발신자(sender)를 절대 삭제하지 않습니다. 그리고 저희는 이것을 EIP7702 방식으로도 조금 생각해 볼 수 있는데, 왜냐하면 새로 생성된 EIP7702 승인(authorized) 계정이 셀프디스트럭트하는 것도 불가능하기 때문입니다. 그래서 이것은..."
+            },
+            {
+              "speaker": "Julian Ma",
+              "text": "기존 사용례를 깨는 것은 나쁘고 이렇게 짧은 기간에 생태계가 대응하는 것은 불가능하다며 Jochem의 해법이 우아한 절충안이라고 지지했다.",
+              "timestamp": "01:14:10",
+              "original": "Yeah, thanks, Jochem. So from Ethlabs' side, we've been looking at various ecosystem participants who would be affected by this. Some of them are on this call as well, and the change that, Jochem referred to. From… I guess, from our perspective here, there's a… there are two hard sides of this coin, basically. One is, I understand that, as Protocol Devs, you may not want to make more, cutouts for self-destruct, which has been problematic, already, and that doing so may cause unknown unknowns. Yeah, I definitely see that point. On the other side, I think there's a point that, first of all, it's just bad to break existing use cases, bad for developer experience, so if we do that, we should be very intentional and thread carefully. And secondly, it's basically unknown how much other impact there could be. No one is asking to keep self-destruct around forever, it's just that deprecating it on such a short timeline would be impossible from an ecosystem perspective, and because of that, if it would be deprecated, it would lead to loss of funds. And that's why I think Jochem's solution is quite elegant there. And mostly, I just want it to be actually a very well-considered consideration of which place to go, as I think either route could come to bite us later.",
+              "translation": "네, 감사합니다, Jochem. Ethlabs 측에서는, 이것으로 영향을 받을 다양한 생태계 참여자들을 살펴보고 있었습니다. 그중 일부는 이 콜에도 참여하고 있고, Jochem이 언급한 변경 사항에 대해서도요. 저희 관점에서 보면, 이 사안에는 기본적으로 두 가지 어려운 측면이 있습니다. 하나는, 프로토콜 개발자로서 셀프디스트럭트에 대한 예외(cutout)를 더 만들고 싶지 않으실 수 있다는 점을 이해합니다. 셀프디스트럭트는 이미 문제가 많았고, 그렇게 하는 것이 알려지지 않은 미지수(unknown unknowns)를 야기할 수 있습니다. 네, 그 점은 분명히 이해합니다. 다른 한편으로는, 우선 기존 사용 사례를 깨뜨리는 것은 그냥 나쁘고, 개발자 경험(developer experience)에도 나쁘다는 점이 있습니다. 그래서 만약 저희가 그렇게 한다면, 매우 의도적으로, 신중하게 접근해야 합니다. 그리고 둘째로, 다른 영향이 얼마나 더 있을지는 기본적으로 알 수 없습니다. 누구도 셀프디스트럭트를 영원히 남겨두자고 요구하는 것이 아니라, 다만 이렇게 짧은 타임라인으로 이를 폐지하는 것은 생태계 관점에서 불가능하며, 그로 인해 폐지될 경우 자금 손실로 이어질 것이라는 점입니다. 그래서 저는 Jochem의 해결책이 상당히 우아하다고 생각합니다. 그리고 무엇보다, 저는 이것이 실제로 매우 잘 숙고된 고민이 되기를 바랍니다, 어느 쪽 길을 선택하든 나중에 저희를 괴롭힐 수 있다고 생각하기 때문입니다."
+            },
+            {
+              "speaker": "Toni Wahrstätter",
+              "text": "전날엔 주저했지만 자금이 실제로 위험하다는 근거를 본 뒤 이 PR을 지지하는 쪽으로 돌아섰다고 밝혔다.",
+              "timestamp": "01:15:41",
+              "original": "Yeah, thank you. I was hesitant regarding the PR yesterday. But to me, it feels like now that we know that funds are actually at risk, and we are moving on quite accelerated timelines, it feels like this PR is probably the best thing we can do. The only thing that basically changes with this PR is that Now, you could say that the behavior of self-destruct is a little bit coupled with the transaction type, because we only have one transaction type. which is frame transactions, where you can actually, self-destruct the transaction sender. This is not possible with any other transaction type. We are now, introducing this, This behavior where, if the sender is self-destructed, we don't actually self-destruct it, but we increase the nonce. I think it's fine. Yeah, I'm… I would now be supportive of this PR. Just to clarify, it wouldn't even be fully disabled with frame transactions, it would only be disabled for frame transactions if the self-destruct address is the sender. So I think that makes it even better.",
+              "translation": "네, 감사합니다. 저는 어제 그 PR에 대해 주저하고 있었습니다. 하지만 저에게는, 이제 자금이 실제로 위험에 처해 있다는 것을 알고 있고, 저희가 꽤 가속화된 타임라인으로 움직이고 있다는 것을 고려하면, 이 PR이 아마도 저희가 할 수 있는 최선인 것 같습니다. 이 PR로 바뀌는 것은 기본적으로, 이제 셀프디스트럭트의 동작이 트랜잭션 타입과 다소 결합된다고 말할 수 있다는 점뿐입니다. 왜냐하면 저희에게는 하나의 트랜잭션 타입, 즉 프레임(frame) 트랜잭션만 있는데, 여기서는 실제로 트랜잭션 발신자를 셀프디스트럭트할 수 있기 때문입니다. 이것은 다른 어떤 트랜잭션 타입에서도 불가능합니다. 저희는 이제 이러한 동작을 도입하는데, 발신자가 셀프디스트럭트되면, 저희는 실제로 그것을 셀프디스트럭트하지 않고, 대신 논스(nonce)를 증가시킵니다. 저는 이것이 괜찮다고 생각합니다. 네, 저는 이제 이 PR을 지지합니다. 다만 명확히 하자면, 이것이 프레임 트랜잭션에서조차 완전히 비활성화되는 것은 아니고, 셀프디스트럭트 주소가 발신자인 경우에만 프레임 트랜잭션에 대해 비활성화되는 것입니다. 그래서 저는 그것이 오히려 더 낫다고 생각합니다."
+            },
+            {
+              "speaker": "Ben Adams",
+              "text": "SELFDESTRUCT 삭제 자체엔 동의하지만 이번 포크 기간이 적응하기엔 너무 짧다며 이 제안에 찬성했다.",
+              "timestamp": "01:18:08",
+              "original": "I mean, I did mention it previously, but, I'd probably be for more of this proposal, because I think while I agree with removing self-destruct, I think the timelines of this fork are just too short for people to adapt. Yes.",
+              "translation": "제 말은, 전에도 언급했습니다만, 저는 아마도 이 제안 쪽에 더 찬성할 것 같습니다. 왜냐하면 셀프디스트럭트를 제거하는 것에는 동의하지만, 이번 포크의 타임라인이 사람들이 적응하기에는 그야말로 너무 짧다고 생각하기 때문입니다. 네."
+            }
+          ],
+          "quote": {
+            "text": "4758로 가면 우리가 실제로 유저 공간을 깨뜨리는 셈이고, 그렇게 해서는 안 된다고 생각한다.",
+            "original": "if we go for 4758, we are actively breaking the user space, which I think we should not do",
+            "speaker": "jochem-brouwer",
+            "timestamp": "01:11:42"
+          }
+        },
+        {
+          "title": "프레임 트랜잭션을 위한 SSZ 트리 해시",
+          "intro": "프레임 트랜잭션의 서명·해시 계산 방식을 SSZ 트리 해싱으로 바꿀지를 두고 클라이언트별 온도차가 있는 투표가 진행됐다.",
+          "decision": "SFI 결정 01:28:51",
+          "positions": [
+            {
+              "speaker": "Etan (Nimbus)",
+              "text": "5개 EL 클라이언트가 상호운용하는 커토시스 환경, SHAKE256 충돌에만 의존하는 150줄짜리 파이썬 구현, 트레저의 하드웨어 지갑 검증, 메타마스크의 약 2배 속도저하 벤치마크를 근거로 준비가 됐다고 보고했다. 인코딩은 그대로 두고 서명 해시와 트랜잭션 해시만 SSZ로 바꾸는 범위라고 설명했다.",
+              "timestamp": "01:19:47",
+              "original": "Yeah, yesterday in ACDT, we actually already did, like, a Q&A round to… get rid of the smaller questions. There has been incredible support from many of the teams to build a branch. We have a working Kurtosis with, five Clients interoperating. There is also, like, that concern about SSZ libraries. We have a 150-line Python file that does the entire hash computation without any libraries, together with a Lean proof That the signing hash can only collide if SHAKE256 collides, and there is no other, like, two pre-images that have the same thing. Also, we had Trezor in the chat saying that it's not that big of a deal for them, which covers the hardware wallet front. And we also had a post from MetaMask in ETH Magicians, where they measured the time with pk910's keccaktree library. It's about… maybe twice as slow as SHA-256 if using an optimized library, but, I mean, we are only using this for small objects here, so it's not… Huge. Yeah, so… The only decision that we have to make is, like. Do we feel comfortable with, like. how things have been going on that devnet, on the Kurtosis, to adopt it, or, do we still feel hesitant that this may delay the fork, or… add risk to it that we don't want to have. And on the other hand, it's like… The forward compatibility angle, that it becomes easier to extend the transaction in the future with more features. And also the provability angle, where we enable certain use cases where, for example, off-chain systems or, like, other chains, like…",
+              "translation": "네, 어제 ACDT에서 저희는 이미 작은 질문들을 해소하기 위한 Q&A 라운드를 진행했습니다. 많은 팀들로부터 브랜치를 구축하는 데 엄청난 지지가 있었습니다. 저희는 5개 클라이언트가 상호운용하는 작동 가능한 Kurtosis를 갖추고 있습니다. 또한 SSZ 라이브러리에 대한 우려도 있습니다. 저희는 어떠한 라이브러리도 없이 전체 해시 계산을 수행하는 150줄짜리 Python 파일을 가지고 있고, 서명 해시(signing hash)가 SHAKE256이 충돌하는 경우에만 충돌할 수 있으며 같은 결과를 내는 다른 프리이미지(pre-image)가 없다는 것을 보여주는 Lean 증명도 함께 가지고 있습니다. 또한 채팅에서 Trezor가 그들에게는 그렇게 큰 문제가 아니라고 말해주었고, 이는 하드웨어 지갑 측면을 다루는 것입니다. 그리고 MetaMask가 ETH Magicians에 올린 게시물도 있었는데, 그들은 pk910의 keccaktree 라이브러리로 시간을 측정했습니다. 최적화된 라이브러리를 사용할 경우 SHA-256보다 대략 두 배 정도 느린데, 다만 저희는 여기서 작은 객체에 대해서만 이것을 사용하고 있기 때문에 크게 문제가 되지는 않습니다. 네, 그래서 저희가 내려야 할 유일한 결정은, 이 데브넷(devnet), Kurtosis에서 일이 진행되어 온 방식에 대해 편안함을 느끼고 이를 채택할 것인지, 아니면 이것이 포크를 지연시키거나 저희가 원하지 않는 리스크를 더할 수도 있다는 우려를 여전히 갖고 있는지입니다. 반면에, 미래 호환성(forward compatibility) 측면에서는, 향후 더 많은 기능으로 트랜잭션을 확장하기가 더 쉬워진다는 것이 있습니다. 그리고 증명 가능성(provability) 측면에서는, 예를 들어 오프체인 시스템이나 다른 체인들과 같은 특정 사용 사례를 가능하게 한다는 것이 있습니다..."
+            },
+            {
+              "speaker": "Justin Florentine",
+              "text": "해시만 바뀌는 범위라면 브쑤가 받아들이기 훨씬 쉽다며 찬반 중립적인 입장을 밝혔다.",
+              "timestamp": "01:24:45",
+              "original": "So, just to… just to clarify, I don't mind jumping in here, are we… we're talking about the PR that proposes that frame transactions be written fully in SSZ, is that right? Or am I… Thank you. Okay. That's a lot easier for Besu to stomach. I think we're ambivalent on it. I think if it's getting us to 40 byte hashes and it's necessary, then we gotta do it.",
+              "translation": "그러니까, 그냥 명확히 하자면, 제가 여기서 끼어들어도 괜찮다면, 저희가 지금 이야기하고 있는 것이... 프레임(frame) 트랜잭션을 전적으로 SSZ로 작성하자고 제안하는 PR을 말씀하시는 것이 맞습니까? 아니면 제가... 감사합니다. 알겠습니다. 그것이라면 Besu 입장에서는 훨씬 받아들이기 쉽습니다. 저희는 이것에 대해 양가적(ambivalent)인 입장인 것 같습니다. 이것이 저희를 40바이트 해시로 이끌어주고 필요한 것이라면, 저희는 그렇게 해야 한다고 생각합니다."
+            },
+            {
+              "speaker": "Ben Adams",
+              "text": "네더마인드는 찬성한다고 밝혔다.",
+              "timestamp": "01:25:53",
+              "original": "Nethermind's for.",
+              "translation": "Nethermind는 찬성합니다."
+            },
+            {
+              "speaker": "mark",
+              "text": "에리곤도 찬성한다고 밝혔다.",
+              "timestamp": "01:26:32",
+              "original": "Yeah, Erigon, we're in favor of it. So, I thought you were saying, like, 5 out of 7 of us have got implementations? No, that's it.",
+              "translation": "네, Erigon은 이것에 찬성합니다. 그래서 저는 저희 7개 중 5개가 구현을 갖췄다고 말씀하시는 줄 알았습니다. 아닙니다, 그게 전부입니다."
+            },
+            {
+              "speaker": "lightclient",
+              "text": "개인적으로는 약하게 찬성한다는 입장을 냈다.",
+              "timestamp": "01:26:20",
+              "original": "I think I'm weakly for.",
+              "translation": "저는 약하게 찬성하는 입장인 것 같습니다."
+            },
+            {
+              "speaker": "Ansgar Dietrichs",
+              "text": "브쑤와 레스는 유보적이고 게스는 개인적으로 약하게 반대했지만 다수 클라이언트가 찬성 쪽으로 기울었다며 이 결정을 확정으로 잠그겠다고 선언했다.",
+              "timestamp": "01:28:51",
+              "original": "Okay, sounds good. Ben, yeah, it looks like… Kind of a bit of a weak decision basis, but then to make a decision seems like we are leaning yes, so let's go with yes. So, let's lock that decision in. And as Matt is saying… was saying earlier, right, like, the threshold for revisiting these types of big decisions is now very, very high, so unless there's something that is, like, a concern about safety of the implementations or something like this, we would now stick with that. So, yeah, locked in. Okay, we are at the end of the 90 minutes. We still have the one last topic, which is an important topic above the default account. I would just keep going for a few more minutes, obviously anyone who needs to drop off can drop off, just to already flag, maybe then pull forward out of this block. There is… what's the question? From my side, so I saw that on the ACD calendar, we have still penciled in a PQEL breakout next Tuesday. My suggestion was, to me, it makes… would make sense to be more specific about, on the one hand, fork specs-related conversation, and on the other hand, account-related conversation. my feeling is a public breakout right now would be more valuable on the account side, so I would propose that we change to next week's breakout call into a… specific, like, EL PQ account breakout call, so that would be my first kind of ask, if that's alright with people. Yeah, just quickly see if anyone's protesting. No? Then I would say, let's lock that in. And then the other…",
+              "translation": "알겠습니다, 좋습니다. Ben, 네, 보아하니... 결정 근거가 다소 약하긴 합니다만, 그래도 결정을 내려야 한다면 찬성 쪽으로 기울어 있는 것 같으니, 찬성으로 가겠습니다. 그럼, 그 결정을 확정하겠습니다. 그리고 Matt가 앞서 말씀하셨듯이, 이런 종류의 큰 결정을 재검토하는 문턱은 이제 매우, 매우 높기 때문에, 구현의 안전성에 대한 우려와 같은 무언가가 있지 않는 한, 저희는 이제 그대로 유지하겠습니다. 그래서, 네, 확정되었습니다. 알겠습니다, 90분이 다 되었습니다. 아직 마지막 안건이 하나 남아 있는데, 기본 계정(default account)에 관한 중요한 주제입니다. 분명 빠져야 하는 분은 빠지셔도 되지만, 몇 분만 더 진행하겠습니다, 이 블록에서 미리 끌어올 수 있다는 점을 먼저 짚어두겠습니다. 질문이 무엇입니까? 제 쪽에서는, ACD 캘린더에 다음 주 화요일로 PQEL 브레이크아웃이 아직 예정되어 있는 것을 보았습니다. 제 제안은, 한편으로는 포크 스펙 관련 대화와, 다른 한편으로는 계정 관련 대화에 대해 좀 더 구체적으로 나누는 것이 말이 될 것 같다는 것입니다. 제 느낌으로는 지금 공개 브레이크아웃은 계정 쪽에서 더 가치 있을 것 같아서, 다음 주 브레이크아웃 콜을 EL PQ 계정에 특화된 브레이크아웃 콜로 바꾸자고 제안하고 싶습니다. 그것이 괜찮으시다면, 그것이 제 첫 번째 요청이 되겠습니다. 네, 그럼 혹시 반대하시는 분이 있는지 빠르게 확인해 보겠습니다. 없으신가요? 그럼 그렇게 확정하겠다고 말씀드리겠습니다. 그리고 다른 하나는..."
+            }
+          ],
+          "quote": {
+            "text": "이런 큰 결정을 다시 꺼내는 문턱은 이제 매우, 매우 높다.",
+            "original": "the threshold for revisiting these types of big decisions is now very, very high",
+            "speaker": "Ansgar Dietrichs",
+            "timestamp": "01:28:51"
+          }
+        }
+      ],
+      "speakers": [
+        {
+          "label": "Ansgar Dietrichs",
+          "name": "Ansgar Dietrichs",
+          "org": "EF",
+          "role": "리서처",
+          "handle": "adietrichs",
+          "avatar": "https://pbs.twimg.com/profile_images/1575685906786402304/P5UbjDt6_400x400.jpg",
+          "share": 0.426
+        },
+        {
+          "label": "Kevaundray Wedderburn",
+          "name": "Kevaundray Wedderburn",
+          "org": "EF",
+          "role": "응용 리서치",
+          "handle": "kevaundray",
+          "avatar": "https://pbs.twimg.com/profile_images/1658523090467315712/a3xJ6ySn_400x400.jpg",
+          "share": 0.096
+        },
+        {
+          "label": "Etan (Nimbus)",
+          "name": "Etan",
+          "share": 0.05
+        },
+        {
+          "label": "vitalik",
+          "name": "Vitalik Buterin",
+          "org": "EF",
+          "handle": "VitalikButerin",
+          "avatar": "https://pbs.twimg.com/profile_images/2042521108067352576/3rv2_9m1_400x400.jpg",
+          "share": 0.04
+        },
+        {
+          "label": "Dima Gusakov | Lido",
+          "name": "Dima Gusakov",
+          "org": "Lido",
+          "share": 0.038
+        },
+        {
+          "label": "Fredrik",
+          "name": "Fredrik",
+          "share": 0.032
+        },
+        {
+          "label": "Mislav Javor | Ethlabs",
+          "name": "Mislav Javor",
+          "org": "Ethlabs",
+          "share": 0.032
+        },
+        {
+          "label": "jochem-brouwer",
+          "name": "Jochem Brouwer",
+          "org": "EF",
+          "role": "EthereumJS · EIP-8037 공동 저자",
+          "share": 0.031
+        },
+        {
+          "label": "Dustin",
+          "name": "Dustin Brody",
+          "org": "Nimbus",
+          "share": 0.028
+        },
+        {
+          "label": "Potuz",
+          "name": "Potuz",
+          "org": "Offchain Labs",
+          "role": "Prysm",
+          "handle": "potuz_eth",
+          "avatar": "https://pbs.twimg.com/profile_images/1494001194427158539/bfrZyMsG_400x400.jpg",
+          "share": 0.028
+        },
+        {
+          "label": "Ben Edgington",
+          "name": "Ben Edgington",
+          "share": 0.026
+        },
+        {
+          "label": "Dimiter Georgiev",
+          "name": "Dimiter Georgiev",
+          "share": 0.025
+        },
+        {
+          "label": "Jan Camenisch",
+          "name": "Jan Camenisch",
+          "share": 0.025
+        },
+        {
+          "label": "lightclient",
+          "name": "lightclient (Matt Garnett)",
+          "org": "EF",
+          "role": "geth",
+          "handle": "lightclients",
+          "avatar": "https://pbs.twimg.com/profile_images/1554130973935030274/wHWuxuTT_400x400.jpg",
+          "share": 0.021
+        },
+        {
+          "label": "Ben Adams",
+          "name": "Ben Adams",
+          "org": "Nethermind",
+          "handle": "ben_a_adams",
+          "avatar": "https://pbs.twimg.com/profile_images/1282411238602006529/l4lHaQHE_400x400.jpg",
+          "share": 0.018
+        },
+        {
+          "label": "Ladislaus",
+          "name": "Ladislaus",
+          "share": 0.016
+        },
+        {
+          "label": "Toni Wahrstätter",
+          "name": "Toni Wahrstätter",
+          "org": "EF",
+          "role": "리서처",
+          "handle": "nero_eth",
+          "avatar": "https://pbs.twimg.com/profile_images/1858347774129094657/xUc7IS2K_400x400.jpg",
+          "share": 0.013
+        },
+        {
+          "label": "ethDreamer (Mark)",
+          "name": "ethDreamer",
+          "share": 0.012
+        },
+        {
+          "label": "Justin Florentine",
+          "name": "Justin Florentine",
+          "org": "Besu",
+          "share": 0.01
+        },
+        {
+          "label": "Julian Ma",
+          "name": "Julian Ma",
+          "share": 0.007
+        },
+        {
+          "label": "mark",
+          "name": "mark",
+          "share": 0.006
+        },
+        {
+          "label": "Francesco D'Amato",
+          "name": "Francesco D'Amato",
+          "org": "EF",
+          "role": "리서처",
+          "handle": "fradamt",
+          "avatar": "https://pbs.twimg.com/profile_images/1459852719783657484/8S8aKURW_400x400.jpg",
+          "share": 0.004
+        },
+        {
+          "label": "Greg Colvin",
+          "name": "Greg Colvin",
+          "share": 0.004
+        },
+        {
+          "label": "Marius Van Der Wijden (M)",
+          "name": "Marius van der Wijden",
+          "org": "EF",
+          "role": "geth",
+          "handle": "vdWijden",
+          "avatar": "https://pbs.twimg.com/profile_images/1334610351976026113/o0FQPHZX_400x400.jpg",
+          "share": 0.003
+        },
+        {
+          "label": "Suyash Shandilya",
+          "name": "Suyash Shandilya",
+          "share": 0.003
+        }
+      ],
+      "chat": [
+        {
+          "speaker": "Francesco D'Amato",
+          "text": "늦은 등록(late registration)은 하지 않기로 전날 대략 결정됐다고 밝혔다.",
+          "timestamp": "00:27:03"
+        },
+        {
+          "speaker": "Barnabé Monnot",
+          "text": "등록하지 않은 0x01 밸리데이터는 제외되지만, 0x01도 등록 자체는 할 수 있다고 정리했다.",
+          "timestamp": "00:29:19"
+        },
+        {
+          "speaker": "jochem-brouwer",
+          "text": "포크마다 메타 EIP를 만들어 이름 대신 메타 EIP 번호로 부르면 이름 논쟁을 피할 수 있다고 제안했다.",
+          "timestamp": "00:30:00"
+        }
+      ],
+      "glossary": [
+        {
+          "term": "SFI",
+          "def": "Scheduled for Inclusion, 포크 포함 확정"
+        },
+        {
+          "term": "CFI",
+          "def": "Considered for Inclusion, 포크 포함 검토 중"
+        },
+        {
+          "term": "PFI",
+          "def": "Proposed for Inclusion, 포크 포함 제안(후보)"
+        },
+        {
+          "term": "DFI",
+          "def": "Declined for Inclusion, 포크 후보에서 제외됨"
+        },
+        {
+          "term": "PQAI",
+          "def": "양자컴퓨터와 AI 보조 암호 해독이 결합된 위협을 가리키는 약칭"
+        },
+        {
+          "term": "leanXMSS",
+          "def": "BLS를 대체할 경량화된 양자내성 서명 방식, CL 검증 키에 쓰일 예정"
+        },
+        {
+          "term": "프레임 트랜잭션(Frame transactions)",
+          "def": "EIP-8141이 제안하는 새 트랜잭션 포맷, 보고타 포크의 핵심 기능"
+        },
+        {
+          "term": "오빗(Orbit)",
+          "def": "CL이 데이터가용성 샘플링 없이 모든 노드가 전체 데이터를 내려받는 과도기적 운영 방식"
+        }
+      ],
+      "eips": [
+        4758,
+        8141,
+        8483,
+        8517,
+        8519,
+        8560,
+        8585,
+        8586
+      ]
+    },
     {
       "id": "acdt-109",
       "series": "acdt",
@@ -43224,14 +43801,14 @@
   "status": {
     "currentFork": {
       "name": "글램스테르담",
-      "stage": "메인넷 포크 대기",
-      "line": "후디 12월15일 포크 완료, 메인넷 1월26일 확정"
+      "stage": "메인넷 임박",
+      "line": "후디 12/15 완료·메인넷 2027-01-26 확정"
     },
     "nextFork": {
-      "name": "헤고타",
-      "stage": "데브넷1 가동 중, 스펙 동결 논의",
-      "line": "12월29일 ACDE서 스펙동결 결정, 데브넷2 1월14일경 제안"
+      "name": "보고타",
+      "stage": "스펙 프리즈 목표 논의 중, 제안 단계",
+      "line": "EIP-8483 헤제 분리·스펙프리즈 목표 2027-01-16~18"
     },
-    "basis": "acdt-109"
+    "basis": "acde-252"
   }
 }

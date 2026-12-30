@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-29T14:21:31.223Z",
+  "updatedAt": "2026-12-30T00:59:36.566Z",
   "eips": [
     {
       "number": 1,
@@ -91257,6 +91257,324 @@
       "sourceHash": "0405984e09801908",
       "model": "sonnet",
       "generatedAt": "2026-11-24T14:09:53.177Z"
+    },
+    {
+      "number": 8517,
+      "titleKo": "포스트퀀텀 검증자 시드 파생",
+      "topic": "합의·스테이킹",
+      "summary": "이더리움 검증자와 빌더의 양자내성(post-quantum) 서명 키를 하나의 니모닉에서 표준 방식으로 만들어내는 규격입니다. ERC-2333·2334를 대체합니다.",
+      "why": "지금 이더리움 검증자는 BLS 서명 키를 ERC-2333으로 니모닉에서 복구할 수 있습니다. 하지만 양자 컴퓨터에 대비한 합의 방식은 BLS 대신 해시 기반 서명인 leanXMSS와 해시 기반 VRF를 씁니다. 이 두 키는 곡선 위의 스칼라가 아니라 32바이트 시드에서 만들어지므로 ERC-2333 방식을 그대로 쓸 수 없습니다. 표준이 없으면 도구마다 이 시드를 무작위로 만들게 되고, 검증자는 이미 가진 니모닉으로 포스트퀀텀 키를 복구할 수 없어 별도의 백업이 필요해집니다. 표준화된 유도 방식이 있으면 모든 도구가 같은 니모닉에서 같은 키를 재현할 수 있고, 니모닉만 가진 스테이크 소유자가 다른 운영자가 돌리는 검증자의 등록(증명 포함)까지 대신 만들 수 있습니다.",
+      "before": [
+        "검증자의 BLS 키는 ERC-2333으로 니모닉에서 복구되지만 leanXMSS·VRF 키는 표준이 없어 도구마다 무작위로 만듭니다.",
+        "포스트퀀텀 키는 니모닉과 별도로 백업해야 합니다.",
+        "니모닉만 가진 스테이크 소유자가 다른 운영자의 검증자 포스트퀀텀 등록을 대신 만들 수 없습니다."
+      ],
+      "after": [
+        "하나의 니모닉에서 경로 m/5326/3600/<chain_id>/<role>/<account>로 계정 시드를 결정적으로 유도합니다.",
+        "계정 시드를 HKDF로 확장해 leanXMSS 서명 키 시드와 VRF 트리 시드를 각각 얻습니다.",
+        "네트워크(chain_id)와 역할(검증자/빌더)이 별도 하위 트리로 나뉘어 같은 계정 번호라도 키가 겹치지 않습니다.",
+        "니모닉만 있으면 어떤 도구에서도 같은 키를 재현해 백업이 하나로 통합됩니다."
+      ],
+      "impact": [
+        {
+          "who": "검증자 운영자",
+          "text": "니모닉 하나로 BLS 키와 포스트퀀텀 키를 함께 백업하고 복구할 수 있습니다."
+        },
+        {
+          "who": "지갑·키스토어 개발자",
+          "text": "ERC-2333·2334 대신 이 표준의 경로와 유도 방식을 구현해야 합니다."
+        },
+        {
+          "who": "빌더 운영자",
+          "text": "VRF 시드 없이 leanXMSS 시드만 유도하면 됩니다."
+        },
+        {
+          "who": "스테이크 소유자",
+          "text": "니모닉만으로 다른 운영자가 운영하는 검증자의 포스트퀀텀 등록(증명 포함)을 대신 만들 수 있습니다."
+        }
+      ],
+      "example": {
+        "title": "니모닉에서 키까지 유도 과정",
+        "steps": [
+          {
+            "label": "1",
+            "title": "니모닉 → 시드",
+            "body": "24단어 니모닉과 패스프레이즈를 BIP-39 PBKDF2로 돌려 64바이트 시드를 만듭니다."
+          },
+          {
+            "label": "2",
+            "title": "마스터 노드 생성",
+            "body": "시드를 HMAC-SHA512로 해시해 32바이트 키와 32바이트 체인코드로 이뤄진 마스터 노드를 만듭니다."
+          },
+          {
+            "label": "3",
+            "title": "경로 따라 자녀 노드 파생",
+            "body": "PQ_PURPOSE(5326), COIN_TYPE(3600), chain_id, role(검증자0/빌더1), account 순서로 자녀 노드를 다섯 번 파생합니다."
+          },
+          {
+            "label": "4",
+            "title": "계정 시드 확정",
+            "body": "경로 끝에 도달한 노드의 key 부분이 그 계정의 포스트퀀텀 계정 시드입니다."
+          },
+          {
+            "label": "5",
+            "title": "두 키 시드로 확장",
+            "body": "계정 시드를 HKDF로 확장해 leanXMSS 서명 키 시드와 VRF 트리 시드(검증자만)를 각각 만듭니다."
+          }
+        ]
+      },
+      "deep": [
+        {
+          "title": "강화된 HMAC-SHA512 유도",
+          "body": "ERC-2333은 모든 자녀 키를 램포트 공개키를 거쳐 만들고, 그 결과를 BLS12-381 곡선의 위수로 나눈 나머지로 출력합니다. 램포트 단계는 BLS 키의 포스트퀀텀 백업을 위한 장치였지만, 포스트퀀텀 키 자체는 그런 백업이 필요 없고 32바이트 시드를 곡선 위수로 나누는 것도 의미가 없습니다. 이 표준은 대신 SLIP-0010의 강화된 유도 방식을 그대로 씁니다. Ed25519 키처럼 leanXMSS 시드도 임의의 32바이트 문자열이어서 키가 거부되거나 유도가 재시도될 일이 없고, 각 단계는 HMAC의 SHA-512 두 번 계산으로 끝납니다. ERC-2333의 각 단계가 SHA-256 계산 500번 이상이 드는 것과 비교해 하드웨어 지갑이나 영지식 증명에서 훨씬 가볍습니다. 마스터 노드의 도메인 문자열 MASTER_KEY_DOMAIN이 따로 있어 같은 시드라도 이 트리는 SLIP-0010의 다른 어떤 트리와도 겹치지 않습니다.",
+          "ref": "원문: Rationale · Hardened HMAC-SHA512 derivation"
+        },
+        {
+          "title": "경로 구조와 상수",
+          "body": "경로는 m/5326/3600/<chain_id>/<role>/<account>입니다. PQ_PURPOSE 5326은 전화기 키패드에서 'lean'을 입력한 숫자로, Lean Ethereum의 서명 방식인 leanXMSS를 가리킵니다. 값 자체에 보안적 의미는 없고 다른 포스트퀀텀 키 체계가 들어올 여지를 남길 뿐입니다. COIN_TYPE은 ERC-2334와 같은 3600을 유지해 같은 체인의 합의 키임을 나타냅니다. chain_id는 그 네트워크의 EIP-155 체인 ID(예: 메인넷은 1)이며 1 이상 HARDENED_OFFSET(2**31) 미만이어야 하고, 구현체는 이를 줄이거나 해시해 범위에 맞추면 안 됩니다. role은 검증자면 ROLE_VALIDATOR(0), 빌더면 ROLE_BUILDER(1)이며 다른 값은 미래의 역할을 위해 예약되어 있고 구현체가 지원하지 않는 role은 거부해야 합니다. account는 ERC-2334의 계정 인덱스 i와 같은 역할로, 네트워크와 역할마다 0부터 시작하는 독립된 번호입니다.",
+          "ref": "원문: Specification · Constants, Path / Rationale · Path"
+        },
+        {
+          "title": "계정 시드에서 두 키 시드로",
+          "body": "경로 끝에서 얻은 노드의 key 부분이 계정 시드(account_seed)이고, chain_code는 쓰이지 않습니다. 여기서 HKDF-Expand를 두 번 호출해 leanXMSS 서명 키 시드(info=XMSS_SEED_INFO)와 VRF 트리 시드(info=VRF_SEED_INFO)를 각각 32바이트로 뽑아냅니다. info 문자열이 다르기 때문에 두 시드는 서로 독립적입니다. 빌더는 VRF 트리가 없으므로 빌더용 도구는 VRF 시드를 요구해서는 안 되고 유도를 생략해도 됩니다. 키스토어는 이 계정 시드를 암호화해 보관하고, 네트워크와 역할을 포함한 유도 경로를 함께 기록해야 하며, 하나의 키스토어가 한 계정의 두 키를 모두 담습니다.",
+          "ref": "원문: Specification · Seeds of the keys, Keystores"
+        },
+        {
+          "title": "네트워크별·역할별로 트리를 나누는 이유",
+          "body": "leanXMSS는 상태를 가지는 서명 방식이어서, 같은 리프(leaf)로 서로 다른 메시지에 두 번 서명하면 위조가 가능해집니다. 서명 대상 메시지의 도메인에는 네트워크가 포함되므로, 한 니모닉을 테스트넷과 메인넷에 똑같이 쓰고 둘 다 account 0부터 시작하면 chain_id 레벨이 없을 경우 두 네트워크가 같은 키를 받게 됩니다. chain_id 레벨을 계정 시드보다 위에 두면 키스토어 하나는 한 네트워크의 비밀만 담고, 다른 네트워크에 잘못 올려도 그 네트워크의 등록과 맞지 않는 키가 나와 바로 감지됩니다. 같은 이유로 검증자와 빌더가 키를 공유하면 같은 슬롯에서 서로 다른 메시지에 서명하게 되므로, role 레벨이 둘을 별도 하위 트리로 분리해 같은 계정 번호를 쓰더라도 검증자와 빌더가 키를 절대 공유하지 않도록 합니다.",
+          "ref": "원문: Rationale · Separate networks, Separate roles"
+        },
+        {
+          "title": "시드 범위와 양자 안전성",
+          "body": "seed는 16에서 64바이트 사이여야 하고, 벗어나면 구현체가 거부해야 합니다. 권장되는 seed는 24단어 니모닉(256비트 엔트로피)과 패스프레이즈로 만든 64바이트 BIP-39 시드입니다. 이 유도는 HMAC-SHA512, SHA-256 기반 HKDF, 니모닉을 위한 PBKDF2(HMAC-SHA512, 2048회 반복)만 쓰므로 안전성은 전적으로 니모닉의 엔트로피에 달려 있습니다. leanXMSS 서명이 공개될 때마다 시드에서 계산된 값이 드러나므로, 공격자는 추측한 니모닉으로 유도를 돌려 서명과 비교해 검증할 수 있습니다. 그로버 알고리즘을 쓰면 엔트로피 n비트인 니모닉을 약 2**(n/2)번의 검증으로 찾을 수 있어, 24단어(256비트)는 양자 공격에 약 128비트, 12단어(128비트)는 약 64비트(PBKDF2 2048회가 여기에 약 11비트를 더함)의 안전성만 남습니다.",
+          "ref": "원문: Security Considerations · Quantum security of the derivation"
+        },
+        {
+          "title": "leanXMSS 리프 재사용 위험",
+          "body": "leanXMSS는 상태를 가지는 서명 방식이어서 같은 리프로 서로 다른 두 메시지에 서명하면 위조가 가능해집니다. 그런데 이 표준이 정의하는 시드 자체에는 어떤 리프까지 이미 서명에 썼는지 기록되지 않습니다. 따라서 시드로부터 키를 복원하는 것 자체는 안전하지만, 그 키로 실제 서명을 하려면 시드와는 별도로 그 키의 서명 이력(상태)을 관리해야 합니다. 니모닉만 백업해 두고 상태 관리를 소홀히 하면 복원된 키가 과거에 서명한 리프를 다시 쓸 위험이 있습니다.",
+          "ref": "원문: Security Considerations · Reuse of leanXMSS leaves"
+        },
+        {
+          "title": "BLS 키와의 독립성과 문서 상태",
+          "body": "이 표준과 ERC-2333의 BLS 키가 공유하는 입력은 루트 시드뿐입니다. 양자 컴퓨터 등으로 BLS 비밀키가 복구되더라도 이 표준의 트리에 대해서는 아무것도 드러나지 않습니다. 루트 시드나 마스터 노드가 유출되면 모든 계정의 모든 키에 접근할 수 있지만, 계정 시드 하나가 유출되어도 트리의 다른 노드는 드러나지 않습니다. 이 EIP는 현재 Draft 상태로 세부 내용이 아직 바뀔 수 있습니다. 2026-12-29 ACDE #252 콜에서 이 제안이 논의되었으나 포함 여부에 대한 결정은 내려지지 않았습니다.",
+          "ref": "원문: Security Considerations · Independence from BLS keys, Seed compromise / 콜 기록: 2026-12-29 ACDE #252"
+        }
+      ],
+      "glossary": [
+        {
+          "term": "HKDF",
+          "def": "키를 추가 정보(info)와 함께 늘려서 서로 다른 목적의 독립적인 키를 만들어내는 표준 함수입니다."
+        },
+        {
+          "term": "leanXMSS",
+          "def": "해시 함수만으로 만든 서명 방식으로, 양자 컴퓨터로도 깨기 어렵습니다. 같은 키로 서명할 때마다 내부 상태가 바뀌어야 안전합니다."
+        },
+        {
+          "term": "VRF(검증 가능 무작위 함수)",
+          "def": "누구나 검증할 수 있는 방식으로 무작위 값을 만들어내는 함수로, 검증자가 어떤 역할을 맡을지 정하는 데 쓰입니다."
+        },
+        {
+          "term": "하드닝된 유도",
+          "def": "자녀 키를 봐도 부모 키를 역산할 수 없도록 만드는 키 파생 방식입니다."
+        },
+        {
+          "term": "BIP-39 니모닉",
+          "def": "사람이 외우기 쉬운 단어 나열로 만든 비밀키 백업 수단입니다."
+        },
+        {
+          "term": "증명(proof of possession)",
+          "def": "공개한 서명 키를 실제로 소유하고 있다는 것을 증명하는 서명입니다."
+        }
+      ],
+      "related": [
+        {
+          "number": 2333,
+          "note": "이 표준이 포스트퀀텀 키에 대해 대체하는 BLS 키 유도 규격입니다."
+        },
+        {
+          "number": 2334,
+          "note": "이 표준이 대체하는 BLS 키 경로 할당 규격입니다."
+        },
+        {
+          "number": 155,
+          "note": "계정 시드 유도에 쓰이는 chain_id가 이 EIP의 체인 ID 정의를 따릅니다."
+        }
+      ],
+      "meta": {
+        "title": "Post-Quantum Validator Seed Derivation",
+        "description": "Derives the post-quantum seeds of Ethereum validators and builders from a mnemonic",
+        "status": "Draft",
+        "type": "Standards Track",
+        "category": "ERC",
+        "created": "2026-11-24",
+        "authors": [
+          "Manu Nalepa"
+        ],
+        "requires": [],
+        "discussionsTo": "https://ethereum-magicians.org/t/erc-8517-post-quantum-validator-seed-derivation/30516"
+      },
+      "sourceHash": "0817e5f1925a8dfc",
+      "model": "sonnet",
+      "generatedAt": "2026-12-30T00:55:33.991Z"
+    },
+    {
+      "number": 8519,
+      "titleKo": "양자내성 검증자·빌더 키스토어",
+      "topic": "보안·프라이버시",
+      "summary": "32바이트 계정 시드를 비밀번호로 암호화해 저장하는 JSON 키스토어 형식입니다. 이 시드는 포스트퀀텀 합의에 쓰이는 leanXMSS 서명키와 VRF 트리를 만드는 데 쓰입니다. 기존 ERC-2335를 확장해 AES-256과 version 5를 씁니다.",
+      "why": "지금 쓰이는 ERC-2335 키스토어는 BLS12-381 비밀키 하나를 AES-128로 암호화해 저장하는 표준이며, 입금 도구와 검증자 클라이언트, 리모트 서명자가 공통으로 구현하고 있습니다. 그런데 포스트퀀텀 합의로 넘어가면 검증자(그리고 빌더)는 하나의 계정 시드에서 leanXMSS 서명키와, 검증자의 경우 VRF 트리까지 함께 파생해야 합니다. 표준 키스토어가 없으면 도구마다 어떤 시드를 암호화할지 제각각 정하게 되어 키를 다른 도구로 옮길 수 없습니다. 또한 양자 컴퓨터는 그로버 알고리즘으로 대칭키 탐색 속도를 높이므로, AES-128이 양자 공격자 앞에서 주는 보안 강도로는 스테이크를 지키는 키를 오래 보호하기 부족합니다. 이 EIP는 ERC-2335가 이미 구현해 둔 틀은 그대로 두고 포스트퀀텀 키가 요구하는 부분만 바꿔 표준을 정의합니다.",
+      "before": [
+        "ERC-2335 키스토어는 BLS12-381 비밀키 하나를 AES-128(dklen 32)로 암호화",
+        "포스트퀀텀 키(leanXMSS, VRF)를 어떤 시드로 암호화할지 도구마다 제각각 결정",
+        "표준이 없어 키스토어를 다른 도구로 옮기기 어려움",
+        "체크섬이 공개키를 보호하지 않음"
+      ],
+      "after": [
+        "ERC-8517 계정 시드(32바이트)를 AES-256(dklen 64)으로 암호화",
+        "leanXMSS 공개키(40바이트, P|root)를 평문으로 저장하고 체크섬으로 변조를 탐지",
+        "트리 캐시 파일로 2^32 리프를 가진 leanXMSS 트리 재생성 비용을 줄일 수 있음",
+        "version 5로 ERC-2335(version 4)와 구분되어 서로 혼동되지 않음"
+      ],
+      "impact": [
+        {
+          "who": "검증자·빌더 운영자",
+          "text": "포스트퀀텀 전환 후 스테이크를 지키는 키를 이 새 키스토어 형식으로 보관하고 백업하게 됩니다."
+        },
+        {
+          "who": "지갑·키 관리 도구 개발자",
+          "text": "scheme, pubkey, path, 트리 캐시 파일 등 새 필드와 체크섬 계산 방식을 구현해야 합니다."
+        },
+        {
+          "who": "검증자 클라이언트·리모트 서명자 팀",
+          "text": "서명 전 pubkey 루트 검증, 트리 캐시 로딩, 슬래싱 보호 데이터 관리는 키스토어 밖에서 별도 로직으로 처리해야 합니다."
+        },
+        {
+          "who": "입금 도구 개발자",
+          "text": "ERC-8517 경로로 계정 시드를 생성해야 합니다. 그리고 이 시드를 이 키스토어에 암호화하는 절차도 구현해야 합니다."
+        }
+      ],
+      "example": {
+        "title": "키스토어를 열어 서명 준비까지 가는 과정",
+        "steps": [
+          {
+            "label": "1",
+            "title": "복호화키 도출",
+            "body": "비밀번호를 scrypt 또는 pbkdf2(dklen 64)에 넣어 64바이트 복호화키를 얻습니다."
+          },
+          {
+            "label": "2",
+            "title": "비밀번호 검증",
+            "body": "복호화키 뒤 32바이트와 암호문, pubkey를 합쳐 SHA-256을 구해 저장된 체크섬과 비교합니다."
+          },
+          {
+            "label": "3",
+            "title": "계정 시드 복호화",
+            "body": "복호화키 앞 32바이트를 키로 AES-256-CTR로 암호문을 복호화해 32바이트 계정 시드를 얻습니다."
+          },
+          {
+            "label": "4",
+            "title": "하위 시드 파생",
+            "body": "ERC-8517 규칙대로 계정 시드에서 leanXMSS 시드와(검증자라면) VRF 시드를 파생합니다."
+          },
+          {
+            "label": "5",
+            "title": "트리 루트 확인 후 서명",
+            "body": "leanXMSS 트리를 통째로 생성하거나 트리 캐시를 불러와 그 루트가 pubkey의 root와 같은지 확인한 뒤에만 서명합니다."
+          }
+        ]
+      },
+      "deep": [
+        {
+          "title": "비밀과 디코딩키",
+          "body": "키스토어가 암호화해 담는 비밀은 ERC-8517의 32옥텟 계정 시드입니다. leanXMSS 시드와 VRF 시드는 ERC-8517이 정한 방식으로 이 계정 시드에서 파생됩니다. kdf 모듈은 ERC-2335와 같은 scrypt 또는 pbkdf2를 쓰되, dklen이 반드시 64여야 합니다. 따라서 복호화키는 64옥텟이 되고 이를 절반씩 나눠 암호화와 비밀번호 검증에 각각 씁니다.",
+          "ref": "원문: Specification · Secret, Decryption key"
+        },
+        {
+          "title": "비밀번호 검증 방식의 변경",
+          "body": "ERC-2335와 달리 DK_slice는 64옥텟 복호화키의 뒤쪽 절반인 decryption_key[32:64]입니다. 체크섬의 원상(pre-image)은 DK_slice, 암호문, 그리고 pubkey(40옥텟 leanXMSS 공개키)를 이어붙인 것이고 이를 SHA-256으로 해시해 저장된 checksum_message와 비교합니다. pubkey가 원상에 포함되므로, 비밀번호를 모르는 채로 pubkey를 바꾸면 체크섬이 깨져 탐지됩니다.",
+          "ref": "원문: Specification · Password verification"
+        },
+        {
+          "title": "비밀 복호화",
+          "body": "암호는 AES-256 카운터 모드(aes-256-ctr, RFC 3686)이며 키는 64옥텟 복호화키의 앞쪽 절반인 decryption_key[0:32]입니다. cipher 모듈의 params에는 iv 하나만 있습니다. 양자 공격자는 그로버 알고리즘으로 대칭키 탐색 속도를 높일 수 있습니다. 이런 공격자 모델을 가정해 AES-128(약 64비트 양자 보안) 대신 AES-256(약 128비트 양자 보안)을 선택했습니다.",
+          "ref": "원문: Specification · Secret decryption, Rationale · AES-256 and a 64-octet decryption key"
+        },
+        {
+          "title": "scheme, pubkey, path 필드",
+          "body": "scheme은 \"leanxmss\" 하나뿐이며, leanXMSS 명세(ethereum/lean-xmss 저장소 커밋 627950c)가 정한 높이 32, 20옥텟 노드, 40옥텟 공개키를 가진 단일 트리와 EthLib가 정한 VRF 트리를 가리킵니다. 도구는 모르는 scheme의 키스토어를 거부해야 합니다. pubkey는 20옥텟 공개 파라미터 P와 20옥텟 트리 루트 root를 이어붙인 40옥텟 값으로, 2^32개 전체 리프에 대한 공개키이며 16진수로 인코딩됩니다. path는 ERC-8517 경로(예: m/5326/3600/1/0/0)를 기록하고 모르면 빈 문자열입니다.",
+          "ref": "원문: Specification · Scheme, PubKey, Path"
+        },
+        {
+          "title": "트리 캐시",
+          "body": "leanXMSS 트리 전체를 시드에서 생성하려면 2^32개 일회용 키를 모두 해시해야 해 느립니다. 트리 캐시는 특정 레벨(0은 리프, 32는 루트) 하나의 노드들을 담은 별도 파일로, 파일명은 키스토어와 같되 확장자를 .treecache로 둡니다. 레벨 L의 캐시는 2 + 20 * 2^(32-L)옥텟이며 version(1옥텟), level(1옥텟), 2^(32-L)개의 20옥텟 노드로 구성됩니다. 서명자는 캐시의 노드로 상위 루트와 하위 서브트리를 다시 계산하며 캐시가 만든 루트가 pubkey의 root와 다르면 반드시 거부해야 합니다.",
+          "ref": "원문: Specification · Tree cache"
+        },
+        {
+          "title": "서명 상태는 키스토어 밖에 보관",
+          "body": "키스토어는 어떤 리프를 이미 서명에 썼는지 기록하지 않습니다. leanXMSS 키는 같은 리프에서 서로 다른 메시지에 두 번 서명하면 위조가 가능해지므로, 백업에서 복원하거나 다른 신호자가 불러온 키스토어로 서명하려면 반드시 이전 서명자의 서명 보호(slashing protection) 기록도 함께 가져와야 합니다. 같은 키스토어를 두 서명자가 동시에 불러와서는 안 됩니다.",
+          "ref": "원문: Specification · Signing state"
+        },
+        {
+          "title": "버전 5와 상태",
+          "body": "version 3은 Web3 Secret Storage, version 4는 ERC-2335이며, 이 표준은 version 5입니다. version 4만 읽는 도구는 version 5 키스토어를 BLS 비밀키로 잘못 읽는 대신 거부해야 합니다. 이 EIP는 현재 status가 Draft이므로 세부 내용이 아직 바뀔 수 있습니다. 2026-12-29 ACDE #252 콜에서 논의되었으나 포함 여부에 대한 결정은 나지 않았습니다.",
+          "ref": "원문: Specification · Version, Backwards Compatibility; status: Draft"
+        }
+      ],
+      "glossary": [
+        {
+          "term": "leanXMSS",
+          "def": "포스트퀀텀 서명에 쓰이는 해시 기반 서명 방식으로, 2^32개의 일회용 리프 키를 가진 트리 구조입니다."
+        },
+        {
+          "term": "VRF(검증 가능한 난수 함수)",
+          "def": "검증자가 특정 역할에 뽑혔음을 증명할 수 있게 해주는 난수 생성 방식입니다."
+        },
+        {
+          "term": "KDF(키 유도 함수)",
+          "def": "비밀번호에서 암호화에 쓸 키를 만들어내는 함수로, scrypt나 pbkdf2가 쓰입니다."
+        },
+        {
+          "term": "그로버 알고리즘",
+          "def": "양자 컴퓨터가 대칭키를 절반의 비트수 강도로 탐색할 수 있게 하는 알고리즘입니다."
+        },
+        {
+          "term": "트리 캐시",
+          "def": "leanXMSS 트리 한 레벨의 노드를 저장해 두어 전체 트리를 매번 다시 계산하지 않게 해주는 보조 파일입니다."
+        },
+        {
+          "term": "서명 보호(slashing protection)",
+          "def": "같은 키로 중복 서명하지 않도록 서명자가 별도로 기록해 두는 이력 데이터입니다."
+        }
+      ],
+      "related": [
+        {
+          "number": 2335,
+          "note": "이 키스토어가 그대로 따르는 기반 형식이며, kdf·cipher 모듈과 uuid·description 필드를 그대로 씁니다."
+        },
+        {
+          "number": 8517,
+          "note": "이 키스토어가 암호화하는 32옥텟 계정 시드와 leanXMSS·VRF 시드 파생 규칙, path 형식을 정의합니다."
+        }
+      ],
+      "meta": {
+        "title": "Post-Quantum Validator and Builder Keystore",
+        "description": "Encrypts the post-quantum seed of an Ethereum validator or builder under a password",
+        "status": "Draft",
+        "type": "Standards Track",
+        "category": "ERC",
+        "created": "2026-11-25",
+        "authors": [
+          "Manu Nalepa"
+        ],
+        "requires": [
+          2335,
+          8517
+        ],
+        "discussionsTo": "https://ethereum-magicians.org/t/erc-8519-post-quantum-validator-and-builder-keystore/30525"
+      },
+      "sourceHash": "ccf8bd7d977f0d23",
+      "model": "sonnet",
+      "generatedAt": "2026-12-30T00:59:36.487Z"
     },
     {
       "number": 8526,
