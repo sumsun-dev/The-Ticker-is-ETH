@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-29T14:00:25.607Z",
+  "updatedAt": "2026-12-30T14:00:25.848Z",
   "ercs": [
     {
       "number": 20,
@@ -5312,7 +5312,7 @@
     {
       "number": 8107,
       "title": "ENS Trust Registry for Agent Coordination",
-      "status": "Review",
+      "status": "Last Call",
       "created": "2025-12-16",
       "requires": [
         137,

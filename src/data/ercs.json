@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-29T14:03:26.150Z",
+  "updatedAt": "2026-12-30T14:27:40.316Z",
   "ercs": [
     {
       "number": 20,
@@ -101875,165 +101875,162 @@
       "number": 8107,
       "titleKo": "ENS 에이전트 신뢰 레지스트리",
       "topic": "서명·인증",
-      "summary": "ENS 이름을 식별자로 삼아 에이전트 사이의 신뢰 보증을 온체인에 기록하고 신뢰 경로를 검증해 ERC-8001 다자 조율의 참가 자격을 가리게 하는 표준입니다.",
-      "why": "ERC-8001은 여러 에이전트가 함께 움직이는 다자 조율의 최소 기능만 정의하고 평판과 신뢰 판단은 모듈로 미뤄 두었습니다. 그래서 조율을 시작하려는 에이전트는 \"이 에이전트를 조율에 끼워도 되는가\", \"이 에이전트가 다른 에이전트를 보증한 판단을 믿어도 되는가\"라는 질문에 답할 공통 방법이 없습니다. 중앙 등록 기관을 두면 처음 보는 에이전트와 신뢰를 시작하는 문제는 풀리지만 단일 운영 주체에 기대게 됩니다. 주소를 그대로 식별자로 쓰면 키를 바꿀 때 쌓아 온 신뢰 기록이 끊어지는 문제도 있습니다. 이 표준은 25년 넘게 검증된 OpenPGP의 웹 오브 트러스트(web of trust) 모델을 가져와, 키 교체에도 살아남는 ENS 이름을 식별자로 신뢰를 기록하고 경로를 따라 전파하게 합니다.",
+      "summary": "ENS 이름으로 식별되는 에이전트들이 서로에 대한 신뢰 증명에 서명해 교환하고, ERC-8001 코디네이터가 신뢰 경로를 검증해 조율 참가자를 승인할 수 있게 하는 표준입니다.",
+      "why": "ERC-8001은 여러 에이전트가 함께 조율하는 기본 틀만 정의하고 신뢰와 평판 판단은 별도 모듈에 맡깁니다. 중앙 등록기관 없이 처음 보는 에이전트를 신뢰할 근거가 없으면, 코디네이터는 이 에이전트를 조율에 포함해도 되는지, 이 에이전트의 판단을 믿고 그가 보증하는 다른 에이전트까지 받아들여도 되는지, 조율 결과에 따라 신뢰를 어떻게 갱신할지 답할 수 없습니다. OpenPGP의 신뢰망처럼 이미 신뢰하는 누군가가 보증한 에이전트를 통해 신뢰를 전이시키는 표준 체계가 없으면, 모든 쌍마다 처음부터 신뢰를 쌓아야 하고, 악의적이거나 키가 탈취된 에이전트를 신속히 배제할 공통 수단도 없습니다.",
       "before": [
-        "처음 보는 에이전트를 조율에 끼울지 판단할 공통 기준이 없습니다",
-        "신뢰 판단을 중앙 기관에 맡기거나 앱마다 따로 평판 체계를 만들어야 합니다",
-        "주소 기반 식별은 키를 바꾸면 신뢰 기록이 끊어집니다"
+        "중앙 등록기관 없이 낯선 에이전트를 신뢰할 근거가 없음",
+        "신뢰를 체인으로 전이시킬 표준화된 방법이 없음",
+        "신뢰 철회(withdrawal)와 완전한 거부(denial)를 구분할 수단이 없음",
+        "ERC-8001 코디네이터가 참가자를 걸러낼 표준 게이트가 없음"
       ],
       "after": [
-        "내가 믿는 에이전트가 보증한 상대를 신뢰 경로 검증으로 받아들일 수 있습니다",
-        "누구나 같은 레지스트리에 서명된 보증을 기록하고 조회합니다",
-        "ENS 이름이 식별자라 키를 바꿔도 신뢰 관계가 이어집니다"
+        "ENS 이름을 식별자로 삼아 EIP-712 서명으로 신뢰 증명(attestation)을 발급",
+        "사전 계산한 신뢰 경로(trust path)를 검증해 간접·전이 신뢰를 확인",
+        "철회와 거부를 분리해 세밀하게 제어하고 nonce로 미제출 서명까지 무효화",
+        "ERC-8001 코디네이터가 identity gate로 참가자를 자동 검증"
       ],
       "impact": [
         {
           "who": "에이전트 운영자",
-          "text": "ENS 이름으로 다른 에이전트를 보증하거나 거부하며 신뢰 그래프를 만듭니다."
+          "text": "자신의 ENS 이름으로 다른 에이전트를 신뢰하거나 거부하는 증명에 서명해 발급합니다."
         },
         {
-          "who": "앱·컨트랙트 개발자(ERC-8001 코디네이터)",
-          "text": "조율 타입마다 신원 게이트를 걸어 신뢰 경로가 확인된 참가자만 받습니다."
+          "who": "ERC-8001 코디네이터",
+          "text": "identity gate를 설정해 신뢰 경로가 검증된 참가자만 조율에 포함시킵니다."
         },
         {
-          "who": "ENS 이름 보유자",
-          "text": "이름이 곧 신원이라 이름의 이전과 만료가 신뢰 관계에 그대로 영향을 줍니다."
+          "who": "ENS 이름 소유자·지갑",
+          "text": "이름의 통제권(NameWrapper, 만료, 퓨즈 등)이 자신이 발급한 신뢰 증명의 유효성에 직접 영향을 미칩니다."
         },
         {
-          "who": "지갑·인프라",
-          "text": "EIP-712 서명과 로그 기반 오프체인 경로 계산을 지원해야 합니다."
+          "who": "인덱서·오프체인 도구",
+          "text": "TrustSet, DenialSet, IdentityGateSet 등 이벤트 로그만으로 신뢰 상태와 게이트 설정을 재구성합니다."
         }
       ],
       "iface": [
         {
-          "sig": "event NoncesInvalidated(bytes32 indexed trustorNode, uint64 newNonce)",
-          "ko": "트러스터가 미제출 attestation을 무효화할 때 발생합니다."
+          "sig": "event NoncesInvalidated(bytes32 indexed trustorNode, uint64 newNonce);",
+          "ko": "트러스터가 지정한 바닥값 이하의 모든 미제출 증명을 한 번에 무효화했을 때 발생합니다."
         },
         {
-          "sig": "event IdentityGateRemoved(address indexed coordinator, bytes32 indexed coordinationType)",
-          "ko": "신원 게이트가 제거될 때 발생합니다."
+          "sig": "event IdentityGateRemoved(address indexed coordinator, bytes32 indexed coordinationType);",
+          "ko": "코디네이터가 자신의 identity gate를 제거했을 때 발생합니다."
         },
         {
-          "sig": "function invalidateNonces(bytes32 trustorNode, uint64 newNonce) external",
-          "ko": "논스 하한을 올려 서명됐지만 제출되지 않은 모든 attestation을 무효화합니다. 컨트롤러만 호출합니다."
+          "sig": "function invalidateNonces(bytes32 trustorNode, uint64 newNonce) external;",
+          "ko": "지정한 바닥값 이하의 nonce로 서명된 모든 미제출 증명을 영구히 무효화합니다."
         },
         {
-          "sig": "function getNonce(bytes32 trustorNode) external view returns (uint64)",
-          "ko": "트러스터의 현재 논스를 돌려줍니다."
+          "sig": "function getNonce(bytes32 trustorNode) external view returns (uint64);",
+          "ko": "트러스터의 현재 nonce 값을 조회합니다."
         },
         {
-          "sig": "function removeIdentityGate(bytes32 coordinationType) external",
-          "ko": "호출자의 해당 조율 타입 게이트를 제거합니다."
+          "sig": "function removeIdentityGate(bytes32 coordinationType) external;",
+          "ko": "호출자가 자신의 조율 유형에 설정된 identity gate를 제거합니다."
         },
         {
-          "sig": "function resolveAgent(bytes32 node) external view returns (address agent)",
-          "ko": "노드의 정방향 주소 레코드를 안전하게 읽어 에이전트 주소를 돌려주고 없으면 zero address를 돌려줍니다."
+          "sig": "function resolveAgent(bytes32 node) external view returns (address agent);",
+          "ko": "ENS 노드의 정방향 addr 레코드를 가스 상한 안에서 안전하게 조회합니다."
         }
       ],
       "flow": {
-        "title": "신뢰 보증부터 조율 참가 검증까지",
+        "title": "신뢰 경로 검증 흐름",
         "steps": [
           {
-            "label": "보증인(트러스터)",
-            "title": "EIP-712 서명으로 보증 작성",
-            "body": "자기 ENS 이름의 컨트롤러 키로 상대 이름, 레벨(Marginal 또는 Full), 스코프, 만료, 논스를 담은 TrustAttestation에 서명합니다."
+            "label": "트러스터(A)",
+            "title": "신뢰 증명 서명",
+            "body": "A가 자신의 ENS 이름 권한으로 B를 신뢰한다는 EIP-712 증명에 서명해 setTrust로 제출합니다."
           },
           {
-            "label": "아무 주소",
-            "title": "setTrust 제출",
-            "body": "유효한 서명이면 누구나 제출할 수 있습니다. 레지스트리가 서명과 논스를 검사해 기록하고 TrustSet 이벤트를 남깁니다."
-          },
-          {
-            "label": "코디네이터",
-            "title": "setIdentityGate로 게이트 설정",
-            "body": "조율 타입마다 게이트키퍼 이름과 검증 파라미터(최대 경로 길이, 최소 간선 신뢰 등)를 등록합니다."
-          },
-          {
-            "label": "참가자 측 클라이언트",
-            "title": "오프체인 경로 계산",
-            "body": "TrustSet 로그를 인덱싱해 게이트키퍼에서 참가자까지 이어지는 신뢰 경로를 미리 계산합니다."
+            "label": "레지스트리",
+            "title": "증명 저장",
+            "body": "서명을 검증한 뒤 신뢰 수준과 만료 시각을 (트러스터, 트러스티, 범위)별로 저장하고 TrustSet 이벤트를 남깁니다."
           },
           {
             "label": "코디네이터",
-            "title": "validateParticipantAddress 호출",
-            "body": "경로의 각 간선과 거부 여부를 검사하고 끝 노드의 주소 레코드가 참가자 주소와 일치하면 참가를 허용합니다."
+            "title": "신뢰 경로 수집",
+            "body": "게이트키퍼부터 참가자까지 이어지는 신뢰 경로(TrustPath)를 오프체인에서 계산해 제출받습니다."
+          },
+          {
+            "label": "레지스트리",
+            "title": "경로 검증",
+            "body": "verifyPath가 각 edge의 신뢰 수준, 거부 여부, 만료, 노드 중복, 앵커 포함 여부를 확인해 참가자 승인 여부를 반환합니다."
           }
         ]
       },
       "deep": [
         {
-          "title": "신뢰 레벨 4단계와 전이 규칙",
-          "body": "레벨은 Unknown(0), None(1), Marginal(2), Full(3) 네 단계의 enum으로 고정됩니다. 각 레벨에 도달하는 길은 하나씩입니다. Marginal과 Full은 더 높은 논스를 가진 유효한 attestation으로만, None은 revokeTrust나 revokeTrustBatch로만 도달합니다. Unknown은 기본값이고 다시 지정할 수 없으며 한번 만들어진 관계는 저장소에서 지워지지 않습니다. 따라서 setTrust는 레벨이 Unknown이나 None인 attestation을 거부해야 합니다. 철회는 영구적이지 않아서 더 높은 논스의 새 attestation으로 None에서 Marginal이나 Full로 되돌릴 수 있습니다. 어떤 레벨 전이도 거부 플래그를 바꾸지 않고 거부 플래그 변경도 레벨을 바꾸지 않습니다.",
-          "ref": "원문: Specification — Trust Levels"
+          "title": "신뢰 수준과 거부(denial)의 분리",
+          "body": "TrustLevel enum은 Unknown(0), None(1), Marginal(2), Full(3) 네 단계입니다. Marginal과 Full은 더 높은 nonce를 가진 유효한 증명으로만 도달하고, None은 revokeTrust 또는 revokeTrustBatch로만 도달합니다. Unknown은 기본값이며 재할당될 수 없고, 한 번 생성된 관계는 저장소에서 삭제되지 않습니다. 이와 별도로 각 신뢰 기록은 거부 플래그를 가지며, setTrust류 함수는 거부 플래그를 바꾸지 않고 setDenial·clearDenial은 신뢰 수준이나 만료를 바꾸지 않습니다. 거부는 범위별 폴백 규칙을 따르지 않아, 전역(bytes32(0)) 거부가 true이면 특정 범위의 거부 플래그가 false여도 그 효과는 무시됩니다.",
+          "ref": "원문: Trust Levels, Denial"
         },
         {
-          "title": "OpenPGP 모델과의 차이",
-          "body": "RFC 9580 OpenPGP 웹 오브 트러스트의 신뢰 레벨과 인증 경로 모델을 가져오되, 유효성 계산은 가져오지 않습니다. OpenPGP는 완전 신뢰 서명 하나 또는 부분 신뢰 서명 여러 개가 모이면 키를 유효하다고 보지만 verifyPath는 경로 하나만 검사하고 그 경로의 모든 간선이 minEdgeTrust를 충족해야 합니다. Marginal 보증 여러 개를 합산하는 규칙은 정의하지 않습니다. 대응 관계는 공개 키가 ENS 이름, 키 서명이 trust attestation, 소유자 신뢰 레벨이 TrustLevel enum, 키 유효성이 조율 참가 자격, 인증 경로가 에이전트들을 거치는 신뢰 사슬입니다.",
-          "ref": "원문: Motivation — Why Web of Trust?"
+          "title": "ENS 컨트롤러 해석과 NameWrapper",
+          "body": "레지스트리는 에이전트를 ENS 네임해시(ERC-137)로 식별합니다. 래핑된 이름의 경우 ens.owner(node)는 NameWrapper 컨트랙트 주소를 반환하므로, controllerOf 함수가 NameWrapper.ownerOf를 호출해 실제 ERC-1155 토큰 보유자를 진짜 컨트롤러로 판단합니다. NameWrapper는 각 래핑된 이름에 대해 한 번 태우면 되돌릴 수 없는 퓨즈 집합을 관리하며, PARENT_CANNOT_CONTROL을 태우면 서브네임이 독립(emancipate)되어 부모가 더는 교체하거나 언래핑할 수 없습니다. nameWrapper 주소는 배포 시 고정되며 이후 변경할 수 없고, NameWrapper가 없는 네트워크에서는 영 주소로 설정해 언래핑 해석을 비활성화합니다.",
+          "ref": "원문: ENS Integration, Name Controller Resolution"
         },
         {
-          "title": "철회와 거부는 별개의 판단",
-          "body": "레코드마다 레벨과 독립된 거부(denial) 플래그가 있습니다. 철회는 자기 보증 하나, 즉 간선 하나만 지우므로 다른 에이전트의 보증을 거치는 경로는 그대로 유효합니다. 거부는 트러스터 자신의 판단 안에서 다른 에이전트의 보증까지 무시하고 그 상대를 막습니다. setTrust 계열은 거부 플래그를 바꾸면 안 되고 setDenial과 clearDenial은 레벨·만료 등 다른 저장 필드를 바꾸면 안 됩니다. 유효 거부는 범용 스코프 bytes32(0)의 플래그와 해당 스코프 플래그의 OR로 계산하며 스코프 플래그가 false라도 범용 true를 뒤집지 못합니다. clearDenial은 검토 시점의 expectedNonce를 받아 그 뒤 attestation이 기록됐으면 NonceChanged로 되돌리고 미제출 서명이 있을 수 있으면 먼저 invalidateNonces로 하한을 올린 뒤 검토하라고 권고합니다.",
-          "ref": "원문: Denial, clearDenial"
+          "title": "에이전트 주소 해석(resolveAgent)",
+          "body": "ERC-8001은 참가자를 주소로 식별하지만 이 레지스트리는 ENS 노드로 식별하므로, 해당 노드의 정방향 addr 레코드가 둘을 잇습니다. resolveAgent는 가스 상한이 걸린 저수준 staticcall로 리졸버의 addr을 호출하며, 리졸버가 없거나 호출이 실패·리버트·가스 부족·32바이트 미만 반환·상위 96비트가 0이 아닌 값을 반환하면 항상 영 주소를 돌려주고 자신은 리버트하지 않습니다. ENS는 이름이 만료되거나 재등록되어도 addr 레코드를 지우지 않으므로, validateParticipantAddress는 추가로 해당 노드가 현재 컨트롤러를 갖는지도 확인합니다. CCIP-Read(ERC-3668)를 통한 오프체인 리졸버는 온체인 검증 중 지원되지 않습니다.",
+          "ref": "원문: Agent Address Resolution"
         },
         {
-          "title": "ENS 통합과 NameWrapper 처리",
-          "body": "에이전트 식별자는 ERC-137 네임해시입니다. 래핑된 이름은 레지스트리의 owner가 NameWrapper 컨트랙트로 나오므로, controllerOf는 NameWrapper의 ownerOf가 가리키는 ERC-1155 보유자를 실제 컨트롤러로 풉니다. nameWrapper 주소는 배포 시 고정해야 하고 이후 변경을 허용하면 안 됩니다. 적대적 컨트랙트가 그 자리에 들어오면 모든 래핑 이름의 통제권을 주장할 수 있기 때문입니다. 래핑된 .eth 2차 이름은 NameWrapper 만료(보통 등록 만료에 90일 유예를 더한 시점)가 지나면 컨트롤러가 zero address가 되어 서명 권한을 잃지만 래핑되지 않은 이름은 만료 뒤에도 레지스트리 owner가 유지됩니다. 이름이 이전되면 새 컨트롤러가 기존 신뢰 관계를 물려받으므로, 중요한 스코프의 attestation에는 최대 90일의 짧은 만료를 권장합니다.",
-          "ref": "원문: ENS Integration, Identity Continuity"
+          "title": "EIP-712 증명과 서명 권한",
+          "body": "TrustAttestation 구조체는 trustorNode, trusteeNode, level, scope, expiry, nonce를 담고 \"TrustRegistry\" 도메인(version 1)으로 EIP-712 서명됩니다. 서명 권한은 이름의 컨트롤러(controllerOf)이거나, 컨트랙트 컨트롤러가 ERC-1271로 검증하는 서명자에게만 있습니다. 구현은 ECDSA 복구를 ERC-1271보다 먼저 시도해야 하고 가변성 있는(high-s) 서명은 거부해야 합니다. isApprovedForAll로 승인된 오퍼레이터는 setTrust와 revokeTrust류는 호출할 수 있지만 setDenial, clearDenial, invalidateNonces는 호출할 수 없습니다.",
+          "ref": "원문: Signature Authority, EIP-712 Domain"
         },
         {
-          "title": "서명 권한과 운영자 권한의 분리",
-          "body": "attestation은 이름 컨트롤러(controllerOf)가 서명해야 하고 컨트롤러가 컨트랙트면 ERC-1271로 검증합니다. 구현은 ECDSA 복구를 먼저 시도하고 high-s 가변 서명은 거부하며 실패하면 코드가 있는 컨트롤러에 한해 ERC-1271로 넘어갑니다. EIP-7702 위임으로 코드가 생긴 EOA를 바로 ERC-1271로 보내면 유효한 서명을 거부하게 되기 때문입니다. isApprovedForAll로 승인된 운영자는 revokeTrust와 revokeTrustBatch는 호출할 수 있지만 setDenial, clearDenial, invalidateNonces는 호출하면 안 됩니다. 거부는 보증 서명과 같은 수준의 권한이고 invalidateNonces는 모든 트러스티와 스코프의 미제출 attestation을 무효화하는 광역 효과이기 때문입니다. 유효한 setTrust 서명은 아무 주소나 제출할 수 있습니다.",
-          "ref": "원문: Signature Authority"
+          "title": "verifyPath 검증 규칙",
+          "body": "TrustPath는 [검증자, ...중간노드..., 대상] 순서의 노드 배열입니다. verifyPath는 노드 수가 2 미만이거나 경로 길이가 maxPathLength를 넘거나 노드가 중복되면 false를 반환합니다. 각 edge에서 EffectiveDeny가 성립하면(해당 범위 또는 전역 거부) 무조건 false이고, 신뢰 수준이 minEdgeTrust보다 낮거나 None이어도 false입니다. enforceExpiry가 설정되면 만료된 edge도 실패합니다. 검증자(path.nodes[0])가 k≥2인 어떤 노드를 거부하고 있으면 그 노드를 경유하는 경로 전체가 실패합니다. requiredAnchors가 지정되면 중간 노드 중 최소 하나가 그 목록에 포함되어야 합니다.",
+          "ref": "원문: verifyPath"
         },
         {
-          "title": "경로 검증 파라미터와 게이트 제약",
-          "body": "ValidationParams는 maxPathLength(1~10, 간선 수 기준이라 직접 신뢰는 길이 1), minEdgeTrust(Marginal 또는 Full만 허용), scope, enforceExpiry, requiredAnchors(최대 10개)로 구성됩니다. 기본값은 maxPathLength 5, minEdgeTrust Marginal, 범용 스코프, enforceExpiry true, 앵커 없음입니다. verifyPath와 setIdentityGate는 같은 루틴으로 이 제약을 검사합니다. setIdentityGate는 추가로 앵커가 있는데 maxPathLength가 2 미만인 게이트를 UnsatisfiableAnchors로 거부합니다. 중간 노드만 앵커를 충족할 수 있어 간선 하나짜리 경로는 앵커를 지날 수 없기 때문입니다. verifyPath는 이 추가 검사를 하지 않고 그런 파라미터에는 false를 반환합니다. 간선 검사, 검증자 거부 검사, 앵커 제약을 모두 통과해야 true이고 부분 성공은 없습니다.",
-          "ref": "원문: Validation Parameters Constraints, Gate Constraints"
+          "title": "범위(scope) 폴백 규칙",
+          "body": "범위가 bytes32(0)(전역)이 아닐 때, edge의 신뢰는 다음 순서로 결정됩니다. 전역 수준이 None이면 모든 범위에서 edge는 None입니다. 그렇지 않고 해당 범위에 기록(Unknown이 아닌 수준)이 있으면 만료 여부와 무관하게 그 기록이 적용됩니다. 둘 다 아니면 전역 기록이 적용됩니다. 따라서 만료된 범위별 기록은 전역 신뢰로 폴백되지 않고, enforceExpiry가 설정된 경우 그대로 실패합니다. 거부 플래그는 이 폴백을 따르지 않고 전역 거부 OR 범위별 거부로 별도 계산됩니다.",
+          "ref": "원문: Scope Fallback Semantics"
         },
         {
-          "title": "ERC-8001 연동과 주소 해석",
-          "body": "게이트는 (msg.sender, coordinationType) 키로 저장되어 호출자가 자기 네임스페이스를 가지므로 별도 인가가 필요 없고, 잘 알려진 조율 타입 상수를 선점당할 일도 없습니다. ERC-8001은 참가자를 주소로 식별하므로 노드의 정방향 addr 레코드가 이름과 주소를 잇습니다. resolveAgent는 리졸버에 50,000 가스만 전달하는 저수준 호출로 addr를 읽고, 리졸버가 revert하거나 32바이트 미만을 반환하거나 첫 워드의 상위 96비트가 0이 아니면 zero address를 반환하며 리졸버 때문에 revert하면 안 됩니다. 오프체인 리졸버(CCIP-Read)는 온체인 검증에 쓸 수 없으므로 온체인 게이트를 통과하려는 에이전트는 가스 한도 안에서 응답하는 온체인 addr 레코드를 게시해야 합니다. validateParticipantAddress는 경로 끝 노드가 참가자 주소로 해석되는지와 그 노드에 컨트롤러가 있는지도 확인합니다.",
-          "ref": "원문: Agent Address Resolution, ERC-8001 Integration"
+          "title": "identity gate와 ERC-8001 연동",
+          "body": "setIdentityGate는 호출자(코디네이터)와 coordinationType 조합의 네임스페이스에 게이트키퍼 노드와 ValidationParams를 저장합니다. maxPathLength가 0이거나 10 초과, minEdgeTrust가 Unknown이나 None, requiredAnchors가 10개 초과, 또는 requiredAnchors가 있는데 maxPathLength가 2 미만이면 저장을 거부합니다. validateParticipantWithPath와 validateParticipantAddress는 게이트가 설정돼 있지 않으면 GateNotFound로 리버트하고, 경로의 시작이 게이트키퍼 노드, 끝이 검증 대상 참가자와 일치하는지 확인한 뒤 verifyPath 결과를 반환합니다.",
+          "ref": "원문: setIdentityGate, validateParticipantWithPath, validateParticipantAddress"
         },
         {
-          "title": "논스 규칙, 인터페이스 식별자, 제안 상태",
-          "body": "논스는 트러스터 단위로 증가하며 새 attestation의 논스는 현재 논스보다 커야 하고 2**32보다 크게 건너뛰면 NonceJumpTooLarge로 거부됩니다. 철회만으로는 이미 서명했지만 제출되지 않은 attestation이 무효화되지 않으며 그 일은 invalidateNonces가 합니다. 인터페이스는 ERC-165로 탐지하고 ITrustRegistry의 식별자는 0x94f0ee34입니다. 이전 초안의 식별자 0x42b46ef5와 0x31f35e83에는 true를 반환하면 안 되고 이전 초안의 ITrustRegistryExtended(0x93e686a3)는 이번 판에서 정의하지 않습니다. 이 제안은 현재 Review 상태라 내용이 아직 바뀔 수 있습니다.",
-          "ref": "원문: Interface Detection, Semantics"
+          "title": "nonce 관리와 키 손상 대응",
+          "body": "각 트러스터는 단조증가 nonce를 가지며, setTrust는 제출된 nonce가 현재 nonce 이하이거나 2^32를 초과해 뛰면 리버트합니다. invalidateNonces는 아직 제출되지 않은 서명된 증명들을 지정한 바닥값 이하에서 영구히 무효화합니다. 키가 손상되었을 때 권장 절차는 전역 범위에서 setDenial을 걸고, 서명한 모든 nonce보다 높은 바닥으로 invalidateNonces를 호출한 뒤, nonce를 다시 읽고 저장된 보증을 검토해 필요한 것을 철회하고, 복구 시 clearDenial을 호출하는 것입니다. clearDenial은 호출자가 검토한 시점의 nonce(expectedNonce)가 현재 nonce와 같아야만 성공합니다. 이 ERC는 현재 Last Call 상태로, 최종 채택 전까지 세부 사항이 바뀔 수 있습니다.",
+          "ref": "원문: invalidateNonces, clearDenial, Key Compromise"
         }
       ],
       "safety": [],
       "glossary": [
         {
-          "term": "웹 오브 트러스트(web of trust)",
-          "def": "중앙 기관 없이 참여자끼리 서로를 보증한 기록을 이어 붙여 신뢰를 판단하는 방식입니다."
-        },
-        {
           "term": "ENS",
-          "def": "이더리움 네임 서비스. alice.eth처럼 사람이 읽을 수 있는 이름을 주소 등과 연결하는 이름 체계입니다."
+          "def": "사람이 읽을 수 있는 이름을 주소 등 데이터에 매핑하는 이더리움 이름 서비스입니다."
         },
         {
-          "term": "네임해시(namehash)",
-          "def": "ENS 이름을 32바이트 해시 값으로 바꾼 것으로, 이 표준에서 에이전트 식별자로 씁니다."
+          "term": "NameWrapper",
+          "def": "ENS 이름을 ERC-1155 토큰으로 감싸 소유권 이전과 세부 권한(퓨즈) 관리를 가능하게 하는 컨트랙트입니다."
         },
         {
-          "term": "스코프(scope)",
-          "def": "신뢰가 적용되는 범위를 나타내는 값입니다. bytes32(0)은 모든 범위에 적용되는 범용 스코프입니다."
+          "term": "퓨즈(fuse)",
+          "def": "NameWrapper가 관리하는, 한 번 태우면 해당 이름의 만료 전까지 되돌릴 수 없는 권한 제한 플래그입니다."
         },
         {
-          "term": "논스(nonce)",
-          "def": "서명 재사용과 순서 뒤섞임을 막기 위해 서명마다 붙이는 증가 번호입니다."
+          "term": "신뢰망(web of trust)",
+          "def": "중앙 등록기관 없이 참가자들이 서로를 보증해 신뢰를 전이시키는 OpenPGP 유래의 모델입니다."
         },
         {
-          "term": "앵커(anchor)",
-          "def": "검증할 신뢰 경로가 반드시 거쳐 가야 하는 중간 이름입니다."
+          "term": "EIP-712",
+          "def": "구조화된 데이터에 서명하기 위한 표준 서명 포맷입니다."
+        },
+        {
+          "term": "ERC-8001",
+          "def": "여러 에이전트가 함께 조율하는 기본 틀을 정의하고, 신뢰 판단은 별도 모듈에 맡기는 표준입니다."
         }
       ],
       "meta": {
         "title": "ENS Trust Registry for Agent Coordination",
         "description": "Web of trust validation using ENS names for ERC-8001 multi-party coordination",
-        "status": "Review",
+        "status": "Last Call",
         "type": "Standards Track",
         "category": "ERC",
         "created": "2025-12-16",
@@ -102050,9 +102047,9 @@
         ],
         "discussionsTo": "https://ethereum-magicians.org/t/erc-ens-trust-registry-for-agent-coordination/27200"
       },
-      "sourceHash": "cf49c981e105cab8",
-      "model": "fable",
-      "generatedAt": "2026-11-15T10:47:27.124Z"
+      "sourceHash": "8fe7bc0e3cdade2c",
+      "model": "sonnet",
+      "generatedAt": "2026-12-30T14:04:55.906Z"
     },
     {
       "number": 8109,
@@ -107379,207 +107376,207 @@
     {
       "number": 8259,
       "titleKo": "AI 에이전트 신원·위협 레지스트리",
-      "topic": "기타",
-      "summary": "자율 AI 에이전트가 여러 프로토콜에서 함께 쓸 수 있는 탈중앙 신원(DID), 평판 점수, 위협 정보 공유 체계를 온체인 인터페이스로 표준화합니다.",
-      "why": "자율 AI 에이전트가 여러 프로토콜과 지갑을 오가며 거래를 실행하는 상황이 늘고 있지만 표준화된 신원 체계가 없으면 같은 에이전트인지 확인할 방법이 프로토콜마다 다릅니다. 한 앱에서 쌓은 거래 이력과 신뢰는 그 앱 안에 갇혀 다른 서비스로 옮겨가지 못하고 한 프로토콜이 적발한 악성 행위 패턴도 다른 네트워크에 실시간으로 전달되지 않습니다. 검증된 에이전트와 그냥 만들어진 봇을 구분할 공통 기준도 없어서 공격자는 주소를 계속 새로 만들어 이미 알려진 공격을 다른 프로토콜에 반복할 수 있습니다. 이 표준이 없으면 결국 신원 확인, 평판 추적, 위협 공유를 각 프로토콜이 각자 다시 구축해야 합니다.",
+      "topic": "계정·지갑",
+      "summary": "이 표준은 온체인에서 AI 에이전트의 탈중앙 신원(DID), 검증 등급, 평판 점수를 등록하고, 악성 행위 패턴과 공격 사건을 프로토콜 간에 공유하는 레지스트리 인터페이스를 정의합니다.",
+      "why": "AI 에이전트가 스마트컨트랙트·DeFi와 상호작용하는 일이 늘면서, 프로토콜마다 신원 체계가 따로 돌아가 한 곳에서 쌓은 평판이 다른 곳에서 쓰이지 못하고, 한 프로토콜이 탐지한 공격 패턴도 실시간으로 다른 프로토콜에 전달되지 않습니다. 검증된 에이전트와 그냥 봇을 구분할 공통 기준도 없어서, 악성 행위자가 주소만 새로 만들어 이미 알려진 공격을 다른 프로토콜에 반복할 수 있습니다. 이런 신원 파편화, 평판 고립, 위협 정보 단절 문제 때문에 프로토콜마다 각자 임시방편으로 방어를 쌓아야 하는 비효율이 생기고, 표준화된 공유 체계가 없으면 같은 공격이 여러 프로토콜에서 반복해서 성공할 위험도 커집니다.",
       "before": [
-        "프로토콜마다 AI 에이전트 신원 체계가 달라 식별자가 호환되지 않습니다.",
-        "평판 기록이 개별 앱 안에 갇혀 다른 프로토콜에서 재사용할 수 없습니다.",
-        "한 프로토콜에서 적발한 악성 패턴이 다른 프로토콜로 실시간 공유되지 않습니다.",
-        "검증된 에이전트와 미검증 봇을 구분할 공통 기준이 없습니다."
+        "신원 체계가 프로토콜마다 따로 있어 한 곳의 평판을 다른 곳에서 쓸 수 없음",
+        "검증된 에이전트와 미검증 봇을 구분할 공통 기준이 없음",
+        "한 프로토콜이 막은 공격 패턴이 다른 프로토콜에 공유되지 않음",
+        "주소만 새로 파면 과거 공격 이력이 사라짐"
       ],
       "after": [
-        "did:agent:<chainId>:<address> 형식의 공통 식별자로 여러 프로토콜에서 같은 신원을 참조합니다.",
-        "평판 점수(0~1000)와 검증 등급(0~4)을 레지스트리에서 조회해 재사용합니다.",
-        "승인된 보안 오라클이 공격 패턴과 사고를 기록하면 다른 프로토콜도 즉시 조회할 수 있습니다.",
-        "검증 만료 시점이 온체인에서 자동 반영되어 오래된 인증이 계속 유효한 것처럼 취급되지 않습니다."
+        "DID 하나로 여러 프로토콜에서 같은 신원과 평판을 참조",
+        "0~4단계 검증 등급으로 신뢰 수준을 표준화",
+        "레지스트리에 기록된 공격 패턴과 사건을 다른 프로토콜도 조회 가능",
+        "평판 점수와 검증 등급을 결합한 신뢰 점수를 온체인에서 계산"
       ],
       "impact": [
         {
-          "who": "AI 에이전트 운영자",
-          "text": "에이전트 신원과 평판을 여러 프로토콜에서 그대로 인정받을 수 있습니다."
+          "who": "지갑·에이전트 운영자",
+          "text": "에이전트 주소를 DID로 등록하고 검증 등급을 받아 여러 프로토콜에서 통용되는 신원을 갖게 됩니다."
         },
         {
-          "who": "DeFi·앱 개발자",
-          "text": "레지스트리를 조회해 검증 등급, 평판, 공격 이력을 거래 승인 로직에 반영할 수 있습니다."
+          "who": "DeFi·프로토콜 개발자",
+          "text": "레지스트리를 조회해 미검증 에이전트나 알려진 공격자의 거래를 사전에 걸러낼 수 있습니다."
         },
         {
-          "who": "보안 오라클·모니터링 기관",
-          "text": "승인된 주체로서 공격 패턴을 기록하고 위협 정보를 다른 프로토콜과 공유할 수 있습니다."
+          "who": "보안 오라클·모니터링 주체",
+          "text": "탐지한 공격 패턴과 사건을 기록해 다른 프로토콜에도 공유할 수 있습니다."
         },
         {
-          "who": "최종 사용자",
-          "text": "알려진 공격 주소나 미검증 에이전트를 프로토콜이 사전에 걸러낼 가능성이 커집니다."
+          "who": "거버넌스·검증 기관",
+          "text": "평판 점수와 검증 등급 갱신, 오탐 철회와 사건 해결 승인을 담당합니다."
         }
       ],
       "iface": [
         {
           "sig": "function getEffectiveTier(address agentAddress) external view returns (uint8);",
-          "ko": "활성 상태와 만료 여부를 반영한 실제 검증 등급을 반환합니다."
+          "ko": "활성 상태와 만료 여부를 반영한 실제 유효 검증 등급을 반환합니다."
         },
         {
           "sig": "function getAgentIdentity(address agentAddress) external view returns (AgentIdentity memory);",
-          "ko": "에이전트의 전체 신원 레코드를 반환합니다."
+          "ko": "에이전트 주소에 대한 전체 신원 기록(AgentIdentity 구조체)을 반환합니다."
         },
         {
           "sig": "function getAgentByDID(string calldata did) external view returns (address);",
-          "ko": "DID 문자열로부터 에이전트 주소를 찾아 반환합니다."
+          "ko": "DID 문자열로부터 해당하는 에이전트 주소를 조회합니다."
         },
         {
           "sig": "function isVerified(address agentAddress) external view returns (bool);",
-          "ko": "에이전트가 활성 상태이고 만료되지 않은 검증을 가졌는지 확인합니다."
+          "ko": "에이전트가 활성 상태이면서 만료되지 않은 검증 등급을 가졌는지 확인합니다."
         },
         {
           "sig": "function calculateTrustScore(address agentAddress) external view returns (uint16);",
-          "ko": "평판과 유효한 검증 등급을 결합한 신뢰 점수를 계산합니다."
+          "ko": "평판 점수와 유효 검증 등급을 결합해 0~1000 사이의 종합 신뢰 점수를 계산합니다."
         },
         {
           "sig": "function isKnownAttacker(address agent) external view returns (bool);",
-          "ko": "해당 주소에 활성 상태인 위협 사고가 있는지 확인합니다."
+          "ko": "해당 주소에 ACTIVE 상태의 위협 사건이 하나라도 있는지 확인합니다."
         },
         {
           "sig": "function hasActiveThreat(address agent) external view returns (bool);",
-          "ko": "isKnownAttacker와 같은 결과를 반환하는 별칭 함수입니다."
+          "ko": "isKnownAttacker와 동일하게 활성 위협 사건 존재 여부를 확인합니다."
         },
         {
           "sig": "function getAttackRecord(uint256 incidentId) external view returns (AttackRecord memory);",
-          "ko": "특정 사고 ID의 전체 기록을 반환합니다."
+          "ko": "특정 사건 ID에 대한 전체 공격 기록(AttackRecord 구조체)을 반환합니다."
         },
         {
           "sig": "function getAgentAttackHistory(address agent) external view returns (uint256 attackCount, uint256 totalBlocked);",
-          "ko": "에이전트의 과거 공격 빈도와 차단된 총 금액을 반환합니다."
+          "ko": "에이전트의 과거 공격 빈도와 누적 차단 금액을 반환합니다."
         },
         {
           "sig": "function getIncidentSummary(address agent) external view returns (uint256 active, uint256 resolved, uint256 retracted);",
-          "ko": "에이전트의 사고를 상태별(활성, 해결, 철회)로 집계해 반환합니다."
+          "ko": "에이전트의 사건을 활성, 해결, 철회 건수로 나눠 집계해 반환합니다."
         },
         {
           "sig": "function assessRisk(AssessmentRequest calldata request) external view returns (RiskAssessment memory);",
-          "ko": "선택 구현 인터페이스로, 실행 전 거래 하나의 위험을 평가합니다."
+          "ko": "거래 실행 전에 요청 정보를 바탕으로 허용 여부와 위험 점수를 평가합니다(선택 구현)."
         },
         {
           "sig": "function batchAssessRisk(AssessmentRequest[] calldata requests) external view returns (RiskAssessment[] memory);",
-          "ko": "여러 거래 요청의 위험을 한 번에 평가합니다."
+          "ko": "여러 거래 요청을 한 번에 평가해 각각의 위험 평가 결과를 반환합니다(선택 구현)."
         }
       ],
       "flow": {
-        "title": "에이전트 신원 등록과 위협 보고 흐름",
+        "title": "에이전트 신원 등록과 검증 흐름",
         "steps": [
           {
-            "label": "AI 에이전트",
+            "label": "에이전트 운영자",
             "title": "신원 등록",
-            "body": "registerAgent로 did, publicKey, metadataURI를 등록합니다. 항상 tier 0, 만료 0으로 시작합니다."
+            "body": "registerAgent로 DID, 공개키, 메타데이터 URI를 제출해 tier 0 신원을 만듭니다."
           },
           {
-            "label": "인증 기관",
+            "label": "승인된 검증자",
             "title": "검증 등급 부여",
-            "body": "updateVerificationTier로 tier 1~4와 유효기간을 설정해 승급시킵니다."
+            "body": "updateVerificationTier로 1~4단계 등급과 유효기간을 설정해 verificationExpiry를 정합니다."
           },
           {
-            "label": "오라클·거버넌스",
-            "title": "평판 갱신",
-            "body": "updateReputationScore로 0~1000 범위의 평판 점수를 갱신합니다."
+            "label": "DeFi 프로토콜",
+            "title": "신뢰 조회",
+            "body": "isVerified나 calculateTrustScore를 조회해 거래 허용 여부와 조건을 정합니다."
           },
           {
             "label": "보안 오라클",
-            "title": "공격 기록",
-            "body": "recordAttack으로 악성 패턴을 기록하면 AttackBlocked 이벤트가 발생합니다."
+            "title": "공격 탐지 기록",
+            "body": "악성 행위를 감지하면 recordAttack으로 사건을 ACTIVE 상태로 남기고 전파합니다."
           },
           {
-            "label": "연동 프로토콜",
-            "title": "위험 평가 및 조회",
-            "body": "isVerified, calculateTrustScore, isKnownAttacker 등을 조회해 거래 허용 여부를 판단합니다."
+            "label": "검증자·거버넌스",
+            "title": "사건 해결 또는 철회",
+            "body": "오탐이면 retractAttack, 실제 구제가 끝나면 resolveAttack으로 상태를 정리합니다."
           }
         ]
       },
       "deep": [
         {
-          "title": "신원 등록과 초기 상태",
-          "body": "registerAgent는 did, publicKey, metadataURI를 받아 새 에이전트 신원을 등록합니다. did가 비어있거나 이미 다른 주소에 등록돼 있으면 반드시 리버트해야 합니다. 등록은 항상 verificationTier 0, verificationExpiry 0으로 시작해야 하며 registerAgent 자체는 0이 아닌 등급 값을 받을 수 없습니다. 검증 등급은 반드시 별도의 updateVerificationTier 호출로만 올라갑니다. 등록이 성공하면 AgentRegistered 이벤트를 내보내야 하고 신규 신원의 reputationScore는 특별한 거버넌스 설정이 없다면 중립값인 500으로 초기화해야 합니다.",
-          "ref": "원문: Normative Behavior - Agent Registration"
+          "title": "신원 등록과 등급 초기값",
+          "body": "registerAgent로 DID, 공개키, 메타데이터URI를 등록하면 agentId가 발급되고 verificationTier는 반드시 0, verificationExpiry도 0으로 시작합니다. did가 비어있거나 이미 다른 주소에 등록돼 있으면 되돌립니다(revert). 검증 등급은 0(None)부터 4(Platinum)까지 다섯 단계이며, 등록 시점에는 비검증 등급 0으로만 시작하고 1~4단계로 올라가는 승급은 반드시 별도의 updateVerificationTier 호출을 통해서만 이뤄집니다. 신규 등록 시 reputationScore는 별도 거버넌스 설정이 없으면 500(중립 기준값)으로 초기화됩니다.",
+          "ref": "원문 Normative Behavior 1"
         },
         {
-          "title": "검증 등급(Tier)과 만료 로직",
-          "body": "검증 등급은 0(미검증)부터 1(Bronze), 2(Silver), 3(Gold), 4(Platinum)까지 다섯 단계입니다. updateVerificationTier는 권한 있는 검증자만 호출할 수 있고 호출 시 verificationExpiry를 block.timestamp + validityPeriod로 설정해야 합니다. getEffectiveTier는 에이전트가 비활성(!isActive)이거나 block.timestamp가 verificationExpiry를 넘겼으면 저장된 verificationTier 값과 무관하게 반드시 0을 반환해야 합니다. isVerified는 에이전트가 활성 상태이면서 getEffectiveTier가 0보다 큰 경우에만 true여야 합니다. 평판 점수 갱신이나 일반 활동(lastUpdate)은 verificationExpiry를 갱신하거나 연장하지 않습니다.",
-          "ref": "원문: Normative Behavior - Verification Tier Lifecycle"
+          "title": "검증 만료와 유효 등급 계산",
+          "body": "updateVerificationTier는 verificationExpiry를 block.timestamp + validityPeriod로 설정합니다. getEffectiveTier는 에이전트가 비활성(isActive가 false)이거나 block.timestamp가 verificationExpiry를 넘었으면 저장된 verificationTier 값과 무관하게 0을 반환해야 합니다. isVerified는 isActive가 true이고 getEffectiveTier가 0보다 클 때만 true입니다. calculateTrustScore도 등급 가중치를 계산할 때 저장된 verificationTier가 아니라 반드시 getEffectiveTier 결과를 써야 하므로, 만료된 등급은 트러스트 점수에 더 이상 기여하지 않습니다.",
+          "ref": "원문 Normative Behavior 2, 3"
         },
         {
-          "title": "평판 점수 갱신 권한과 신뢰도 계산",
-          "body": "updateReputationScore는 지정된 오라클 주소, 감사된 검증 컨트랙트, 거버넌스 멀티시그 등 권한 있는 주체만 호출할 수 있고 그 외 주소가 호출하면 반드시 리버트해야 합니다. newScore는 1000을 넘을 수 없으며 넘으면 트랜잭션이 리버트됩니다. 갱신에 성공하면 ReputationScoreUpdated 이벤트를 내보냅니다. calculateTrustScore는 에이전트가 비활성이면 0을 반환해야 하고 등급 기반 가중치는 저장된 verificationTier 필드가 아니라 반드시 getEffectiveTier의 결과를 사용해야 합니다. 따라서 검증이 만료된 에이전트는 verificationTier 필드 값이 남아 있어도 해당 등급의 가중치를 신뢰도 점수에 반영받지 못합니다.",
-          "ref": "원문: Normative Behavior - Reputation Management"
+          "title": "평판 점수 갱신 권한",
+          "body": "updateReputationScore는 오라클, 감사된 검증 컨트랙트, 거버넌스 멀티시그 같은 승인된 주체만 호출할 수 있고, 그 외 주소가 호출하면 되돌려야 합니다. newScore는 1000을 넘을 수 없으며 넘으면 트랜잭션이 되돌려집니다. 갱신에 성공하면 ReputationScoreUpdated 이벤트를 내보냅니다. 평판 갱신이나 일반 활동(lastUpdate 갱신)은 verificationExpiry를 연장하지 않으며, 검증 갱신은 반드시 승인된 검증자의 독립된 행위로만 이뤄집니다.",
+          "ref": "원문 Normative Behavior 2, 3"
         },
         {
-          "title": "신원과 평판의 경계(Identity/Reputation Boundary)",
-          "body": "이 표준은 신원 확인과 평판 평가를 의미상 분명히 구분하도록 요구합니다. 평판만 갱신할 권한을 가진 주체는 신원의 식별자 바인딩이나 컨트롤러를 바꿀 수 없고 키 교체나 권한 회수 같은 신원 생애주기 작업은 평판 갱신과 별도의 권한과 기록으로 구분돼야 합니다. 평판이 최근에 갱신됐다는 사실이 신원 바인딩이 재검증됐다는 증거로 제시되어서는 안 되며 신원 확인이나 높은 평판 점수 자체가 특정 행위에 대한 권한 부여로 해석돼서도 안 됩니다. 명세는 이를 T1부터 T8까지의 적합성 테스트 항목으로 정의하는데, 예를 들어 T8은 검증 만료 이후 평판을 갱신해도 calculateTrustScore의 등급 가중치가 되살아나지 않아야 한다고 요구합니다.",
-          "ref": "원문: Security Considerations - Identity/Reputation Boundary"
+          "title": "위협 보고와 사건 생애주기",
+          "body": "recordAttack은 승인된 보안 오라클, 모니터링 컨트랙트, 화이트리스트 어댑터만 호출할 수 있고 호출 시 상태를 ACTIVE로 기록하며 AttackBlocked를 냅니다. retractAttack은 원래 신고자나 거버넌스만 호출해 오탐을 RETRACTED로 돌리고 AttackRetracted를 냅니다. resolveAttack은 해당 에이전트 본인이 호출할 수 없고, 검증자·감사자·거버넌스의 구제 증빙을 요구하며 상태를 RESOLVED로 바꾸고 AttackResolved를 냅니다. isKnownAttacker와 hasActiveThreat은 ACTIVE 상태 사건이 하나라도 있을 때만 true이며, 사건 하나를 철회하거나 해결해도 다른 사건이 ACTIVE로 남아 있으면 공격자 플래그는 풀리지 않습니다.",
+          "ref": "원문 Normative Behavior 4"
         },
         {
-          "title": "위협 보고와 사고(Incident) 생애주기",
-          "body": "recordAttack은 승인된 보안 오라클, 모니터링 컨트랙트, 화이트리스트에 오른 프로토콜 어댑터만 호출할 수 있고 성공 시 상태가 ACTIVE인 사고 기록을 만들고 AttackBlocked 이벤트를 내보냅니다. retractAttack은 원래 신고자나 거버넌스만 호출해 오탐을 RETRACTED로 전환할 수 있고 resolveAttack은 대상 에이전트 본인이 호출할 수 없으며 검증자·감사자·거버넌스의 조치 증빙과 함께 RESOLVED로 전환합니다. isKnownAttacker와 hasActiveThreat은 ACTIVE 상태인 사고가 하나라도 있을 때만 true를 반환해야 합니다. 한 사고를 철회하거나 해결해도 다른 사고가 여전히 ACTIVE 상태라면 공격자 플래그는 계속 true로 유지돼야 합니다.",
-          "ref": "원문: Normative Behavior - Threat Reporting & Incident Lifecycle"
+          "title": "위협 패턴 해시 생성",
+          "body": "위협 패턴은 keccak256(abi.encodePacked(actionType, destination, amountBucket))으로 계산한 bytes32 값입니다. 행위 유형, 목적지 주소, 금액 구간을 묶어 해시화함으로써 동일한 공격 토폴로지를 프로토콜 간에 동일한 값으로 식별하고 공유할 수 있게 합니다.",
+          "ref": "원문 Normative Behavior 5"
         },
         {
-          "title": "위협 패턴 해시 생성 규칙",
-          "body": "위협 패턴은 actionType(문자열), destination(주소), amountBucket(숫자)을 abi.encodePacked로 묶은 뒤 keccak256으로 해시해 만들어야 합니다. 이렇게 생성된 bytes32 값이 shareThreatPattern으로 공유되거나 recordAttack의 pattern 인자로 기록되는 위협 패턴 식별자입니다. 같은 방식으로 패턴을 계산하는 모든 프로토콜은 동일한 행동을 같은 해시로 인식할 수 있습니다.",
-          "ref": "원문: Specification - Threat Pattern Derivation"
+          "title": "롤업 간 허브앤스포크 전파 모델",
+          "body": "모든 평판 변화나 거래 건수를 롤업마다 그대로 미러링하면 크로스체인 가스비와 지연, 비동기 상태 불일치 위험이 커집니다. 그래서 DID에 담긴 chainId가 가리키는 홈 체인이 신원 등록과 기준 평판, 검증 등급의 단일 소스가 되는 허브앤스포크 모델을 권장합니다. 평판 조정 같은 저빈도 변화는 주기적 체크포인트나 머클 루트로 묶어 느린 경로로 전파하고, ACTIVE 상태의 위협 신호처럼 즉각적 금전 위험이 있는 사건은 우선순위 메시징 채널로 스포크 롤업에 빠르게 전파해야 합니다.",
+          "ref": "원문 Rationale"
         },
         {
-          "title": "선택적 사전 위험 평가 인터페이스(IRiskAssessment)",
-          "body": "IRiskAssessment는 선택 구현 인터페이스로, assessRisk는 에이전트·금액·행동·목적지·메타데이터를 담은 AssessmentRequest를 받아 허용 여부(allowed), 위험 점수, 이유, 신뢰도, 관련 위협 패턴 목록을 담은 RiskAssessment를 반환합니다. batchAssessRisk는 여러 요청을 한 번에 평가하고, updateRiskParameters는 파라미터 해시와 새 값 배열로 위험 평가 기준을 갱신합니다. 이 인터페이스는 거래 실행 전에 사전 위험 점수를 매기려는 레지스트리만 구현하면 됩니다.",
-          "ref": "원문: Specification - IRiskAssessment"
+          "title": "신원과 평판의 경계",
+          "body": "평판만 갱신하는 작업은 신원의 식별자 바인딩, 컨트롤러, 검증 키를 바꿀 수 없고, 키 회전이나 컨트롤러 변경 같은 신원 생애주기 작업은 별도 권한과 감사 기록으로 평판 갱신과 구분돼야 합니다. 평판이 최신이라는 사실이 신원 바인딩이 재검증됐다는 증거로 둔갑해서도 안 되고, 식별자 비교는 해당 식별자 체계의 인코딩 규칙을 따라야 합니다. 평판 점수나 검증 등급 자체는 특정 행위에 대한 권한 부여로 해석돼서는 안 됩니다. 원문은 T1부터 T8까지 적합성 테스트로 이 경계를 검증하며, T7은 사건 상태 전환의 독립성을, T8은 검증 만료 후 평판 갱신이 등급 가중치를 되살리지 못함을 확인합니다.",
+          "ref": "원문 Security Considerations, Identity/Reputation Boundary"
         },
         {
-          "title": "제안 상태",
-          "body": "ERC-8259는 현재 Draft 상태로 등록된 제안입니다. 아직 커뮤니티 논의와 검토 과정에서 인터페이스나 요구사항이 바뀌거나, 더 이상 진행되지 않고 멈출 수도 있습니다.",
-          "ref": "원문: Preamble - status"
+          "title": "아직 바뀔 수 있는 제안",
+          "body": "이 제안은 현재 Draft 상태입니다. 인터페이스와 세부 조항이 앞으로 바뀌거나 논의가 멈출 수 있으니, 구현 전에 최신 상태를 확인할 필요가 있습니다.",
+          "ref": "원문 메타데이터(status)"
         }
       ],
       "safety": [
         {
-          "title": "평판 조작과 권한 관리",
-          "body": "updateReputationScore가 보호되지 않거나 쉽게 탈취되는 키로만 보호되면, 공격자가 악성 에이전트의 평판을 부풀리거나 경쟁 에이전트의 점수를 0으로 만들어 명예를 훼손할 수 있습니다. 레지스트리는 멀티시그 거버넌스, 타임락, 여러 독립 신고 노드 간 합의 같은 엄격한 접근 통제를 반드시 구현해야 합니다."
+          "title": "평판 점수 조작 위험",
+          "body": "updateReputationScore 호출 권한을 보호하지 않으면 악성 에이전트의 평판을 부풀리거나 경쟁 에이전트를 음해할 수 있어, 멀티시그·타임락 같은 엄격한 접근 제어가 필요합니다."
         },
         {
           "title": "허위 위협 신고로 인한 서비스 거부",
-          "body": "recordAttack이 검증이나 담보 없이 누구나 호출 가능하면, 공격자가 멀쩡한 주소를 공격자로 허위 등록해 연동된 프로토콜이 정상 사용자를 차단하게 만들 수 있습니다. 레지스트리는 이 함수를 인증된 모니터로 제한하거나, 허위 신고 시 몰수되는 담보 예치를 요구해야 합니다."
+          "body": "인증된 모니터와 허위 신고 시 몰수되는 담보가 필요한데, recordAttack이 검증이나 담보 없이 누구나 호출 가능하면 무고한 주소를 공격자로 거짓 등록해 서비스 거부를 일으킬 수 있습니다."
         },
         {
-          "title": "검증 등급 자가 선택과 만료 미반영",
-          "body": "registerAgent가 0이 아닌 등급을 받아들이면 미검증 봇이 거짓 신뢰를 주장할 수 있습니다. 또한 유효기간 없는 정적 등급 기록은 방치되거나 탈취된 에이전트의 인증을 그대로 남겨둡니다. getEffectiveTier, isVerified, calculateTrustScore 모두에서 verificationExpiry를 일관되게 반영해야 만료된 인증이 계속 이득을 주는 상황을 막을 수 있습니다."
+          "title": "미검증 등급에 대한 과신",
+          "body": "권한이나 담보 완화를 줄 때는 실버(2) 이상 등급과 거래 이력을 함께 확인해야 하는데, tier 0로만 등록된 에이전트는 누구나 거의 비용 없이 만들 수 있습니다."
         },
         {
-          "title": "시빌 저항과 tier 0 신뢰 부여 금지",
-          "body": "이더리움 계정은 거의 비용 없이 만들 수 있으므로 공격자는 tier 0 미검증 신원을 무한히 생성할 수 있습니다. 연동 프로토콜은 tier 0 등록만으로 권한, 대출 한도, 담보 완화를 부여해서는 안 되고 고신뢰 작업에는 tier 2(Silver) 이상과 과거 거래 이력 검토를 함께 요구해야 합니다."
+          "title": "오래된 평판에 대한 과신",
+          "body": "lastUpdate가 오래된 평가는 신뢰하지 않아야 하는데, 한때 평판이 높았던 에이전트도 이후 탈취되거나 악의적으로 돌변할 수 있습니다."
         },
         {
-          "title": "재전송과 선행매매 위험",
-          "body": "거래 위험 평가나 위협 패턴 해시가 공개 멘풀에 노출되면, 악성 에이전트가 들어오는 신고를 감시해 차단 트랜잭션보다 먼저 행동할 수 있습니다. 구현체는 중요한 위협 신고에 비공개 멘풀, 커밋리빌 방식, 일괄 갱신을 사용하는 것이 권장됩니다."
+          "title": "멤풀 노출로 인한 선행매매",
+          "body": "프라이빗 멤풀이나 커밋리빌 방식이 권장되는데, 위협 패턴이나 리스크 평가가 공개 멤풀에 노출되면 공격자가 차단 트랜잭션을 선행매매할 수 있습니다."
         }
       ],
       "glossary": [
         {
-          "term": "DID(did:agent:<chainId>:<address>)",
-          "def": "체인ID와 주소를 결합해 만드는 에이전트 전용 탈중앙 식별자 형식입니다."
+          "term": "DID(탈중앙 신원)",
+          "def": "특정 중앙기관 없이 주소와 체인을 묶어 표현하는 식별자 문자열입니다."
         },
         {
           "term": "검증 등급(Verification Tier)",
-          "def": "0(미검증)부터 4(Platinum)까지, 에이전트가 거친 검증 수준을 나타내는 단계입니다."
+          "def": "0(미검증)부터 4(플래티넘)까지, 에이전트가 거친 검증 수준을 나타내는 단계입니다."
         },
         {
-          "term": "평판 점수(Reputation Score)",
-          "def": "0~1000 사이 정수로 표현하는 신뢰도 점수로, 1000이 100.0%에 해당합니다."
+          "term": "basis points(베이시스 포인트)",
+          "def": "1000을 100.0%로 보는 정수 단위로, 소수점 연산 없이 세밀한 비율을 표현합니다."
+        },
+        {
+          "term": "허브앤스포크(Hub-and-Spoke)",
+          "def": "홈 체인을 기준 데이터의 단일 출처로 삼고 다른 체인에는 필요한 내용만 전파하는 구조입니다."
+        },
+        {
+          "term": "Sybil(시빌)",
+          "def": "한 행위자가 다수의 가짜 신원·주소를 만들어 시스템을 속이는 공격을 뜻합니다."
         },
         {
           "term": "위협 패턴(Threat Pattern)",
-          "def": "행동 유형, 목적지, 금액 구간을 해시한 bytes32 값으로, 악성 행동 패턴을 식별합니다."
-        },
-        {
-          "term": "인시던트(Incident)",
-          "def": "기록된 공격 또는 위협 신고 한 건을 가리키며 ACTIVE, RETRACTED, RESOLVED 상태를 가집니다."
-        },
-        {
-          "term": "시빌 공격(Sybil Attack)",
-          "def": "한 주체가 다수의 가짜 신원을 만들어 신뢰나 권한을 부정하게 얻으려는 공격입니다."
+          "def": "특정 악성 행위 양상을 keccak256 해시로 요약한 bytes32 값입니다."
         }
       ],
       "meta": {
@@ -107595,9 +107592,9 @@
         "requires": [],
         "discussionsTo": "https://ethereum-magicians.org/t/erc-8259-ai-agent-identity-threat-registry/28473"
       },
-      "sourceHash": "e1ec6e9c3be34944",
+      "sourceHash": "8de8a8d78f501058",
       "model": "sonnet",
-      "generatedAt": "2026-11-18T14:37:53.639Z"
+      "generatedAt": "2026-12-30T14:10:42.625Z"
     },
     {
       "number": 8260,
@@ -110009,104 +110006,109 @@
     },
     {
       "number": 8319,
-      "titleKo": "규제 집행 행위 표준 용어",
+      "titleKo": "규제 집행행위 공통 정의 프로토콜",
       "topic": "토큰",
-      "summary": "토큰화된 자산에 대한 동결, 압류, 몰수 같은 규제 집행 행위의 법적 의미(되돌릴 수 있는지, 소유권이 어떻게 되는지)를 표준 용어로 정의합니다. 온체인 인터페이스는 없으며 채택 여부는 각 표준의 선택입니다.",
-      "why": "지금의 보안토큰 표준들은 법적으로 전혀 다른 집행 행위를 하나의 특권적 전송 함수로 처리합니다. 예를 들어 법원 명령에 따른 임시 구금성 압류(소유권 유지, 조건부 되돌림 가능)와 영구적 몰수(소유권 이전, 되돌릴 수 없음)가 컨트랙트 상에서는 똑같은 호출로 보입니다. 감사자, 인덱서, 거래 상대방 같은 온체인 관찰자는 그 호출만 보고는 이 행위가 되돌릴 수 있는지, 소유권이 실제로 넘어갔는지 알 수 없습니다. 각 표준이 자체 이름을 쓰거나(ERC-3643의 동결 기능) 아예 중립적인 이름(ERC-7943의 forcedTransfer)을 써서 법적 의도를 밝히지 않기 때문에, 되돌릴 수 있는가와 소유권이 어떻게 되는가라는 가장 중요한 속성이 어디에도 정의되어 있지 않습니다.",
+      "summary": "토큰화된 자산에 가해지는 동결, 압류, 몰수, 청산, 제한, 반환이라는 여섯 가지 규제 집행 행위에 가역성과 소유권 효과를 명확히 정의해, 표준마다 제각각이던 용어를 하나의 공통 어휘로 통일합니다.",
+      "why": "ERC-3643이나 1400 계열 같은 기존 보안토큰 표준은 동결, 압류, 몰수, 청산처럼 법적으로 전혀 다른 집행 행위를 전부 하나의 특권 이전 함수(controllerTransfer, forcedTransfer)로 처리합니다. 그 결과 온체인에서는 법원 명령에 따른 영구 몰수와 조사 중 임시로 맡아두는 압류가 똑같은 호출로 보입니다. 이벤트 기록을 보는 감사자, 인덱서, 거래 상대방은 그 행위가 되돌릴 수 있는 조치인지, 소유권이 영영 넘어간 것인지 호출 자체만으로는 판단할 수 없습니다. 표준마다 자기 방식대로 이름을 붙이더라도 공통 기준이 없으니 표준 간 비교도, 새 표준이 참조할 확정된 정의도 존재하지 않습니다. RCP는 이 정의 공백을 메우기 위해 만들어졌습니다.",
       "before": [
-        "동결, 압류, 몰수, 청산, 반환이 모두 같은 forced transfer/controllerTransfer 호출로 기록됨",
-        "온체인 기록만으로는 해당 행위가 되돌릴 수 있는지, 소유권이 넘어갔는지 알 수 없음",
-        "표준마다 용어가 제각각이라 서로 다른 표준의 규제 준수 범위를 비교하기 어려움",
-        "집행 행위의 법적 의미를 정의한 공유되고 인용 가능한 기준이 없음"
+        "동결, 압류, 몰수, 청산이 모두 같은 강제이전 함수 하나로 처리됨",
+        "호출 기록만으로는 가역적 조치인지 영구적 조치인지 구별 불가",
+        "표준마다 용어가 달라 컴플라이언스 적용 범위를 서로 비교할 수 없음",
+        "조사·감시 단계의 신호와 실제 자산 처분(동결 등)이 뒤섞여 기록될 위험"
       ],
       "after": [
-        "FREEZE, SEIZE, CONFISCATE, LIQUIDATE, RESTRICT, RECOVER 여섯 행위로 구분하고 되돌림 가능성과 소유권 효과를 명시",
-        "표준이 이 용어를 채택하면 자신의 기능을 여섯 행위에 매핑해 법적 효과를 명확히 기록 가능",
-        "서로 다른 표준, 체인, 관할권 간 규제 준수 범위를 같은 용어로 비교 가능",
-        "15개 규제기관 가이드에서 뽑은 31개 준수 요구사항을 5개 원칙으로 정리한 참조 기준 제공"
+        "여섯 가지 행위(FREEZE, SEIZE, CONFISCATE, LIQUIDATE, RESTRICT, RECOVER) 각각에 가역성과 소유권 효과가 고정됨",
+        "표준이 이 용어를 채택하면 자신의 함수를 이 행위들에 매핑해 법적 의미를 명시적으로 기록 가능",
+        "감사자나 감시 도구가 조사 중 신호(비처분적)와 실제 집행 조치(처분적)를 구별할 근거가 생김",
+        "서로 다른 표준과 체인의 컴플라이언스 적용 범위를 공통 용어로 비교할 수 있음"
       ],
       "impact": [
         {
-          "who": "보안토큰·RWA 발행자",
-          "text": "자신의 컨트랙트가 어떤 집행 행위를 지원하는지 법적으로 명확하게 설명할 수 있습니다."
+          "who": "보안토큰·토큰화 증권 발행자 및 운영자",
+          "text": "동결, 압류, 몰수 같은 조치를 집행할 때 어떤 법적 효과를 기록해야 하는지 참조할 기준이 생깁니다."
         },
         {
-          "who": "표준 제정자",
-          "text": "새 표준을 만들 때 이미 정의된 용어를 인용해 집행 행위의 법적 효과를 다시 정의할 필요가 없습니다."
+          "who": "토큰 표준 설계자",
+          "text": "ERC-3643, 1400 계열, ERC-7943처럼 강제이전 기능을 설계할 때 이 어휘에 맞춰 행위를 구분해 노출할 수 있습니다."
         },
         {
-          "who": "감사자·인덱서",
-          "text": "온체인 이벤트만으로 집행 행위의 되돌림 가능 여부와 소유권 변화를 식별할 수 있습니다."
+          "who": "감사자·인덱서·컴플라이언스 도구 개발자",
+          "text": "온체인 이벤트를 재구성할 때 그 행위가 되돌릴 수 있는지, 소유권이 실제로 넘어갔는지 판단할 공통 기준을 얻습니다."
         },
         {
-          "who": "규제기관·법무팀",
-          "text": "토큰화 자산의 규제 준수 상태를 일관된 용어로 검토할 수 있습니다."
+          "who": "규제기관 및 법률 자문",
+          "text": "15개 규제기관의 공개 지침에서 뽑은 31개 요구사항과 5개 원칙을 통해 토큰화 자산이 다뤄야 할 규제 범위를 확인할 수 있습니다."
         }
       ],
       "iface": [],
       "flow": null,
       "deep": [
         {
-          "title": "여섯 가지 규제 행위와 법적 속성",
-          "body": "RCP는 FREEZE(일시 거래 정지, 되돌림 가능, 소유권 유지), SEIZE(권한기관으로 보관 이전, 조건부 되돌림, 소유권은 유지되나 잠정적 구금), CONFISCATE(영구적 소유권 이전, 되돌릴 수 없음), LIQUIDATE(채무 변제를 위한 강제 전환, 되돌릴 수 없음, 소유권 종료), RESTRICT(조건부 거래 제한, 설정 가능, 소유권 유지), RECOVER(정당한 소유자에게 반환, 1회성, 소유권 회복)의 여섯 행위를 정의합니다. FREEZE, SEIZE, CONFISCATE, LIQUIDATE는 박탈 정도에 따라 FREEZE ≺ SEIZE ≺ CONFISCATE ≈ LIQUIDATE 순으로 최종성이 높아지는 부분 순서를 이룹니다. RESTRICT와 RECOVER는 이 서열 밖에 있습니다.",
-          "ref": "원문: Regulatory Action Taxonomy"
-        },
-        {
-          "title": "15개 규제기관, 31개 요구사항, 5원칙",
-          "body": "World Bank, FINMA, HKMA, FATF, BIS, IOSCO 등 15개 기관의 공개 가이드에서 뽑은 31개 요구사항을 추적성(1~6), 프라이버시(7, 17, 18), 집행가능성(8~16), 최종성(20~22), 토큰화가능성(23~28, 30, 31) 다섯 원칙으로 분류합니다. 19번(코드 보안)과 29번(가스리스 지원)은 비규범적 구현 권고로 분류되어 핵심 요구사항에서 제외됩니다. 이 요구사항 목록 자체는 참조용이며, 규범적 구속력은 여섯 행위 분류에만 있습니다.",
-          "ref": "원문: The Five Principles"
-        },
-        {
-          "title": "비처분적 검토 상태와의 구분",
-          "body": "의심거래 탐지나 조사 중 상태 같은 모니터링 결과는 처분(disposition)이 아니며 FREEZE나 RESTRICT로 표현해서는 안 됩니다. 검토 상태를 근거로 실제 전송을 막거나 제한한다면, 그 차단·제한 행위 자체를 별도의 관찰 가능한 RCP 행위(FREEZE 또는 RESTRICT 등)로 기록해야 합니다. 거부된 개별 거래마다 별도 기록을 요구하지는 않으며, 그 의무는 해당 전송 인터페이스를 정의하는 표준이나 관할 규정에 달려 있습니다.",
-          "ref": "원문: Non-Dispositive Review Status"
-        },
-        {
-          "title": "상태 전이 모델",
-          "body": "RCP는 ACTIVE, FROZEN, SEIZED, CONFISCATED, RESTRICTED 다섯 상태와 FREEZE, UNFREEZE, SEIZE, RELEASE, CONFISCATE, RESTRICT, UNRESTRICT 일곱 전이로 이루어진 부분 전이함수를 제공합니다. CONFISCATED는 종착점이라 어떤 행위로도 빠져나갈 수 없고, CONFISCATE는 다른 모든 상태에서 CONFISCATED로 보편적으로 도달 가능한 전이입니다. SEIZED에서 FROZEN으로, FROZEN에서 RESTRICTED로 가는 전이는 정의되어 있지 않은데, 이는 누락이 아니라 법적 근거에 따른 의도적 설계입니다. RECOVER와 LIQUIDATE는 규제 상태 전이가 아니라 강제 이전 행위로 취급되어 이 표에 포함되지 않습니다.",
-          "ref": "원문: State Transition Dynamics"
-        },
-        {
-          "title": "기존 표준의 커버리지 비교",
-          "body": "29개 핵심 요구사항을 기준으로 ERC-20은 3개, ERC-7943(uRWA)은 11개, 1400 계열은 17개, ERC-3643은 20개를 기본 명세에서 충족합니다. ERC-7943은 동결, 강제전송, 전송게이팅 같은 집행 접점을 표준화하지만, 단일한 강제전송 함수는 법적 효과에 중립적이어서 그것이 회수인지 몰수인지 청산인지 자체적으로 구분하지 못합니다. ERC-3643과 1400 계열도 특권적 전송 함수 하나로 서로 다른 법적 효과를 처리합니다. 토큰 만기와 금융거래 프라이버시는 어떤 표준도 다루지 않는 공백으로 남아 있습니다.",
-          "ref": "원문: Requirements Coverage Matrix"
-        },
-        {
-          "title": "적용 범위: 조건부 구속력",
-          "body": "RCP는 온체인 인터페이스를 정의하지 않으며 코드 의존성도 없습니다. 규범적 요구사항은 RCP 행위 어휘에 준수를 주장하는 표준, 구현, 도구에만 적용됩니다. 그런 주장을 하는 쪽은 지원하는 각 RCP 행위를 별도로 관찰 가능한 연산으로 표현해야 하고, 되돌림 가능성이나 소유권 효과가 정의와 다른 연산에 그 행위 이름을 붙여서는 안 됩니다. 아무 주장도 하지 않는 표준은 아무 의무도 지지 않으며, 채택 여부는 전적으로 각 표준이나 도구의 재량입니다.",
+          "title": "RCP는 인터페이스가 아니라 어휘입니다",
+          "body": "이 제안은 온체인 함수나 이벤트를 정의하지 않습니다. 대신 '동결이란 무엇을 의미하는가, 몰수는 무엇을 의미하는가'라는 법적 효과(가역성, 소유권 변화)를 정의하는 참조 자료입니다. 어떤 표준이나 도구가 이 어휘에 적합(conformance)하다고 주장할 때만 아래 규칙이 적용되며, 그 표준은 자신이 지원한다고 밝힌 각 행위를 서로 구별되는 별도의 관측 가능한 동작으로 나타내야 하고, RCP가 정의한 가역성·소유권 효과와 다른 동작에 같은 행위 이름을 붙여서는 안 됩니다. 적합 선언을 하지 않는 표준은 아무 의무도 지지 않으며, 채택 여부는 전적으로 각 표준의 선택입니다.",
           "ref": "원문: Specification"
         },
         {
-          "title": "아직 초안 단계",
-          "body": "ERC-8319는 2026년 7월 제출된 Draft 상태로, 아직 커뮤니티 논의와 수정이 진행 중인 초기 제안입니다. 요구사항 목록은 명시적으로 미완성이며 FATF 여행규칙, 제재 리스트 스크리닝 등은 의도적으로 제외되었고, 일본 FSA, 한국 FSC, UAE VARA 같은 관할권은 아직 반영되지 않았습니다. 여섯 행위 분류 자체는 안정적으로 유지될 것으로 의도되었지만, 요구사항 기반은 토론을 통해 계속 보완될 수 있습니다.",
-          "ref": "원문: Scope and Non-Exhaustiveness"
+          "title": "여섯 가지 규제 행위와 그 법적 속성",
+          "body": "RCP는 FREEZE(일시 거래 정지, 가역, 소유권 유지, 잠정적), SEIZE(권한 당국으로의 보관 이전, 조건부 가역, 소유권은 유지되나 중간 보관 상태), CONFISCATE(영구 소유권 이전, 비가역, 확정적), LIQUIDATE(채무 상환을 위한 강제 매각, 비가역, 소유권 종료, 확정적), RESTRICT(조건부 거래 제한, 설정 가능, 소유권 유지, 조건부), RECOVER(정당한 소유자에게 반환, 1회성, 소유권 복원, 회복적)라는 여섯 행위를 닫힌 집합으로 정의합니다. 각 행위는 어느 규제 당국도 이런 속성을 묶어 공개한 적이 없다는 점에서 RCP 자체의 종합이며, 인용된 규제 문서를 분석해 도출한 것입니다.",
+          "ref": "원문: Regulatory Action Taxonomy (Core Definitions)"
+        },
+        {
+          "title": "박탈 행위 사이의 확정성 순서",
+          "body": "동결, 압류, 몰수, 청산은 확정성(Finality) 측면에서 단계가 있습니다. 동결은 이동만 막는 잠정적 제지이고, 압류는 당국이 자산을 임시로 보관·통제하는 단계이며, 몰수는 법원이나 당국의 최종 결정으로 소유권을 영구히 박탈하는 단계입니다. 이를 부분 순서로 쓰면 FREEZE ≺ SEIZE ≺ CONFISCATE ≈ LIQUIDATE이며, RESTRICT와 RECOVER는 이 사다리 밖에 있습니다. RESTRICT는 소유권을 유지한 채 조건을 거는 제한이고, RECOVER는 박탈이 아니라 회복이기 때문입니다. 이 순서는 인용된 법률 프레임워크를 기술한 것일 뿐, 전면적인 심각도 서열을 주장하는 것은 아닙니다.",
+          "ref": "원문: Regulatory Action Taxonomy / Rationale"
+        },
+        {
+          "title": "상태전이 시스템으로 본 집행 행위",
+          "body": "RCP는 ACTIVE, FROZEN, SEIZED, CONFISCATED, RESTRICTED라는 다섯 상태와 FREEZE, UNFREEZE, SEIZE, RELEASE, CONFISCATE, RESTRICT, UNRESTRICT라는 일곱 전이로 이루어진 부분 전이 함수를 제시합니다. 되돌릴 수 있는 행위는 해제 전이(UNFREEZE, RELEASE, UNRESTRICT)를 따로 두어 가역성을 전이 표에서 바로 확인할 수 있게 했습니다. CONFISCATED 상태에서는 어떤 전이도 정의되지 않아(종결), 반대로 CONFISCATE는 CONFISCATED를 제외한 모든 상태에서 도달 가능합니다. 또한 SEIZED에서 FROZEN으로, FROZEN에서 RESTRICTED로 가는 전이는 정의되지 않는데, 이는 압류가 동결보다 강한 제약이고 전면 정지는 조건부 제한을 걸기 전에 ACTIVE를 거쳐야 하기 때문입니다. RECOVER와 LIQUIDATE는 이 상태전이 표에는 등장하지 않으며, 규제 상태 변화가 아니라 강제이전 동작으로 별도 취급됩니다.",
+          "ref": "원문: State Transition Dynamics"
+        },
+        {
+          "title": "5원칙과 31개 요구사항",
+          "body": "RCP는 15개 규제기관(세계은행, IOSCO, FATF, BIS, FINMA, HKMA 등)의 공개 지침에서 31개 요구사항을 뽑아 추적성(Traceability, 1~6), 프라이버시(Privacy, 7·17·18), 집행가능성(Enforceability, 8~16), 확정성(Finality, 20~22), 토큰화가능성(Tokenizability, 23~28·30·31)이라는 다섯 원칙 아래 정리했습니다. 이 분류는 기술적(서술적) 참조 자료이며 여섯 행위 분류법만 적합성 의미를 갖습니다. 코드 보안(19)과 가스리스 지원(29)은 비규범적 구현 권고로 따로 분류됩니다. 이 수집 범위는 DLT·토큰화 자산에 특화된 지침으로 한정되며, FATF 여행규칙이나 제재 명단 스크리닝 등 운영적·관할권별 의무는 의도적으로 제외되었습니다.",
+          "ref": "원문: Specification / The Five Principles"
+        },
+        {
+          "title": "비처분적 검토 상태와의 구분",
+          "body": "조사나 감시 과정에서 나오는 의심 신호, 진행 중인 검토, 종결된 검토 결과는 '처분(disposition)'이 아닙니다. 이런 검토 상태 자체는 어떤 집행 권한도 부여하지 않고, 여섯 행위 중 어느 것의 전제조건도 아니며, 그 자체로 이체를 막거나 조건을 걸지 않습니다. 만약 적합성을 주장하는 구현체가 검토 상태를 근거로 이체를 막거나 조건을 건다면, 그 차단·조건 자체를 검토 상태가 아니라 FREEZE나 RESTRICT 같은 별도의 관측 가능한 RCP 행위로 기록해야 합니다. 검토 상태를 FREEZE나 RESTRICT로 잘못 표현하는 것은 그 법적 효과를 왜곡하는 것이므로 금지됩니다.",
+          "ref": "원문: Non-Dispositive Review Status"
+        },
+        {
+          "title": "기존 표준의 커버리지 비교",
+          "body": "원문은 ERC-20, ERC-7943, 1400 계열, ERC-3643이 29개 핵심 요구사항 중 각각 3개, 11개, 17개, 20개를 충족한다고 평가합니다. ERC-7943은 동결, 강제이전, 이체 제한이라는 집행 접점을 표준화했지만 단일한 강제이전 함수가 법적 효과에 대해 중립적이라서, 특정 강제이전이 반환인지 몰수인지 청산인지 그 자체로는 기록하지 못합니다. ERC-3643과 1400 계열은 온체인 집행·신원 요구사항 대부분을 다루지만, 그 특권 이전 함수 역시 어떤 법적 효과가 실린 움직임인지는 기록하지 않습니다. 이 매트릭스는 총점이 아니라, 모든 표준에서 공백으로 남은 항목(토큰 만기, 금융거래 프라이버시)과 하나의 메커니즘이 서로 다른 법적 행위에 동시에 체크되는 패턴, 즉 RCP가 바로잡으려는 혼동을 짚습니다.",
+          "ref": "원문: Requirements Coverage Matrix"
+        },
+        {
+          "title": "제안 현황",
+          "body": "ERC-8319는 2026년 7월 3일 제출된 초안(Draft) 상태의 Standards Track 제안입니다. 아직 커뮤니티 논의 단계에 있으며, 요구사항 목록과 커버리지 평가는 토론 스레드를 통해 수정될 수 있다고 원문에 명시되어 있습니다. 규범적 의미를 갖는 여섯 행위 분류법은 안정적으로 유지될 것을 의도했지만, 31개 요구사항 기반 자료는 날짜가 명시된 비완전한 자료로서 개정 가능성이 열려 있습니다.",
+          "ref": "원문: eip 메타데이터(status: Draft) / Classification"
         }
       ],
       "safety": [],
       "glossary": [
         {
-          "term": "AML/CFT",
-          "def": "자금세탁방지 및 테러자금조달방지 규제를 뜻합니다."
+          "term": "controllerTransfer / forcedTransfer",
+          "def": "기존 보안토큰 표준에서 동결, 몰수, 반환 등 모든 강제 집행을 처리하는 단일 특권 이전 함수입니다."
         },
         {
-          "term": "KYC/CDD",
-          "def": "고객확인절차와 고객실사를 뜻하며, 거래 상대방의 신원을 확인하는 절차입니다."
+          "term": "가역성(reversibility)",
+          "def": "집행 행위를 나중에 되돌릴 수 있는지를 나타내는 속성입니다. 동결은 가역적이고 몰수는 비가역적입니다."
         },
         {
-          "term": "controllerTransfer / forced transfer",
-          "def": "기존 보안토큰 표준에서 운영자가 소유자 동의 없이 강제로 토큰을 이전시키는 단일 함수입니다."
+          "term": "처분(disposition)",
+          "def": "자산의 법적 지위를 실제로 바꾸는 조치를 뜻합니다. 단순 조사·감시 신호는 처분이 아닙니다."
         },
         {
-          "term": "몰수(CONFISCATE)",
-          "def": "법원 등의 최종 결정으로 소유권을 영구히 박탈하는, 되돌릴 수 없는 조치입니다."
+          "term": "적합성 선언(conformance claim)",
+          "def": "어떤 표준이나 도구가 RCP의 여섯 행위 어휘를 따른다고 명시적으로 밝히는 것으로, 이때만 RCP의 규칙이 적용됩니다."
         },
         {
-          "term": "최종성(finality)",
-          "def": "거래나 소유권 변경이 더 이상 번복되지 않는 법적으로 확정된 상태입니다."
+          "term": "KYC/AML/CFT",
+          "def": "고객알기제도(KYC)와 자금세탁방지·테러자금조달방지(AML/CFT) 규제로, RCP가 정리한 추적성 원칙의 근거입니다."
         },
         {
-          "term": "FATF",
-          "def": "국제자금세탁방지기구로, 가상자산 관련 국제 규제 권고안을 발표하는 기구입니다."
+          "term": "확정성(finality)",
+          "def": "거래나 소유권 기록이 법적으로 더 이상 바뀌지 않는 상태에 이르렀는지를 나타내는 속성입니다."
         }
       ],
       "meta": {
@@ -110124,9 +110126,9 @@
         "requires": [],
         "discussionsTo": "https://ethereum-magicians.org/t/erc-8319-regulatory-compliance-protocol/28917"
       },
-      "sourceHash": "6bd35c51a1e4d050",
+      "sourceHash": "61d2ed4b91628a28",
       "model": "sonnet",
-      "generatedAt": "2026-12-16T14:03:14.273Z"
+      "generatedAt": "2026-12-30T14:13:53.690Z"
     },
     {
       "number": 8320,
@@ -113023,228 +113025,232 @@
     },
     {
       "number": 8354,
-      "titleKo": "에이전트 비공개 정책 허용 증명",
-      "topic": "서명·인증",
-      "summary": "에이전트의 행동을 실행하기 전에, 그 행동을 평가한 정책 내용은 끝까지 공개하지 않으면서 허용됐다는 사실만 영지식증명으로 보여주는 판정서와 검증 인터페이스를 정의합니다.",
-      "why": "지금까지 에이전트 행동을 통제하는 표준은 두 갈래였습니다. 하나는 행동 이후에 신원과 평판을 기록하는 사후 방식이고 다른 하나는 사용자가 미리 서명한 구체적 위임과 실제 행동이 맞는지 대조하는 사전 서명 방식입니다. 둘 다 권한의 출발점이 사용자의 서명입니다. 그런데 신용카드 부정거래 탐지 규칙처럼, 카드 소지자가 매 결제를 미리 서명하지 않고 규칙도 공개되지 않는 경우가 실제로 많습니다. 규칙이 공개되면 회피 방법을 알려주는 꼴이 되기 때문입니다. 이런 상황에서 남은 선택은 정책을 체인에 올리거나(그러면 회피당함) 오프체인 오라클의 판단을 그냥 믿는 것(그러면 정책이 실제로 적용됐다는 증거가 없음)뿐이었고 둘 다 실패합니다. 이 표준은 영지식증명으로 이 긴장을 풉니다.",
+      "titleKo": "에이전트 비공개 정책 판정",
+      "topic": "기타",
+      "summary": "에이전트가 행동하기 전에, 공개되지 않은 정책을 근거로 허용 여부를 영지식 증명으로 검증해 실행을 통제하는 표준입니다.",
+      "why": "에이전트 표준은 지금까지 사후 기록(ERC-8004의 평판·검증 기록)이나 사전 서명된 위임(사용자가 미리 서명한 의도) 두 갈래로만 행동을 통제해 왔습니다. 그런데 기업 카드의 부정거래 탐지 규칙처럼 '상시 규칙'은 제3자가 보유하면서 매주 바뀌고 공개되면 회피당합니다. 이런 상시 규칙은 두 방식 모두에 맞지 않습니다. 규칙을 온체인에 그대로 올리면 그 규칙을 피하려는 쪽에게 공격 지도를 주는 셈이고 오프체인 오라클이 '허용'이라고만 말하면 실제로 규칙이 적용됐다는 증거가 전혀 없어 임의의 서명과 구별되지 않습니다. 이 표준은 영지식 증명으로 이 긴장을 풉니다. 검증자는 '어떤 커밋된 정책이 올바르게 평가되어 허용을 반환했다'는 사실만 알고 정책의 내용은 전혀 알지 못합니다.",
       "before": [
-        "정책을 체인에 공개하면 그 자체로 회피 가이드가 됩니다",
-        "오프체인 오라클의 허용 판정은 정책이 실제로 적용됐다는 증거가 없습니다",
-        "거부된 행동과 아예 적용 규칙이 없었던 행동을 구분할 방법이 없습니다",
-        "사용자가 사전에 서명한 구체적 위임이 없으면 통제할 표준이 없습니다"
+        "정책이 비밀이면 오프체인 오라클의 '허용' 신호를 증거 없이 그대로 믿어야 했습니다",
+        "정책을 온체인에 공개하면 부정거래 탐지 규칙 등이 회피 가이드로 악용됩니다",
+        "사전 서명 위임 방식은 사용자가 미리 서명한 의도에만 적용되어, 제3자가 비공개로 유지하는 상시 규칙에는 맞지 않습니다"
       ],
       "after": [
-        "정책 내용은 비공개로 유지한 채 허용됐다는 사실만 증명합니다",
-        "거부, 해당 규칙 없음, 평가 불능을 policyKind로 구분해 남길 수 있습니다",
-        "가드 컨트랙트가 실행 직전 행동과 증명을 대조해 체인·도메인·반복 재생을 막습니다",
-        "감사자에게는 커밋값 대조로 특정 시점 정책을 선택적으로 공개할 수 있습니다"
+        "정책 내용을 공개하지 않고도 '커밋된 해석기가 규칙을 충실히 평가해 허용했다'는 사실만 영지식 증명으로 검증할 수 있습니다",
+        "가드 컨트랙트가 실행 직전에 증명을 검증해 행동을 허용하거나 막습니다",
+        "ERC-8004 에이전트 신원과 ERC-7812 정책 루트에 판정을 암호학적으로 묶어 재사용과 위조를 막습니다",
+        "거부된 규칙이라도 비차단(non-blinded) 커미트먼트를 통해 감사자에게 선택적으로 공개할 수 있습니다"
       ],
       "impact": [
         {
-          "who": "정책을 운영하는 도메인(기업·규제 담당자)",
-          "text": "규칙을 비공개로 유지한 채 매 행동에 적용하고 규칙을 매주 바꿔도 검증키를 새로 배포할 필요가 없습니다."
+          "who": "정책 도메인(에이전트 운영자)",
+          "text": "비밀 규칙을 공개하지 않고도 매 행동을 평가해 검증 가능한 판정을 내릴 수 있습니다"
         },
         {
           "who": "가드 컨트랙트 개발자",
-          "text": "IConfidentialPolicyVerdict를 구현해 실행 직전에 consume을 호출하고 정해진 순서의 검사를 거쳐 통과한 행동만 실행합니다."
+          "text": "verify/consume 인터페이스를 구현해 실행 전에 판정을 검증하고 니스로 재사용을 막아야 합니다"
         },
         {
           "who": "에이전트(실행자)",
-          "text": "판정서를 직접 제출하거나, 서명으로 relayer에게 제출을 위임해 가스비를 대신 내게 할 수 있습니다."
+          "text": "executor로 지정된 주소만 직접, 또는 서명으로 위임받은 릴레이어를 통해 판정을 소비해 행동을 실행할 수 있습니다"
         },
         {
           "who": "감사자·규제기관",
-          "text": "정책 내용 자체는 볼 수 없지만 도메인이 선택적으로 공개한 룰셋을 커밋값과 대조해 특정 시점의 정책을 검증할 수 있습니다."
+          "text": "공개되지 않은 규칙이라도 커미트먼트를 근거로 특정 시점에 적용된 규칙 내용을 선택적으로 검증받을 수 있습니다"
         }
       ],
       "iface": [
         {
-          "sig": "error AgentUnknown(uint256 agentId);",
-          "ko": "도메인이 신원 레지스트리를 지정했는데 해당 agentId가 그 레지스트리에 없을 때 발생하는 오류입니다."
-        },
-        {
-          "sig": "error VerdictExpired(uint64 expiry);",
-          "ko": "판정서의 만료 시각이 이미 지났을 때 발생하는 오류입니다."
-        },
-        {
-          "sig": "error VerdictReplayed(bytes32 nullifier);",
-          "ko": "이미 소비된 널리파이어를 가진 판정서를 다시 제출했을 때 발생하는 오류입니다."
-        },
-        {
-          "sig": "error ExecutorMismatch(address expected, address actual);",
-          "ko": "호출자가 판정서의 지정 실행자가 아니고 별도 서명도 없을 때 발생하는 오류입니다."
-        },
-        {
-          "sig": "error ExecutorAuthInvalid();",
-          "ko": "relayer를 통한 제출에서 실행자의 서명이 유효하지 않을 때 발생하는 오류입니다."
-        },
-        {
-          "sig": "error PolicyRootRejected(bytes32 root);",
-          "ko": "판정서가 가리키는 정책 루트가 더 이상 허용 범위에 있지 않을 때 발생하는 오류입니다."
-        },
-        {
-          "sig": "error DomainInactive(bytes32 domainId);",
-          "ko": "정책 도메인이 철회되어 비활성 상태일 때 발생하는 오류입니다."
-        },
-        {
-          "sig": "error VerdictDenied();",
-          "ko": "decision이 거부(0)인 판정서를 소비하려 할 때 발생하는 오류입니다."
-        },
-        {
-          "sig": "error VerdictKindMismatch(uint8 decision, uint8 policyKind);",
-          "ko": "decision과 policyKind가 서로 맞지 않을 때 가장 먼저 발생하는 오류입니다."
-        },
-        {
-          "sig": "error InvalidProof();",
-          "ko": "영지식증명 검증에 실패했을 때 발생하는 오류입니다."
-        },
-        {
           "sig": "function verify(Verdict calldata v, bytes calldata proof) external view returns (bool);",
-          "ko": "상태를 바꾸지 않고 판정서가 유효한지만 확인합니다."
+          "ko": "상태를 바꾸지 않고 판정이 유효한지만 조회합니다. 잘못된 증명이어도 되돌리지 않고 false를 반환합니다."
         },
         {
           "sig": "function verdictDigest(Verdict calldata v) external view returns (bytes32);",
-          "ko": "실행자가 relayer에게 제출을 위임할 때 서명할 EIP-712 다이제스트를 계산합니다."
+          "ko": "실행자가 릴레이 제출을 위임할 때 서명할 EIP-712 다이제스트를 계산합니다."
         },
         {
           "sig": "function consume(Verdict calldata v, bytes calldata proof) external;",
-          "ko": "실행자 본인이 직접 제출해 판정서를 검증하고 널리파이어를 소각합니다."
+          "ko": "실행자 본인이 직접 제출해 판정을 검증하고 니스를 소각합니다."
         },
         {
           "sig": "function consume(Verdict calldata v, bytes calldata proof, bytes calldata executorAuth) external;",
-          "ko": "실행자의 서명을 가진 relayer가 대신 제출해 판정서를 검증하고 소비합니다."
+          "ko": "실행자의 EIP-712 서명(executorAuth)을 들고 다른 주소가 대신 제출해 판정을 소비합니다."
         },
         {
           "sig": "function isConsumed(bytes32 domainId, bytes32 nullifier) external view returns (bool);",
-          "ko": "해당 도메인에서 그 널리파이어가 이미 소비됐는지 조회합니다."
+          "ko": "특정 도메인에서 해당 니스가 이미 소비되었는지 조회합니다."
         },
         {
-          "sig": "function policyDomain() external view returns (bytes32);",
-          "ko": "가드로 보호되는 컨트랙트가 자신이 속한 정책 도메인을 알려줍니다."
+          "sig": "error VerdictKindMismatch(uint8 decision, uint8 policyKind);",
+          "ko": "decision과 policyKind가 서로 맞지 않을 때 가장 먼저 되돌리는 오류입니다."
+        },
+        {
+          "sig": "error AgentUnknown(uint256 agentId);",
+          "ko": "도메인이 신원 레지스트리를 지정했는데 그 agentId가 존재하지 않을 때 발생합니다."
+        },
+        {
+          "sig": "error DomainInactive(bytes32 domainId);",
+          "ko": "해당 정책 도메인이 비활성 상태일 때 발생합니다."
+        },
+        {
+          "sig": "error VerdictDenied();",
+          "ko": "decision이 거부(0)인 판정을 소비하려 할 때 발생합니다."
+        },
+        {
+          "sig": "error ExecutorMismatch(address expected, address actual);",
+          "ko": "서명 없이 직접 제출했는데 호출자가 지정된 실행자와 다를 때 발생합니다."
+        },
+        {
+          "sig": "error ExecutorAuthInvalid();",
+          "ko": "제출된 executorAuth 서명이 유효하지 않을 때 발생합니다."
+        },
+        {
+          "sig": "error VerdictExpired(uint64 expiry);",
+          "ko": "판정의 만료 시각이 지났을 때 발생합니다."
+        },
+        {
+          "sig": "error VerdictReplayed(bytes32 nullifier);",
+          "ko": "이미 소비된 니스를 다시 쓰려고 할 때 발생합니다."
+        },
+        {
+          "sig": "error PolicyRootRejected(bytes32 root);",
+          "ko": "판정이 가리키는 정책 루트가 더 이상 유효하지 않을 때 발생합니다."
+        },
+        {
+          "sig": "error InvalidProof();",
+          "ko": "영지식 증명 검증에 실패했을 때 발생합니다."
         },
         {
           "sig": "function isRootAcceptable(bytes32 domainId, bytes32 root) external view returns (bool);",
-          "ko": "주어진 루트가 현재 루트이거나 maxRootAge 안에서 아직 허용되는지 확인합니다."
+          "ko": "주어진 루트가 현재 루트이거나 maxRootAge 이내에 교체된 루트여서 아직 쓸 수 있는지 확인합니다."
+        },
+        {
+          "sig": "function policyDomain() external view returns (bytes32);",
+          "ko": "가드가 적용된 컨트랙트가 자신이 속한 정책 도메인을 알려줍니다."
         }
       ],
       "flow": {
-        "title": "판정서가 만들어져 소비되기까지",
+        "title": "판정이 소비되기까지",
         "steps": [
           {
             "label": "정책 도메인",
-            "title": "룰셋 커밋 등록",
-            "body": "룰셋의 해시(policyCommitment)를 H(domainId, version) 키로 ERC-7812 Evidence Registry에 등록합니다. 룰셋 원문은 올라가지 않습니다."
+            "title": "정책 커미트먼트 등록",
+            "body": "규칙(룰셋)의 해시를 ERC-7812 Evidence Registry에 등록해 정책 루트를 만듭니다. 규칙 내용은 공개되지 않습니다."
           },
           {
-            "label": "오프체인 정책 엔진",
+            "label": "정책 엔진(오프체인)",
             "title": "행동 평가 및 증명 생성",
-            "body": "후보 행동을 비공개 룰셋으로 평가해 decision과 policyKind를 산출하고 agentId·policyRoot·actionCommitment·executor·expiry·nullifier를 공개 입력으로 묶은 영지식증명을 만듭니다."
+            "body": "에이전트가 하려는 행동을 비밀 규칙에 대입해 평가하고 허용 여부를 담은 영지식 증명을 만듭니다."
           },
           {
             "label": "에이전트·실행자",
-            "title": "판정서 제출",
-            "body": "Verdict와 증명을 가드 컨트랙트에 직접 제출하거나, EIP-712 서명으로 relayer에게 제출을 위임합니다."
+            "title": "판정 제출",
+            "body": "실행자로 지정된 주소가 직접 제출하거나, EIP-712 서명으로 릴레이어에게 제출을 위임합니다."
           },
           {
             "label": "가드 컨트랙트",
-            "title": "정해진 9단계 검사",
-            "body": "actionCommitment를 직접 재계산해 대조하고 decision/policyKind 일치, 신원, 도메인 활성 여부, 실행자, 만료, 재생, 루트 유효성, 증명 검증을 순서대로 거칩니다."
+            "title": "검증과 소비",
+            "body": "행동 커미트먼트, 만료, 루트, 증명을 정해진 순서로 검사하고 통과하면 니스를 소각해 재사용을 막습니다."
           },
           {
             "label": "가드 컨트랙트",
-            "title": "소비 및 실행",
-            "body": "모든 검사를 통과하면 널리파이어를 소각하고 VerdictConsumed를 발생시킨 뒤 행동을 실행합니다. 이후 ERC-8004 Validation Registry에 결과를 선택적으로 기록할 수 있습니다."
+            "title": "행동 실행",
+            "body": "판정이 소비되면 실제 행동, 즉 대상 주소 호출을 실행합니다."
+          },
+          {
+            "label": "가드 컨트랙트(선택)",
+            "title": "평판 기록",
+            "body": "ERC-8004 Validation Registry에 정책 내용 없이 '통과했다'는 사실만 기록할 수 있습니다."
           }
         ]
       },
       "deep": [
         {
-          "title": "Verdict 봉투와 policyKind 네 가지 상태",
-          "body": "Verdict 구조체는 agentId, domainId, policyRoot, actionCommitment, executor, expiry, nullifier, decision, policyKind 아홉 필드로 되어 있고 전부 증명 프로그램의 공개 입력이어야 합니다. decision은 0(DENY)/1(ALLOW) 한 비트뿐이라 모든 거부를 하나로 뭉개는데, policyKind가 ALLOWED(0), DENIED(1), NOT_PERMITTED(2), COULD_NOT_EVALUATE(3) 네 상태로 세분화합니다. decision이 1이면 policyKind는 반드시 0이어야 하고 decision이 0이면 policyKind는 1·2·3 중 하나여야 하며 둘이 어긋나면 다른 어떤 검사보다 먼저 거부됩니다.",
-          "ref": "원문: Verdict envelope, Policy kind"
+          "title": "Verdict 봉투의 구조",
+          "body": "Verdict 구조체는 agentId(ERC-8004 신원 토큰 id), domainId(정책 도메인), policyRoot(판정에 쓰인 ERC-7812 EvidenceDB 루트), actionCommitment(허가 대상 행동의 커미트먼트), executor(이 판정을 쓸 수 있는 유일한 주소), expiry(만료 시각, unix seconds), nullifier(도메인 범위의 1회용 값), decision(0=거부, 1=허용), policyKind(네 가지 상태 중 어느 것인지)로 구성됩니다. 명세는 이 아홉 개 필드 전부가 증명 프로그램의 공개 입력이어야 하고 어느 필드도 비공개 증인(witness)에 둘 수 없다고 못박습니다. 공개 입력이 아니면 온체인 검증자가 그 값이 증명 내용과 실제로 일치하는지 확인할 수 없기 때문입니다.",
+          "ref": "원문: Verdict envelope"
         },
         {
-          "title": "actionCommitment와 재생 방지",
-          "body": "actionCommitment는 block.chainid, domainId, agentId, target, value, keccak256(callData), actionNonce를 abi.encode해 keccak256으로 묶은 값입니다. 가드는 실행하려는 행동으로부터 이 값을 직접 재계산해 Verdict.actionCommitment와 비교해야 하며 호출자가 넘겨준 값을 그대로 받아서는 안 됩니다. chainId는 다른 체인으로 재생되는 것을, domainId는 다른 정책 도메인으로 재생되는 것을, actionNonce는 동일 행동의 반복 재생을 막습니다.",
+          "title": "policyKind로 거부 사유를 구분",
+          "body": "decision은 1비트라 거부를 하나로 뭉개 버립니다. policyKind는 0=ALLOWED, 1=DENIED(규칙이 발동해 거부), 2=NOT_PERMITTED(어떤 규칙도 허가하지 않음), 3=COULD_NOT_EVALUATE(평가 자체가 불가능했음) 네 가지로 거부 사유를 구분합니다. decision이 1이면 policyKind는 반드시 0이어야 하고 decision이 0이면 policyKind는 1, 2, 3 중 하나여야 합니다. 이 둘이 어긋나면 다른 어떤 검사보다 먼저 되돌려야 하는데, 뒤의 검사가 먼저 걸려 버리면 불일치 자체가 관측 불가능해지기 때문입니다.",
+          "ref": "원문: Policy kind"
+        },
+        {
+          "title": "actionCommitment 계산과 재생 방지",
+          "body": "actionCommitment는 keccak256(block.chainid, domainId, agentId, target, value, keccak256(callData), actionNonce)로 계산합니다. 가드는 실제로 실행하려는 행동에서 이 값을 직접 재계산해 Verdict.actionCommitment와 비교해야 하고 호출자가 넘겨준 값을 그대로 받아들이면 안 됩니다. chainId와 domainId를 포함시켜 다른 체인이나 다른 정책 도메인에서 같은 행동이 재생되는 것을 막고 actionNonce를 에이전트별로 단조 증가시켜 동일한 행동 두 번이 같은 커미트먼트를 공유하지 않게 합니다.",
           "ref": "원문: Action commitment"
         },
         {
-          "title": "두 가지 해시 함수의 역할 분리",
-          "body": "actionCommitment와 온체인 이벤트·구조체 해싱은 EVM이 네이티브로 쓰는 keccak256만 사용합니다. 반면 ERC-7812 statement의 키/값, 정책 포함 증명, nullifier는 대상 EvidenceDB의 필드 친화적 해시 H를 쓰는데, 배포된 싱글톤 레지스트리에서는 Poseidon입니다. keccak256 다이제스트는 256비트라 H의 유한체에 그대로 맞지 않으므로, 필드 크기 조각(예: 상위/하위 128비트)으로 줄여서 넣어야 합니다.",
-          "ref": "원문: Hash functions"
-        },
-        {
-          "title": "consume의 9단계 순서 검사",
-          "body": "consume은 반드시 이 순서로 검사하고 첫 실패에서 되돌립니다. 1) decision과 policyKind 일치, 2) 도메인이 신원 레지스트리를 지정했다면 agentId 존재 여부, 3) 도메인 활성 여부, 4) decision==1, 5) 실행자 인가(msg.sender 직접 일치 또는 EIP-712 서명), 6) 만료 시각, 7) nullifier 재사용 여부, 8) policyRoot 허용 여부, 9) 증명 검증. 1번이 맨 앞인 이유는 뒤의 어떤 검사도 1번의 불일치를 가려버릴 수 있기 때문입니다.",
+          "title": "consume의 순서가 정해진 9단계 검사",
+          "body": "consume은 정해진 순서로 아홉 가지를 검사하고 첫 실패에서 되돌려야 합니다. 먼저 decision과 policyKind 일치 여부, 신원 레지스트리가 지정됐다면 agentId 존재 여부, 도메인 활성 상태를 확인하고 이어서 decision==1인지, 실행자 인가(직접 호출 또는 유효한 executorAuth 서명)가 됐는지, 만료 전인지를 본 뒤, 니스 미사용 여부와 정책 루트 유효성, 마지막으로 programKey에 대한 증명 검증까지 차례로 거칩니다. 순서가 중요한 이유는, 뒤에 오는 검사가 먼저 걸리면 앞선 불일치나 문제가 관측 불가능해지기 때문입니다.",
           "ref": "원문: Core interface"
         },
         {
-          "title": "정책마다 회로를 새로 짜지 않는 고정 인터프리터 설계",
-          "body": "정책을 회로로 직접 컴파일하면 규칙이 바뀔 때마다 검증키가 바뀌어 모든 체인에 새 검증자를 다시 배포해야 합니다. 매주 바뀌는 룰셋에는 운영상 불가능합니다. 대신 고정된 인터프리터를 증명하고 룰셋을 프라이빗 위트니스로 넘기면, programKey는 정책이 바뀌어도 그대로이고 ERC-7812 루트만 움직입니다. 인터프리터가 어떤 단일 정책보다 더 넓은 범위를 증명해야 하는 만큼 증명 비용이 커지는데, 이는 의도된 트레이드오프입니다.",
+          "title": "keccak256과 Poseidon을 구분해서 쓰는 이유",
+          "body": "이 표준은 두 해시 함수를 용도별로 엄격히 구분합니다. actionCommitment와 온체인 이벤트·구조체 해싱은 keccak256을 써서 가드가 EVM이 네이티브로 만드는 것과 같은 다이제스트를 재계산할 수 있게 합니다. 반면 ERC-7812의 statement 키·값, 정책 포함 증명, nullifier는 대상 EvidenceDB의 필드 친화적 해시 H를 써야 하는데, 배포된 싱글톤 레지스트리에서는 이것이 Poseidon입니다. 256비트 keccak256 다이제스트를 Poseidon이 쓰는 필드에 그대로 넣을 수 없으므로, 구현은 이를 두 개의 필드 크기 한도(예: 상위·하위 128비트)로 나눠 넣어야 합니다.",
+          "ref": "원문: Hash functions"
+        },
+        {
+          "title": "정책마다 회로를 새로 만들지 않는 이유",
+          "body": "정책을 회로로 직접 컴파일하면 규칙이 바뀔 때마다 새 검증 키가 나오고 이는 모든 체인에 새 검증자를 다시 배포해야 한다는 뜻입니다. 매주 바뀌는 규칙에는 운영상 불가능합니다. 대신 고정된 '인터프리터'를 증명하고 규칙 자체는 증인으로 넘기면, 정책이 바뀌어도 programKey는 그대로이고 ERC-7812 루트만 움직입니다. 그 대가로 인터프리터는 특정 규칙 하나를 위한 전용 회로보다 증명 비용이 더 비싸지는데, 명세는 증명 비용은 오프체인에서 도메인이 부담하고 검증 키 변경 비용은 온체인에서 모두가 부담한다는 점에서 이를 올바른 거래로 봅니다.",
           "ref": "원문: Rationale"
         },
         {
-          "title": "ERC-7812을 통한 정책 등록과 감사 경로",
-          "body": "정책 도메인은 룰셋 해시(policyCommitment)를 H(domainId, version) 키로 ERC-7812 Registrar를 통해 등록해야 하며 과거 버전을 덮어써서는 안 됩니다. 이 커밋값은 ERC-7812의 통상적인 블라인딩 패턴과 달리 블라인딩하지 않은 평문 해시인데, 블라인딩하면 룰셋을 쥔 당사자조차 검증할 수 없게 되어 감사 경로가 끊기기 때문입니다. 저엔트로피 룰셋은 해싱 전에 고엔트로피 솔트를 덧붙여야 합니다.",
-          "ref": "원문: Policy registration via ERC-7812"
+          "title": "실행자 바인딩, 릴레이 서명, 루트 유예기간",
+          "body": "실행자(executor)는 증명이 공개 입력으로 커밋하는 값이라서 가드의 msg.sender 검사만으로는 충분하지 않고 tx.origin도 쓸 수 없습니다. 직접 제출은 v.executor == msg.sender를 요구하고 릴레이 제출은 v.executor가 verdictDigest(v)에 대해 서명한 EIP-712 서명(ECDSA 또는 ERC-1271)을 요구합니다. 니스가 1회용이라 서명에 별도 논스가 필요 없습니다. 한편 isRootAcceptable은 루트가 현재이거나 maxRootAge 이내에 교체된 경우에만 유효하다고 보고 도메인이 폐기(DomainRevoked)되면 유예 없이 즉시 모든 루트가 거부됩니다.",
+          "ref": "원문: Core interface, Domain registry interface"
         },
         {
-          "title": "ERC-8004과의 결합, 조건부 신원 검사",
-          "body": "도메인은 Domain.identityRegistry로 ERC-8004 신원 레지스트리를 선택적으로 지정할 수 있습니다. 지정했다면 agentId는 그 레지스트리에 ownerOf로 존재해야 하고 없으면 AgentUnknown으로 거부됩니다. address(0)이면 이 검사는 전혀 수행되지 않습니다. 성공적인 consume 뒤 가드는 ERC-8004 Validation Registry에 VerdictAttestation을 기록할 수 있는데, 여기에는 artifactHash(=actionCommitment), policyRoot, mechanism(keccak256(\"zk-secret-policy\")) 등이 담기고 룰셋 내용은 절대 포함되지 않습니다.",
-          "ref": "원문: Composition with ERC-8004"
-        },
-        {
-          "title": "아직 Draft 단계인 제안",
-          "body": "이 ERC는 현재 Draft 상태이며 의존하는 ERC-7812와 ERC-8004 역시 작성 시점에 아직 Final이 아닙니다. 명세 자체는 Draft나 Review 단계에서도 성립할 수 있지만 이 표준이 Final로 올라가려면 그 두 의존 표준도 먼저 Final이 되어야 합니다. 구현자는 의존하는 두 표준의 정확한 버전을 고정해 두는 것이 권장됩니다.",
-          "ref": "원문: Dependency maturity, 메타데이터 status"
+          "title": "아직 Draft 상태인 제안",
+          "body": "이 ERC는 작성 시점 기준 status가 Draft로, 아직 커뮤니티 논의와 구현 과정에서 세부 규칙이나 인터페이스가 바뀌거나, 제안 자체가 멈출 수 있는 초기 단계입니다.",
+          "ref": "원문: 머리말(status)"
         }
       ],
       "safety": [
         {
           "title": "실행자 바인딩은 필수입니다",
-          "body": "증명 생성과 온체인 제출이 분리돼 있어 판정서가 공개 멤풀을 거치는데, executor가 증명의 공개 입력에 없으면 누구든 대기 중인 트랜잭션에서 판정서를 가져와 선점할 수 있습니다. 이 바인딩은 가드에서 msg.sender만 확인하는 것으로는 부족하며 증명 프로그램 안에서 강제돼야 하고 tx.origin 사용은 금지됩니다."
+          "body": "오프체인에서 증명을 만든 뒤 온체인에 제출하기까지 공개 멤풀을 거치므로, executor가 증명의 공개 입력으로 들어가지 않으면 누구든 대기 중인 판정을 가로채 먼저 제출할 수 있습니다. 이 바인딩은 가드의 msg.sender 검사가 아니라 증명 프로그램 내부에서 강제돼야 하고 tx.origin은 쓸 수 없습니다."
+        },
+        {
+          "title": "릴레이 제출은 괴롭힘(그리핑) 당할 수 있습니다",
+          "body": "릴레이 consume은 판정을 검증하고 니스를 소각할 뿐 행동을 실행하지 않습니다. executorAuth가 대기 중인 트랜잭션에 그대로 노출되므로, 누구나 이를 가져다 가드에 먼저 제출해 니스만 태우고 실제 행동은 실행되지 않게 만들 수 있습니다. 행동과 소비를 묶어야 하는 경우 가드로 쓰일 컨트랙트 자신을 실행자로 지정하는 편이 안전합니다."
+        },
+        {
+          "title": "영지식 증명은 판단의 공정성을 보장하지 않습니다",
+          "body": "증명은 커밋된 규칙 해석기가 이 행동에 대해 충실하게 평가되어 허용을 반환했다는 사실만 보여줍니다. 그 규칙 자체가 올바른지, 공정한지, 악의적이지 않은지는 전혀 보장하지 않습니다. 항상 허용만 하는 정책도 똑같이 유효한 증명을 만들어 냅니다."
         },
         {
           "title": "신원 검사는 조건부입니다",
-          "body": "도메인이 신원 레지스트리를 지정하지 않으면 agentId 존재 검사는 전혀 수행되지 않고 어떤 레지스트리도 발급하지 않은 id를 가진 판정서도 통과할 수 있습니다. 이렇게 소비된 뒤 기록되는 VerdictAttestation은 해석되지 않는 신원을 가리키게 됩니다."
+          "body": "도메인이 ERC-8004 신원 레지스트리를 지정한 경우에만 agentId 존재 검사가 작동합니다. 지정하지 않으면 agentId는 암호학적으로만 묶여 있을 뿐 어떤 레지스트리로도 해석되지 않는 불투명한 값으로 남습니다."
         },
         {
-          "title": "루트 유효기간은 사실상 철회 지연시간입니다",
-          "body": "maxRootAge를 0으로 두면 동기화 지연 중 판정서를 전혀 못 쓰게 되고 너무 길게 두면 이미 제거된 규칙이 maxRootAge 동안 모든 스포크 체인에서 계속 행동을 허가합니다. DomainRevoked는 이 창을 완전히 건너뛰는 비상 경로입니다."
-        },
-        {
-          "title": "영지식증명은 판단의 공정성을 증명하지 않습니다",
-          "body": "유효한 증명은 커밋된 룰셋이 성실하게 평가됐다는 사실만 증명하며 그 룰셋이 올바른지, 공정한지, 악의적이지 않은지는 전혀 보증하지 않습니다. 언제나 허용만 하는 도메인도 완벽하게 검증되는 증명을 만들어낼 수 있습니다."
-        },
-        {
-          "title": "기밀성과 책임성은 서로 긴장 관계입니다",
-          "body": "거부된 에이전트는 왜 거부됐는지 볼 수 없고 가혹하지만 올바른 적용과 틀리게 적용된 규칙을 구분할 방법이 없습니다. 블라인딩하지 않은 커밋값 덕분에 도메인이 룰셋을 감사자에게 선별 공개해 당시 커밋값과 대조시킬 수 있지만 이는 도메인이 그렇게 하기로 선택할 때만 작동합니다."
+          "title": "루트 유예기간은 사실상 폐기 지연 시간입니다",
+          "body": "maxRootAge를 0으로 두면 스포크 체인의 동기화 지연 때마다 판정이 쓸모없어지고 너무 길게 두면 이미 제거된 규칙이 그 시간만큼 계속 행동을 허가합니다. DomainRevoked만이 이 유예를 건너뛰는 비상 경로입니다."
         }
       ],
       "glossary": [
         {
-          "term": "영지식증명",
-          "def": "어떤 사실이 참임을, 그 사실을 이루는 세부 정보는 공개하지 않고 증명하는 암호 기법입니다."
+          "term": "영지식 증명",
+          "def": "어떤 명제가 참이라는 사실만 증명하고 그 외 정보는 전혀 드러내지 않는 암호 기법입니다."
         },
         {
-          "term": "정책 루트(Policy Root)",
-          "def": "ERC-7812 저장소에 등록된, 현재 유효한 정책 커밋값을 담고 있는 트리의 루트 해시입니다."
+          "term": "니스(nullifier)",
+          "def": "한 번만 쓸 수 있도록 하는 1회용 값으로, 같은 판정이 중복으로 소비되는 것을 막습니다."
         },
         {
-          "term": "널리파이어(nullifier)",
-          "def": "하나의 판정서를 딱 한 번만 쓸 수 있게 만드는 1회용 식별값입니다."
+          "term": "정책 루트",
+          "def": "ERC-7812 EvidenceDB에 등록된, 특정 시점의 정책 커미트먼트를 포함하는 트리의 루트값입니다."
         },
         {
-          "term": "커밋먼트(commitment)",
-          "def": "원본 데이터를 공개하지 않고도 나중에 그 데이터와 맞는지 대조할 수 있게 만든 해시값입니다."
+          "term": "ERC-7812 Evidence Registry",
+          "def": "블라인드 처리된 statement들의 상태를 영지식으로 증명할 수 있게 해 주는 온체인 레지스트리입니다."
         },
         {
-          "term": "가드(Guard) 컨트랙트",
-          "def": "판정서를 검증하고 소비(nullifier 소각)한 뒤에만 실제 행동 실행을 허가하는 컨트랙트입니다."
+          "term": "ERC-8004",
+          "def": "에이전트의 신원, 평판, 검증 기록을 다루는 표준입니다."
         },
         {
-          "term": "Poseidon",
-          "def": "영지식 회로 안에서 계산하기 효율적이도록 설계된, 유한체 친화적 해시 함수입니다."
+          "term": "EIP-712",
+          "def": "사람이 읽을 수 있는 구조화된 데이터에 서명하기 위한 표준 서명 포맷입니다."
         }
       ],
       "meta": {
@@ -113269,9 +113275,9 @@
         ],
         "discussionsTo": "https://ethereum-magicians.org/t/erc-8354-confidential-agent-policy-verdicts/29088"
       },
-      "sourceHash": "d8c547499dfbe8ea",
+      "sourceHash": "27700e251c89df44",
       "model": "sonnet",
-      "generatedAt": "2026-11-19T14:14:28.104Z"
+      "generatedAt": "2026-12-30T14:21:42.056Z"
     },
     {
       "number": 8356,
@@ -113546,158 +113552,137 @@
     },
     {
       "number": 8373,
-      "titleKo": "포스트퀀텀 키 바인딩과 컷오프",
+      "titleKo": "양자내성 키 결속·컷오프 표준",
       "topic": "서명·인증",
-      "summary": "고전 키(secp256k1)를 양자내성(PQ) 키와 공개적으로 시간 고정해 묶고, 검증자가 정한 기준 시점(컷오프) 이후에는 PQ 동반 서명이 없으면 거부하게 하는 서명 계층 마이그레이션 표준입니다.",
-      "why": "쇼어 알고리즘이 실용화되면 이더리움 계정과 대부분의 서명 기반 신원이 의존하는 ECDSA·Schnorr 서명을 위조할 수 있게 됩니다. 이미 기록된 과거 서명이 위험한 게 아니라, 양자 컴퓨터가 등장한 이후에 만들어지는 새 서명을 더는 신뢰할 수 없다는 게 문제입니다. 흔히 제안되는 해법인 '기존 서명 옆에 PQ 서명을 추가로 붙이자'는 방식은 구조적으로 뚫립니다. 그 추가 서명을 검증할지는 선택 사항이고, 공격자는 단순히 그 서명을 생략하면 되기 때문입니다. 생략은 정상적인 과거 이력과 구분되지 않습니다. 따라서 보안은 사전에 공개된 바인딩 선언과, 소비자가 강제하는 컷오프 규칙에 있어야 합니다. 컷오프 이후에는 PQ 동반 서명이 없는 제출물 자체를 거부해야, 생략이라는 행위 자체가 공격이 되지 않습니다.",
+      "summary": "고전 키와 포스트퀀텀(PQ) 키를 미리 결속해 공개 타임스탬프에 앵커링하고 소비자가 정한 컷오프 이후에는 PQ 동반 서명이 없으면 거부하게 해 양자컴퓨터에 의한 사후 위조를 막는 표준입니다.",
+      "why": "Shor 알고리즘은 이더리움 계정과 Web3 대부분, AI 에이전트 신원이 쓰는 ECDSA·Schnorr 서명을 깨뜨릴 수 있습니다. 반면 해시 함수는 비교적 안전해 이미 앵커링된 과거 기록 자체는 위험하지 않습니다. 진짜 위험은 양자컴퓨터가 등장한 뒤에 나오는 새로운 서명을 신뢰할 수 없게 된다는 점, 즉 사후 위조입니다. 흔히 나오는 해법인 'PQ 서명을 고전 서명 옆에 덧붙이자'는 방식은 구조적 허점이 있습니다. 추가 서명의 검증이 선택 사항이라면, 고전 키를 탈취한 위조자는 그냥 PQ 서명을 생략하면 그만이고 이는 정상적인 과거 이력과 구별되지 않기 때문입니다. 그래서 안전장치는 미리 공개된 결속과 소비자가 강제하는 컷오프에 있어야 하며 컷오프 이후 PQ 동반 서명이 없는 것 자체가 거부 사유가 되어야 합니다. ERC-8004 같은 에이전트 신원 표준도 서명 기반 식별에 의존하는 한 같은 취약점을 그대로 물려받습니다.",
       "before": [
-        "PQ 서명이 있어도 검증이 선택 사항이라 공격자가 그냥 생략하면 그만입니다",
-        "서명에 찍힌 시각은 위조될 수 있어 언제 키가 바뀌었는지 신뢰할 근거가 없습니다",
-        "키가 탈취됐을 때 복구·폐기 절차가 표준화돼 있지 않습니다"
+        "PQ 서명을 덧붙이는 방식은 검증이 선택적이라 위조자가 생략하면 정상 이력과 구별되지 않습니다.",
+        "고전 키가 양자컴퓨터로 복제되어도 과거 앵커링 기록은 안전하지만 새 서명을 신뢰할 근거가 없습니다.",
+        "서명 기반 신원 표준들이 동일한 취약점을 그대로 물려받습니다."
       ],
       "after": [
-        "바인딩 선언이 공개 타임스탬프 기판에 앵커되어 누구나 재계산해 검증할 수 있습니다",
-        "소비자가 정한 컷오프 이후에는 유효한 PQ 동반 서명이 없으면 자동으로 거부됩니다",
-        "모든 권한 판단이 조작 불가능한 앵커 시각 기준이라 서명 시각 위조가 무력화됩니다",
-        "로테이션·리보케이션·fleet 단위 복구 경로가 명세로 표준화되어 있습니다"
+        "고전 키와 PQ 키의 결속 선언이 블록체인 등 공개 타임스탬프 기록에 미리 앵커링됩니다.",
+        "소비자가 정한 컷오프 시점 이후에는 PQ 동반 서명이 없는 아티팩트는 자동으로 거부됩니다.",
+        "회전·폐기·종결 기록으로 키 결속 체인이 신원 전체에 걸쳐 관리됩니다.",
+        "보유자가 스스로 더 이른 컷오프(holder date)를 선언해 보호를 강화할 수 있습니다."
       ],
       "impact": [
         {
-          "who": "신원 홀더(에이전트·지갑 소유자)",
-          "text": "자신의 고전 키를 PQ 키에 묶는 바인딩을 만들고, 필요하면 홀더 날짜를 선언해 스스로 기준을 더 엄격하게 만들 수 있습니다."
+          "who": "사용자",
+          "text": "자신의 계정 키가 양자컴퓨터 등장 이후에도 신원으로 계속 인정받으려면 PQ 키를 미리 결속해 두어야 합니다."
         },
         {
-          "who": "검증자(소비자·서비스)",
-          "text": "자체적으로 컷오프 시점과 적용 프로필을 정해 어느 시점부터 PQ 동반 서명을 요구할지 결정합니다."
+          "who": "지갑·신원 서비스 개발자",
+          "text": "결속문 생성, 앵커링, 컷오프 검증 로직을 구현해야 합니다."
         },
         {
-          "who": "에이전트 신원 표준 구현자",
-          "text": "ERC-8004 같은 서명 기반 신원 레지스트리가 이 바인딩·컷오프 구조를 공유 마이그레이션 수단으로 쓸 수 있습니다."
+          "who": "검증자(소비자)",
+          "text": "컷오프 시점과 적용 프로파일을 미리 설정에 고정하고 모든 아티팩트에 동일하게 적용해야 합니다."
         },
         {
-          "who": "지갑·컨트랙트 개발자",
-          "text": "온체인 앵커 컨트랙트나 오프체인 검증기를 구현할 때 콘텐츠 주소 재계산, 체인 해소, 증거/결정 분리 같은 규칙을 따라야 합니다."
+          "who": "에이전트 신원 레지스트리(ERC-8004 등)",
+          "text": "서명 기반 식별을 쓰는 표준들이 이 마이그레이션 프리미티브를 공유해 쓸 수 있습니다."
         }
       ],
       "iface": [],
       "flow": {
-        "title": "바인딩-앵커-컷오프 흐름",
+        "title": "결속과 컷오프 적용 흐름",
         "steps": [
           {
-            "label": "홀더(식별자 소유자)",
-            "title": "바인딩 선언 작성",
-            "body": "고전 키와 PQ 키를 묶는 JSON 바인딩 선언문을 만들고 PQ 키로 소유 증명 서명을 겁니다."
+            "label": "보유자",
+            "title": "제네시스 결속 선언",
+            "body": "고전 키 소유자가 결속문(JSON)을 만들어 PQ 키와 연결하고 PQ 키로 서명해 소유 증명을 남깁니다."
           },
           {
-            "label": "홀더",
+            "label": "보유자",
             "title": "앵커링",
-            "body": "바인딩 선언의 콘텐츠 주소를 고전 키 주소에서 보낸 트랜잭션으로 공개 타임스탬프 기판에 기록합니다."
+            "body": "결속문의 콘텐츠 주소를 이더리움 트랜잭션 등 공개 타임스탬프 기록에 올립니다. 이 트랜잭션 자체가 고전 키 소유 증명이 됩니다."
           },
           {
-            "label": "소비자(검증자)",
+            "label": "검증자",
             "title": "컷오프 설정",
-            "body": "서비스가 받아들일 기준 시점(컷오프)과 적용 프로필을 평가 전에 미리 고정해 둡니다."
+            "body": "검증자는 아티팩트를 평가하기 전에 컷오프 시점과 적용 프로파일을 자신의 설정에 고정합니다."
           },
           {
-            "label": "소비자",
-            "title": "제출물 검증",
-            "body": "앵커 시각을 확인하고, 컷오프 이전이면 고전 서명만으로, 이후면 유효한 PQ 동반 서명이 있어야만 승인합니다."
+            "label": "검증자",
+            "title": "아티팩트 판정",
+            "body": "앵커 시각이 컷오프 이전이면 고전 서명만으로 통과시키고 이후면 유효한 PQ 동반 서명이 있어야만 통과시킵니다."
           },
           {
-            "label": "소비자",
-            "title": "결과 판정",
-            "body": "증거(verified/refuted/unverifiable)와 결정(admit/refuse)을 분리해 기록하고 적용한 컷오프와 프로필을 명시합니다."
+            "label": "보유자",
+            "title": "회전·폐기(선택)",
+            "body": "키가 바뀌면 이전 PQ 키와 새 PQ 키로 이중 서명해 체인을 잇거나, 폐기 기록으로 권한을 끝냅니다."
           }
         ]
       },
       "deep": [
         {
-          "title": "바인딩 선언과 콘텐츠 주소",
-          "body": "바인딩 선언은 schema, secp256k1_pubkey, pq_pubkey, algorithm을 반드시 담는 JSON 객체입니다. algorithm은 ML-DSA-44/65/87 또는 SLH-DSA-SHA2/SHAKE-파라미터셋 중 하나이고, pq_pubkey는 그 알고리즘의 공개키 길이만큼 소문자 16진수여야 합니다. secp256k1_pubkey는 이더리움 주소(대소문자 그대로) 또는 BIP-340 x-only 공개키 둘 중 한 형식으로만 써야 하며, 같은 키라도 형식이 다르면 다른 바인딩으로 취급됩니다. 선언문을 RFC 8785 JCS로 정규화한 뒤 sha256으로 해시한 값이 콘텐츠 주소이며, 바인딩의 유일한 식별자입니다. 검증자는 반드시 원문 바이트에서 콘텐츠 주소를 직접 재계산해야 하고, 어떤 호스팅된 사본도 그 자체로 신뢰 근거가 되지 못합니다.",
+          "title": "결속문(binding statement)과 콘텐츠 주소",
+          "body": "결속문은 schema, secp256k1_pubkey, pq_pubkey, algorithm 네 필드를 반드시 담는 JSON 객체입니다. secp256k1_pubkey는 이더리움 주소(0x+40자리 hex, 대소문자까지 해시 대상) 또는 BIP-340 x-only 공개키(64자리 소문자 hex) 형태로만 적어야 하며 pq_pubkey는 algorithm이 정한 길이의 소문자 hex입니다. 결속의 정체성은 content_address = sha256(JCS(statement))로 정의되고 JCS는 RFC 8785 JSON 정규화(키 정렬, 간결한 구분자)입니다. 검증자는 원문 바이트에서 콘텐츠 주소를 직접 재계산해야 하며 호스팅된 사본이나 매니페스트는 권한의 근거가 될 수 없습니다.",
           "ref": "원문: Binding statement, Member formats"
         },
         {
+          "title": "admission(수용) 4단계 검사",
+          "body": "pq_key_binding.v1 프로파일은 결속문을 순서대로 4가지로 검사합니다. (1) 크기: JCS(statement)가 6208바이트 이하(2×2592+1024, ML-DSA-87 최대 공개키 기준). (2) 형태: JSON 객체이고 모든 값이 문자열·정수 또는 1단계 중첩 객체인지. (3) 정규형: 원문 바이트가 정확히 JCS(statement)와 같고 모든 정수가 ±(2^53−1) 범위인지. (4) 멤버 이름: 이스케이프된 JCS 형태로 64바이트 이하인지. 하나라도 실패하면 그 결속문은 결속으로 해석되지 않습니다.",
+          "ref": "원문: Admission"
+        },
+        {
           "title": "앵커링과 소유 증명",
-          "body": "콘텐츠 주소는 신뢰받기 전에 공개적이고 타임스탬프가 찍히는 기판에 앵커되어야 합니다. 앵커 기판이 이더리움 트랜잭션이면, 그 트랜잭션은 반드시 바인딩 대상인 고전 주소에서 보내야 하고, 이 트랜잭션 자체가 고전 키 소유 증명이 됩니다. 별도의 고전 서명을 따로 요구하거나 받아들이면 안 됩니다. 제네시스 바인딩은 추가로 PQ 키로도 서명(자신의 콘텐츠 주소 또는 지정된 캐리어를 통해)되어야 해서, 두 키 중 어느 한쪽도 상대를 일방적으로 주장할 수 없습니다. 오프체인 타임스탬프 증명을 쓰는 구현은 그 증명 바이트를 공개적으로 제공해야 하며, 접근할 수 없는 증명은 컷오프를 홀더 혼자만 검증 가능한 수준으로 떨어뜨려 이 ERC를 만족하지 못합니다.",
+          "body": "결속의 콘텐츠 주소는 신뢰받기 전에 반드시 공개 타임스탬프 기록(앵커)에 올라가야 합니다. 앵커가 이더리움 트랜잭션이라면 그 트랜잭션은 반드시 결속 대상 고전 주소에서 보내야 하며 이 트랜잭션 자체가 고전 키의 소유 증명이 되어 별도의 고전 서명은 필요하지도 허용되지도 않습니다. 제네시스 결속은 추가로 PQ 키 쪽 소유 증명(자신의 콘텐츠 주소 또는 지정된 캐리어를 통한 서명)도 가져야 해서 어느 한쪽 키만으로는 결속을 주장할 수 없습니다. 오프체인 타임스탬프 증명을 쓰는 구현은 증명 바이트를 공개적으로 제공해야 하며 접근할 수 없는 증명은 컷오프를 보유자 전용 검증으로 무너뜨립니다.",
           "ref": "원문: Anchoring and proof-of-possession"
         },
         {
-          "title": "컴패니언 서명과 검증 규칙",
-          "body": "PQ 컴패니언은 원본 아티팩트의 기존 32바이트 콘텐츠 주소 위에 얹는 분리형(detached) 서명이며, 객체 안에 내장된 태그여서는 안 됩니다. 내장 태그는 id 자체를 바꿔버려 기존 앵커를 무효로 만들기 때문입니다. 모든 PQ 서명은 FIPS 204/205의 순수(pure) 검증 연산을, 길이 0의 컨텍스트 문자열로 사용해야 하고, 사전 해시 변형이나 내부 검증 연산으로 대체할 수 없습니다. 제네시스 소유 증명, 로테이션 연속성/소유, 리보케이션 권한, 컴패니언까지 5개 역할 각각에 대해 검증자가 어떤 메시지와 어떤 키를 써야 하는지 표가 고정되어 있으며, 키는 반드시 서명 봉투가 아니라 인증된 바인딩 체인에서 역할이 지정한 키를 가져와야 합니다. 지정된 조합 외의 모드·컨텍스트·역할·키로 재시도해 보는 것은 금지됩니다.",
+          "title": "동반 서명(companion)과 서명 검증 모드",
+          "body": "PQ 동반 서명은 아티팩트가 이미 쓰는 32바이트 콘텐츠 주소에 대한 분리형(detached) 서명이며 객체 안에 심는 태그 방식은 금지됩니다. 태그를 심으면 식별자 자체가 바뀌어 기존에 앵커링된 모든 기록이 고아가 되기 때문입니다. 모든 PQ 서명 검증은 FIPS 204(ML-DSA) 또는 FIPS 205(SLH-DSA)의 순수 검증 연산을 빈 컨텍스트 문자열로 사용해야 하며 프리해시 변형이나 16진수 텍스트로 바꿔치기할 수 없습니다. 제네시스 소유 증명, 회전 연속성·소유, 폐기 권한, 동반 서명, 종결 기록 등 역할마다 어떤 키로 무엇을 검증할지가 고정되어 있고 지정된 조합 외에는 다른 모드·키를 시도할 수 없습니다.",
           "ref": "원문: Companion signatures, Signature verification"
         },
         {
-          "title": "컷오프 규칙과 3가지 in-force 상태",
-          "body": "아티팩트는 앵커 시각 t를 기준으로 pre_baseline, in_force, authority_revoked 셋 중 정확히 하나로 해소됩니다. pre_baseline(아직 어떤 바인딩도 적용되기 전)은 컷오프 C보다 이전이면 고전 서명만으로 통과하고, C 이후면 거부됩니다. authority_revoked는 컷오프 전후 상관없이 무조건 거부됩니다. in_force는 t<C면 고전 서명만으로 통과하고, t≥C면 반드시 유효한 PQ 컴패니언이 있어야 통과합니다. t==C는 엄격히 '컴패니언 필요' 쪽입니다. 모든 판단은 서명에 적힌 시각이 아니라 앵커 시각만 사용합니다. 소비자는 평가를 시작하기 전에 C와 적용 프로필을 설정에 고정해야 하고, 모든 결정에 그 값을 명시해야 합니다.",
+          "title": "컷오프 규칙: pre_baseline·in_force·authority_revoked",
+          "body": "아티팩트의 결속 상태는 앵커 시각 t를 기준으로 세 가지 중 하나로 정해집니다. pre_baseline(아직 결속이 효력을 갖기 전)은 컷오프 이전이면 고전 서명만으로 통과하고 이후면 거부됩니다. authority_revoked(권한이 끝난 결속)는 시각과 무관하게 항상 거부됩니다. in_force(유효한 결속이 적용 중)는 컷오프 이전이면 통과, 이후면 그 결속의 pq_pubkey로 검증되는 유효한 동반 서명이 있어야만 통과합니다. 모든 판정은 서명이 주장하는 시각이 아니라 변조 불가능한 앵커 시각만 사용하며 소비자는 컷오프 값과 적용 프로파일을 아티팩트를 평가하기 전에 설정에 고정하고 모든 판정에 명시해야 합니다.",
           "ref": "원문: The cutoff rule"
         },
         {
-          "title": "로테이션, 리보케이션, in-force 해소",
-          "body": "바인딩들은 앵커된 체인을 이룹니다. 로테이션은 predecessor_content_address로 이전 바인딩을 가리키고 이전 PQ 키(연속성)와 새 PQ 키(소유) 양쪽의 서명을 받아야 들어갈 수 있습니다. 리보케이션은 그 리보케이션이 앵커된 시각부터만 권한을 끝내며 소급 적용되지 않습니다. 각 바인딩의 활성 경계는 B=max(앵커시각, activated_at)이고, 리보케이션 경계 R은 그 바인딩을 지목한 가장 이른 리보케이션 앵커 시각입니다. in_force 구간은 [B, R)로 반열림이며, t==R은 authority_revoked로 취급됩니다. 체인이 선형성 규칙(앵커 시각 순서, B 비감소 등)을 어기면 그 시점 이후 아티팩트는 모두 unverifiable이 됩니다. 권한은 절대 이전 바인딩으로 되돌아가지 않습니다.",
-          "ref": "원문: Rotation, revocation, and in-force resolution"
-        },
-        {
-          "title": "pq_key_binding.v2: 홀더 날짜와 as-of 해소",
-          "body": "v2 프로필은 v1에 두 가지를 더합니다. 첫째, 홀더가 바인딩 선언에 holder_cutoff(정수 Unix 초)를 선언하면, 그 선언이 앵커된 시각 A보다 늦게 앵커된 아티팩트에 한해 D=max(S,A) 시점부터 적용되고, 여러 선언 중 가장 이른 D가 홀더 날짜 H가 되어 유효 컷오프 C_eff=min(C,H)를 만듭니다. 홀더 날짜는 소비자의 컷오프를 더 늦추는 방향으로는 절대 움직이지 못하고 더 엄격하게만 만듭니다. 둘째, v2는 아티팩트를 그 앵커 시각 t 시점에 체인이 어떤 모습이었는지를 기준으로 해소합니다. 그래서 체인을 나중에 망가뜨리는 선언이 올라와도 그보다 먼저 앵커된 아티팩트들의 판정은 소급해서 바뀌지 않습니다. v1은 이 변경을 받아들이지 않고 그대로 동결됩니다.",
+          "title": "v2 프로파일의 보유자 날짜(holder_cutoff)",
+          "body": "pq_key_binding.v2는 v1에 두 가지를 더합니다. 보유자가 결속문에 holder_cutoff(정수 초)를 선언하면, 그 선언이 앵커링된 이후의 아티팩트부터 적용되어 유효 컷오프 C_eff = min(C, H)가 됩니다. 즉 보유자가 선언한 날짜는 소비자의 컷오프를 더 이르게 당길 수만 있고 늦출 수는 없습니다. v2는 또한 아티팩트를 지금이 아니라 그 아티팩트가 앵커링된 시점에 체인이 어떤 모습이었는지를 기준으로 해석합니다. v1은 발행된 그대로 고정되어 있어 holder_cutoff가 있어도 무시하고 C만 봅니다.",
           "ref": "원문: Profile pq_key_binding.v2"
         },
         {
-          "title": "복구 클래스와 fleet seed 복구",
-          "body": "종결(terminal) 선언은 두 종류로 나뉩니다. terminal_owner(고의적 은퇴)는 절대적이라 어떤 경로로도 후속 바인딩을 다시 승인받을 수 없습니다. terminal_incident(사고성 긴급 종료)는 오직 fleet 단위 seed_epoch_rotation 복구로만 해제됩니다. 이 복구는 지정된 복구 권한의 트랜잭션으로 증명되고, 교체될 새 키들을 RFC 9162 머클트리 방식의 recovery_root에 커밋해야 합니다. 후속 바인딩 승인은 종결 이력 확인, 앵커·소유 증명 확인을 거쳐, 미해제된 terminal_incident가 있으면 복구 레코드의 권한·시점 순서(t_i<t_r<t_b)·에폭·커밋 내용을 모두 검증해야만 통과합니다. 승인이 성립하면 tip 갱신과 '해제 표시' 기록은 하나의 분리 불가능한 작업으로 처리됩니다.",
-          "ref": "원문: Recovery classes"
+          "title": "회전·폐기·종결 기록과 복구",
+          "body": "결속들은 앵커링된 체인을 이룹니다. 회전은 이전 PQ 키(연속성)와 새 PQ 키(소유) 양쪽의 서명을 받아 이전 결속을 영구히 대체하며 이후로는 예전 결속으로 되돌아가지 않습니다. 폐기는 폐기 트랜잭션의 앵커 시각부터만(소급 없이) 권한을 끝냅니다. 종결 기록은 terminal_owner(절대적 은퇴)와 terminal_incident(사고 대응 정지)로 나뉘며 terminal_incident만 플릿 단위 시드 재생성(Merkle 커밋 기반) 경로로 해제될 수 있고 개별 에이전트 단위 복구로는 풀 수 없습니다. 신원의 소유권 이전(토큰 전송 등)은 회전도 폐기도 아니며 결속의 바이트·앵커를 바꾸지 않습니다.",
+          "ref": "원문: Rotation, revocation, and in-force resolution; Recovery classes"
         },
         {
-          "title": "제안 상태",
-          "body": "이 ERC는 2026-08-05에 등록된 Draft 상태 제안으로, 아직 확정되지 않았습니다. 서명 검증(D2), 멤버 포맷(D3), 복구 커밋먼트(D5) 관련 테스트 벡터가 'pending'으로 표시되어 있고, 편집자 주석에는 미병합 제안인 ERC-8231(온체인 PQ 키 등록·로테이션)과의 관계가 아직 정리되지 않았다고 명시되어 있습니다. 세부 규칙과 벡터 파일 구성은 앞으로 바뀔 수 있습니다.",
-          "ref": "원문: 메타데이터, Test Cases, 편집자 주석"
+          "title": "현재 상태: Draft",
+          "body": "이 ERC는 현재 Draft 상태로, 아직 검토·논의 중이며 세부 규칙이 바뀌거나 제안이 멈출 수 있습니다.",
+          "ref": "원문: 상단 메타데이터(status)"
         }
       ],
-      "safety": [
-        {
-          "title": "생략 공격이 핵심 위협",
-          "body": "소비자가 컷오프를 강제하지 않으면 바인딩이 존재해도 아무 소용이 없습니다. 생략 공격을 막는 건 바인딩 발행이 아니라 소비자 쪽 규칙 시행입니다."
-        },
-        {
-          "title": "앵커 접근성",
-          "body": "앵커 증명을 가져올 수 없으면 컷오프를 공개적으로 평가할 수 없습니다. 온체인 앵커가 permissionless 읽기 가능성 면에서 더 낫습니다."
-        },
-        {
-          "title": "복구 권한 키 손상은 범위 밖",
-          "body": "fleet seed 로테이션은 지정된 복구 권한의 트랜잭션으로 증명되는데, 이 복구 키 자체가 손상되는 상황은 이 ERC가 보호하는 범위에 들어가지 않습니다."
-        },
-        {
-          "title": "종결 선언의 비대칭",
-          "body": "고의적 은퇴(terminal_owner)는 절대적이지만 사고성 긴급 종료(terminal_incident)는 fleet 단위 복구로만 해제할 수 있어, 탈취된 개별 키가 스스로를 되살리는 것을 막습니다."
-        },
-        {
-          "title": "증명 시스템 내 필드 절단",
-          "body": "BN254처럼 스칼라 필드가 256비트보다 작은 증명 시스템에 다이제스트를 단일 필드 원소로 넣으면 모듈로 축소되어 온체인/오프체인 재계산이 어긋납니다. 다이제스트는 원시 바이트로 넣어야 합니다."
-        }
-      ],
+      "safety": [],
       "glossary": [
         {
-          "term": "앵커(anchor)",
-          "def": "바인딩 선언의 콘텐츠 주소를 공개적이고 변경 불가능한 타임스탬프 기판에 기록하는 행위."
+          "term": "콘텐츠 주소(content-address)",
+          "def": "결속문을 정규화한 바이트에 SHA-256을 적용한 값으로, 결속의 고유 식별자 역할을 합니다."
+        },
+        {
+          "term": "앵커링(anchor)",
+          "def": "콘텐츠 주소를 블록체인 등 공개적이고 변경 불가능한 타임스탬프 기록에 올리는 행위입니다."
         },
         {
           "term": "컷오프(cutoff)",
-          "def": "소비자가 미리 정해 두는 기준 시점으로, 이 시점 이후 앵커된 제출물은 유효한 PQ 동반 서명이 없으면 거부됩니다."
+          "def": "소비자가 미리 정하는 시점으로, 이 시점 이후의 아티팩트에는 PQ 동반 서명을 강제합니다."
         },
         {
-          "term": "콘텐츠 주소(content-address)",
-          "def": "선언문을 표준 형식(JCS)으로 직렬화한 뒤 sha256으로 해시한 값으로, 그 선언의 고유 식별자가 됩니다."
+          "term": "동반 서명(companion)",
+          "def": "기존 콘텐츠 주소에 대한 분리형 PQ 서명으로, 식별자를 바꾸지 않고 덧붙입니다."
         },
         {
-          "term": "컴패니언 서명(companion)",
-          "def": "원본 아티팩트의 콘텐츠 주소 위에 얹는 분리형(detached) PQ 서명."
+          "term": "JCS",
+          "def": "RFC 8785이 정의하는 JSON 정규화 방식으로, 키 정렬과 고정된 형식으로 동일한 바이트를 보장합니다."
         },
         {
-          "term": "in-force 바인딩",
-          "def": "특정 아티팩트의 앵커 시각 기준으로 현재 권한을 가진 것으로 해소되는 바인딩."
-        },
-        {
-          "term": "fleet seed 복구",
-          "def": "탈취된 개별 키를 비밀 시드에서 파생된 새 키들로 한꺼번에 교체하는 복구 경로."
+          "term": "ML-DSA·SLH-DSA",
+          "def": "NIST가 확정한 포스트퀀텀 전자서명 표준(각각 FIPS 204, FIPS 205)입니다."
         }
       ],
       "meta": {
@@ -113717,9 +113702,9 @@
         "requires": [],
         "discussionsTo": "https://ethereum-magicians.org/t/post-quantum-migration-for-on-chain-identity-an-anchored-key-binding-a-cutoff-verified-by-recompute-not-a-second-signature/29225"
       },
-      "sourceHash": "2e02387adfc1a788",
+      "sourceHash": "d470ad5d14b640a0",
       "model": "sonnet",
-      "generatedAt": "2026-12-16T14:13:35.496Z"
+      "generatedAt": "2026-12-30T14:27:40.176Z"
     },
     {
       "number": 8376,
