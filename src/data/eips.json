@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-31T00:51:36.644Z",
+  "updatedAt": "2026-12-31T14:16:10.116Z",
   "eips": [
     {
       "number": 1,
@@ -44559,133 +44559,133 @@
     {
       "number": 7495,
       "titleKo": "SSZ 프로그레시브 컨테이너",
-      "topic": "확장성·데이터",
-      "summary": "EIP-7495는 새 타입 ProgressiveContainer를 정의합니다. 이 타입은 SSZ 컨테이너에 필드가 추가되거나 삭제돼도 각 필드의 머클 증명 위치(gindex)가 바뀌지 않게 합니다.",
-      "why": "SSZ 컨테이너는 포크가 일어날 때마다 자주 버전이 바뀝니다. 필드 수가 2의 거듭제곱 경계를 넘거나 필드가 삭제되거나 다른 타입으로 교체되면 내부 머클 트리의 모양이 바뀌어 기존 증명 검증 로직이 깨집니다. 이런 변경이 일어나면 라이트 클라이언트, 스마트컨트랙트(EIP-4788 기반), 임베디드 기기 같은 검증자들은 의미상 달라진 게 없는 필드 때문에도 코드를 새로 배포해야 합니다. 스마트컨트랙트라면 보안위원회 승인이 필요하고 임베디드 기기라면 펌웨어 업데이트가 필요해 비용이 큽니다. ProgressiveContainer는 EIP-7916의 프로그레시브 머클 트리 구조를 써서 필드가 늘거나 줄어도 각 필드가 항상 같은 위치(gindex)에 머클화되도록 합니다.",
+      "topic": "합의·스테이킹",
+      "summary": "이더리움 합의 계층에서 쓰는 데이터 구조(SSZ 컨테이너)가 필드를 추가하거나 빼도, 각 필드의 머클 증명 위치가 바뀌지 않는 새로운 컨테이너 타입을 정의합니다.",
+      "why": "합의 계층의 데이터는 SSZ라는 방식으로 직렬화되고, 머클 트리로 묶여 특정 필드만 떼어내 증명(머클 증명)할 수 있습니다. BeaconState 같은 컨테이너에 필드가 추가되거나 삭제되면 트리 모양이 바뀌면서 기존 필드의 위치(gindex)까지 달라집니다. 그러면 라이트 클라이언트나 EIP-4788 기반 스마트컨트랙트처럼 자주 업데이트되지 않는 검증기들이 전부 새로 배포되어야 합니다. 스마트컨트랙트는 보안위원회 승인, 임베디드 기기는 펌웨어 업데이트가 필요해 비용이 큽니다. 정작 그 필드 자체의 의미가 바뀐 게 아닌데도 이런 부담이 생깁니다.",
       "before": [
-        "필드 수가 2의 거듭제곱 경계를 넘거나 필드가 삭제/교체되면 머클 트리 모양이 바뀝니다",
-        "검증자(라이트 클라이언트, 스마트컨트랙트, 임베디드 기기)가 버전마다 코드를 새로 배포해야 합니다",
-        "의미상 달라지지 않은 필드도 트리 모양이 바뀌면 증명이 깨집니다"
+        "컨테이너에 필드가 추가되거나 삭제되면 머클 트리 모양이 바뀐다",
+        "필드 개수가 2의 거듭제곱을 넘으면 기존 필드의 증명 위치(gindex)가 달라진다",
+        "검증기(라이트 클라이언트, 스마트컨트랙트, 임베디드 기기)를 매번 새로 배포해야 한다"
       ],
       "after": [
-        "ProgressiveContainer는 EIP-7916의 프로그레시브 머클 트리 구조로 필요한 만큼만 자랍니다",
-        "각 필드는 active_fields 비트 위치에 따라 버전이 달라져도 같은 gindex를 유지합니다",
-        "없는 필드는 트리에서 빈 자리로만 남고 직렬화된 바이트에는 공간을 차지하지 않습니다"
+        "ProgressiveContainer로 만든 필드는 버전이 바뀌어도 같은 gindex를 유지한다",
+        "없는 필드는 트리에서 빈 자리로 남고 직렬화 시 공간도 차지하지 않는다",
+        "active_fields 비트벡터로 필드가 실제로 있는지 없는지 구분할 수 있다"
       ],
       "impact": [
         {
-          "who": "라이트 클라이언트/증명 검증자",
-          "text": "필드가 추가되거나 삭제돼도 gindex가 유지돼 검증 로직을 다시 배포하지 않아도 됩니다"
+          "who": "라이트 클라이언트 개발자",
+          "text": "gindex가 고정되어 포크마다 증명 로직을 다시 짤 필요가 줄어듭니다."
         },
         {
-          "who": "스마트컨트랙트 개발자",
-          "text": "EIP-4788 기반 증명 검증 컨트랙트가 포크마다 보안위원회 업그레이드를 거치지 않아도 됩니다"
+          "who": "스마트컨트랙트 개발자(EIP-4788 등)",
+          "text": "필드가 추가되거나 삭제돼도 검증 로직 재배포 부담이 줄어듭니다."
         },
         {
-          "who": "임베디드 기기 펌웨어 개발자",
-          "text": "하드웨어 지갑 등에서 필드 변경 때마다 펌웨어를 업데이트할 필요가 줄어듭니다"
+          "who": "임베디드 기기·하드웨어 지갑 개발자",
+          "text": "펌웨어 업데이트 없이도 새 버전 컨테이너를 다룰 수 있습니다."
         },
         {
-          "who": "컨센서스 레이어 클라이언트 팀",
-          "text": "BeaconState 등 자주 버전이 바뀌는 컨테이너를 정의할 때 새 SSZ 타입을 구현해야 합니다"
+          "who": "합의 계층(consensus-specs) 구현팀",
+          "text": "BeaconState 같은 컨테이너를 설계할 때 이 새 타입을 쓸 수 있습니다."
         }
       ],
       "example": {
-        "title": "active_fields로 필드 위치 정하기",
+        "title": "Square와 Circle 예시로 보는 고정 위치",
         "steps": [
           {
             "label": "정의",
-            "title": "active_fields 비트 벡터 작성",
-            "body": "Square는 active_fields=[1,0,1]로 side와 color 필드만 활성화합니다."
+            "title": "두 타입 선언",
+            "body": "Square는 active_fields=[1,0,1]로 side와 color를, Circle은 [0,1,1]로 radius와 color를 선언합니다."
           },
           {
-            "label": "매핑",
-            "title": "필드 인덱스 할당",
-            "body": "side는 첫 번째 1의 위치인 필드 인덱스 0, color는 두 번째 1의 위치인 인덱스 2에 머클화됩니다."
+            "label": "위치",
+            "title": "color는 둘 다 같은 자리",
+            "body": "active_fields의 세 번째 칸(인덱스 2)이 1인 자리에 color가 들어가므로, Square와 Circle 모두 color의 gindex가 같습니다."
           },
           {
-            "label": "비교",
-            "title": "다른 컨테이너와 비교",
-            "body": "Circle은 active_fields=[0,1,1]로 radius가 인덱스 1, color가 인덱스 2에 위치해 두 타입 간 color의 gindex가 일치합니다."
-          },
-          {
-            "label": "직렬화",
-            "title": "빈 자리는 공간 차지 안 함",
-            "body": "비활성 필드는 직렬화된 바이트에 포함되지 않아 압축된 형태로 저장됩니다."
+            "label": "증명",
+            "title": "빈 자리와 값 0을 구분",
+            "body": "없는 필드는 0으로 채운 빈 칸으로 남고, 검증기는 active_fields 비트를 확인해 그 필드가 실제로 있는지 가립니다."
           }
         ]
       },
       "deep": [
         {
           "title": "ProgressiveContainer(active_fields) 정의",
-          "body": "ProgressiveContainer(active_fields)는 새 SSZ 복합 타입입니다. python dataclass 형태로 필드를 나열합니다. active_fields는 비트 벡터로, 1인 위치마다 필드가 하나씩 할당됩니다. 예를 들어 Square는 active_fields=[1,0,1]로 선언되어 side가 첫 번째 1의 자리인 필드 인덱스 0에, color가 두 번째 1의 자리인 인덱스 2에 머클화됩니다. Circle은 active_fields=[0,1,1]로 radius가 인덱스 1, color가 인덱스 2에 머클화됩니다. 두 타입 모두 color는 인덱스 2를 쓰므로 같은 필드는 컨테이너가 달라도 같은 위치를 유지합니다.",
+          "body": "active_fields는 비트벡터이고, 1인 위치마다 순서대로 필드가 하나씩 배정됩니다. 예시로 Square(active_fields=[1,0,1])는 side를 인덱스 0, color를 인덱스 2에 두고, Circle(active_fields=[0,1,1])는 radius를 인덱스 1, color를 인덱스 2에 둡니다. 두 타입 모두 color가 인덱스 2를 쓰므로 어느 버전에서도 color의 위치가 바뀌지 않습니다. 기본값은 각 필드 타입의 default value를 순서대로 나열한 것입니다.",
           "ref": "원문: Specification · ProgressiveContainer(active_fields)"
         },
         {
-          "title": "금지되는 active_fields 구성",
-          "body": "다음 네 가지는 illegal type으로 규정됩니다. 필드가 하나도 없는 ProgressiveContainer, active_fields 항목 수가 8 * BYTES_PER_CHUNK를 넘는 경우, active_fields가 0으로 끝나는 경우, active_fields의 1 개수와 실제 필드 개수가 다른 경우입니다. 필드 없는 컨테이너를 금지하는 이유는 직렬화 길이가 0이 되어 리스트에 담겼을 때 원소 길이를 구분할 수 없기 때문입니다.",
-          "ref": "원문: Specification · illegal types, Rationale · 빈 ProgressiveContainer"
+          "title": "금지되는 형태",
+          "body": "다음은 illegal type으로 규정됩니다. 필드가 하나도 없는 ProgressiveContainer, active_fields 길이가 8 * BYTES_PER_CHUNK 비트를 넘는 경우, active_fields가 0으로 끝나는 경우, active_fields 안의 1 개수와 실제 필드 개수가 다른 경우입니다.",
+          "ref": "원문: Specification · illegal types"
         },
         {
-          "title": "직렬화, 역직렬화, JSON 매핑",
-          "body": "ProgressiveContainer(active_fields)의 직렬화와 역직렬화는 기존 Container와 동일한 방식을 그대로 씁니다. 저장 바이트에는 활성 필드만 순서대로 채워지고 비활성 필드는 아무 공간도 차지하지 않습니다. JSON 매핑도 Container와 같은 object 형태로, { \"field\": ... }처럼 활성 필드만 키로 나타납니다.",
-          "ref": "원문: Specification · Serialization, Deserialization, JSON mapping"
+          "title": "직렬화·역직렬화·JSON 매핑은 기존 Container와 동일",
+          "body": "ProgressiveContainer의 직렬화와 역직렬화 방식은 기존 Container와 똑같고, 정규 JSON 매핑도 object로 동일합니다. 달라지는 부분은 뒤이은 머클화(Merkleization) 방식뿐입니다.",
+          "ref": "원문: Specification · Serialization/Deserialization/JSON mapping"
         },
         {
-          "title": "머클화와 active_fields 믹스인",
-          "body": "머클화를 위해 두 헬퍼 함수가 추가됩니다. get_active_fields(value)는 값의 active_fields를 그대로 반환하고 mix_in_active_fields(root, active_fields)는 hash(root, merkleize(pack_bits(active_fields), limit=1))을 계산합니다. 컨테이너의 hash_tree_root는 mix_in_active_fields(merkleize_progressive(field_roots), get_active_fields(value))로 정의됩니다. field_roots는 활성 위치마다 hash_tree_root(field)를, 비활성 위치마다 0으로 채운 청크를 담습니다. 이렇게 active_fields 자체를 트리에 섞어 넣기 때문에 필드가 없어도 0 값과 구분됩니다.",
+          "title": "머클화: mix_in_active_fields",
+          "body": "get_active_fields(value)는 value의 active_fields를 반환하는 헬퍼이고, mix_in_active_fields(root, active_fields)는 hash(root, merkleize(pack_bits(active_fields), limit=1))로 정의됩니다. ProgressiveContainer의 루트는 mix_in_active_fields(merkleize_progressive(field_roots), get_active_fields(value))로 계산되며, field_roots는 활성 위치마다 hash_tree_root(field), 비활성 위치마다 0으로 채운 청크로 구성됩니다. 트리 자체는 EIP-7916의 프로그레시브 머클 트리 구조(merkleize_progressive)를 씁니다.",
           "ref": "원문: Specification · Merkleization"
         },
         {
-          "title": "active_fields를 1청크로 제한한 이유",
-          "body": "active_fields는 8 * BYTES_PER_CHUNK 비트, 즉 1개 청크로 제한됩니다. 이는 리스트의 길이 믹스인과 동일한 방식으로 믹스인 로직을 단순하게 유지하면서도 실용적으로 충분하기 때문입니다. ProgressiveBitlist 형태의 대안도 검토됐지만 hash_tree_root를 반복 계산하지 않으려면 캐시를 도입해야 해서 과도한 설계로 판단해 채택하지 않았습니다. 현재 BeaconState도 필드가 약 40개 수준이라 한도에 크게 못 미치며 한도에 다다르면 more라는 필드에 ProgressiveContainer를 중첩해 확장할 수 있습니다.",
+          "title": "머클 증명 확장",
+          "body": "get_elem_type은 필드 타입을 반환하고 chunk_count는 progressive container에 쓰이지 않습니다. get_item_position은 active_fields에서 그 필드가 몇 번째 1인지를 찾아 해당 청크 위치를 정합니다. get_generalized_index는 필드 경로와, active_fields 비트벡터 자체를 가리키는 경로 요소 '__active_fields__'(root * 2 + 1 위치)를 처리합니다. 어떤 필드가 활성 상태인지에 결과가 좌우되는 검증기는 그 필드 위치에 해당하는 active_fields 비트가 설정돼 있는지 확인해야 합니다(SHOULD).",
+          "ref": "원문: Specification · Merkle proofs"
+        },
+        {
+          "title": "8 * BYTES_PER_CHUNK 비트로 제한한 이유",
+          "body": "이 제한은 구현을 단순하게 유지하고, 리스트 길이를 믹스인하는 방식과 일관되며, 현실적으로 충분하다고 봅니다. BeaconState는 현재 약 40개 필드를 쓰는 수준입니다. 대안으로 ProgressiveBitlist 믹스인도 검토했으나, hash_tree_root 반복 계산을 피하려면 캐시가 사실상 필요해져 과도한 설계라고 판단해 채택하지 않았습니다. 필드가 더 필요해지면 중첩된 ProgressiveContainer를 담는 'more' 필드를 추가하는 방식으로 확장할 수 있습니다.",
           "ref": "원문: Rationale · Why is active_fields limited to 8*BYTES_PER_CHUNK bits?"
         },
         {
-          "title": "Optional 타입은 아직 없음",
-          "body": "현재 기능에서는 Optional[type]이 필요하지 않아 이번 EIP에서는 다루지 않고 향후 별도 EIP로 미뤘습니다. active_fields 비트 벡터를 확장해 필드의 선택적 존재 여부까지 표시하는 방향과, 비어 있는 자리가 많은 리스트를 위한 직렬화 방식은 앞으로 더 검토해야 할 과제로 남아 있습니다.",
-          "ref": "원문: Rationale · Optional[type]?"
+          "title": "빈 컨테이너 금지와 Optional 보류",
+          "body": "필드가 없는 ProgressiveContainer는 직렬화 길이가 0이 되어, 그런 컨테이너의 리스트에서는 각 원소의 길이를 구분할 수 없게 되므로 금지됩니다. Optional[type] 지원은 현재 어떤 기능에도 필요하지 않아 이후의 별도 EIP로 미뤘습니다. active_fields 비트벡터를 옵셔널리티 표시에도 쓰도록 확장하는 아이디어는 있지만, 희소(sparse) 리스트의 직렬화 방식도 추가로 연구가 필요합니다.",
+          "ref": "원문: Rationale · Why is empty ProgressiveContainer illegal? / Optional[type]?"
         },
         {
-          "title": "보안 고려사항과 현재 상태",
-          "body": "라이트 클라이언트 기반 검증자나 EIP-4788을 이용하는 스마트컨트랙트는 이더리움 본체와 같은 속도로 업데이트되지 않습니다. 이후 포크에서 필드가 삭제되더라도 active_fields 믹스인 덕분에 이런 검증자들은 필드가 아예 없는 경우와 값이 0인 경우를 구분할 수 있습니다. active_fields가 없다면 두 경우의 hash_tree_root가 충돌해 구분이 불가능해집니다. 이 EIP는 현재 Last Call 단계이고 last-call-deadline은 2026-12-31입니다. EIP-7916을 선행 조건으로 하므로 Final 전까지 세부 내용이 바뀔 수 있습니다.",
-          "ref": "원문: Security Considerations; 메타데이터 status, last-call-deadline, requires"
+          "title": "보안: 삭제된 필드와 값 0의 구분, requires 관계",
+          "body": "라이트 클라이언트나 EIP-4788 기반 스마트컨트랙트 같은 검증기는 이더리움 본체만큼 자주 업데이트되지 않습니다. 미래의 포크가 필드를 삭제해도 active_fields 믹스인 덕분에 이런 검증기가 '필드가 원래 없음'과 '필드 값이 0임'을 구분할 수 있습니다. active_fields 믹스인이 없다면 두 경우의 hash_tree_root가 충돌해 버립니다. 비활성 위치에 대한 증명도 해당 위치를 0으로 채운 청크로 두고 루트에 대해 정상적으로 검증됩니다. 이 EIP는 EIP-7916이 정의하는 프로그레시브 머클 트리 구조를 requires로 전제합니다. 현재 상태는 Last Call입니다.",
+          "ref": "원문: Security Considerations"
         }
       ],
       "glossary": [
         {
           "term": "SSZ",
-          "def": "이더리움 컨센서스 레이어에서 쓰는 데이터 직렬화 및 머클화 표준(Simple Serialize)입니다."
+          "def": "이더리움 합의 계층에서 데이터를 직렬화하고 머클화하는 표준 방식(Simple Serialize)입니다."
         },
         {
-          "term": "gindex",
-          "def": "머클 트리에서 특정 데이터 조각의 위치를 가리키는 일반화된 인덱스입니다."
+          "term": "제너럴라이즈드 인덱스(gindex)",
+          "def": "머클 트리 안에서 특정 데이터가 있는 위치를 가리키는 고유 번호입니다."
         },
         {
           "term": "머클 증명",
-          "def": "전체 데이터를 공개하지 않고도 특정 값이 트리에 포함돼 있음을 증명하는 방법입니다."
+          "def": "전체 데이터를 다 갖지 않아도 어떤 값이 트리에 포함돼 있음을 증명하는 방법입니다."
         },
         {
           "term": "프로그레시브 머클 트리",
-          "def": "EIP-7916이 정의한, 원소 수에 맞춰 필요한 만큼만 자라는 머클 트리 구조입니다."
+          "def": "필드 개수가 늘어나도 트리 구조를 통째로 다시 짜지 않고 점진적으로 커지도록 만든 트리 구조로, EIP-7916에서 정의합니다."
         },
         {
           "term": "active_fields",
-          "def": "ProgressiveContainer에서 어떤 필드가 활성 상태인지 표시하는 비트 벡터입니다."
+          "def": "컨테이너 안의 어느 필드가 실제로 존재하는지를 나타내는 비트벡터입니다."
         },
         {
           "term": "라이트 클라이언트",
-          "def": "전체 블록체인 데이터를 다운로드하지 않고 증명만으로 상태를 검증하는 클라이언트입니다."
+          "def": "전체 블록체인 데이터를 내려받지 않고 증명만으로 상태를 확인하는 클라이언트입니다."
         }
       ],
       "related": [
         {
           "number": 7916,
-          "note": "ProgressiveContainer가 의존하는 프로그레시브 머클 트리 구조를 정의하는 선행 EIP입니다."
+          "note": "ProgressiveContainer가 쓰는 프로그레시브 머클 트리 구조를 정의하며, 이 EIP는 이를 requires로 전제합니다."
         },
         {
           "number": 4788,
-          "note": "업데이트 속도가 느린 스마트컨트랙트 기반 검증자의 예시로 본문에 언급됩니다."
+          "note": "라이트 클라이언트·스마트컨트랙트가 BeaconState 루트를 검증하는 예시로 본문에 언급됩니다."
         }
       ],
       "meta": {
@@ -44704,9 +44704,9 @@
         ],
         "discussionsTo": "https://ethereum-magicians.org/t/eip-7495-ssz-progressivecontainer/15476"
       },
-      "sourceHash": "595ab86f4defc8b3",
+      "sourceHash": "0618f089e449cddd",
       "model": "sonnet",
-      "generatedAt": "2026-12-17T14:10:28.576Z"
+      "generatedAt": "2026-12-31T14:10:25.065Z"
     },
     {
       "number": 7503,
@@ -51049,138 +51049,143 @@
     },
     {
       "number": 7688,
-      "titleKo": "미래 호환 합의 데이터 구조",
+      "titleKo": "포워드 호환 합의 데이터 구조",
       "topic": "합의·스테이킹",
-      "summary": "비콘체인의 Attestation·ExecutionPayload·BeaconState 등 핵심 데이터 구조를 ProgressiveContainer·ProgressiveList로 바꿔, 포크가 바뀌어도 머클 증명 검증기가 깨지지 않게 합니다.",
-      "why": "비콘체인 데이터는 SSZ Container로 정의되고 이 구조를 머클 트리로 묶어 특정 필드만 떼어내 증명할 수 있습니다. 예를 들어 스테이킹 풀 스마트컨트랙트는 검증자의 slashed 필드만 떼어서 슬래싱 여부를 확인합니다. 포크마다 필드가 추가되거나 삭제되면 머클 트리 모양이 바뀌어 기존 검증기가 더 이상 올바른 gindex로 증명을 읽지 못합니다. 그러면 스마트컨트랙트, 하드웨어 월렛, 모바일 OS처럼 이더리움 포크 일정과 따로 움직이는 소프트웨어는 매번 업데이트해야 합니다. 또한 List·Bitlist의 용량 제한이 SSZ 스키마에 고정돼 있어 트랜잭션 개수 제한 같은 값을 바꾸려면 타입 자체를 바꿔야 했습니다.",
+      "summary": "비콘체인의 핵심 데이터 구조를 포워드 호환 가능한 ProgressiveContainer·ProgressiveList로 바꿔, 포크가 바뀌어도 기존 머클 증명 검증기가 깨지지 않게 합니다.",
+      "why": "이더리움 합의계층은 SSZ Container로 데이터를 직렬화하고 머클화합니다. 이 머클 트리 모양은 필드가 추가되거나 빠지는 포크가 올 때마다 바뀝니다. 그래서 탈중앙화 스테이킹 풀의 스마트컨트랙트나 하드웨어 지갑처럼 머클 증명을 검증하는 외부 프로그램은 이더리움 포크 일정에 맞춰 계속 업데이트해야 했습니다. 또한 List 타입의 용량 한도가 스키마 자체에 박혀 있어서 트랜잭션 개수나 검증 가능한 서명 수 같은 운영 한도를 바꾸려면 데이터 타입과 증명 구조까지 함께 바꿔야 했습니다. 이 EIP는 자주 바뀌는 구조를 포워드 호환 가능한 형태로 옮겨 이 문제를 줄입니다.",
       "before": [
-        "Container 머클화 방식이 포크마다 달라져 검증기가 깨짐",
-        "List·Bitlist 용량 제한이 SSZ 스키마에 고정됨",
-        "트랜잭션 개수(최대 100만)·크기(최대 1GB) 제한이 타입 자체에 박혀 있음"
+        "포크마다 Container 구조가 바뀌면 외부 검증기도 따라서 업데이트해야 합니다",
+        "List 용량이 SSZ 스키마에 고정되어 있어 운영 한도를 바꾸려면 타입 자체를 바꿔야 합니다",
+        "트랜잭션 개수 상한 100만 건, 트랜잭션 크기 상한 1GB가 타입에 그대로 박혀 있습니다"
       ],
       "after": [
-        "ProgressiveContainer가 필드마다 고정 gindex를 부여해 포크를 넘어도 증명이 유지됨",
-        "ProgressiveList·ProgressiveBitlist로 용량 제한이 런타임 체크로 분리됨",
-        "트랜잭션 개수·크기 제한을 스키마 변경 없이 미래 EIP가 조정 가능"
+        "ProgressiveContainer로 바뀐 필드는 고정된 gindex를 받아 포크가 지나도 증명이 깨지지 않습니다",
+        "ProgressiveList·ProgressiveBitlist로 바뀐 목록은 용량 한도를 런타임 체크로 분리해 나중에 조정할 수 있습니다",
+        "MAX_TRANSACTIONS_PER_PAYLOAD, MAX_BYTES_PER_TRANSACTION 같은 타입 고정 한도가 사라집니다"
       ],
       "impact": [
         {
-          "who": "스테이킹 풀 등 스마트컨트랙트 개발자",
-          "text": "slashed 필드 같은 특정 필드만 증명하는 검증 로직을 이더리움 포크 일정에 맞춰 매번 고치지 않아도 됩니다."
+          "who": "스테이킹 풀·검증 스마트컨트랙트 개발자",
+          "text": "머클 트리 모양이 바뀌므로 검증 로직을 새 구조에 맞게 업데이트해야 합니다"
         },
         {
-          "who": "클라이언트 구현 팀",
-          "text": "Attestation, ExecutionPayload, BeaconState 등 주요 타입을 ProgressiveContainer·ProgressiveList로 재정의하고 머클화 로직을 수정해야 합니다."
+          "who": "하드웨어 지갑·모바일 OS 개발자",
+          "text": "오프체인에서 머클 증명을 검증하는 코드도 새 트리 구조를 지원해야 합니다"
         },
         {
-          "who": "하드웨어 월렛·모바일 월렛 개발자",
-          "text": "이더리움 포크 주기와 다른 업데이트 일정으로도 기존 Merkle proof 검증 코드를 계속 쓸 수 있습니다."
+          "who": "합의클라이언트 개발팀",
+          "text": "Attestation, ExecutionPayload, BeaconState 등 다수 타입을 ProgressiveContainer/ProgressiveList로 재정의해야 합니다"
         },
         {
-          "who": "검증자(밸리데이터) 운영자",
-          "text": "직렬화와 네트워크 메시지 크기 제한은 그대로이므로 직접적인 운영 변화는 크지 않습니다."
+          "who": "검증자(validator)",
+          "text": "Validator 타입 자체는 그대로 유지되어 직접 영향은 적지만, 전체 상태 구조 변경에 따른 클라이언트 업그레이드는 적용받습니다"
         }
       ],
       "example": {
-        "title": "슬래싱 증명이 포크를 넘어 살아남는 과정",
+        "title": "필드 변경이 포크를 넘어도 깨지지 않는 과정",
         "steps": [
           {
-            "label": "포크 1",
-            "title": "필드 정의",
-            "body": "비콘체인이 Validator의 slashed 필드를 포함한 타입을 ProgressiveContainer로 정의하고 active_fields로 각 필드에 고정 gindex를 부여합니다."
+            "label": "변환",
+            "title": "ProgressiveContainer로 전환",
+            "body": "기존 Foo 타입의 두 필드 a, b를 active_fields=[1,1]인 ProgressiveContainer로 바꿉니다. 각 필드는 고정된 gindex를 받습니다."
           },
           {
-            "label": "검증기 배포",
-            "title": "스마트컨트랙트가 증명 검증",
-            "body": "스테이킹 풀 스마트컨트랙트가 slashed 필드의 gindex로 Merkle proof를 검증하는 로직을 배포합니다."
+            "label": "필드 추가",
+            "title": "새 포크에서 필드 추가",
+            "body": "다음 포크가 필드 c를 추가하면 active_fields 끝에 1을 덧붙입니다. a, b의 gindex는 그대로 유지됩니다."
           },
           {
-            "label": "포크 2",
-            "title": "필드 추가·삭제",
-            "body": "새 포크가 끝에 필드를 추가하거나 active_fields 비트를 0으로 바꿔 필드를 제거해도, 기존 slashed 필드의 gindex는 그대로 유지됩니다."
+            "label": "필드 제거",
+            "title": "필드 제거 시",
+            "body": "a가 더 이상 쓰이지 않으면 해당 active_fields 비트를 0으로 바꿉니다. 이름 a는 다른 타입으로 재사용할 수 없습니다."
           },
           {
-            "label": "결과",
-            "title": "검증기 코드 변경 불필요",
-            "body": "스마트컨트랙트나 하드웨어 월렛의 검증 로직은 수정 없이 계속 동작합니다."
+            "label": "검증",
+            "title": "기존 검증기 동작",
+            "body": "slashed 같은 필드만 검증하는 외부 검증기는 c 추가나 a 제거와 무관하게 계속 동작합니다."
           }
         ]
       },
       "deep": [
         {
-          "title": "Container → ProgressiveContainer 전환 규칙",
-          "body": "포크를 거치며 바뀔 것으로 예상되는 Container 타입은 ProgressiveContainer(active_fields=[1] * len(type.fields()))로 다시 정의됩니다. 이후 포크에서 필드를 추가하면 active_fields 끝에 1을 덧붙이고 필드를 제거하면 해당 비트를 0으로 바꿉니다. 필드 이름과 위치는 한번 부여되면 고정 gindex를 갖게 되어 재사용할 수 없습니다. CompatibleUnion[fork_1.Foo, fork_2.Foo, ...] 같은 타입으로 포크 간 호환 규칙을 테스트 프레임워크에서 강제하는 것이 권장됩니다.",
+          "title": "Container를 ProgressiveContainer로 바꾸는 규칙",
+          "body": "포크를 거치며 필드가 늘거나 줄 가능성이 있는 Container는 active_fields=[1] * 필드 개수인 ProgressiveContainer로 다시 정의합니다. 예를 들어 필드 a, b를 가진 Foo 타입은 active_fields=[1,1]로 바뀝니다. 이 과정에서 각 필드는 이후 포크에서도 그대로 유지되는 고정 gindex를 받습니다. 이후 포크가 필드를 추가하면 active_fields 끝에 1을 덧붙이고 필드를 더 이상 쓰지 않으면 해당 비트를 0으로 바꿉니다. 한번 쓰인 필드 이름은 다른 타입을 가리키도록 재사용할 수 없습니다. 테스트 프레임워크에서는 여러 포크의 같은 타입을 묶는 CompatibleUnion으로 호환성을 확인하도록 권장합니다.",
           "ref": "원문: Specification · Container conversion"
         },
         {
-          "title": "List·Bitlist → ProgressiveList·ProgressiveBitlist 전환",
-          "body": "용량이 크거나 포크마다 바뀌어온 List·Bitlist 타입은 ProgressiveList·ProgressiveBitlist로 다시 정의됩니다. 용량 제한은 더 이상 SSZ 스키마에 고정되지 않고 애플리케이션 로직이 런타임에 적절한 한도를 확인해야 합니다. 리스트에 원소가 몇 개 들어가든 각 원소에는 변하지 않는 고정 gindex가 부여됩니다.",
+          "title": "List·Bitlist의 용량 한도를 런타임으로 분리",
+          "body": "용량이 사실상 거의 도달하지 않거나 포크마다 바뀌어온 List, Bitlist 타입은 ProgressiveList, ProgressiveBitlist로 바꿉니다. 이렇게 바뀐 목록도 각 원소는 원소 개수와 무관하게 유지되는 고정 gindex를 받습니다. 대신 실제 허용 개수 체크는 애플리케이션 로직이 런타임에 하도록 넘깁니다. 즉 이전에는 List[Transaction, 1048576]처럼 한도가 타입 선언에 박혀 있었다면, 이제는 타입은 한도 없이 정의되고 한도 자체는 이후 EIP가 데이터 타입이나 머클 증명을 건드리지 않고도 조정할 수 있는 별도 규칙이 됩니다.",
           "ref": "원문: Specification · List[type, N] / Bitlist conversion"
         },
         {
-          "title": "네트워크 메시지 크기 제한은 그대로 유지",
-          "body": "각 libp2p gossip 토픽과 req/resp 청크 타입마다 전환 전 용량에서 유도한 최대 비압축 직렬화 메시지 크기 상수를 정의하는 것이 권장됩니다. 가변 크기 메시지에 대해 별도 상수가 없으면 MAX_PAYLOAD_SIZE가 적용됩니다. 직렬화 방식과 gossipsub 크기 제한에 따른 메시지 거부 동작은 이 EIP로 바뀌지 않습니다.",
+          "title": "네트워크 메시지 크기 한도는 그대로",
+          "body": "직렬화 방식과 libp2p 가십·요청응답 메시지의 최대 크기 제한은 이번 EIP로 바뀌지 않습니다. 변환 전 타입이 가졌던 용량을 기준으로, 영향받는 각 메시지 타입마다 최대 비압축 직렬화 크기를 나타내는 상수를 따로 정의하도록 권장합니다. 가변 크기 메시지인데 이런 상수가 없는 경우에는 기존의 MAX_PAYLOAD_SIZE가 그대로 적용됩니다. 이로써 타입 선언에서 용량 정보가 빠지더라도, 메시지 크기 기준의 거부 동작은 이전과 동일하게 유지됩니다.",
           "ref": "원문: Specification · Network message size bounds / Security Considerations"
         },
         {
-          "title": "전환 대상 타입 목록",
-          "body": "Attestation(aggregation_bits를 ProgressiveBitlist로), IndexedAttestation(attesting_indices를 ProgressiveList로), ExecutionPayloadHeader, ExecutionPayload(transactions·withdrawals를 ProgressiveList로, MAX_TRANSACTIONS_PER_PAYLOAD 100만 제한 해제), Transaction(ProgressiveByteList로, MAX_BYTES_PER_TRANSACTION 1GB 제한 해제), ExecutionRequests, BeaconBlockBody, BeaconState의 validators·balances 등 다수 필드, blob_kzg_commitments·kzg_proofs·column 필드가 모두 ProgressiveContainer 또는 ProgressiveList·ProgressiveBitlist·ProgressiveByteList로 바뀝니다.",
+          "title": "ProgressiveContainer로 바뀌는 주요 타입들",
+          "body": "Attestation(aggregation_bits를 ProgressiveBitlist로), IndexedAttestation(attesting_indices를 ProgressiveList로), ExecutionPayloadHeader, ExecutionPayload(transactions·withdrawals를 ProgressiveList로, 트랜잭션 개수 상한 100만 건 폐지), Transaction(ProgressiveByteList로, 트랜잭션 크기 상한 1GB 폐지), ExecutionRequests, BeaconBlockBody, BeaconState의 validators·balances 등 다수 필드, 그리고 blob_kzg_commitments·kzg_proofs·column 필드가 모두 ProgressiveContainer 또는 ProgressiveList 계열로 바뀝니다. 직렬화 방식 자체는 그대로이고 머클화 방식만 바뀝니다.",
           "ref": "원문: Specification · Converted types"
         },
         {
-          "title": "Validator는 그대로 Container로 남음",
-          "body": "Validator 타입은 의도적으로 Container로 유지됩니다. 제네시스 이후 한 번도 바뀌지 않았고 양자내성 전환 전까지 변경이 예상되지 않으며 양자내성 전환은 해시 함수 자체를 바꿀 수 있어 ProgressiveContainer 여부와 무관하게 기존 증명을 무효화할 수 있습니다. 또한 ProgressiveContainer로 바꾸면 검증자 수백만 명 규모로 해싱 오버헤드가 늘어납니다.",
+          "title": "안 바뀌는 타입들(Immutable types)",
+          "body": "Slot, Epoch, Validator, AttestationData, Withdrawal 등 ProgressiveContainer 정의 안에서 쓰이는 하위 타입들은 ProgressiveContainer가 아니라 기존처럼 고정된 머클화를 유지합니다. 이후 포크에서 이런 타입을 호환되지 않는 방식으로 바꿔야 한다면, 기존 이름을 재사용하지 않고 새 타입을 새 필드 이름으로 도입해야 합니다.",
+          "ref": "원문: Specification · Immutable types"
+        },
+        {
+          "title": "Validator를 그대로 둔 이유",
+          "body": "Validator 타입은 이번에도 일반 Container로 남습니다. 제네시스 이후 한 번도 바뀐 적이 없어 양자내성 전환 전까지는 바뀔 일이 없을 것으로 봅니다. 또 양자내성 전환 자체가 새로운 해시 함수를 들여올 가능성이 있는데, 그렇게 되면 ProgressiveContainer 여부와 무관하게 기존 머클 증명이 어차피 무효가 되므로, 그때 가서 구조를 자유롭게 다시 짜면 됩니다. 반면 지금 ProgressiveContainer로 바꾸면 검증자 수만큼, 즉 수백만 번 늘어나는 해싱 오버헤드가 당장 추가됩니다.",
           "ref": "원문: Rationale · Validator container"
         },
         {
-          "title": "historical_roots·historical_summaries는 이번에 건너뜀",
-          "body": "historical_roots는 Capella 이후 고정되어 있고 historical_summaries는 hash_tree_root를 직접 사용하는 검증기들이 있어 지금 전환하면 불필요한 혼란이나 기존 검증기 파손을 일으킬 수 있습니다. 이 두 누적기를 하나로 통합하는 작업은 향후 별도 EIP가 다룰 수 있습니다.",
-          "ref": "원문: Rationale · History accumulators"
+          "title": "과거 데이터와 하위 호환성",
+          "body": "ProgressiveContainer·ProgressiveList는 직렬화 방식은 그대로지만 hash_tree_root 계산 방식, 즉 머클화는 바뀝니다. 그래서 이 EIP 이전 시점의 과거 데이터를 다루는 검증기는 예전 머클화 방식도 계속 지원해야 합니다. 또 스테이킹 풀 스마트컨트랙트, 하드웨어 지갑처럼 머클 증명을 검증하는 기존 구현체들은 새 트리 모양을 지원하도록 업데이트가 필요합니다.",
+          "ref": "원문: Rationale · Retroactive application / Backwards Compatibility"
         },
         {
-          "title": "불변 타입과 과거 데이터 호환",
-          "body": "Slot, Epoch, Validator, AttestationData, Checkpoint 등 ProgressiveContainer 정의에 쓰이는 보조 타입들은 불변 머클화를 갖는 것으로 간주됩니다. 이런 타입을 호환되지 않게 바꿔야 한다면 새 필드 이름으로 새 타입을 정의해야 합니다. 직렬화 방식은 바뀌지 않지만 머클화와 hash_tree_root는 바뀌므로, 이 EIP 이전 과거 데이터를 처리하는 검증기는 기존 머클화 방식도 계속 지원해야 합니다. 스마트컨트랙트와 하드웨어 월렛의 기존 Merkle proof 검증기는 새 트리 구조에 맞춰 업데이트가 필요합니다. 이 EIP는 2026-12-01 기준 Last Call 상태이며 last-call 마감일은 2026-12-31입니다.",
-          "ref": "원문: Specification · Immutable types / Rationale · Retroactive application / Backwards Compatibility"
+          "title": "포크 포함 논의와 현재 상태",
+          "body": "글램스테르담 관련 콜에서 EIP-7688 포함 여부는 여러 차례 보류됐습니다. 06.08 ACDT #82에서는 EPBS 데브넷이 최소 주말 이상 안정될 때까지 미루기로 했고 06.22 ACDT #84에서도 devnet-7 포함 여부를 결정하지 못했습니다. 06.25 ACDC #181에서 CFI 상태로 데브넷-7 목표를 유지했고 이후 06.29 ACDT #85에서 글램스테르담 devnet-7의 합의계층(CL)에 EIP-7688을 포함하기로 확정했습니다. 실행계층(EL)은 이 데브넷에서 새 EIP 없이 기존 EIP의 미세조정만 다루기로 했습니다. 원문 상태는 Last Call이며 라스트콜 마감일은 2026-12-31로 적혀 있어, 최종 확정 전 단계입니다.",
+          "ref": "콜 기록: 06.08 ACDT #82, 06.22 ACDT #84, 06.25 ACDC #181, 06.29 ACDT #85"
         }
       ],
       "glossary": [
         {
-          "term": "SSZ (Simple Serialize)",
-          "def": "이더리움 합의 계층 데이터를 직렬화하고 머클 트리로 묶는 방식"
+          "term": "SSZ",
+          "def": "Simple Serialize. 이더리움 합의계층이 데이터를 직렬화하고 머클화하는 방식"
         },
         {
-          "term": "머클화 (Merkleization)",
-          "def": "데이터를 머클 트리로 구성해 특정 필드만 떼어 증명할 수 있게 만드는 과정"
+          "term": "머클화",
+          "def": "데이터를 머클 트리로 구성해 일부분만 떼어내도 전체 데이터와의 연결을 증명할 수 있게 하는 과정"
         },
         {
-          "term": "gindex (Generalized Index)",
-          "def": "머클 트리에서 특정 필드나 원소의 위치를 가리키는 고정 번호"
+          "term": "gindex",
+          "def": "머클 트리 안에서 특정 노드의 위치를 가리키는 고정된 번호"
         },
         {
           "term": "ProgressiveContainer",
-          "def": "필드가 늘거나 줄어도 기존 필드의 머클 트리 위치가 바뀌지 않는 컨테이너 타입"
+          "def": "필드가 늘거나 줄어도 기존 필드의 머클 증명이 깨지지 않도록 설계된 포워드 호환 컨테이너 타입"
         },
         {
-          "term": "ProgressiveList / ProgressiveBitlist",
-          "def": "용량 제한을 스키마가 아니라 런타임에서 확인하는 리스트·비트리스트 타입"
+          "term": "ProgressiveList",
+          "def": "원소 개수 한도를 타입이 아니라 런타임 체크로 분리한 포워드 호환 리스트 타입"
         },
         {
-          "term": "슬래싱 (slashing)",
-          "def": "검증자가 규칙을 어겼을 때 예치금 일부를 깎는 벌칙"
+          "term": "Bitlist",
+          "def": "참거짓 비트들을 가변 길이로 담는 SSZ 목록 타입"
         }
       ],
       "related": [
         {
           "number": 7495,
-          "note": "ProgressiveContainer를 정의하는 선행 EIP로, 이 EIP가 그 구조를 합의 데이터에 적용합니다."
+          "note": "ProgressiveContainer 자체를 정의하는 EIP"
         },
         {
           "number": 7916,
-          "note": "ProgressiveList를 정의하는 선행 EIP로, 이 EIP가 그 구조를 합의 데이터에 적용합니다."
+          "note": "ProgressiveList를 정의하는 EIP"
         },
         {
           "number": 7607,
-          "note": "이 EIP가 함께 적용되기 위해 요구하는 선행 EIP입니다(원문에 세부 설명 없음)."
+          "note": "이 EIP가 전제로 요구하는 선행 스펙"
         }
       ],
       "meta": {
@@ -51201,9 +51206,9 @@
         ],
         "discussionsTo": "https://ethereum-magicians.org/t/eip-7688-forward-compatible-consensus-data-structures/19673"
       },
-      "sourceHash": "4b2ddbec0dc76024",
+      "sourceHash": "682e495c3c4ac126",
       "model": "sonnet",
-      "generatedAt": "2026-12-01T14:30:43.474Z"
+      "generatedAt": "2026-12-31T14:07:27.196Z"
     },
     {
       "number": 7691,
@@ -62838,124 +62843,123 @@
       "number": 7916,
       "titleKo": "SSZ 점진적 리스트",
       "topic": "확장성·데이터",
-      "summary": "SSZ 데이터 구조에 새로운 머클트리 모양을 도입해, 리스트가 작을 때 불필요한 해시 계산을 줄이고 리스트 크기가 달라져도 각 항목의 증명 위치를 그대로 유지합니다.",
-      "why": "지금 쓰이는 List[type, N]은 리스트를 만들 때 최대 용량 N을 미리 정해야 합니다. 실제로는 N보다 훨씬 적은 원소만 담기는 경우가 많아, 쓰지 않는 칸까지 제로 패딩해서 해시를 계산하느라 수십 번의 해시 연산이 낭비됩니다. 거래(Transaction)처럼 리스트 안에 리스트가 중첩되면 이 낭비는 더 커집니다. N 값 자체도 미래의 쓰임을 넉넉히 예상해 임의로 크게 잡는 경우가 많아 더 비효율적입니다. 더 큰 문제는 따로 있습니다. 포크를 거치며 N이 바뀌면(예: MAX_ATTESTER_SLASHINGS_ELECTRA) 리스트 안 항목을 가리키는 머클 증명 위치(gindex)도 함께 바뀌어, 그 위치를 전제로 만들어 둔 증명 검증 로직이 깨집니다. ProgressiveList는 고정 용량을 없애고 실제 원소 수만큼만 트리가 점진적으로 자라게 해, 적은 원소를 담은 리스트의 해싱 비용을 줄이면서 각 항목의 gindex는 항상 그대로 유지합니다.",
+      "summary": "합의계층 직렬화 방식(SSZ)에서 리스트를 해싱할 때 최대 용량을 미리 정하지 않고도, 원소 수가 적을 때 해시 연산을 줄이는 새 자료구조(ProgressiveList, ProgressiveBitlist)를 추가합니다.",
+      "why": "지금 SSZ의 List[type, N]은 쓰기 전에 최대 용량 N을 정해야 합니다. 실제로는 원소 수가 N보다 훨씬 적은 경우가 많아 불필요한 제로 패딩과 수십 번의 추가 해시 연산이 발생하고 리스트 안에 리스트를 중첩하면 이 낭비가 더 커집니다. N 값은 미래 변화를 대비해 임의로 크게 잡히는 경우가 많고(MAX_BYTES_PER_TRANSACTION, MAX_TRANSACTIONS_PER_PAYLOAD 등), 포크를 거치며 N을 바꾸면(MAX_ATTESTER_SLASHINGS_ELECTRA 등) 각 원소를 가리키는 제너럴라이즈드 인덱스(gindex)가 달라져 기존 증명 검증 로직이 깨집니다. 이 EIP는 고정 용량 없이 원소 수에 맞춰 점진적으로 자라는 머클 트리 구조로 이 문제를 풉니다.",
       "before": [
-        "리스트마다 최대 용량 N을 미리 정해 두고, 실제 원소가 적어도 N만큼 제로 패딩해 해시를 계산합니다.",
-        "N이 미래 쓰임을 넉넉히 예상해 임의로(종종 과도하게) 크게 설정돼, 불필요한 해시 연산이 늘어납니다.",
-        "포크에서 N을 바꾸면 리스트 항목을 가리키는 머클 증명 위치(gindex)도 함께 바뀝니다."
+        "리스트마다 최대 용량 N을 미리 정해야 하고 원소 수가 적으면 제로 패딩 때문에 해시 연산이 낭비됩니다.",
+        "N 값이 미래 대비용으로 임의로 크게 잡히는 경우가 많습니다.",
+        "포크마다 N을 바꾸면 원소의 gindex가 바뀌어 기존 증명 검증 코드가 깨집니다."
       ],
       "after": [
-        "용량 제한 없이 실제 원소 수에 맞춰 트리가 점진적으로(1, 4, 16, 64...) 자랍니다.",
-        "원소가 적은 리스트는 그만큼 해시 연산도 줄어듭니다.",
-        "리스트 크기가 달라져도 각 항목의 gindex는 항상 동일하게 유지됩니다."
+        "ProgressiveList[type]과 ProgressiveBitlist는 고정 용량이 없고 실제 원소 수만큼 트리가 점진적으로 커집니다.",
+        "원소가 적은 리스트는 적은 해시 연산만으로 머클화됩니다.",
+        "각 원소의 gindex는 리스트 길이가 달라져도 항상 같아서 증명 검증 코드가 안정적으로 유지됩니다."
       ],
       "impact": [
         {
-          "who": "합의 클라이언트 팀",
-          "text": "ProgressiveList[type], ProgressiveBitlist 타입과 merkleize_progressive 함수를 새로 구현해야 합니다."
+          "who": "클라이언트 팀",
+          "text": "합의계층(SSZ) 구현체에 ProgressiveList·ProgressiveBitlist 머클화 로직과 머클 증명 로직을 새로 구현해야 합니다."
         },
         {
-          "who": "SSZ 타입을 설계하는 개발자",
-          "text": "리스트에 고정 용량 N을 정하는 대신 ProgressiveList를 써서 임의 한도 설정과 포크마다 N을 바꾸는 문제를 피할 수 있습니다."
+          "who": "프로토콜 설계자",
+          "text": "앞으로 비콘체인 타입(트랜잭션, 증명 관련 리스트 등)을 설계할 때 임의의 N 대신 점진적 구조를 선택할 수 있습니다."
         },
         {
-          "who": "증명 검증자·라이트 클라이언트",
-          "text": "리스트 크기가 바뀌어도 머클 증명의 gindex가 안정적으로 유지되어 검증 로직을 다시 만들 필요가 없습니다."
+          "who": "증명 검증자·라이트클라이언트",
+          "text": "리스트 길이가 포크마다 바뀌어도 gindex가 고정이라 증명 검증 로직을 다시 짤 필요가 줄어듭니다."
         }
       ],
       "example": {
-        "title": "리스트 크기에 따라 트리가 자라는 방식",
+        "title": "점진적 머클 트리가 자라는 방식",
         "steps": [
           {
-            "label": "1",
-            "title": "원소 0개",
-            "body": "리스트가 비어 있으면 루트는 그냥 0으로 채운 청크 하나입니다."
-          },
-          {
-            "label": "2",
+            "label": "1단계",
             "title": "원소 1개",
-            "body": "깊이 1짜리 서브트리(칸 1개)만 써서 해시 1번으로 끝납니다."
+            "body": "원소가 1개면 트리의 첫 서브트리(용량 1)만 채워지고 나머지는 비어 있는 0 블록으로 처리됩니다."
           },
           {
-            "label": "3",
+            "label": "2단계",
             "title": "원소 2~5개",
-            "body": "깊이 1 서브트리에 이어 깊이 2 서브트리(칸 4개)까지 붙여 원소를 담습니다."
+            "body": "원소가 늘어 2~5개가 되면 다음 서브트리(용량 4)가 새로 채워집니다. 이미 만든 첫 서브트리의 해시는 그대로 재사용됩니다."
           },
           {
-            "label": "4",
-            "title": "원소가 더 늘어나면",
-            "body": "칸 16개, 64개짜리 서브트리를 계속 재귀적으로 이어 붙여 트리가 자랍니다."
+            "label": "3단계",
+            "title": "원소 6~21개",
+            "body": "용량 16인 세 번째 서브트리가 채워집니다. 서브트리 용량은 1, 4, 16, 64로 4배씩 커집니다."
           },
           {
-            "label": "5",
-            "title": "항목 위치는 고정",
-            "body": "트리가 자라도 이미 있던 원소가 속한 서브트리와 그 안의 위치(gindex)는 바뀌지 않습니다."
+            "label": "4단계",
+            "title": "gindex는 고정",
+            "body": "같은 위치의 원소는 리스트 전체 길이와 무관하게 항상 같은 gindex를 가져서 길이가 변해도 증명이 깨지지 않습니다."
           }
         ]
       },
       "deep": [
         {
-          "title": "진행형 머클트리(merkleize_progressive)의 구조",
-          "body": "SSZ 머클화 규격에 hash(a,b)와 merkleize_progressive라는 두 헬퍼 함수가 추가됩니다. hash(a,b)는 a와 b를 각각 BYTES_PER_CHUNK(32바이트)까지 0으로 채운 뒤 이어 붙여 해시합니다. merkleize_progressive(chunks, num_leaves=1)는 청크가 없으면 0으로 채운 청크를 루트로 쓰고, 그렇지 않으면 앞쪽 num_leaves개 청크를 이진트리로 머클화한 값 a와 나머지 청크를 num_leaves*4로 재귀 호출한 값 b를 hash(a,b)로 합칩니다. 그 결과 트리는 칸 1개, 4개, 16개, 64개... 순서로 4배씩 커지는 서브트리를 0으로 끝나는 사슬처럼 이어 붙인 모양이 되고, 가장 깊은 서브트리만 필요한 만큼 0으로 채워집니다(메모리상으로만).",
-          "ref": "원문: Specification · Progressive Merkle tree"
-        },
-        {
-          "title": "서브트리 용량은 1, 4, 16, 64...로 늘어납니다",
-          "body": "깊이 1 서브트리는 청크 1개(32바이트), 깊이 2는 청크 4개가 추가돼 총 5개(160바이트), 깊이 3은 16개가 추가돼 총 21개(672바이트), 깊이 4는 64개가 추가돼 총 85개(2,720바이트)를 담습니다. 이후로도 추가되는 청크 수가 4배씩 늘어(256, 1,024, 4,096...) 깊이 15에서는 총 357,913,941개 청크, 약 114억 바이트까지 수용할 수 있습니다. 원소 수가 적으면 얕은 깊이에서 멈추므로 해시 연산도 그만큼 적게 듭니다.",
-          "ref": "원문: Specification · Progressive Merkle tree (용량 표)"
-        },
-        {
-          "title": "새 타입: ProgressiveList[type]와 ProgressiveBitlist",
-          "body": "ProgressiveList[type]는 임의 길이의 동일 타입 원소를 담는 가변 길이 컬렉션이고, ProgressiveBitlist는 불리언 값을 담는 가변 길이 컬렉션입니다. 둘 다 용량 상한이 없고 SSZ의 가변 크기(variable-size) 타입으로 분류됩니다. ProgressiveByteList는 ProgressiveList[byte]의 별칭으로 정의됩니다. 두 타입의 기본값은 모두 빈 리스트([])입니다.",
+          "title": "두 가지 새 타입: ProgressiveList, ProgressiveBitlist",
+          "body": "ProgressiveList[type]은 길이 제한이 없는 가변 길이 동종 리스트이고 ProgressiveBitlist는 길이 제한이 없는 가변 길이 비트 리스트입니다. 둘 다 SSZ에서 '가변 크기(variable-size)' 타입으로 취급됩니다. 편의상 ProgressiveByteList는 ProgressiveList[byte]의 별칭(alias)으로 정의됩니다. 두 타입의 기본값(default value)은 모두 빈 리스트 []입니다. 직렬화, 역직렬화, JSON 매핑은 각각 기존 List[type, N], Bitlist[N]과 동일하게 동작하므로, 바뀌는 부분은 오직 머클화(해시 트리 뿌리 계산) 방식입니다.",
           "ref": "원문: Specification · ProgressiveList[type] and ProgressiveBitlist"
         },
         {
-          "title": "직렬화 방식은 기존 타입과 동일합니다",
-          "body": "ProgressiveBitlist의 직렬화, 역직렬화, JSON 매핑은 기존 Bitlist[N]과 동일하고, ProgressiveList[type]의 직렬화, 역직렬화, JSON 매핑은 기존 List[type, N]과 동일합니다. 즉 바뀌는 것은 머클화(해시 트리 구성) 방식뿐이고, 네트워크로 주고받는 바이트 표현 자체는 그대로입니다.",
-          "ref": "원문: Specification · Serialization"
+          "title": "merkleize_progressive 알고리즘",
+          "body": "먼저 hash(a, b) 함수가 정의됩니다. a와 b를 각각 BYTES_PER_CHUNK 바이트까지 0으로 오른쪽 패딩한 뒤 이어 붙여 해시합니다. merkleize_progressive(chunks, num_leaves=1)는 재귀적으로 동작합니다. 입력 chunks가 없으면 루트는 0으로 채워진 청크입니다. 그렇지 않으면 hash(a, b)로 루트를 계산하는데, a는 앞의 최대 num_leaves개 청크를 이진 트리로 머클화한 값이고 b는 그 뒤 나머지 청크를 num_leaves*4를 새 num_leaves로 삼아 다시 merkleize_progressive로 재귀 머클화한 값입니다. 결과적으로 용량이 점점 커지는 이진 서브트리들이 0으로 끝나는 사슬 형태로 연결됩니다. 가장 깊은 서브트리는 메모리 효율을 위해 가상으로 0 청크로 패딩됩니다.",
+          "ref": "원문: Specification · Progressive Merkle tree"
         },
         {
-          "title": "mix_in_length과 머클화 규칙 확장",
-          "body": "mix_in_length 헬퍼가 hash(root, length)로 갱신되고, 세 가지 머클화 규칙이 추가됩니다. 기본 타입(basic objects)의 진행형 리스트는 mix_in_length(merkleize_progressive(pack(value)), len(value))로, 진행형 비트리스트는 mix_in_length(merkleize_progressive(pack_bits(value)), len(value))로, 복합 타입(composite objects)의 진행형 리스트는 각 원소의 hash_tree_root를 모은 뒤 mix_in_length(merkleize_progressive([...]), len(value))로 계산합니다.",
+          "title": "서브트리 용량은 1, 4, 16, 64...로 커집니다",
+          "body": "각 깊이에서 추가되는 청크 수는 1, 4, 16, 64, 256, 1024...처럼 4배씩 늘어나고 누적 총 청크 수는 1, 5, 21, 85, 341, 1365...가 됩니다(BYTES_PER_CHUNK가 32바이트일 때 각각 32바이트, 160바이트, 672바이트, 2720바이트의 총 용량에 대응). 작은 리스트는 앞쪽의 작은 서브트리만 쓰므로 적은 해시로 끝나고 리스트가 커지면 뒤쪽의 더 큰 서브트리가 자연스럽게 채워집니다. 이 스케일링 비율(초기 리프 수 1, 배율 4)은 단순함을 위해 고정값으로 정해졌고 특수한 용도가 필요하면 추후 별도 EIP로 매개변수화할 수 있다고 설명합니다.",
+          "ref": "원문: Specification · Progressive Merkle tree 표, Rationale"
+        },
+        {
+          "title": "고정된 gindex 계산: get_progressive_generalized_index",
+          "body": "임의 인덱스 i의 청크가 가리키는 제너럴라이즈드 인덱스(gindex)를 구하는 함수입니다. i가 현재 서브트리의 num_leaves보다 작으면 root * 2 * num_leaves + i로 바로 계산되고 그렇지 않으면 root * 2 + 1, i - num_leaves, num_leaves * 4를 넣어 재귀적으로 다음 서브트리에서 찾습니다. 이 계산식 자체는 리스트의 실제 길이와 무관하므로, 리스트가 자라거나 줄어도 같은 인덱스의 원소는 항상 같은 gindex를 가집니다. 동적 깊이 조정 방식은 길이를 먼저 조회한 뒤 gindex를 다시 계산해야 해서 지연과 재구성(reorg) 위험이 커진다는 이유로 채택하지 않았습니다.",
+          "ref": "원문: Specification · get_progressive_generalized_index, Rationale · Why not dynamic depth?"
+        },
+        {
+          "title": "길이 믹스인과 직렬화",
+          "body": "mix_in_length 헬퍼 함수가 hash(root, length)로 정의됩니다. 여기서 length는 uint256 리틀엔디언으로 직렬화됩니다. 기본 타입으로 이루어진 progressive list는 mix_in_length(merkleize_progressive(pack(value)), len(value))로, progressive bitlist는 pack_bits(value)를 써서 복합 객체로 이루어진 progressive list는 각 원소의 hash_tree_root를 모아 머클화한 뒤 같은 방식으로 길이를 섞습니다. 직렬화·역직렬화·JSON 매핑 자체는 기존 List[type, N], Bitlist[N]과 동일해서 바이트 포맷은 바뀌지 않고 해시 트리 계산 방식만 바뀝니다.",
           "ref": "원문: Specification · Merkleization"
         },
         {
-          "title": "왜 동적 깊이 대신 재귀 구조를 택했나",
-          "body": "작은 리스트일수록 적은 해시만 쓰고(예: 16칸 서브트리면 1024칸짜리 List[type,N]보다 낭비가 훨씬 적음), 서브트리 크기가 고정돼 있어 gindex가 안정적이며, 재귀 구조라 하드코딩된 한도 없이 얼마든지 커질 수 있습니다. 반대로 리스트 길이를 먼저 읽고 그에 맞춰 트리 깊이를 정하는 동적 깊이 방식은, 길이 조회와 gindex 조회를 두 단계로 나눠야 해 지연과 재구성(reorg) 위험이 커지고, 증명도 의미 기반 조회가 필요해 복잡해집니다. 후속 서브트리를 해시에 섞어 넣는 방식이 이런 문제 없이 예측 가능한 gindex와 증명 크기를 보장합니다.",
-          "ref": "원문: Rationale · Why a recursive structure? / Why not dynamic depth?"
+          "title": "머클 증명 규칙 확장",
+          "body": "get_elem_type은 ProgressiveList[type]에 대해 type을, ProgressiveBitlist에 대해 boolean을 반환합니다. 이 두 타입에는 chunk_count가 호출되지 않습니다. get_item_position은 리스트 원소 index가 속한 청크를 index // n(n = BYTES_PER_CHUNK // item_length(type))으로, 비트리스트는 비트 index가 속한 청크와 바이트·비트 위치를 계산합니다. get_generalized_index는 '__len__' 경로를 root * 2 + 1, 타입 uint64로 처리하고 원소·비트 경로는 get_progressive_generalized_index(root * 2, pos)로 처리합니다. 결과를 검증하는 쪽은 해당 인덱스가 0 이상이고 '__len__' 노드가 알려주는 길이보다 작은지 확인해야 합니다(SHOULD).",
+          "ref": "원문: Specification · Merkle proofs"
         },
         {
-          "title": "초기 칸 수 1, 배율 4는 고정값입니다",
-          "body": "초기 leaf 수 1과 배율 4는 효율과 사용 편의성 사이 균형을 맞춘 고정 기본값으로, SSZ가 추구하는 단순성에 맞춰 선택됐습니다. 특정 쓰임에서 다른 값이 필요하면 추후 별도 EIP로 매개변수화를 제안할 수 있으며, 지금은 고정값을 써서 도입 장벽을 낮추는 쪽을 택했습니다.",
-          "ref": "원문: Rationale · Why are initial leaf count and scaling factors not exposed parameters?"
+          "title": "보안 고려사항",
+          "body": "가변 길이 오프셋에 걸린 uint32 한계 때문에 ProgressiveList·ProgressiveBitlist를 다른 복합 타입 안에 넣을 때 사실상 약 4GB 상한이 생기지만 실제로는 libp2p 메시지 10MB 제한 같은 더 엄격한 실무 한계가 적용되므로 구현체는 맥락에 맞는 한계를 강제해야 합니다(SHOULD). 재귀적으로 트리를 타고 내려가므로 인덱스가 클수록 증명 크기가 커질 수 있지만 리스트 크기에 대해 로그 수준으로만 증가합니다. 리스트 길이보다 크거나 음수인 인덱스에 대한 증명도 루트에 대해 검증될 수 있는데, 길이 밖 인덱스는 해당 위치가 0 비트임을, 음수 인덱스는 트리의 다른 필드 노드임을 증명하는 식으로 동작합니다.",
+          "ref": "원문: Security Considerations"
         },
         {
-          "title": "보안 고려사항과 현재 상태",
-          "body": "가변 길이 오프셋에 쓰이는 uint32 한도 때문에 ProgressiveList나 ProgressiveBitlist를 다른 복합 타입 안에 넣으면 사실상 약 4GB 상한이 생기지만, 실제로는 libp2p 메시지 10MB 제한처럼 더 좁은 한도가 적용되므로 구현체는 맥락에 맞는 한도를 직접 강제해야 합니다. 또한 인덱스가 큰 원소일수록 재귀 순회로 증명 크기가 커질 수 있지만, 배율 4 덕분에 리스트 크기에 대해 로그적으로만 늘어납니다. 이 EIP는 현재 Last Call 단계이며 last-call-deadline은 2026-12-31로 명시돼 있어, 그 전까지 의견 수렴이 이어질 수 있습니다.",
-          "ref": "원문: Security Considerations / 상단 메타데이터"
+          "title": "현재 상태",
+          "body": "이 EIP는 현재 Last Call 상태이며 last-call-deadline은 2026-12-31로 명시되어 있습니다. Last Call은 최종 확정 직전 단계로, 이 기간 동안 추가 의견이 없으면 Final로 넘어가는 절차이므로 아직 세부 사항이 바뀔 여지가 남아 있습니다.",
+          "ref": "원문: 머리말(Preamble) · status, last-call-deadline"
         }
       ],
       "glossary": [
         {
           "term": "SSZ",
-          "def": "이더리움 합의 계층에서 쓰는 직렬화 포맷으로, 데이터를 바이트로 바꾸고 머클트리로 해시하는 규칙을 함께 정의합니다."
+          "def": "이더리움 합의계층(비콘체인)에서 쓰는 데이터 직렬화·해시 방식입니다."
         },
         {
           "term": "머클화(Merkleization)",
-          "def": "데이터를 작은 조각(청크)으로 나눠 해시 트리를 만들고 하나의 루트 해시로 요약하는 과정입니다."
+          "def": "데이터를 트리 구조로 해시해서 하나의 루트 해시로 요약하는 과정입니다."
         },
         {
-          "term": "gindex(제네럴라이즈드 인덱스)",
-          "def": "머클트리 안에서 특정 항목의 위치를 가리키는 고유 번호로, 이 번호로 증명을 만들고 검증합니다."
+          "term": "제너럴라이즈드 인덱스(gindex)",
+          "def": "머클 트리 안에서 특정 노드의 위치를 가리키는 고정된 번호입니다."
         },
         {
-          "term": "Bitlist",
-          "def": "불리언 값을 담는 가변 길이 SSZ 리스트 타입입니다."
+          "term": "리스트 용량(capacity)",
+          "def": "기존 SSZ 리스트에서 미리 정해 두는 최대 원소 개수 N입니다."
         },
         {
-          "term": "제로 패딩",
-          "def": "리스트의 남은 칸을 0 값으로 채워 정해진 크기를 맞추는 것으로, 실제 데이터가 없는 칸도 해시 계산에 포함됩니다."
+          "term": "비트리스트(Bitlist)",
+          "def": "참/거짓 값을 모아 둔 가변 길이 리스트입니다."
+        },
+        {
+          "term": "머클 증명(Merkle proof)",
+          "def": "특정 데이터가 전체 트리의 루트 해시에 실제로 포함돼 있음을 증명하는 방법입니다."
         }
       ],
       "related": [],
@@ -62974,9 +62978,9 @@
         "requires": [],
         "discussionsTo": "https://ethereum-magicians.org/t/eip-7916-ssz-progressivebytelist/23254"
       },
-      "sourceHash": "570bbcb9dd38b454",
+      "sourceHash": "6bd798de4df76b0d",
       "model": "sonnet",
-      "generatedAt": "2026-12-17T14:16:19.357Z"
+      "generatedAt": "2026-12-31T14:07:34.699Z"
     },
     {
       "number": 7917,
@@ -68915,138 +68919,133 @@
       "number": 8016,
       "titleKo": "SSZ 호환 유니온 타입",
       "topic": "확장성·데이터",
-      "summary": "SSZ 직렬화에 CompatibleUnion이라는 유니온 타입을 추가해, 트랜잭션처럼 여러 버전이 공존하는 데이터도 버전과 무관하게 같은 필드가 항상 같은 머클 트리 위치를 갖도록 만드는 규격입니다.",
-      "why": "트랜잭션처럼 하나의 데이터가 여러 버전(variant)으로 존재할 때, 같은 이름의 필드라도 SSZ 머클 트리에서 버전마다 다른 위치(generalized index, gindex)에 놓일 수 있습니다. 증명을 검증하는 쪽은 이 위치가 버전마다 달라지는 것을 계속 추적해야 해서 구현이 복잡해지고 유지보수 부담이 커집니다. 기존에도 SSZ 유니온 개념이 있었지만 폐기된 사양에서만 쓰였을 뿐 표준화되지 않았습니다. CompatibleUnion은 머클 트리 모양이 서로 호환되는 타입 옵션들만 묶도록 강제해, 어떤 옵션을 고르더라도 공통 필드가 항상 같은 위치에 있도록 만듭니다.",
+      "summary": "트랜잭션처럼 여러 버전이 함께 쓰이는 SSZ 데이터 구조에서, 어떤 버전을 쓰든 같은 필드가 항상 같은 머클 트리 위치(gindex)를 갖도록 강제하는 새 유니온 타입을 정의합니다.",
+      "why": "트랜잭션처럼 기능이 조금씩 다른 여러 버전이 함께 쓰이는 데이터 구조는 많습니다. 지금처럼 버전마다 별도의 SSZ 컨테이너를 쓰면, 같은 의미의 필드라도 버전에 따라 머클 트리에서 차지하는 위치(gindex)가 달라질 수 있습니다. 그러면 증명을 검증하는 쪽은 버전마다 다른 필드-위치 매핑표를 계속 따로 관리해야 하고 새 버전이 나올 때마다 검증 코드도 함께 손봐야 합니다. CompatibleUnion은 애초에 머클라이제이션이 서로 호환되는 타입 옵션끼리만 묶도록 강제해서 어떤 버전을 고르든 공통 필드가 항상 같은 위치에 있도록 보장합니다.",
       "before": [
-        "같은 필드도 트랜잭션 타입(버전)마다 머클 트리에서 다른 gindex를 가질 수 있음",
-        "검증자는 버전별로 달라지는 필드-위치 대응표를 계속 갱신해야 함",
-        "기존 SSZ 유니온 제안은 폐기된 사양에서만 쓰였고 표준이 없었음"
+        "트랜잭션 등 버전이 여러 개인 데이터는 보통 버전마다 별도 컨테이너로 정의됩니다.",
+        "같은 필드라도 버전에 따라 머클 트리의 위치(gindex)가 달라질 수 있습니다.",
+        "검증자는 버전별 필드 위치 매핑표를 직접 추적하고 유지보수해야 합니다."
       ],
       "after": [
-        "CompatibleUnion으로 묶인 타입 옵션들은 머클 호환성이 보장되어 같은 필드가 항상 같은 gindex를 가짐",
-        "직렬화 시 1바이트 선택자(selector)가 먼저 오고 그 뒤에 선택된 타입이 직렬화됨",
-        "머클화 시 선택자를 해시에 섞어넣어(mix_in_selector) 트리 모양이 같아도 타입마다 고유한 hash_tree_root를 보장",
-        "선택자 범위를 1~127로 제한해 0은 예약, 128 이상은 향후 확장용으로 남김"
+        "CompatibleUnion({selector: type})로 묶인 버전들은 머클라이제이션이 호환되도록 강제됩니다.",
+        "공통 필드는 어떤 버전을 선택해도 항상 같은 위치(gindex)를 가집니다.",
+        "값 앞에 1바이트 selector를 붙여 버전을 구분하고 그 selector도 해시에 섞여 최종 루트에 반영됩니다."
       ],
       "impact": [
         {
-          "who": "컨센서스 레이어 클라이언트 개발자",
-          "text": "SSZ 구현에 CompatibleUnion 타입과 그에 맞는 직렬화·역직렬화·머클화 로직을 추가해야 합니다."
+          "who": "검증자·증명 작성자",
+          "text": "버전별 매핑표 없이도 공통 필드를 증명하고 검증할 수 있습니다."
         },
         {
-          "who": "증명(proof) 검증 도구·라이트클라이언트 개발자",
-          "text": "여러 데이터 버전을 가로질러 동일한 gindex로 공통 필드를 증명하고 검증할 수 있게 됩니다."
+          "who": "컨센서스 클라이언트 개발팀",
+          "text": "SSZ 구현체에 CompatibleUnion의 직렬화·역직렬화·머클화·증명 로직을 새로 추가해야 합니다."
         },
         {
-          "who": "트랜잭션·블록 등 다중 버전 타입을 설계하는 프로토콜 개발자",
-          "text": "처음부터 필드를 CompatibleUnion으로 감싸두면 이후 옵션을 추가하거나 제거해도 검증자를 깨뜨리지 않습니다."
-        },
-        {
-          "who": "Portal 네트워크 등 기존 유니온 개념 사용처",
-          "text": "새 네트워킹 버전으로 전환할 때 호환 유니온 방식을 채택할 수 있습니다."
+          "who": "트랜잭션 포맷 등 향후 확장 설계자",
+          "text": "필드를 나중에 추가·제거할 여지를 두려면 지금부터 CompatibleUnion으로 감싸 둬야 합니다. 나중에 감싸는 것은 그 자체로 호환되지 않는 변경이기 때문입니다."
         }
       ],
       "example": {
-        "title": "CompatibleUnion 직렬화·역직렬화 흐름",
+        "title": "트랜잭션 버전이 CompatibleUnion으로 표현될 때",
         "steps": [
           {
             "label": "정의",
-            "title": "타입 옵션 선언",
-            "body": "CompatibleUnion({1: Square, 2: Circle})처럼 선택자 숫자와 타입을 짝지어 선언합니다."
+            "title": "타입 옵션 묶기",
+            "body": "예를 들어 거래의 버전 1과 버전 2를 CompatibleUnion({1: TxV1, 2: TxV2})로 묶습니다. 두 버전은 공통 필드의 이름과 타입이 호환돼야 합니다."
           },
           {
             "label": "직렬화",
-            "title": "선택자 + 데이터",
-            "body": "값은 1바이트 선택자와 그 뒤에 이어지는, 선택된 타입의 직렬화 데이터로 인코딩됩니다."
-          },
-          {
-            "label": "역직렬화",
-            "title": "선택자로 타입 판별",
-            "body": "첫 1바이트로 타입을 정하고 나머지를 그 타입 규칙으로 해석합니다. 범위를 벗어난 선택자나 1바이트 미만 데이터는 거부합니다."
+            "title": "selector 1바이트 + 데이터",
+            "body": "값을 내보낼 때는 어떤 버전인지 나타내는 1바이트 selector 뒤에 해당 버전 데이터를 그대로 직렬화해 붙입니다."
           },
           {
             "label": "머클화",
-            "title": "선택자를 해시에 혼합",
-            "body": "mix_in_selector가 데이터의 hash_tree_root와 선택자를 해시해, 트리 모양이 같아도 타입별로 다른 hash_tree_root를 보장합니다."
+            "title": "selector를 해시에 섞음",
+            "body": "트리 루트를 만들 때 데이터의 루트에 selector를 섞어(hash(root, selector)) 최종 루트를 구합니다. 같은 모양의 트리라도 selector가 다르면 루트가 달라집니다."
+          },
+          {
+            "label": "검증",
+            "title": "증명에서 selector도 확인",
+            "body": "특정 필드가 selector에 따라 달라질 수 있다면, 검증자는 '__selector__' 경로의 노드 값도 함께 확인해야 합니다."
           }
         ]
       },
       "deep": [
         {
-          "title": "CompatibleUnion({selector: type})의 정의",
-          "body": "CompatibleUnion은 주어진 하위 타입 중 하나를 담는 새 SSZ 복합 타입(composite type)입니다. 표기는 CompatibleUnion({1: Square, 2: Circle})처럼 선택자 숫자와 타입을 매핑합니다. 모든 타입 옵션의 고정 길이가 같더라도 항상 가변 길이(variable-size)로 취급되며, 기본값(default value)은 정의되지 않아 오류로 처리됩니다.",
+          "title": "CompatibleUnion({selector: type}) 정의",
+          "body": "CompatibleUnion({selector: type})는 호환되는 머클라이제이션을 갖는 여러 타입 옵션 중 하나를 담는 새 SSZ 합성 타입입니다. 표기는 예를 들어 CompatibleUnion({1: Square, 2: Circle})처럼 씁니다. 옵션들의 길이가 모두 고정이어도 이 타입 자체는 항상 가변 크기(variable-size)로 취급됩니다. 기본값(default value)은 정의돼 있지 않고 오류로 처리됩니다. 다음은 불법(illegal) 타입입니다. 옵션이 하나도 없는 CompatibleUnion({}), selector가 uint8(1)부터 uint8(127) 범위를 벗어난 경우, 그리고 타입 옵션끼리 머클라이제이션이 호환되지 않는 경우입니다.",
           "ref": "원문: Specification · CompatibleUnion({selector: type})"
         },
         {
-          "title": "허용되지 않는 형태",
-          "body": "타입 옵션이 하나도 없는 CompatibleUnion({})은 허용되지 않습니다. 선택자가 uint8(1)부터 uint8(127) 범위를 벗어나도 허용되지 않습니다. 타입 옵션끼리 머클화가 호환되지 않는 경우도 허용되지 않습니다.",
-          "ref": "원문: Specification · CompatibleUnion({selector: type}) illegal 목록"
-        },
-        {
-          "title": "머클화 호환성 규칙",
-          "body": "타입은 자기 자신과 호환됩니다. byte와 uint8은 서로 호환됩니다. Bitlist[N], Bitvector[N]은 같은 용량 N을 공유하면 호환됩니다. List[type, N], Vector[type, N]은 내부 type이 호환되고 용량 N이 같으면 호환됩니다. ProgressiveList[type]은 내부 type이 호환되면 호환됩니다. Container는 필드 이름과 순서가 같고 모든 필드 타입이 호환되면 호환됩니다. ProgressiveContainer(active_fields)는 양쪽에서 활성화된 필드들이 이름과 타입이 호환되고 그 외에는 이름이 겹치지 않으면 호환됩니다. CompatibleUnion끼리는 양쪽의 모든 타입 옵션이 호환되면 호환됩니다. 이 외의 조합은 모두 비호환입니다.",
+          "title": "호환 머클라이제이션 판정 규칙",
+          "body": "두 타입이 호환되는지는 다음 규칙으로 판정합니다. 타입은 자기 자신과 호환됩니다. byte와 uint8은 서로 호환됩니다. Bitlist[N]과 Bitvector[N]은 같은 용량 N을 공유해야 호환됩니다. List[type, N]과 Vector[type, N]은 type이 호환되고 N이 같아야 합니다. ProgressiveList[type]은 type이 호환되면 됩니다. Container는 필드 이름과 순서가 같고 모든 필드 타입이 호환돼야 합니다. ProgressiveContainer(active_fields)는 두 타입의 active_fields에서 1로 표시된 항목들이 서로 같은 이름과 호환 타입을 가리키고 그 외 필드 이름은 양쪽에 겹치지 않아야 합니다. CompatibleUnion끼리는 양쪽에 있는 모든 타입 옵션이 서로 호환돼야 호환됩니다. 이 외의 타입 조합은 모두 비호환입니다.",
           "ref": "원문: Specification · Compatible Merkleization"
         },
         {
           "title": "직렬화와 역직렬화",
-          "body": "직렬화는 value.selector를 리틀엔디언(little) 1바이트로 쓰고 그 뒤에 value.data를 해당 타입 규칙대로 직렬화해 이어붙입니다. 역직렬화는 역직렬화 범위의 첫 1바이트를 선택자로 읽고 나머지를 그 선택자가 가리키는 타입으로 역직렬화합니다. 구현은 범위를 벗어난 선택자, 1바이트 미만의 불완전한 데이터, 손상되거나 형식이 잘못된 데이터, 내부 타입 역직렬화 실패에 대비해야 합니다.",
+          "body": "값은 value.data(실제 데이터)와 value.selector(선택된 타입 옵션을 가리키는 색인)로 구성됩니다. 직렬화는 value.selector를 1바이트 리틀엔디언으로 쓰고 그 뒤에 serialize(value.data)를 이어 붙입니다. 역직렬화는 반대로, 대상 구간의 첫 바이트를 selector로 읽고 나머지 구간을 그 selector가 가리키는 타입으로 역직렬화합니다. 구현은 다음 비정상 입력에 대비해야 합니다. selector 값이 범위를 벗어난 경우, selector 1바이트조차 없는 불완전한 데이터, 손상되거나 형식이 잘못된 직렬화 데이터, 그리고 내부 타입 자체의 역직렬화 실패입니다.",
           "ref": "원문: Specification · Serialization / Deserialization"
         },
         {
-          "title": "JSON 매핑",
-          "body": "CompatibleUnion({selector: type})은 JSON에서 selector 필드와 data 필드를 가진 객체로 표현됩니다. 예: { \"selector\": string, \"data\": type }. data의 실제 구조는 selector 값에 따라 달라집니다.",
-          "ref": "원문: Specification · JSON mapping"
+          "title": "JSON 매핑과 루트 계산",
+          "body": "JSON으로는 CompatibleUnion({selector: type})을 { \"selector\": string, \"data\": type } 형태의 객체로 표현하며 data의 실제 내용은 selector 값에 따라 달라집니다. 머클라이제이션에서는 mix_in_selector(root, selector) = hash(root, selector)라는 헬퍼가 새로 정의되고 CompatibleUnion 값의 hash_tree_root는 mix_in_selector(hash_tree_root(value.data), value.selector)로 계산됩니다. 즉 데이터 자체의 루트에 selector를 한 번 더 섞어서 최종 루트를 만들기 때문에, 데이터 트리 모양이 같아도 selector가 다르면 서로 다른 루트가 나옵니다.",
+          "ref": "원문: Specification · JSON mapping / Merkleization"
         },
         {
-          "title": "mix_in_selector와 머클화",
-          "body": "SSZ 머클화 명세의 mix_in_selector 헬퍼가 새로 정의됩니다. 머클 루트 root와 타입 선택자 selector(uint8 직렬화)가 주어지면 hash(root, selector)를 반환합니다. CompatibleUnion 타입의 값은 mix_in_selector(hash_tree_root(value.data), value.selector)로 머클화됩니다. 이 선택자 혼합 덕분에 여러 타입 옵션이 같은 트리 모양을 갖거나, List[type, N]이나 ProgressiveList[type] 필드의 원소 타입만 다른 경우에도(빈 리스트의 hash_tree_root는 원소 타입에 의존하지 않으므로) 서로 다른 고유한 hash_tree_root가 보장됩니다.",
-          "ref": "원문: Specification · Merkleization / Security Considerations"
+          "title": "Merkle 증명에서의 처리",
+          "body": "증명 관련 헬퍼도 확장됩니다. get_elem_type은 CompatibleUnion의 selector에 해당하는 타입 옵션을 돌려주고 chunk_count는 CompatibleUnion에는 호출되지 않습니다. get_generalized_index는 selector가 가리키는 타입 옵션으로 들어가는 경로 원소를 처리할 때 root를 root * 2로, typ을 그 타입 옵션으로 설정합니다. 경로 원소가 '__selector__'일 때는 root를 root * 2 + 1로, typ을 uint8로 설정합니다. 검증 결과가 CompatibleUnion 중 어떤 타입 옵션이 선택됐는지에 따라 달라지는 경우, 검증자는 '__selector__' 경로의 노드 값이 실제로 그 선택된 selector와 같은지 함께 확인해야(SHOULD) 합니다.",
+          "ref": "원문: Specification · Merkle proofs"
         },
         {
-          "title": "선택자 범위를 1~127로 제한한 이유",
-          "body": "0은 초기화가 불완전한 경우의 문제를 피하려고 예약되며, 향후 다른 EIP에서 옵셔널리티(optionality)를 나타내는 데 쓰일 수도 있습니다. 127을 넘는 값(최상위 비트가 set된 값)은 향후 하위 호환 확장을 위해 예약됩니다. 1부터 127까지의 범위면 현재 수요를 충족하기에 충분합니다.",
+          "title": "selector 범위를 1부터 127까지로 둔 이유",
+          "body": "selector로 쓸 수 있는 값은 uint8(1)부터 uint8(127)까지입니다. 0을 비워 둔 이유는 초기화가 덜 된 상태에서 생기는 문제를 피하고 향후 다른 EIP가 0을 '값 없음(optionality)'을 나타내는 용도로 쓸 수 있게 여지를 남기기 위해서입니다. 127을 넘는 값, 즉 최상위 비트가 켜진 값들은 나중에 하위 호환되는 방식으로 기능을 확장할 때 쓰도록 예약해 뒀습니다. 1부터 127까지의 범위만으로도 현재 필요한 용도는 충분히 감당할 수 있다고 설명합니다.",
           "ref": "원문: Rationale · Why are CompatibleUnion selectors limited to 1 ... 127?"
         },
         {
-          "title": "필드 비트콜렉션 방식을 쓰지 않은 이유, 그리고 현재 상태",
-          "body": "active_fields 비트벡터를 내보내는 대안도 검토됐지만, ProgressiveContainer가 중첩될 때 파서가 전체 트리 모양을 미리 알 수 없어 파싱이 매우 비효율적이고, 모든 중첩 계층이 가변 길이가 되어 오버헤드가 커지는 문제가 있었습니다. CompatibleUnion은 태그를 먼저 내보내 파서가 중첩 필드까지 포함해 무엇을 기대해야 하는지 일찍 알 수 있게 합니다. 다만 기존 필드를 CompatibleUnion으로 감싸는 것 자체는 하위 호환 변경이 아니므로, 향후 설계 확장이 예상되는 곳에는 옵션이 하나뿐이더라도 처음부터 CompatibleUnion을 도입해야 합니다. 이 EIP는 현재 Draft 상태이며 EIP-7495, EIP-7916을 전제로 하므로 세부 내용이 바뀔 수 있습니다.",
-          "ref": "원문: Rationale · Why not field collections? / status: Draft, requires: 7495, 7916"
+          "title": "비트마스크 방식 대신 유니온을 택한 이유",
+          "body": "필드 유무를 active_fields 비트벡터로 표시하는 방식도 검토됐지만 ProgressiveContainer가 여러 겹 중첩될 때 파서가 전체 트리 모양을 미리 알 수 없어 파싱이 매우 비효율적이 되고 모든 중첩 단계가 가변 길이가 되면서 오버헤드가 커지는 문제가 있었습니다. CompatibleUnion은 맨 앞에 태그(selector)를 둬서 파서가 처음부터 무엇을 기대해야 하는지, 중첩된 필드까지 포함해 바로 알 수 있게 합니다. 다만 기존 필드를 나중에 CompatibleUnion으로 감싸는 것 자체는 하위 호환되는 변경이 아닙니다. 대신 한 번 CompatibleUnion으로 도입해 두면 이후에 새 옵션을 추가하거나 기존 옵션을 빼는 것은 검증자를 깨뜨리지 않고 할 수 있습니다. 그래서 앞으로 설계가 확장될 여지가 있는 자리에는, 옵션이 하나뿐이더라도 처음부터 CompatibleUnion을 써 둬야 한다고 설명합니다. 또한 이 제안은 기존 SSZ 유니온 제안을 대체하는 성격이며 그 기존 제안은 폐기된 샤딩 명세에서만 쓰였고 Portal 네트워크의 유니온 개념도 hash_tree_root를 쓰지 않으므로 새 버전으로 전환할 수 있다고 밝힙니다.",
+          "ref": "원문: Rationale · Why not field collections? / Backwards Compatibility"
+        },
+        {
+          "title": "보안 고려사항과 현재 상태",
+          "body": "selector를 루트에 섞어 넣는 이유는, 여러 타입 옵션이 우연히 같은 머클 트리 모양을 갖거나 List[type, N]·ProgressiveList[type] 필드의 원소 타입만 다른 경우(빈 리스트는 원소 타입이 달라도 hash_tree_root가 같으므로)에도 고유한 hash_tree_root를 보장하기 위해서입니다. selector가 없다면 이런 경우를 아예 불법 타입으로 막거나, 서명 루트에 따로 섞어 넣는 등 애플리케이션 쪽에서 처리해야 합니다. 또한 한 타입 옵션으로 가는 경로 증명은 같은 위치(gindex)에 노드를 가진 다른 타입 옵션의 루트에 대해서도 그대로 검증될 수 있으므로, selector를 확인하지 않는 검증자는 나중에 추가될 타입 옵션까지 포함해 모든 옵션의 호환성에 의존하게 됩니다. 이 EIP는 현재 상태가 Draft이고 EIP-7495, EIP-7916을 선행 요구(requires)하므로 세부 내용이 바뀔 수 있습니다. 별도로 제공된 콜 기록은 없어 포크 포함 여부에 대한 결정은 확인되지 않습니다.",
+          "ref": "원문: Security Considerations / 상태(status) 및 requires"
         }
       ],
       "glossary": [
         {
           "term": "SSZ",
-          "def": "이더리움 컨센서스 레이어에서 쓰는 직렬화 및 머클화 표준 포맷(Simple Serialize)."
+          "def": "Simple Serialize. 이더리움 컨센서스 레이어에서 데이터를 직렬화하고 머클 트리로 만드는 표준 인코딩 방식입니다."
         },
         {
-          "term": "generalized index(gindex)",
-          "def": "머클 트리 안에서 특정 필드가 위치한 자리를 가리키는 고정된 번호."
+          "term": "gindex",
+          "def": "Generalized Index. 머클 트리 안에서 특정 노드의 위치를 나타내는 번호입니다."
         },
         {
-          "term": "hash_tree_root",
-          "def": "SSZ 값의 머클 트리를 계산해 얻는 최상위 해시값으로, 데이터의 요약값 역할을 함."
+          "term": "머클라이제이션(Merkleization)",
+          "def": "데이터를 머클 트리로 바꿔 루트 해시(hash_tree_root)를 계산하는 과정입니다."
         },
         {
-          "term": "선택자(selector)",
-          "def": "유니온 타입에서 실제로 어떤 하위 타입이 담겨 있는지를 나타내는 번호 태그."
-        },
-        {
-          "term": "태그드 유니온(tagged union)",
-          "def": "값과 함께 그 값이 어떤 타입인지 나타내는 태그를 같이 저장하는 자료구조."
+          "term": "selector",
+          "def": "유니온 타입에서 실제로 어떤 타입 옵션이 선택됐는지를 나타내는 식별자입니다."
         },
         {
           "term": "ProgressiveContainer",
-          "def": "일부 필드만 활성화될 수 있는, 확장 가능한 SSZ 컨테이너 타입(EIP-7495)."
+          "def": "EIP-7495에서 정의한, 필드를 나중에 추가하거나 제거해도 기존 필드의 위치가 바뀌지 않는 컨테이너 타입입니다."
+        },
+        {
+          "term": "ProgressiveList",
+          "def": "EIP-7916에서 정의한, 리스트 형태의 데이터를 위한 확장 가능한 SSZ 타입입니다."
         }
       ],
       "related": [
         {
           "number": 7495,
-          "note": "ProgressiveContainer(active_fields)의 호환성 규칙이 CompatibleUnion의 머클화 호환 판정에 그대로 쓰입니다."
+          "note": "ProgressiveContainer(active_fields)의 호환성 판정 규칙을 CompatibleUnion의 타입 옵션 호환 여부 판정에 그대로 사용합니다."
         },
         {
           "number": 7916,
-          "note": "ProgressiveList 타입의 호환성 규칙이 CompatibleUnion의 머클화 호환 판정에 쓰입니다."
+          "note": "ProgressiveList[type]의 호환성 판정 규칙을 CompatibleUnion의 타입 옵션 호환 여부 판정에 사용합니다."
         }
       ],
       "meta": {
@@ -69066,9 +69065,9 @@
         ],
         "discussionsTo": "https://ethereum-magicians.org/t/eip-8016-ssz-compatibleunion/25275"
       },
-      "sourceHash": "ce33063843e18e13",
+      "sourceHash": "5beeab346a7b07ce",
       "model": "sonnet",
-      "generatedAt": "2026-12-17T14:13:28.472Z"
+      "generatedAt": "2026-12-31T14:16:10.064Z"
     },
     {
       "number": 8024,
