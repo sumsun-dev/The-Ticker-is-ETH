@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-01T01:28:03.677Z",
+  "updatedAt": "2027-01-01T14:09:10.582Z",
   "eips": [
     {
       "number": 1,
@@ -87322,23 +87322,20 @@
         }
       ],
       "meta": {
-        "title": "Post-quantum-ready deposit contract",
-        "description": "Predeploy fixed-size post-quantum validator deposit request contract on the EIP-7685 request bus",
+        "title": "Post-Quantum Deposit System Contract",
+        "description": "System contracts for post-quantum validator and builder deposits",
         "status": "Draft",
         "type": "Standards Track",
         "category": "Core",
         "created": "2026-08-23",
         "authors": [
           "Kevaundray Wedderburn",
-          "Tom Wambsgans"
+          "Tom Wambsgans",
+          "Francesco Risitano",
+          "Ignacio Hagopian"
         ],
         "requires": [
-          1559,
-          6110,
-          7002,
-          7251,
           7685,
-          7997,
           8483
         ],
         "discussionsTo": "https://ethereum-magicians.org/t/pq-deposit/30728"
@@ -87837,158 +87834,151 @@
     },
     {
       "number": 8425,
-      "titleKo": "secp256k1 은퇴와 계정 복구",
+      "titleKo": "secp256k1 퇴역과 계정 복구",
       "topic": "보안·프라이버시",
-      "summary": "정해진 시점 이후 이더리움이 secp256k1 서명 검증과 ecRecover를 중단하고, 마이그레이션을 놓친 계정은 지갑 시드 기반 영지식증명으로 같은 주소를 복구할 수 있게 하는 제안입니다.",
-      "why": "양자 컴퓨터가 secp256k1 개인키를 실제로 깨뜨리면 아직 마이그레이션하지 않은 계정의 서명이 위조될 수 있습니다. 이런 사건이 실제로 벌어진 뒤에 대응을 설계하면 클라이언트와 지갑이 촉박한 시간 안에 구현, 테스트, 감사를 모두 해내야 합니다. 이 제안은 그런 위기가 오기 전에 미리 대응 절차를 정해 두어, 클라이언트와 지갑 개발자가 여유를 갖고 구현하고 검증할 수 있게 합니다. 다만 이 대응을 실제로 언제 활성화할지, 또는 다른 방식을 택할지는 이 제안과 별개의 결정으로 남겨둡니다.",
+      "summary": "양자컴퓨터가 secp256k1 서명을 깰 경우에 대비해, 지정한 시점부터 해당 서명과 ecRecover를 프로토콜에서 제거하고, 미처 이주하지 못한 계정은 지갑 시드 증명으로 복구하게 하는 제안입니다.",
+      "why": "지금 이더리움 계정은 secp256k1 타원곡선 서명(ECDSA)으로만 보호됩니다. 만약 양자컴퓨터가 실용화되어 공개키에서 개인키를 역산할 수 있게 되면, 아직 양자내성 지갑으로 옮기지 못한 계정들이 한꺼번에 탈취될 위험에 놓입니다. 위기가 실제로 닥친 뒤에야 대응책을 만들면, 클라이언트와 지갑 팀은 촉박한 시간 속에서 구현과 검증, 감사를 제대로 거칠 여유가 없습니다. 이 제안은 위기가 오기 전에 미리 규칙을 정해둬, 소유자가 EIP-7851 델리게이션으로 양자내성 코드로 이주할 길을 열어두고, 서명 검증을 끄는 시점과 그 이후 이주를 놓친 계정을 시드 기반 영지식증명으로 복구하는 절차까지 미리 규정합니다. 다만 이 대응을 실제로 발동할지, 언제 할지는 이 제안과 별개의 결정입니다.",
       "before": [
-        "모든 트랜잭션이 secp256k1(ECDSA) 서명으로 검증됩니다",
-        "ecRecover 프리컴파일이 서명에서 주소를 복구해 줍니다",
-        "EIP-7702 위임도 secp256k1 서명에 의존합니다",
-        "양자 컴퓨터가 키를 깨면 서명을 위조당할 수 있습니다"
+        "계정은 secp256k1 타원곡선 서명(ECDSA)으로만 보호되고, ecRecover 프리컴파일이 항상 활성 상태입니다.",
+        "양자컴퓨터가 개인키를 복원할 경우에 대비한 표준화된 복구 절차가 없습니다.",
+        "시드만 보관한 소유자가 서명 방식을 바꾸려면 개별적으로 자산을 옮기는 수밖에 없습니다."
       ],
       "after": [
-        "지정된 시각 이후 secp256k1 서명이 담긴 트랜잭션은 거부됩니다",
-        "ecRecover 프리컴파일이 제거되지만 계정 상태는 그대로 남습니다",
-        "마이그레이션을 놓친 계정은 지갑 시드 증명으로 같은 주소를 복구할 수 있습니다",
-        "복구에 성공하면 계정은 ECDSA를 쓰지 않는 새 지갑 코드로 위임됩니다"
+        "지정된 SECP256K1_RETIREMENT_TIME 이후에는 secp256k1 서명을 쓰는 트랜잭션이 거부되고 ecRecover가 제거됩니다.",
+        "미리 이주한 계정은 EIP-7851 델리게이션으로 양자내성 지갑 코드를 실행합니다.",
+        "이주를 놓친 소유자는 원래 BIP-32 시드와 파생경로를 아는 것만으로 RECOVER 프레임을 통해 같은 주소에 새 델리게이션을 설정할 수 있습니다."
       ],
       "impact": [
         {
-          "who": "일반 지갑 사용자",
-          "text": "활성화 전에 양자내성 지갑 코드로 미리 옮겨야 하며, 놓쳤다면 원본 시드로 증명을 만들어 같은 주소를 복구해야 합니다"
+          "who": "일반 지갑 소유자",
+          "text": "활성화 시점 전에 양자내성 지갑으로 이주하지 않으면 secp256k1 서명으로는 트랜잭션을 보낼 수 없게 되고, 시드를 보관하고 있어야 RECOVER로 복구할 수 있습니다."
         },
         {
           "who": "지갑·앱 개발자",
-          "text": "EIP-7851 위임 코드와 시드 복구 절차, ecRecover가 빈 값을 반환하는 상황을 처리하는 로직을 구현해야 합니다"
+          "text": "ecRecover 호출 결과가 빈 데이터로 바뀌므로, 호출 성공 여부만 보고 서명 검증을 통과시키는 컨트랙트를 점검해야 합니다."
         },
         {
           "who": "클라이언트 팀",
-          "text": "RISC Zero 기반 증명 검증기, 새 가스 계산, 복구 프레임의 상태 전이 규칙을 합의해 구현해야 합니다"
+          "text": "RECOVER 프레임 처리, RISC Zero 증명 검증, 프리컴파일 제거 로직을 구현하고 교차 클라이언트로 가스 비용을 벤치마크해야 합니다."
         },
         {
-          "who": "ecRecover에 의존하는 컨트랙트 운영자",
-          "text": "프리컴파일 제거 이후 빈 반환 데이터를 success로 오인하지 않도록 점검해야 합니다"
+          "who": "검증자·노드 운영자",
+          "text": "증명 검증에 드는 계산 비용(약 11ms/건)과 SEED_PROOF_GAS 과금이 블록 처리 성능에 미치는 영향을 검토해야 합니다."
         }
       ],
       "example": {
-        "title": "시드 증명으로 계정을 복구하는 절차",
+        "title": "시드 증명으로 계정을 복구하는 과정",
         "steps": [
           {
             "label": "1",
             "title": "새 지갑 준비",
-            "body": "소유자가 양자내성 서명 키(예: ML-DSA) 쌍을 만들고 그 공개키 해시를 담은 새 지갑 코드를 배포합니다"
+            "body": "소유자가 ML-DSA 등 양자내성 서명을 쓰는 새 지갑 코드를 배포하고, 공개키 해시를 코드에 새겨둡니다."
           },
           {
             "label": "2",
             "title": "증명 생성",
-            "body": "오프체인에서 원래 BIP-32 시드와 경로를 이용해 소유권을 증명하는 영지식증명을 생성합니다. 시드 자체는 공개되지 않습니다"
+            "body": "원래 BIP-32 시드와 파생경로로 RISC Zero zkVM 증명을 만들어 본인이 해당 계정의 시드를 쥐고 있음을 증명합니다."
           },
           {
             "label": "3",
             "title": "RECOVER 프레임 제출",
-            "body": "스폰서가 논스, 새 지갑 주소, 태그, 증명을 담은 RECOVER 프레임을 트랜잭션 마지막에 제출합니다"
+            "body": "스폰서가 수수료를 내고 RECOVER 프레임이 담긴 트랜잭션을 제출합니다. 대상 계정은 서명도 ETH도 필요 없습니다."
           },
           {
             "label": "4",
-            "title": "검증과 위임 설정",
-            "body": "검증이 통과하면 원래 계정의 코드가 새 지갑 주소를 가리키는 위임으로 바뀌고 논스와 잔액은 그대로 유지됩니다"
+            "title": "검증과 델리게이션 설정",
+            "body": "SEED_PROOF_GAS를 과금해 증명을 검증하고, 성공하면 대상 주소 코드가 0xef0101||delegate로 바뀝니다."
           },
           {
             "label": "5",
-            "title": "이후 사용",
-            "body": "그 뒤부터 계정은 새 지갑 코드가 양자내성 서명 키로 소유자를 확인한 뒤에만 동작합니다"
+            "title": "새 지갑으로 인증",
+            "body": "이후 호출부터는 새 지갑 코드에 내장된 공개키로 서명을 검증해 소유권을 확인합니다."
           }
         ]
       },
       "deep": [
         {
-          "title": "은퇴 규칙",
-          "body": "SECP256K1_RETIREMENT_TIME 이후 블록부터, 클라이언트는 secp256k1 서명이 들어간 트랜잭션을 실행 전에 거부합니다. 여기에는 일반 송신자 서명뿐 아니라 EIP-7702 트랜잭션, 그리고 EIP-8141 트랜잭션 중 검증자가 SECP256K1_VERIFIER인 PROOF 프레임도 포함됩니다. 이미 설정된 위임은 계속 호출할 수 있습니다. 동시에 주소 0x01의 ecRecover 프리컴파일과 그 EIP-2929 자동 워밍을 제거하되, 계정 상태 자체는 보존합니다. EIP-8141 순수 컨텍스트에서 이 주소로의 STATICCALL은 더 이상 활성 프리컴파일이 아니므로 예외적으로 중단되고 일반 CALL은 빈 코드로의 호출로 처리되어 빈 데이터를 반환하며 전달된 값은 송금됩니다.",
+          "title": "퇴역 규칙: 언제 무엇이 막히나",
+          "body": "블록 타임스탬프가 SECP256K1_RETIREMENT_TIME 이상이 되면, 프로토콜이 검증하는 secp256k1 ECDSA 서명을 담은 트랜잭션은 실행 전에 거부됩니다. 여기에는 secp256k1로 서명한 일반 발신자 트랜잭션과 EIP-7702 트랜잭션이 포함되고, EIP-8141 트랜잭션 중 PROOF 프레임의 검증자(resolved target)가 SECP256K1_VERIFIER인 경우도 포함됩니다. 기존에 이미 설정된 델리게이션은 계속 호출할 수 있습니다. 파라미터 SECP256K1_RETIREMENT_TIME 값은 아직 TBD이며, 네트워크가 미리 일정을 잡거나 비상시 더 이른 시점을 합의할 수 있습니다.",
           "ref": "원문: Specification · Retirement rules"
         },
         {
-          "title": "시드 복구 대상 조건",
-          "body": "RECOVER는 대상 계정이 이미 0xef0100 위임이고, 그 키가 원본 BIP-32 시드와 경로로 직접 파생된 경우에만 유효합니다. BIP-39 지갑은 니모닉과 패스프레이즈를 NFKD 정규화한 뒤 PBKDF2-HMAC-SHA512(2048회)로 64바이트 시드를 만듭니다. 시드 바이트를 백업해 두면 같은 권한을 그대로 갖습니다. 다만 지갑 서명으로 파생되었거나 시드 파생 키에 추가 조정(tweak)을 가한 키는 대상이 아닙니다. 예를 들어 ERC-5564 scheme 1처럼 지불마다 오프셋을 더하는 스텔스 주소 방식은 이 증명으로 복구할 수 없습니다.",
-          "ref": "원문: Specification · Seed recovery"
+          "title": "ecRecover 프리컴파일 제거",
+          "body": "주소 0x0000...0001의 ecRecover 프리컴파일과 그에 대한 EIP-2929 자동 프리워밍이 제거되지만, 계정 상태 자체는 보존됩니다. 일반 계정·가스 규칙이 모든 호출 유형에 그대로 적용됩니다. EIP-8141의 pure 컨텍스트에서 STATICCALL로 호출하면 활성 프리컴파일이 아니게 되므로 예외적으로 중단(halt)됩니다. 빈 코드에 대한 성공적인 호출은 빈 데이터를 반환하며, 성공한 CALL은 전달된 value를 이체하고 되돌림(revert)이 일어나면 그 이체도 롤백됩니다.",
+          "ref": "원문: Specification · Retirement rules"
         },
         {
-          "title": "RECOVER 프레임 제출 절차",
-          "body": "SECP256K1_RETIREMENT_TIME 이후, EIP-8141 트랜잭션은 배치 밖에서 RECOVER를 마지막 프레임으로만 담을 수 있습니다. 데이터는 정확히 222,728바이트이며 be8(nonce) || source || tag || proof 형식입니다. 대상의 논스가 nonce와 같고 코드가 비어 있거나 0xef0100 위임이어야 하고 source는 프리컴파일도 생성 중인 계정도 아니며 0xef로 시작하지 않는 실제 코드를 가져야 합니다. SEED_PROOF_GAS(2,000,000)를 차감한 뒤 증명을 검증하고 성공하면 대상 코드를 0xef0101 || source로 설정합니다. 논스, 잔액, 스토리지는 그대로 유지되고 지갑 코드는 실행되지 않습니다.",
+          "title": "RECOVER 프레임 형식과 제출 조건",
+          "body": "SECP256K1_RETIREMENT_TIME 이후 EIP-8141 트랜잭션은 RECOVER를 마지막 프레임으로만, 원자적 배치 밖에서, 명시적인 20바이트 target과 플래그·value를 0으로 해서만 포함할 수 있습니다. 데이터는 정확히 222,728바이트로, 60바이트 헤더(빅엔디언 uint64 nonce + source 20바이트 + tag 32바이트)와 증명으로 구성됩니다(be8(nonce) || source || tag || proof). 이 제약을 어기면 트랜잭션 자체가 무효가 됩니다. 스폰서가 앞선 프레임에서 결제를 승인할 수 있고 일반적인 프레임 데이터 과금을 부담하며, target은 서명도 ETH도 필요 없습니다.",
+          "ref": "원문: Specification · Seed recovery · Submission and execution"
+        },
+        {
+          "title": "실행 단계별 검증과 가스",
+          "body": "RECOVER는 다섯 단계로 처리됩니다. (1) 사전 결제 승인과 target의 현재 nonce가 헤더의 nonce와 같은지, 코드가 비어 있거나 정확히 0xef0100+주소인지 확인합니다. (2) EIP-8038 warm/cold 비용과 WARM_ACCESS를 과금해 source를 워밍하고, source의 런타임 코드가 비어 있지 않고 0xef로 시작하지 않는지 확인합니다. (3) SEED_PROOF_GAS(2,000,000 execution gas)를 과금한 뒤 증명을 검증합니다. (4) SETSELFDELEGATE_WRITE_GAS와 EIP-8037 기준 state gas(STATE_BYTES_PER_AUTH_BASE 등)를 과금합니다. (5) 성공 시 target 코드를 0xef0101 || source로 설정하고, nonce·balance·storage는 보존하며 지갑 코드는 실행하지 않습니다.",
           "ref": "원문: Specification · Submission and execution"
         },
         {
-          "title": "증명문 구성",
-          "body": "프루버는 마스터 확장 개인키에서 시작해 depth개의 자식 인덱스에 대해 순서대로 CKDpriv를 적용하고, 최종 secp256k1 공개키 (x,y)에서 account = keccak256(be32(x)||be32(y))[12:]를 계산합니다. witness는 시드 길이, depth, 시드, 경로, 체인ID, nonce, source를 담고, intent는 고정 문자열 \"EIP-8425/recover/v1\"과 체인ID, account, nonce, source로 구성됩니다. tag는 시드를 키로 한 HMAC-SHA-256(intent)이고, 공개 출력은 account, tag, public_input_hash(keccak256(intent||tag))로 이루어진 84바이트 journal뿐입니다.",
+          "title": "증명 문장(Proof statement)",
+          "body": "프루버는 원본 BIP-32 시드와 전체 파생경로로 CKDpriv를 순서대로 적용해 최종 secp256k1 공개키 (x, y)를 얻고, account = keccak256(be32(x) || be32(y))[12:]를 계산합니다. witness는 시드 길이·깊이·시드 바이트·경로·chain_id·nonce·source로 구성되고, intent 문자열 \"EIP-8425/recover/v1\"에 chain_id·account·nonce·source를 이어붙인 뒤, tag = HMAC-SHA-256(key=seed, message=intent)를 계산합니다. public_input_hash = keccak256(intent || tag)이며, 공개로 드러나는 것은 84바이트짜리 journal(account || tag || public_input_hash)뿐입니다.",
           "ref": "원문: Specification · Proof statement"
         },
         {
-          "title": "증명 시스템",
-          "body": "RECOVER는 RISC Zero zkVM 3.1.0 기반 네이티브 STARK 증명을 사용합니다. 지정된 guest 이미지 ID, 내부 재귀 제어 루트, 허용된 외부 제어 ID 목록, RISC0_STARK:v1 및 RECURSION:rev1v1 증명 체계, Baby Bear 위의 Poseidon2 해시, 2^18 트레이스 길이, FRI 확장 4, 쿼리 50회 설정으로 고정됩니다. 검증기는 55,667개의 리틀엔디언 uint32 워드(222,668바이트)를 디코드하고 클레임 다이제스트를 재구성해 내부 루트와 일치하는지 확인한 뒤 전체 STARK 전사(transcript)를 검증하고 코드 머클 루트가 허용 목록에 있는지 확인합니다.",
+          "title": "증명 시스템: RISC Zero zkVM",
+          "body": "RECOVER 프레임은 RISC Zero zkVM 3.2.0으로 생성한 네이티브 STARK 증명을 싣습니다. 고정된 guest image ID, inner recursion control root, 허용된 outer control ID 목록, Poseidon2-Baby Bear 해시, trace length 2**18, FRI expansion 4, 쿼리 50회 같은 파라미터로 검증됩니다. 검증기는 55,667개의 리틀엔디언 uint32 워드(222,668바이트)를 디코딩하고, 성공적인 halt와 미해결 assumption이 없는 claim digest를 재구성한 뒤, 고정된 recursion circuit과 해시 스위트로 전체 STARK transcript를 검증해 code Merkle root가 허용된 outer control ID인지 확인합니다.",
           "ref": "원문: Specification · Proof system"
         },
         {
-          "title": "가스 산정 근거",
-          "body": "SEED_PROOF_GAS 2,000,000은 EIP-7904의 초당 1억 가스 벤치마크 기준 약 20ms의 검증 시간에 대응합니다. BIP-32 테스트벡터 1 기준 Apple M2 Max에서 101회 연속 검증의 중앙값은 10.97ms, 95백분위는 11.91ms였습니다. RECOVER 프레임 데이터 222,728바이트만으로도 EIP-8141 calldata floor에 14,254,592 가스가 더해지며, 이 수치와 실행 가스 상한 16,777,216을 함께 고려해야 합니다. 저자는 이 가스 값이 교차 클라이언트 벤치마크 전까지는 잠정치라고 밝히고 있습니다.",
-          "ref": "원문: Rationale"
-        },
-        {
-          "title": "보안 고려사항",
-          "body": "RECOVER는 마지막 프레임에서 지갑 코드를 실행하지 않고 위임만 설정하므로, 이후 초기화 호출이 반드시 새 소유 권한을 스스로 인증해야 합니다. 그렇지 않으면 첫 호출자가 소유자를 가로챌 수 있습니다. 예시로 저자는 ML-DSA 공개키 해시를 코드에 내장한 지갑을 들며, 키가 코드에 고정된 경우와 storage의 initialize 호출로 설정하는 경우 모두 서명 검증을 거치도록 설계해야 한다고 설명합니다. 또한 하드웨어 지갑처럼 온디바이스 프루버가 없는 경우 시드를 별도 프루버 기기로 옮기면 그 기기에 노출된다는 점, 암호학적으로는 양자 프리이미지 탐색 비용이 이상적 모델에서 약 2^80회, FRI 50쿼리 설정의 추정 보안 수준이 97비트이며 전체 프로토콜의 양자 지식 건전성(soundness) 경계는 아직 공개적으로 증명되지 않았다는 점을 명시합니다.",
-          "ref": "원문: Security Considerations"
-        },
-        {
-          "title": "현재 상태와 단계적 적용 가능성",
-          "body": "이 EIP는 현재 Draft 상태이고 활성화 시점 SECP256K1_RETIREMENT_TIME도 TBD로 비어 있어 세부 내용이 바뀔 수 있습니다. 저자는 만약 복구 검증기가 준비되기 전에 긴급히 대응해야 할 신호가 나타나면, 커뮤니티가 이 제안 중 secp256k1 서명 거부와 ecRecover 제거 부분만 먼저 하드포크로 적용하고 RECOVER를 통한 시드 복구는 검증기가 준비된 이후 포크에서 나중에 활성화하는 단계적 적용도 고려할 수 있다고 설명합니다. 이번 자료에서 확인한 코어 개발자 콜 기록에는 이 EIP의 포크 포함 여부에 대한 별도 결정 사항이 없습니다.",
-          "ref": "원문: Rationale / 문서 상단 status"
+          "title": "단계적 활성화와 남은 과제 (Draft 상태)",
+          "body": "Rationale에 따르면, 만약 복구용 검증기가 준비되기 전에 온체인에서 양자 위협의 신빙성 있는 징후가 나타나면, 커뮤니티는 secp256k1 서명 거부와 ecRecover 제거만 먼저 포크에 담고 RECOVER 활성화는 나중 포크로 미룰 수 있습니다. 이 경우 시드 기반 복구에 의존하는 보유자는 그 나중 포크까지 기다려야 합니다. 또한 ERC-5564 scheme 1처럼 시드에 오프셋을 더하는 방식 등 BIP-32 범위 밖의 키 파생 방식은 이 시드 증명으로 복구할 수 없으며, 향후 별도의 STARK 검증기가 논의될 수 있습니다. 2026년 11월 기준 네이티브 검증기는 없고, Draft 상태인 EIP-8288(LEANSTARK_SCHEME)이 leanVM 기반 검증으로 옮겨갈 가능성을 열어두고 있습니다. 이 EIP 자체가 아직 Draft이고 SECP256K1_RETIREMENT_TIME 등 핵심 파라미터가 TBD이므로, 세부 내용은 앞으로 바뀔 수 있습니다.",
+          "ref": "원문: Rationale / Status"
         }
       ],
       "glossary": [
         {
           "term": "secp256k1",
-          "def": "이더리움이 지금 계정 서명에 쓰는 타원곡선 암호 방식입니다"
+          "def": "이더리움 계정 서명에 쓰이는 타원곡선"
+        },
+        {
+          "term": "ECDSA",
+          "def": "타원곡선 기반 전자서명 알고리즘"
         },
         {
           "term": "ecRecover",
-          "def": "서명과 메시지로부터 서명한 주소를 복구해 주는 이더리움 내장 프리컴파일입니다"
+          "def": "서명으로부터 서명자의 주소를 복원해주는 프리컴파일"
         },
         {
-          "term": "영지식증명(zero-knowledge proof)",
-          "def": "비밀 값을 공개하지 않고도 어떤 조건을 만족한다는 사실만 증명하는 암호 기법입니다"
+          "term": "BIP-32",
+          "def": "하나의 시드에서 여러 개인키를 계층적으로 파생시키는 표준"
         },
         {
-          "term": "BIP-32 시드",
-          "def": "지갑의 모든 개인키를 파생시키는 원본 비밀값으로, 복구 백업의 기준이 됩니다"
+          "term": "zkVM / STARK",
+          "def": "연산을 다시 수행하지 않고도 그 결과가 맞다는 것을 수학적으로 증명하는 영지식 증명 기술"
         },
         {
-          "term": "위임(delegation)",
-          "def": "계정 코드를 다른 주소의 코드로 가리키게 해서, 서명 대신 그 코드의 규칙으로 동작하게 하는 설정입니다"
-        },
-        {
-          "term": "양자내성(quantum-resistant)",
-          "def": "미래의 양자 컴퓨터로도 쉽게 깨지지 않도록 설계된 암호 방식입니다"
+          "term": "델리게이션(0xef0100/0xef0101)",
+          "def": "EOA가 자신의 코드 대신 다른 주소의 코드를 실행하도록 위임했음을 나타내는 표시"
         }
       ],
       "related": [
         {
-          "number": 7702,
-          "note": "EIP-7702로 설정한 위임도 secp256k1 서명을 쓰므로 은퇴 규칙의 적용 대상입니다"
+          "number": 7851,
+          "note": "RECOVER가 설정하는 0xef0101 델리게이션 메커니즘으로, 계정이 양자내성 지갑 코드를 실행하도록 위임하는 기반"
         },
         {
-          "number": 7851,
-          "note": "시드 증명으로 복구된 계정은 EIP-7851이 정의한 위임 코드 방식으로 동작합니다"
+          "number": 7702,
+          "note": "기존 EIP-7702 셋코드 트랜잭션도 secp256k1 서명 퇴역 규칙의 적용을 받음"
         },
         {
           "number": 8141,
-          "note": "RECOVER 프레임은 EIP-8141 트랜잭션 포맷을 쓰고, PROOF 프레임의 SECP256K1_VERIFIER도 함께 은퇴합니다"
+          "note": "RECOVER·PROOF 프레임, SECP256K1_VERIFIER 등 새 트랜잭션 포맷과 가스 회계의 기반"
         },
         {
-          "number": 7928,
-          "note": "RECOVER가 접근한 target과 source는 EIP-7928 블록 레벨 접근 목록에 기록됩니다"
+          "number": 8038,
+          "note": "RECOVER가 source 계정 접근 비용을 과금할 때 쓰는 warm/cold 접근 비용 기준"
         },
         {
-          "number": 8037,
-          "note": "위임 설정의 상태 가스 비용 계산에 EIP-8037이 정의한 파라미터를 그대로 사용합니다"
+          "number": 2929,
+          "note": "제거되는 ecRecover 자동 프리워밍 규칙의 원래 출처"
         }
       ],
       "meta": {
@@ -88012,9 +88002,9 @@
         ],
         "discussionsTo": "https://ethereum-magicians.org/t/eip-8425-secp256k1-retirement-and-account-recovery/29770"
       },
-      "sourceHash": "2ccd7f6341d5ff21",
+      "sourceHash": "f72ce89b513f1a65",
       "model": "sonnet",
-      "generatedAt": "2026-12-17T14:20:29.987Z"
+      "generatedAt": "2027-01-01T14:09:10.503Z"
     },
     {
       "number": 8430,
