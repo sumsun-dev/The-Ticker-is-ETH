@@ -1,6 +1,439 @@
 {
   "digests": [
     {
+      "date": "2027-01-01",
+      "title": "NSA의 페어링 암호 폐기 권고 속에 이더리움이 슬래싱을 일시 중단했다",
+      "shortTitle": "슬래싱 일시중단, PQ 가속",
+      "subTitle": "타원곡선 위협에 이더리움이 슬래싱을 멈췄다",
+      "intro": "이번 3일간 이더리움은 타원곡선 암호 위협이 연구 단계의 경고에서 실제 프로토콜 조치로 넘어가는 장면을 지켜봤다. Vitalik의 내부 AI 암호분석 경고에 이어 NSA가 페어링 기반 암호와 타원곡선 전반의 가속화된 PQ 마이그레이션을 공식 권고했고, EF 암호학자는 가장 강한 등급으로 꼽히던 P-521 곡선에서도 공격 가능성을 발견했다고 밝혔다. 이런 압박 속에 이더리움은 2027년 1월 7일부터 자동 어테스터 슬래싱을 일시 중단하는 EIP-8560을 시행하기로 했고, 포크 순서 전체를 CL 우선으로 재편했다. 그러나 속도를 높인 대가로 거버넌스 정당성 논쟁, 계정 위임 구조의 풋건 논쟁, 보안감사 실효성 논쟁까지 동시에 불거지며 이더리움 커뮤니티가 긴급 대응과 숙의 사이에서 씨름하는 모습이 뚜렷해졌다.",
+      "sections": [
+        {
+          "heading": "이번 호 인사이트",
+          "items": [
+            {
+              "title": "타원곡선 암호 위협이 경고에서 긴급조치로 넘어갔다",
+              "summary": "Vitalik이 ACDT #109에서 내부 AI 암호분석이 타원곡선, 특히 페어링 기반 커브의 유의미한 약화를 뒷받침한다고 밝힌 데 이어, NSA가 페어링 기반 암호와 DSA·타원곡선 전반의 가속화된 PQ 마이그레이션을 공식 권고했다. 거의 동시에 EF 암호학자 Antonio Sanso는 가장 강력한 등급으로 꼽히던 P-521 곡선에서도 표준 방법보다 적은 연산으로 가능한 미검증 공격을 발견했다고 밝혔다. 이런 흐름을 배경으로 이더리움은 2027년 1월 7일부터 자동 어테스터 슬래싱을 일시 중단하는 EIP-8560을 포크 수준에서 시행하기로 했고, 포크 순서도 CL 우선(Heze→Izar→Bogotá)으로 재편됐다. 다음에 확인할 지점은 Izar(PQ Orbit) 활성화 시점과, Lido가 현실적 최소치로 제시한 2월 중순 스테이커 준비 완료 시점 사이의 간격이다.",
+              "why": "이 해석이 맞다면 이더리움의 PQ 전환은 이미 운영 리스크 관리 단계에 들어선 것이고, 틀렸다면 슬래싱 중단 같은 조치가 근거 부족한 과잉 대응으로 거버넌스 신뢰를 깎아먹는 선례가 된다.",
+              "url": "https://blog.ethereum.org/en/2026/12/29/cl-upgrade-jan727",
+              "sources": [
+                "https://blog.ethereum.org/en/2026/12/29/cl-upgrade-jan727",
+                "https://x.com/trent_vanepps/status/2138409427354952155",
+                "https://x.com/laurashin/status/2138282351452897713"
+              ],
+              "source": "EF Blog",
+              "date": "2026-12-29"
+            },
+            {
+              "title": "긴급 포크 속도전이 거버넌스 정당성 논쟁을 촉발했다",
+              "summary": "ACDE #252에서 Ben은 가속화된 포크 거버넌스가 정상 프로세스를 건너뛰었음을 인정했고, 클라이언트 릴리스가 사실상의 묵시적 비준 역할을 했다고 밝혔다. 같은 시기 X에서는 _Enoch가 EIP-8560을 거버넌스 최소화 공약 위반이라 비판하며 논쟁이 벌어졌다. 별도로 보안감사 실효성을 둘러싼 tayvano_의 비판도 무엇이 진짜 보안을 보장하는가라는 같은 질문을 다른 각도에서 건드렸다. 속도와 정당성 사이의 긴장은 Izar·Bogotá 등 다음 포크에서도 반복될 가능성이 높다.",
+              "why": "포크 속도와 프로세스 정당성 사이에서 커뮤니티가 어떤 균형을 택하는지가 앞으로의 긴급 대응 선례를 결정한다.",
+              "url": "https://forkcast.org/calls/acde/252/",
+              "sources": [
+                "https://forkcast.org/calls/acde/252/",
+                "https://x.com/_Enoch/status/2137710360006140115",
+                "https://x.com/tayvano_/status/2138283663318188413"
+              ],
+              "source": "Forkcast",
+              "date": "2026-12-29"
+            }
+          ]
+        },
+        {
+          "heading": "코어 개발자 콜",
+          "items": [
+            {
+              "title": "ACDT 109차 콜, 2026년 12월 28일",
+              "summary": "Reservoir 가스 어카운팅 변경과 Frame TX 고유비용 12K→9K 조정이 hegota-devnet-2에 포함됐고, EIP-8560(어테스터 슬래싱 비활성화)이 1월 7일 메인넷·Hoodi·Sepolia에서 동시 활성화하기로 확정됐다. Kev가 제시한 포크 순서는 Fusaka 소프트포크→Glamsterdam→Heze/Hegota→Izar A(PQ Orbit)→Izar B(디포짓 컨트랙트+DA)→Bogota(frames) 순이며, Glamsterdam 메인넷(1월 26일)은 그대로 유지된다.",
+              "why": "슬래싱 비활성화 일정과 포크 순서 재편이 앞으로 몇 달간 이더리움 업그레이드 캘린더 전체의 기준점이 된다.",
+              "url": "https://forkcast.org/calls/acdt/109/",
+              "sources": [
+                "https://forkcast.org/calls/acdt/109/"
+              ],
+              "source": "Forkcast",
+              "date": "2026-12-28"
+            },
+            {
+              "title": "ACDE 252차 콜, 2026년 12월 29일",
+              "summary": "EIP-8483를 Bogotá에서 분리해 더 이른 별도 EL 포크(Heze)로 옮기고, EIP-4758(SELFDESTRUCT 폐기)을 철회하는 대신 PR-13016(tx.sender 주소는 삭제되지 않고 nonce만 증가)을 채택했다. SSZ tree hashing을 Bogotá의 프레임 트랜잭션 서명·TX 해시에 적용하되 인코딩은 RLP로 유지하기로 확정했다. 포크 순서는 Heze(1월 27일 잠정)→Izar(PQ Orbit, 1월말~2월초)→Bogotá(Q1말/Q2초)로 CL 우선 재편됐고, Ben은 가속화된 거버넌스가 정상 프로세스를 건너뛴 점을 인정하며 PQAI 안전 확보 후 정상 케이던스로 복귀하겠다고 밝혔다.",
+              "why": "포크 이름과 순서, SELFDESTRUCT 처리 방식이 확정되면서 Heze·Izar·Bogotá 각 단계에서 무엇을 기대해야 하는지가 처음으로 구체화됐다.",
+              "url": "https://forkcast.org/calls/acde/252/",
+              "sources": [
+                "https://forkcast.org/calls/acde/252/"
+              ],
+              "source": "Forkcast",
+              "date": "2026-12-29"
+            },
+            {
+              "title": "키스토어 브레이크아웃 1차 콜, 2026년 12월 30일",
+              "summary": "EIP-8571 최소 키스토어 설계가 계정별 저장 대신 공유 컨트랙트 쪽으로 쏠렸고, Mislav는 키 교체를 in-place 변경 대신 delete+add 방식으로 정리하기로 했다. EIP냐 ERC냐를 둘러싸고 의견이 갈렸으나(default account가 의존하므로 EIP여야 한다는 Derek·Mislav 대 프로토콜 규칙을 건드리지 않으므로 ERC로 두자는 Kassandra·Nico), Jan Camenisch는 키스토어 전체를 단일 온체인 키 해시로 대체하는 단순화 대안을 제시했다. Vitalik은 키스토어가 복잡한 계정 정책을 위한 풀 DSL이 되어서는 안 된다고 선을 그었고 폭넓은 공감대를 얻었다.",
+              "why": "여기서 정리되는 키스토어·default account 구조가 EIP-8141 프레임 트랜잭션이 실제 지갑에 어떻게 구현될지를 결정한다.",
+              "url": "https://forkcast.org/calls/one-off-2361/001/",
+              "sources": [
+                "https://forkcast.org/calls/one-off-2361/001/"
+              ],
+              "source": "Forkcast",
+              "date": "2026-12-30"
+            }
+          ]
+        },
+        {
+          "heading": "프로토콜 업데이트",
+          "items": [
+            {
+              "title": "어테스터 슬래싱이 1월 7일부터 일시 중단된다",
+              "summary": "Ethereum 재단이 2027년 1월 7일 06:27:35 UTC(에포크 501248)부터 EIP-8560으로 자동 어테스터 슬래싱을 일시 중단한다고 공식 발표했다. 근거는 BLS 서명 하나가 최대 약 13만 명의 검증자를 대표하는 집계 키를 커버할 수 있어, 그 키가 깨지면 위조 슬래싱으로 대량 검증자가 동시에 처벌될 수 있다는 위험이다. 검증자 운영자는 1월 7일 전까지 비콘 노드와 검증자 클라이언트를 모두 업데이트해야 하며, Lighthouse·Lodestar·Nimbus·Teku는 릴리스를 완료했고 Prysm은 RC, Grandine·Caplin은 대기 중이다. Glamsterdam 메인넷(1월 26일)은 일정 그대로 유지된다.",
+              "why": "합의 계층의 핵심 처벌 메커니즘을 임시로 꺼야 할 만큼 암호학적 위협이 구체화됐다는 뜻으로, PQ 전환의 시급성을 보여주는 첫 실제 프로토콜 조치다.",
+              "url": "https://blog.ethereum.org/en/2026/12/29/cl-upgrade-jan727",
+              "sources": [
+                "https://blog.ethereum.org/en/2026/12/29/cl-upgrade-jan727",
+                "https://x.com/laurashin/status/2137938694543712679",
+                "https://x.com/binji_x/status/2137912159673750015"
+              ],
+              "source": "EF Blog",
+              "date": "2026-12-29"
+            },
+            {
+              "title": "EF 암호학자가 P-521 곡선에서 미검증 공격을 발견했다고 밝혔다",
+              "summary": "Ethereum Foundation 암호학자 Antonio Sanso가 프론티어 AI 모델과 타원곡선 암호분석가들을 연결한 Project ManhattAIn 실험에서, 가장 강력한 등급(3단계)인 P-521 곡선에서 표준 방법보다 적은 연산으로 가능한 공격을 발견했다고 밝혔다. 방법 자체는 보안상 비공개라 외부 검증이 어려우며, P-256·secp256k1(1단계)은 아직 기존 방법을 넘어서는 공격이 나오지 않았다. Waystone·Hashstone 등 비트코인 업그레이드안은 P-521을 서명 옵션으로 추가할 예정이었던 터라 파급이 비트코인 쪽으로도 번질 수 있다.",
+              "why": "가장 강하다고 여겨지던 곡선에서도 지름길이 나왔다는 것은 더 큰 곡선으로 옮기면 안전하다는 가정 자체를 재검토해야 한다는 뜻이다.",
+              "url": "https://x.com/laurashin/status/2138282351452897713",
+              "sources": [
+                "https://x.com/laurashin/status/2138282351452897713",
+                "https://x.com/binji_x/status/2138249576981082364",
+                "https://x.com/ETH_MAXER/status/2138427774071415025"
+              ],
+              "source": "@laurashin",
+              "date": "2026-12-30"
+            },
+            {
+              "title": "프레임 트랜잭션용 서명 검증자 알파 구현이 공개됐다",
+              "summary": "Vitalik이 EIP-8141에서 쓸 주요 서명 알고리즘 검증자의 알파 EVM 구현을 공개했다. 가스 비용은 대부분 calldata 가격 하한(프루프 프레임 바이트당 48가스)보다 약간 높은 수준이며, 제안된 f1600 오피코드가 도입되면 비용이 더 낮아질 전망이다. Vitalik은 이 EVM 구현도 결국 단기 임시방편이며, 6개월 내 EIP-8288과 leanPCS STARK 래핑으로 모든 서명 알고리즘을 20~40k 가스 수준으로 낮출 수 있을 것으로 기대한다고 밝혔다. 같은 트랜잭션 내 생성된 컨트랙트로의 위임이 SELFDESTRUCT로 빈 주소·ECDSA 인증 해제 상태를 남기는 엣지케이스도 지적됐고, 이는 ACDE #252의 PR-13016 채택으로 해소됐다.",
+              "why": "실제 가스 비용 수치가 나오면서 PQ 서명을 EVM에서 검증하는 비용이 단기 임시방편에서 장기 해법으로 가는 경로가 구체화됐다.",
+              "url": "https://x.com/VitalikButerin/status/2138306835966754872",
+              "sources": [
+                "https://x.com/VitalikButerin/status/2138306835966754872",
+                "https://x.com/pedrouid/status/2137860710365630604"
+              ],
+              "source": "@VitalikButerin",
+              "date": "2026-12-30"
+            },
+            {
+              "title": "스타크넷이 독자적인 양자내성 L1 구축에 나섰다",
+              "summary": "스타크넷이 이더리움의 PQ 전환 일정과 별개로 독자 L1을 구축하기로 했다. 이더리움의 증명 검증 레이어가 여전히 양자 공격에 취약한 부분이 남아 있다는 판단과, 이더리움 일정에 종속되지 않고 더 빠르게 대응하려는 목적이 배경으로 꼽힌다. 메인넷 목표는 2027년 1분기, 정산을 이더리움으로 이전하는 시점은 그보다 몇 달 뒤로 제시됐다.",
+              "why": "L2가 L1의 PQ 전환 속도를 기다리지 않고 독자 행보에 나서는 선례가 되면, 이더리움 중심 보안 모델에 대한 의존도 자체가 시험대에 오른다.",
+              "url": "https://x.com/ETH_MAXER/status/2138409425971126627",
+              "sources": [
+                "https://x.com/ETH_MAXER/status/2138409425971126627"
+              ],
+              "source": "@ETH_MAXER",
+              "date": "2026-12-30"
+            },
+            {
+              "title": "barnabemonnot이 PQ 마이그레이션에서 Lido의 진행 상황을 전했다",
+              "summary": "barnabemonnot이 post-quantum 마이그레이션 진행 상황을 공유했다. 그는 Lido 팀이 지난 몇 달간 꾸준히 작업해왔으며, 자신도 같은 필요한 일정에 맞춰 마이그레이션을 마무리하기 위해 나란히 노력하고 있다고 밝혔다. Vitalik이 최근 두 차례 공개 거버넌스 콜에서 이더리움 합의에 대한 리스크를 명확히 하는 작업을 논의했고, 첫 PQAI 합의 모델인 pq-orbit 활성화 목표 시점을 더 앞당기는 안이 논의됐다. KimonSh의 리서치 포럼 글은 Lido 입장에서 필요한 선행 작업을 상세히 다뤘다.",
+              "why": "최대 스테이킹 프로토콜의 준비 상황은 Izar 활성화 시점이 실제로 얼마나 앞당겨질 수 있는지를 가늠하는 현실적 제약이다.",
+              "url": "https://x.com/barnabemonnot/status/2138417157348143464",
+              "sources": [
+                "https://x.com/barnabemonnot/status/2138417157348143464"
+              ],
+              "source": "@barnabemonnot",
+              "date": "2026-12-30"
+            },
+            {
+              "title": "PQ 전환 트래킹 사이트와 테스트용 디포짓 CLI가 업데이트됐다",
+              "summary": "PQ 전환 현황을 추적하는 pqi.fyi가 주간 업데이트 체제로 전환됐고, ethstaker의 deposit-cli v2.0.0-dev가 Hoodi 테스트넷에서 PQ 키 생성을 테스트할 수 있도록 공개됐다(메인넷 사용은 금지). PQ Orbit 성능 데이터를 모으는 orb-devnet-1은 8개 합의 클라이언트, 51개 노드, 4만5216개 검증자, 시뮬레이션 기준 2280만 ETH 스테이킹 규모로 가동 중이다.",
+              "why": "실사용 규모에 가까운 데브넷과 테스트 툴링이 갖춰져야 Izar 활성화 일정이 추정이 아니라 검증된 숫자로 바뀐다.",
+              "url": "https://x.com/toghrulmaharram/status/2138198306421395484",
+              "sources": [
+                "https://x.com/toghrulmaharram/status/2138198306421395484",
+                "https://x.com/parithosh_j/status/2138389667099934885",
+                "https://x.com/terencechain/status/2137572795114799353"
+              ],
+              "source": "@toghrulmaharram",
+              "date": "2026-12-30"
+            },
+            {
+              "title": "ethrex가 아카이브 노드 기능을 추가하고 디스크 90% 절감 사례가 나왔다",
+              "summary": "Rust 기반 실행 클라이언트 ethrex가 v36.0.0-rc.1에서 EthrexDB 기반의 아카이브 노드 기능 ethrex archive를 공개했다. 별도로 Geth+Lighthouse에서 ethrex+ethlambda(100% Rust 조합)로 전환한 사례에서는 콜드 싱크가 1시간 1분 29초 걸렸고 디스크 사용량이 1912GB에서 185.5GB로 90% 줄었다.",
+              "why": "클라이언트 다양성 확대와 동시에 풀노드 운영 부담을 낮추는 실질적 개선이 나오고 있다는 신호다.",
+              "url": "https://x.com/ivanlitteri/status/2138277811785711893",
+              "sources": [
+                "https://x.com/ivanlitteri/status/2138277811785711893",
+                "https://x.com/ivanlitteri/status/2137647158669062644"
+              ],
+              "source": "@ivanlitteri",
+              "date": "2026-12-30"
+            }
+          ]
+        },
+        {
+          "heading": "포럼 제안",
+          "items": [
+            {
+              "title": "프라이빗 어카운트 추상화(ERC-8580) 제안이 나왔다",
+              "summary": "nicocsgy가 계정을 통제하는 정책이 계정 자체와 다른 곳에 존재하면서도 둘이 공개적으로 연결되지 않는 프라이빗 어카운트 추상화 개념을 제안했다. 프라이버시 프로토콜의 노트에도 같은 아이디어를 적용할 수 있다고 설명했다.",
+              "why": "계정 추상화와 프라이버시 설계를 결합하는 새로운 방향으로, EIP-8141 논의와 맞물려 발전할 가능성이 있다.",
+              "url": "https://ethereum-magicians.org/t/erc-8580-private-account-abstraction/31031",
+              "sources": [
+                "https://ethereum-magicians.org/t/erc-8580-private-account-abstraction/31031"
+              ],
+              "source": "Ethereum Magicians",
+              "date": "2026-12-30"
+            },
+            {
+              "title": "1회용 해시 서명을 매번 갱신하는 계정 표준(ERC-8593)이 제안됐다",
+              "summary": "martiukhin이 짧은 해시 기반 서명은 한 번만 안전하다는 한계를 해결하기 위해, 매 트랜잭션마다 다음 키를 설치하는 방식으로 스마트 계정이 1회용 키를 계속 롤링해서 쓰는 설계를 제안했다.",
+              "why": "해시 기반 PQ 서명의 상태 관리 부담을 스마트 계정 구조로 흡수하려는 시도다.",
+              "url": "https://ethereum-magicians.org/t/erc-8593-accounts-with-rolling-one-time-keys/31026",
+              "sources": [
+                "https://ethereum-magicians.org/t/erc-8593-accounts-with-rolling-one-time-keys/31026"
+              ],
+              "source": "Ethereum Magicians",
+              "date": "2026-12-29"
+            },
+            {
+              "title": "서명 정책 변경 시 권한 보존을 검증하는 게이트(ERC-8596)가 제안됐다",
+              "summary": "bernalli가 계정의 서명 정책을 바꿀 때, 새 정책을 적용하기 전에 기존 정책 아래 행동 가능한 키 보유자 그룹과 새 정책 아래 행동 가능한 그룹을 비교하는 게이트 인터페이스 초안을 공개하고 피드백을 요청했다.",
+              "why": "PQ 전환 과정에서 서명 정책을 바꾸다가 의도치 않게 권한이 누락되거나 확대되는 사고를 막는 안전장치다.",
+              "url": "https://ethereum-magicians.org/t/erc-8596-conservation-of-authority-migration-gate/31037",
+              "sources": [
+                "https://ethereum-magicians.org/t/erc-8596-conservation-of-authority-migration-gate/31037"
+              ],
+              "source": "Ethereum Magicians",
+              "date": "2026-12-30"
+            },
+            {
+              "title": "프레임 범위로 스토리지 쓰기를 막는 SPROTECT 오피코드(EIP-8592)가 제안됐다",
+              "summary": "bernalli가 실행 중인 계정의 영속 스토리지 슬롯 범위를 현재 프레임 아래의 모든 콜 프레임에서 읽기전용으로 만드는 SPROTECT(first, last) 코어 오피코드를 제안했다. DELEGATECALL·CALLCODE·재진입 CALL 전반에 적용되고 선언한 프레임이 종료되면 자동 해제되며, transient storage는 영향받지 않는다.",
+              "why": "재진입 공격에서 자주 악용되는 하위 호출의 스토리지 변조를 프로토콜 레벨에서 막는 새로운 방어선이다.",
+              "url": "https://ethereum-magicians.org/t/eip-8592-frame-scoped-sstore-write-firewall/31016",
+              "sources": [
+                "https://ethereum-magicians.org/t/eip-8592-frame-scoped-sstore-write-firewall/31016"
+              ],
+              "source": "Ethereum Magicians",
+              "date": "2026-12-29"
+            },
+            {
+              "title": "SHAKE 기반 비콘 블록 루트를 EVM에 노출하는 제안(EIP-8595)이 나왔다",
+              "summary": "tomoglava가 EIP-4788의 SHA-256 루트 대신 EIP-8526이 정의한 40바이트 SHAKE256/320 루트를 EVM에서 검증할 방법을 제안했다. 새 루트 포맷이 도입되면 기존 EIP-4788 컨트랙트가 32바이트만 저장할 수 있어 호환되지 않는 문제를 지적했다.",
+              "why": "PQ 대응 해시 함수로의 전환이 기존 온체인 검증 컨트랙트를 통째로 깨뜨릴 수 있다는 구체적 호환성 문제를 짚었다.",
+              "url": "https://ethereum-magicians.org/t/eip-8595-shake-beacon-block-root-in-the-evm/31036",
+              "sources": [
+                "https://ethereum-magicians.org/t/eip-8595-shake-beacon-block-root-in-the-evm/31036"
+              ],
+              "source": "Ethereum Magicians",
+              "date": "2026-12-30"
+            },
+            {
+              "title": "자산 단위 지출 한도를 프로토콜에 강제하는 제안이 나왔다",
+              "summary": "dlebee가 ETH 자체에 지출 한도와 복구 기능을 적용하는 아이디어를 geth 프로토타입, 정형 모델, 데모로 구현해 공개하고 피드백을 요청했다. 원 포스트는 ethresear.ch에서 속도 제한이 계정이 아니라 자산 단위에 있어야 하는가라는 질문으로 시작됐다.",
+              "why": "계정 탈취 사고 시 피해 규모를 프로토콜 차원에서 제한하려는 시도로, 최근 잇따른 대형 해킹 사고와 맞물려 있다.",
+              "url": "https://ethereum-magicians.org/t/protocol-enforced-account-spending-limits/31046",
+              "sources": [
+                "https://ethereum-magicians.org/t/protocol-enforced-account-spending-limits/31046"
+              ],
+              "source": "Ethereum Magicians",
+              "date": "2026-12-30"
+            },
+            {
+              "title": "듀얼네이처 토큰 쌍에 활성화 기능을 더하는 확장안이 나왔다",
+              "summary": "sergio-inkfnd가 ERC-7631을 확장해, 소유자가 특정 NFT에 연결된 ERC-20 토큰을 소각하고도 같은 주소·토큰ID로 해당 NFT를 유지하는 활성화 연산을 제안했다.",
+              "why": "NFT와 대체가능 토큰을 오가는 표준의 유연성을 높이는 세부 개선이다.",
+              "url": "https://ethereum-magicians.org/t/activation-for-dual-nature-token-pairs/31059",
+              "sources": [
+                "https://ethereum-magicians.org/t/activation-for-dual-nature-token-pairs/31059"
+              ],
+              "source": "Ethereum Magicians",
+              "date": "2026-12-31"
+            },
+            {
+              "title": "ERC-7540 청구 작업의 중단 조건을 묻는 질의가 올라왔다",
+              "summary": "jiguanding이 키퍼가 상환을 대신 실행하기 전에 다른 오퍼레이터가 이미 인출을 끝낸 뒤 새 요청이 정산된 경우, 키퍼가 계속 진행해야 하는지를 묻는 엣지케이스를 제기했다.",
+              "why": "비동기 상환 표준을 실제 키퍼 자동화에 적용할 때 나오는 경쟁 조건 문제를 드러낸다.",
+              "url": "https://ethereum-magicians.org/t/should-an-erc-7540-claim-job-stop-if-another-operator-has-already-claimed/31043",
+              "sources": [
+                "https://ethereum-magicians.org/t/should-an-erc-7540-claim-job-stop-if-another-operator-has-already-claimed/31043"
+              ],
+              "source": "Ethereum Magicians",
+              "date": "2026-12-30"
+            },
+            {
+              "title": "자율 에이전트 지출 권한을 제약하는 정책 기반 위임 설계가 나왔다",
+              "summary": "siriusthemaster가 자율 에이전트에 지급 권한을 위임할 때 건당·일간·에포크 지출 한도, 수취인 화이트리스트, 거래상대방 스크리닝, 키스토어 epoch+nonce 기반 철회를 온체인 커밋먼트로 강제하는 볼트 설계를 제안했다.",
+              "why": "AI 에이전트가 온체인 자금을 직접 다루는 시나리오가 늘어나는 가운데, 그 권한을 프로토콜 수준에서 제약하려는 구체적 시도다.",
+              "url": "https://ethresear.ch/t/policy-bound-mandates-for-autonomous-agents-commitment-backed-spend-caps-payee-bound-allowlists-and-epoch-kill-switches/26575",
+              "sources": [
+                "https://ethresear.ch/t/policy-bound-mandates-for-autonomous-agents-commitment-backed-spend-caps-payee-bound-allowlists-and-epoch-kill-switches/26575"
+              ],
+              "source": "ethresear.ch",
+              "date": "2026-12-29"
+            },
+            {
+              "title": "stateful leanXMSS 검증자의 이중화 구조가 슬래싱을 유발할 수 있다는 지적이 나왔다",
+              "summary": "kannon007이 EIP-8483·8530·8558 등 PQ 합의에서 쓰이는 stateful leanXMSS 서명 검증자를 액티브-스탠바이로 이중화할 경우 여전히 이중투표·서라운드투표 슬래싱이 발생할 수 있음을 지적하고, leaf 파티션 분리와 에포크 기반 펜싱, 2단계 리스 갱신 핸드셰이크를 TLA+/TLC로 검증해 제시했다.",
+              "why": "PQ 서명으로 전환하면서 고가용성 검증자 인프라를 그대로 옮길 수 없다는 구체적 운영 리스크를 짚었다.",
+              "url": "https://ethresear.ch/t/two-axis-orthogonal-fenced-high-availability-for-stateful-leanxmss-validators-with-tla-tlc-proof/26574",
+              "sources": [
+                "https://ethresear.ch/t/two-axis-orthogonal-fenced-high-availability-for-stateful-leanxmss-validators-with-tla-tlc-proof/26574"
+              ],
+              "source": "ethresear.ch",
+              "date": "2026-12-29"
+            },
+            {
+              "title": "니모닉 없이 만든 미사용 EOA의 PQ 마이그레이션 가능성이 질의됐다",
+              "summary": "MaverickChow가 BIP39 니모닉이 아니며 온체인 서명을 한 번도 만든 적 없는(nonce=0) EOA가 ECDSA가 완전히 붕괴하는 극단적 상황에서도 STARK 증명으로 PQ 계정으로 옮겨갈 수 있는지 질의했다.",
+              "why": "휴면 지갑까지 포함한 전수 마이그레이션 경로가 있는지는 PQ 전환의 완전성을 가르는 문제다.",
+              "url": "https://ethresear.ch/t/migration-for-independently-generated-non-bip39-never-used-eoas/26580",
+              "sources": [
+                "https://ethresear.ch/t/migration-for-independently-generated-non-bip39-never-used-eoas/26580"
+              ],
+              "source": "ethresear.ch",
+              "date": "2026-12-30"
+            }
+          ]
+        },
+        {
+          "heading": "주요 발언",
+          "items": [
+            {
+              "title": "슬래싱 재개 시점을 자동으로 정하기 어렵다는 지적이 나왔다",
+              "summary": "lex_node는 슬래싱 일시중단의 복귀 시점을 미리 자동으로 설정하는 것이 너무 메타적이라며, 그런 만료일도 결국 이번 결정을 내린 것과 같은 거버넌스 판단에 의존할 수밖에 없다고 지적했다. difficulty bomb이 여러 차례 연기됐던 전례를 들어 자동 만료 설계에 대한 회의적 시각을 드러냈다.",
+              "why": "임시 조치로 도입된 프로토콜 변경이 실제로는 장기화되기 쉽다는 역사적 패턴을 짚는 지적이다.",
+              "url": "https://x.com/lex_node/status/2138396697353191679",
+              "sources": [
+                "https://x.com/lex_node/status/2138396697353191679"
+              ],
+              "source": "@lex_node",
+              "date": "2026-12-30"
+            },
+            {
+              "title": "토네이도캐시 불변성 설계를 둘러싸고 뒤늦은 반성이 나왔다",
+              "summary": "ameensol은 BN254 커브의 고전적 보안성이 68비트 이하로 떨어졌다는 발표를 계기로, 과거 토네이도캐시의 불변성 설계를 옹호하며 암호가 깨지면 어쩌나라는 질문에 콧방귀를 꼈던 것이 오판이었다고 인정했다. CupOJoseph는 그때는 누구도 수학이 깨질 거라 예상 못 했다며 당시로서는 옳은 철학이었다고 옹호했으나, ameensol은 오늘 틀렸다면 그때도 틀렸던 것이라며 이를 합리화로 규정했다. donnoh_eth는 중앙화된 권한이 암호 붕괴보다 더 큰 피해를 초래해왔다며 불변성은 여전히 골드 스탠더드라고 맞섰지만, Privacy Pools v2조차 30일 이상의 출금 유예를 갖추지 못했다고 지적했다.",
+              "why": "불변 컨트랙트가 암호학적 가정이 깨졌을 때 돌이킬 방법이 없다는 문제는, 현재 배포되는 프라이버시 프로토콜 설계에도 그대로 적용되는 질문이다.",
+              "url": "https://x.com/ameensol/status/2137999424781787315",
+              "sources": [
+                "https://x.com/ameensol/status/2137999424781787315",
+                "https://x.com/CupOJoseph/status/2138007854095257681",
+                "https://x.com/donnoh_eth/status/2138203270052970913"
+              ],
+              "source": "@ameensol",
+              "date": "2026-12-29"
+            },
+            {
+              "title": "프레임 트랜잭션의 위임 구조가 지갑 풋건을 늘리는지 논쟁이 붙었다",
+              "summary": "PryvitKyle은 지갑이 소프트웨어 버그로 자금 손실을 일으킬 경우 책임 소재가 불명확하다며, 프레임 기반 위임 구조가 잘못 구현하기 쉬운 풋건을 늘린다고 주장했다. 근거로 Binance가 공식 보고서에서 밝힌, 7702로 스스로에게 지출 권한을 부여해 피해 창이 늘어났다는 사례를 들었다. lightclients는 위협 모델이 프레임 도입 전후로 동일하며 해당 사고는 인프라가 완전히 탈취된 결과이지 7702의 결함이 아니라고 반박했고, Thealphacruze·_czepluch는 실수하기 어렵게 만드는 것이 설계 목표여야 한다고 맞섰다.",
+              "why": "연구 단계의 위임 설계가 실제 지갑 구현에서 책임 소재와 안전장치를 어떻게 나눠야 하는지는 EIP-8141 표준화의 실질적 성패를 가른다.",
+              "url": "https://x.com/PryvitKyle/status/2137591501567975898",
+              "sources": [
+                "https://x.com/PryvitKyle/status/2137591501567975898",
+                "https://x.com/lightclients/status/2137653025561088281",
+                "https://x.com/Thealphacruze/status/2137627931262488701",
+                "https://x.com/_czepluch/status/2137859605359120711"
+              ],
+              "source": "@PryvitKyle",
+              "date": "2026-12-28"
+            }
+          ]
+        },
+        {
+          "heading": "생태계 · 보안",
+          "items": [
+            {
+              "title": "코인베이스가 8750만 달러 탈취 경위를 공개했다",
+              "summary": "Coinbase는 크리스마스 당일 공격자가 자사 법인 자금 약 8750만 달러를 빼간 경위를 설명했다. 원인은 실제로 도착하지 않은 솔라나 입금을 시스템이 크레딧 처리한 버그였으며, 공격자의 최초 테스트 흔적은 2025년 5월까지 거슬러 올라가 Coinbase가 연루되기 약 1년 전부터 수법을 다듬어온 것으로 나타났다. 블록체인 분석업체 BitOK는 다른 거래소를 겨냥한 유사 테스트가 340건 있었다고 밝혔고, Coinbase는 고객 자금 피해는 없었으며 버그를 수정하고 다른 거래소들이 자체 시스템을 점검할 방법을 제공했다고 밝혔다.",
+              "why": "입금 크레딧 로직의 단일 버그로 거래소 법인 자금이 통째로 빠져나갈 수 있다는 점에서, 브릿지·입금 처리 시스템 전반의 검증 방식을 되짚게 하는 사고다.",
+              "url": "https://x.com/laurashin/status/2138234392405225672",
+              "sources": [
+                "https://x.com/laurashin/status/2138234392405225672",
+                "https://x.com/laurashin/status/2137844383634374680",
+                "https://x.com/laurashin/status/2137882183435964657"
+              ],
+              "source": "@laurashin",
+              "date": "2026-12-30"
+            },
+            {
+              "title": "지캐시도 1월 중순 양자내성 증명 업그레이드를 준비한다",
+              "summary": "Zcash 개발자들이 2027년 1월 중순 업그레이드에서 모든 프라이빗 결제를 양자내성 증명으로 검증하고자 하며, Zakura가 화요일 Hinoki 시스템을 공개했다. 다만 노트 암호화 일부는 여전히 타원곡선에 의존해 완전한 전환은 아니다.",
+              "why": "페어링 기반 암호에 의존하는 프라이버시 프로토콜이 이더리움 생태계(Tornado Cash, Railgun)에도 걸쳐 있어, 지캐시의 전환 경로는 이더리움 쪽 설계에도 참고가 된다.",
+              "url": "https://x.com/laurashin/status/2138229360641331349",
+              "sources": [
+                "https://x.com/laurashin/status/2138229360641331349",
+                "https://x.com/CPerezz19/status/2138291308951478297"
+              ],
+              "source": "@laurashin",
+              "date": "2026-12-30"
+            },
+            {
+              "title": "이더리움 캣허더스가 8년 만에 유지보수 모드로 전환했다",
+              "summary": "Ethereum Cat Herders·ECH Institute가 2027년 1월부터 신규 프로그램 없이 유지보수 모드로 전환한다고 발표했다. 2019년 Istanbul부터 2025년 Fusaka까지 업그레이드를 지원하며 PR 1250개 이상을 리뷰·머지했고, Associate EIP Editor·EIP Coordinator 역할을 신설해 현재 EIP-5069에 편입시켰다. 영상·팟캐스트 등 200개 이상의 공개 기록은 온라인에 계속 유지된다.",
+              "why": "프로토콜 거버넌스를 지탱해온 커뮤니티 조직 하나가 활동을 접으면서, 그 기능을 누가 이어받을지가 과제로 남는다.",
+              "url": "https://x.com/ECHInstitute/status/2138363024943812900",
+              "sources": [
+                "https://x.com/ECHInstitute/status/2138363024943812900",
+                "https://x.com/ECHInstitute/status/2138363035614101605",
+                "https://x.com/poojaranjan19/status/2138380193043501527"
+              ],
+              "source": "@ECHInstitute",
+              "date": "2026-12-30"
+            }
+          ]
+        },
+        {
+          "heading": "시장 브리핑",
+          "items": [
+            {
+              "title": "연방판사가 미국 주식 무기한선물 승인을 보류시켰다",
+              "summary": "연방판사가 화요일 명령으로 Kalshi, Coinbase, Bitnomial의 주식 무기한선물 승인을 보류했다. 판결문에 따르면 Kalshi 계약만으로도 11월 한 달 명목거래량이 107억5000만 달러에 달했다.",
+              "why": "토큰화 주식과 유사한 파생상품에 대한 미국 규제 경계가 아직 정리되지 않았다는 뜻으로, 온체인 주식 연계 상품 전반에도 규제 불확실성이 남아 있다.",
+              "url": "https://x.com/laurashin/status/2138219292772495804",
+              "sources": [
+                "https://x.com/laurashin/status/2138219292772495804",
+                "https://x.com/lex_node/status/2137991027076075791"
+              ],
+              "source": "@laurashin",
+              "date": "2026-12-30"
+            },
+            {
+              "title": "미 SEC가 증권계좌에서 주식과 코인을 함께 거래하는 규제 개편안을 냈다",
+              "summary": "미 SEC가 증권사 재무건전성 규제 개정안을 발표해, 기존 증권계좌에서 주식과 스테이블코인, 비트코인, 이더리움, 토큰화 주식, 토큰화 국채를 함께 거래할 수 있는 기반을 마련했다. 순자본 산정 시 자산 인정비율은 BTC·ETH가 80%, 일반 상장주식이 85%, 적격 스테이블코인이 98%로 제시됐다.",
+              "why": "전통 증권 인프라가 이더리움 등 디지털자산을 같은 계좌·같은 규제 틀 안으로 끌어들이는 초기 단계로, 기관 자금 접근성에 구조적 영향을 줄 수 있다.",
+              "url": "https://x.com/ETH_MAXER/status/2137893941001507083",
+              "sources": [
+                "https://x.com/ETH_MAXER/status/2137893941001507083"
+              ],
+              "source": "@ETH_MAXER",
+              "date": "2026-12-29"
+            },
+            {
+              "title": "한국 공정위가 네이버파이낸셜과 두나무의 기업결합을 불허했다",
+              "summary": "공정거래위원회가 네이버파이낸셜과 두나무(업비트 운영사)의 기업결합을 불허했다. 경쟁제한 우려로 꼽힌 10개 유형 중 4개가 원화 스테이블코인 관련이었으며, 거래소 점유율 약 70%인 업비트와 간편결제 점유율 약 59%인 네이버페이가 결합할 경우 발행·유통·결제·쇼핑이 수직 통합돼 경쟁을 제한할 수 있다고 판단했다.",
+              "why": "원화 스테이블코인 발행·유통 경쟁 구도가 규제당국의 핵심 심사 기준으로 떠올랐다는 점에서, 향후 한국 스테이블코인 사업자 간 결합·제휴 심사의 선례가 된다.",
+              "url": "https://x.com/ETH_MAXER/status/2138117742578606402",
+              "sources": [
+                "https://x.com/ETH_MAXER/status/2138117742578606402"
+              ],
+              "source": "@ETH_MAXER",
+              "date": "2026-12-30"
+            },
+            {
+              "title": "교보생명이 이더리움 지갑 연동 보험금 지급 내부통제를 검증했다",
+              "summary": "교보생명이 6월 원화 스테이블코인 보험료 납부 테스트에 이어, 12월 28일 이더리움·솔라나 지갑을 연결한 연금보험금 지급 내부통제 점검을 마쳤다. 중복지급, 미승인거래, 지갑주소 오류를 차단하는지를 확인했다.",
+              "why": "전통 보험사가 실제 보험금 지급 경로에 이더리움 지갑을 연결하는 실사용 사례가 쌓이고 있다는 신호다.",
+              "url": "https://x.com/ETH_MAXER/status/2137800924039139704",
+              "sources": [
+                "https://x.com/ETH_MAXER/status/2137800924039139704"
+              ],
+              "source": "@ETH_MAXER",
+              "date": "2026-12-29"
+            }
+          ]
+        }
+      ],
+      "coverImage": "/assets/digests/2027-01-01.png?v=4c649f6c",
+      "coverWebp": "/assets/digests/2027-01-01.webp?v=4c649f6c",
+      "telegramMessageId": 1798
+    },
+    {
       "date": "2026-12-29",
       "title": "엑스레이어 장애가 포스트퀀텀 전환의 진짜 병목을 드러냈다",
       "shortTitle": "PQ 전환, DA가 병목",
@@ -8085,431 +8518,6 @@
       "coverImage": "/assets/digests/2026-10-05.png?v=318aa7b5",
       "coverWebp": "/assets/digests/2026-10-05.webp?v=318aa7b5",
       "telegramMessageId": 1643
-    },
-    {
-      "date": "2026-10-02",
-      "title": "글램스테르담이 세폴리아 날짜를 받은 날, 코어 개발자들은 리스크부터 공론화했다",
-      "shortTitle": "세폴리아 10월 6일 확정",
-      "subTitle": "포크는 날짜를 얻고 보안은 공론장에 올랐다",
-      "intro": "글램스테르담의 세폴리아 테스트넷 활성화가 10월 6일로 확정되면서 포크 파이프라인은 실행 국면에 들어섰다. 주목할 점은 코어 개발자들이 이 포크의 복잡성과 리스크를 스스로 공개 석상에 올리고, EF가 취약점을 버그바운티 범위에 편입시키며 보안 검증을 바깥으로 열었다는 것이다. 같은 기간 포스트퀀텀 전환은 테스트넷 배포, EF와 EigenLabs의 공개 리서치 챌린지, 기업 인수까지 세 갈래로 산업화 양상을 보였다. 한편 Bitget 해킹 자금의 동결과 거부를 둘러싸고 '퍼미션리스는 중립이 아니다'라는 명제가 논쟁의 중심에 섰고, Base는 B20 토큰의 발행자 권한을 법적 고지로 못 박았다. 중립성이라는 암묵적 규범이 사건과 정책 문서로 명문화된 기간이었다.",
-      "sections": [
-        {
-          "heading": "이번 호 인사이트",
-          "items": [
-            {
-              "title": "포크가 날짜를 받자 개발자들이 리스크를 먼저 공론화했다, 보안의 크라우드소싱 국면이다",
-              "summary": "세폴리아 활성화가 10월 6일로 확정된 직후, EF 보안팀은 글램스테르담 취약점을 버그바운티 범위에 넣었고 코어 개발자들은 이례적으로 리스크를 직접 발화했다. Prysm의 potuz는 가스 한도 5배, 블롭 4배, 트러스트리스 슬롯 판매 같은 변화가 겹친 '고위험 포크'라며 관계자들의 신경이 곤두서 있다고 했고, Ipsilon의 chfast는 밸리데이터·빌더 모드, BAL 검증 유무, 병렬 실행 의무화가 복합적으로 얽혀 실행 레이어만으로도 '바운티 헌터의 금광'이라고 표현했다. trent_vanepps는 고정 가스 스타이펜드나 하드코딩된 가스 한도에 의존하는 컨트랙트는 수정이 필요할 수 있다고 앱 개발자들에게 경고했다. 지난 호에서 '포크 파이프라인이 날짜와 명단이라는 실체를 얻었다'고 짚었는데, 이번 호는 그 다음 단계인 리스크 관리의 외주화, 즉 복잡성을 숨기지 않고 바운티와 테스트넷으로 걸러내는 체제로 넘어갔다. Hoodi와 메인넷 날짜 발표, 그리고 세폴리아에서 걸러지는 버그의 양이 다음 관전 포인트다.",
-              "why": "이 조합 폭발이 테스트넷 단계에서 걸러지지 않으면 가스 5배 확장이라는 글램스테르담의 약속 자체가 메인넷에서 신뢰를 잃는다.",
-              "url": "https://x.com/ralexstokes/status/2104719613519184019",
-              "source": "@ralexstokes",
-              "date": "2026-09-28"
-            },
-            {
-              "title": "포스트퀀텀 전환이 연구를 지나 테스트넷, 공개 챌린지, 인수합병의 3트랙 산업화에 들어섰다",
-              "summary": "PQTS 브레이크아웃 #16에서 확인된 상태는 이미 '구현'이다. SPHINCS 변형 기반 테스트넷 v0.1과 네이티브 프레임 트랜잭션 기반 v0.2가 배포됐고, 다음 목표는 EIP-8288 서명 집계를 통한 멤풀 집계이며, Nethermind와 ethrex는 프리컴파일 없이 기존 ECDSA 검증 경로를 확장하는 내장 LeanVM 탑재를 약속했다. 같은 주 EF는 EigenLabs와 함께 상태 비저장 해시 기반 서명을 설계하고 Lean으로 보안 증명까지 요구하는 공개 오토리서치 챌린지를 띄웠고, Project Eleven은 포스트퀀텀 지갑·서명 기술 확보를 위해 Riva Labs를 인수했다. 업스트림 파라미터로 초당 약 280개, 테스트넷 포크 파라미터로 약 20개라는 집계 처리량 간극이 다음 병목인데, 이는 지난 호들에서 추적해 온 '컴포넌트별 시차 전환'이 이제 구체적 수치의 엔지니어링 문제로 바뀌었다는 뜻이다. 공개 챌린지가 실제로 기록을 경신하는 설계를 끌어내는지가 관건이다.",
-              "why": "2029년 말 양자내성 L1이라는 목표의 현실성이 이 테스트넷과 챌린지의 진척 속도로 측정되기 시작했다.",
-              "url": "https://forkcast.org/calls/pqts/016/",
-              "source": "Forkcast",
-              "date": "2026-09-30"
-            },
-            {
-              "title": "'퍼미션리스는 중립이 아니다', 중립성의 경계선이 사건과 법적 고지로 명문화되고 있다",
-              "summary": "Bitget의 3억 8,800만 달러 해킹 후속에서 Tether, Circle, NEAR Intents는 자금을 동결했고 THORChain은 협조를 거부하면서, 인프라의 중립성이 추상적 원칙이 아니라 실제 선택의 문제로 드러났다. Bankless의 TrustlessState는 수십 년의 사이퍼펑크 실험에는 성과와 함께 '흉터'도 남았다며 동결을 옹호했고, colludingnode는 퍼미션드 암호화폐 시스템은 자기 기술에 대한 근본적 오해 위에 세워져 실패할 운명이라고 정면 반박했다. 같은 주 Base는 Cobalt 업그레이드와 함께 B20 토큰의 발행·소각·동결·압류가 전적으로 발행자 재량이라는 법적 고지를 게시했고, Aztec은 건당 2,500달러 한도라는 명시적 제한을 달고 프라이버시 지갑 zkmoney를 재출시했다. 중립성과 개입 가능성이 암묵적 규범에서 각 레이어의 명시적 정책 문서로 이동하고 있으며, 이는 지난 호들의 프라이버시 '책임 소재' 논쟁의 직접적 연장이다.",
-              "why": "각 레이어가 어디까지 개입할 수 있는지를 스스로 명문화하면 그것이 곧 규제 당국과 이용자의 기대치가 되므로, 지금 쓰이는 문구가 향후 수년의 분쟁 기준이 된다.",
-              "url": "https://x.com/colludingnode/status/2104963016441917705",
-              "source": "@colludingnode",
-              "date": "2026-09-29"
-            }
-          ]
-        },
-        {
-          "heading": "코어 개발자 콜",
-          "items": [
-            {
-              "title": "PQTS Breakout #16, 9월 30일",
-              "summary": "포스트퀀텀 서명 테스트넷이 v0.1(ERC-4337과 SPHINCS 변형)과 v0.2(EIP-8141 네이티브 프레임 트랜잭션)까지 배포됐고, v0.3은 멤풀 집계를 목표로 EIP-8288 서명 집계에 착수했다. v0.3 블록은 개별 서명을 제거한 트랜잭션들과 트랜잭션 수에 무관한 상수 크기의 LeanVM 집계 증명 하나로 구성되며, EIP-8288 테스트 케이스 7(집계자가 블록 빌더를 겸하고 재귀 STARK로 래핑)을 타깃으로 한다. Nethermind와 ethrex는 프리컴파일이나 Solidity 컨트랙트 없이 네이티브 블록 검증용 내장 LeanVM을 탑재하기로 했으나, 수신 노드가 집계 증명을 네이티브로 어떻게 검증할지는 미해결로 남았다. 집계 처리량은 업스트림 Lean SPHINCS 파라미터로 초당 약 280개, 테스트넷 포크 파라미터로 약 20개 수준이며, 이후 콜에 EIP-8288 저자인 Vitalik과 Tomas를 초청해 설계를 명확히 하기로 했다.",
-              "why": "포스트퀀텀 서명의 최대 약점인 크기 문제를 집계로 푸는 경로가 클라이언트 네이티브 통합 단계까지 진입했다.",
-              "url": "https://forkcast.org/calls/pqts/016/",
-              "source": "Forkcast",
-              "date": "2026-09-30"
-            },
-            {
-              "title": "FOCIL Breakout #43, 9월 29일",
-              "summary": "FOCIL devnet 0이 임박했다. ethrex와 Besu는 경미한 Hive 테스트 실패에도 그대로 진행하고, Lodestar는 가십 검증 스펙 테스트를 전부 통과했으며, Lighthouse만 engine_newPayloadV6 등 devnet 0 브랜치가 미완으로 이번 주 완료가 목표다. 스펙 쪽에서는 payload attributes 이벤트 스트림에 인클루전 리스트 비트가 빠져 있다는 누락이 발견됐고, ethrex의 FOCIL과 Frames 결합 실행 스펙이 거의 완료되어 다음 주 Frames 브레이크아웃에서 발표된다. EIP-8015와 EIP-8365(exit 기능을 제외한 버전)가 Heze 스펙 후보로 거론됐으나 가장 이른 포함 시점은 devnet 1 또는 2이고, Barnabás가 추진하는 Heze 기반 쇼터 슬롯 devnet은 CFI가 안 된 상태라 FOCIL devnet 0 이후로 보류됐다.",
-              "why": "검열 저항의 핵심 장치인 FOCIL이 실제 devnet 단계에 들어서고, Frames와의 결합 설계까지 병행되면서 Heze 포크의 윤곽이 잡히기 시작했다.",
-              "url": "https://forkcast.org/calls/focil/043/",
-              "source": "Forkcast",
-              "date": "2026-09-29"
-            }
-          ]
-        },
-        {
-          "heading": "프로토콜 업데이트",
-          "items": [
-            {
-              "title": "글램스테르담 세폴리아 활성화 10월 6일 확정",
-              "summary": "EF의 ralexstokes가 글램스테르담의 세폴리아 테스트넷 업그레이드가 10월 6일로 잡혔다고 발표했다. 그는 이번 포크가 '신뢰된 릴레이 없이 빌드되는 블록'을 비롯한 대규모 변화를 가져온다고 강조했으며, Hoodi와 메인넷 날짜는 별도로 발표된다. ACDT #99 안건 기준으로 세폴리아 하드포크 시각은 10월 6일 13:53:36 UTC이며 marioevz가 주도한다. ePBS, BAL, 가스 한도 확장 등 수년간 논의된 변경들이 처음으로 퍼블릭 테스트넷에서 한꺼번에 검증대에 오른다.",
-              "why": "글램스테르담의 메인넷 일정은 이 세폴리아 가동의 성패에 직접 걸려 있다.",
-              "url": "https://x.com/ralexstokes/status/2104719613519184019",
-              "source": "@ralexstokes",
-              "date": "2026-09-28"
-            },
-            {
-              "title": "글램스테르담 취약점, EF 버그바운티 범위에 공식 편입",
-              "summary": "EF 보안팀의 0xfredrik이 글램스테르담 보안 취약점이 버그바운티 프로그램 범위에 들어갔다고 발표했다. 포크가 테스트넷 일정을 받은 시점에 맞춰 외부 연구자의 공격 시도를 공식 채널로 끌어들이는 조치다. chfast가 지적한 밸리데이터·빌더 모드와 BAL 검증, 병렬 실행의 조합 복잡성을 감안하면 이번 범위 편입은 사실상 테스트넷 기간의 핵심 방어선이다.",
-              "why": "복잡도가 역대급인 포크에서 버그바운티는 클라이언트 팀 내부 테스트가 못 잡는 조합 버그를 걸러낼 수 있는 몇 안 되는 수단이다.",
-              "url": "https://x.com/0xfredrik/status/2104816031084519817",
-              "source": "@0xfredrik",
-              "date": "2026-09-29"
-            },
-            {
-              "title": "EF와 EigenLabs, 포스트퀀텀 서명 설계 공개 챌린지",
-              "summary": "EF가 EigenLabs와 함께 Yukon 네트워크에서 포스트퀀텀 이더리움용 상태 비저장 해시 기반 서명을 설계하는 공개 오토리서치 챌린지를 띄웠다. 참가자는 서명 크기와 검증 사이클의 곱으로 기록을 경신해야 하며, Lean 정리증명기로 보안 증명까지 제출해야 한다. EigenLayer의 Sreeram Kannan은 ecdsa.fail에서 보여준 공개 멀티플레이어 리서치 모델의 연장이라고 설명했고, EF의 ralexstokes는 이런 문제에 '새로운 유형의 밀레니엄 상'이 필요하다고 평했다.",
-              "why": "프로토콜의 핵심 암호 설계를 공개 경쟁과 기계 검증 가능한 증명으로 조달하는 방식 자체가 새로운 리서치 조달 모델의 실험이다.",
-              "url": "https://x.com/ethereumfndn/status/2105314932283814382",
-              "source": "@ethereumfndn",
-              "date": "2026-09-30"
-            },
-            {
-              "title": "EF, 형식검증된 Vyper 지원 발표",
-              "summary": "EF가 형식검증된 Vyper를 지원한다고 밝히며, 보안의 진전은 이더리움 생태계를 넘어 장기적으로 인터넷 전체에 기여한다고 설명했다. 지난 호들에서 추적한 '형식검증의 프로토콜 설계 방법론화' 흐름이 스마트 컨트랙트 언어 레이어까지 내려온 사례다.",
-              "why": "컨트랙트 언어 자체가 검증되면 개별 프로젝트 감사에 의존하던 보안 모델의 바닥층이 바뀐다.",
-              "url": "https://x.com/ethereumfndn/status/2105294431494811855",
-              "source": "@ethereumfndn",
-              "date": "2026-09-30"
-            },
-            {
-              "title": "밸리데이터 수 890k까지 감소, 통합 진행 중",
-              "summary": "trent_vanepps가 밸리데이터 수가 89만까지 내려왔다며 통합(consolidation)의 지속적 하향 곡선을 기대한다고 밝혔다. EIP-7251 최대 유효 잔고 상향 이후 진행되어 온 통합이 합의 레이어 부하 감소라는 본래 목적대로 작동하고 있다는 지표다.",
-              "why": "밸리데이터 수 감소는 서명 집계 부하를 줄여 슬롯 단축과 빠른 파이널리티 로드맵의 전제 조건을 개선한다.",
-              "url": "https://x.com/trent_vanepps/status/2104934672203411658",
-              "source": "@trent_vanepps",
-              "date": "2026-09-29"
-            }
-          ]
-        },
-        {
-          "heading": "포럼 제안",
-          "items": [
-            {
-              "title": "ERC-8421, 프레임 트랜잭션 대체 멤풀 규칙",
-              "summary": "alex-forshtat-tbk가 EIP-8141 프레임 트랜잭션을 위한 대체 멤풀 표준을 제안했다. ERC-4337 UserOperation에 적용되는 ERC-7562 검증 규칙과 유사한 구조로, 캐노니컬 멤풀보다 관대한 평판 기반 시스템을 규정한다. 프레임 트랜잭션이 Hegotá의 중심 포맷으로 수렴하는 가운데 멤풀 정책 레이어를 미리 표준화하려는 시도다.",
-              "why": "프레임 전환기에 멤풀 규칙이 표준화되지 않으면 클라이언트별 정책 파편화가 검열과 DoS의 틈이 된다.",
-              "url": "https://ethereum-magicians.org/t/erc-8421-frame-transaction-alternative-mempools/29800",
-              "source": "Ethereum Magicians",
-              "date": "2026-09-29"
-            },
-            {
-              "title": "EIP-8430, AA 트랜잭션 타입을 EIP-8130에서 분리",
-              "summary": "chunter가 EIP-8130 Keystore Accounts에 포함된 계정 추상화 트랜잭션 타입을 Keystore 의존성 없이 독립 EIP로 분리하자고 제안했다. 8130의 범위를 축소하는 PR도 함께 올라왔다. 지난 8월 말 8130 타임락 우회 PoC 논쟁 이후 이어진 범위 재조정 흐름의 일환이다.",
-              "why": "논쟁적인 Keystore 설계와 비교적 합의가 쉬운 AA 타입을 분리하면 후자의 포크 포함 가능성이 올라간다.",
-              "url": "https://ethereum-magicians.org/t/eip-8430-aa-transaction-type-split-out-from-8130/29810",
-              "source": "Ethereum Magicians",
-              "date": "2026-09-30"
-            },
-            {
-              "title": "EIP-8433, 0x00 밸리데이터 강제 퇴장 2단계",
-              "summary": "ensi321이 0x00 출금 자격증명 밸리데이터를 퇴출하는 2단계 설계를 제안했다. EIP-8365가 신규 유입을 막고, 이 EIP는 포크 이후 지정 에폭부터 에폭당 상한을 둔 표준 exit churn으로 잔여 0x00 밸리데이터를 강제 퇴장시킨다. 양자 리스크에 노출된 구식 자격증명을 정리하자는 Q-day 대비 논의의 구체화다.",
-              "why": "미이전 계정·밸리데이터 처리는 양자내성 전환에서 기술보다 어려운 사회적 합의 문제이며, 이 제안이 그 기준선을 제시한다.",
-              "url": "https://ethereum-magicians.org/t/eip-8433-retire-0x00-validators/29808",
-              "source": "Ethereum Magicians",
-              "date": "2026-09-30"
-            },
-            {
-              "title": "EIP-8429, 반복 호출에 체증형 가스",
-              "summary": "staccoverflow가 옵트인한 컨트랙트에 대해 블록 내 k번째 호출마다 k의 제곱에 비례한 추가 가스를 물리는 제안을 올렸다. 추가 가스의 절반은 인출자 없는 스테이크로 예치되고 절반은 컨트랙트가 지정한 곳에 스테이크되며 블록 생산자 몫은 없다. 상수는 'Robinhood 리플레이' 상황에서 도출했다고 밝혀, 토큰화 주식 유입 이후의 핫 컨트랙트 경합을 겨냥한 설계임을 시사한다.",
-              "why": "단일 컨트랙트에 집중되는 MEV성 경합을 프로토콜 레벨 가격 신호로 완화하려는 새로운 접근이다.",
-              "url": "https://ethereum-magicians.org/t/eip-8429-escalating-gas-for-repeated-calls/29798",
-              "source": "Ethereum Magicians",
-              "date": "2026-09-29"
-            },
-            {
-              "title": "ERC-8434 Agent Identity, AI 에이전트 신원 표준",
-              "summary": "garyyang-finchip가 AI 에이전트 신원 표준 AID를 제안했다. 레퍼런스 구현, 스키마, 리졸버를 포함한 드래프트다. ERC-8419 Know Your Agent에 이어 에이전트 신뢰 인프라 표준이 연달아 올라오는 흐름이다.",
-              "why": "에이전트가 온체인 경제 주체가 되는 시나리오에서 신원 레이어는 KYA류 신뢰 판단의 전제 조건이다.",
-              "url": "https://ethereum-magicians.org/t/erc-8434-agent-identity-aid/29805",
-              "source": "Ethereum Magicians",
-              "date": "2026-09-30"
-            },
-            {
-              "title": "에이전트 태스크 입찰용 봉인 입찰 낙찰 메커니즘",
-              "summary": "JCXsivan이 ERC-8183, 8195, 8414의 공통 공백, 즉 여러 에이전트가 한 태스크를 원할 때 낙찰자와 가격을 정하는 문제를 메우는 동반 표준으로 봉인 입찰(sealed-bid) 방식을 제안했다. 에이전트 표준군이 개별 기능에서 상호 운용 레이어로 확장되는 신호다.",
-              "why": "에이전트 간 경쟁 배분이 표준화되면 태스크 시장이 특정 플랫폼 종속 없이 조합 가능해진다.",
-              "url": "https://ethereum-magicians.org/t/sealed-bid-award-mechanism-for-task-tenders-companion-to-erc-8183-8195-8414/29814",
-              "source": "Ethereum Magicians",
-              "date": "2026-09-30"
-            }
-          ]
-        },
-        {
-          "heading": "트위터 논쟁",
-          "items": [
-            {
-              "title": "'퍼미션리스는 중립이 아니다', Bitget 해킹 자금을 둘러싼 동결 대 거부",
-              "summary": "Bitget CEO Gracy Chen이 탈취 자금을 동결한 NEAR Intents의 입장을 공개 지지하며 '퍼미션리스가 중립을 뜻하지 않으며 도난 자산 세탁을 도와선 안 된다는 것이 그들의 핵심 입장'이라고 밝힌 것이 발화점이다. Bankless의 TrustlessState는 수십 년의 하드코어 사이퍼펑크 실험에는 성과와 흉터가 모두 남았다며 사실상 동결을 옹호했고, lex_node는 이를 직접 반박하며 퍼미션드 암호화폐 시스템은 도덕 판단이 아니라 예측의 문제로서 자기 기술에 대한 근본적 오해 위에 있어 실패할 운명이라고 주장했다. Austin Campbell은 협조를 거부한 THORChain이 과거 체인을 멈춘 전력이 있어 '오프 스위치가 없는 인프라'와 달리 법적으로 Tornado Cash보다 더 취약한 사례가 됐다고 지적했으며, L2BEAT의 donnoh는 2주 전 이미 NEAR Intents의 커스터디·프라이버시 평가에서 낮은 점수를 매겼다고 상기시켰다.",
-              "why": "동결 능력의 존재 자체가 법적 책임의 근거가 된다는 논리가 확산되면, 인프라 설계에서 '개입 불가능성'이 리스크가 아니라 방어막으로 재평가된다.",
-              "url": "https://x.com/laurashin/status/2104964913949221227",
-              "source": "@laurashin",
-              "date": "2026-09-29"
-            },
-            {
-              "title": "레이어는 중개자를 없애는가 더하는가",
-              "summary": "EF의 julianma가 대학 토큰화 강연 주제를 크라우드소싱하며 '제대로 된 토큰화는 새 중개자를 만드는 대신 중개자를 제거한다'와 '레이어드 스케일링이 Robinhood 같은 기업의 자산 토큰화를 이끈다'를 논점으로 꼽고 '레이어는 커스터마이즈 가능성을 더한다'고 정리하자, L2BEAT의 donnoh가 '레이어는 중개자를 더한다(layers add intermediaries)'고 한 줄로 응수했다. 같은 스레드에서 Ethereum Labs의 binji는 인터넷이 정보에 한 일을 토큰화가 가치에 한다는 낙관론을 폈다.",
-              "why": "L2 중심 확장 전략의 공식 서사와 L2 신뢰 가정을 감시해 온 쪽의 시각차가 한 문장으로 응축된 장면으로, 토큰화 수용이 늘수록 이 긴장은 커진다.",
-              "url": "https://x.com/donnoh_eth/status/2105005910028329265",
-              "source": "@donnoh_eth",
-              "date": "2026-09-29"
-            }
-          ]
-        },
-        {
-          "heading": "주요 발언",
-          "items": [
-            {
-              "title": "potuz, '이번 포크는 판돈이 큰 포크다'",
-              "summary": "Prysm의 potuz가 글램스테르담이 가스 한도 5배, 블롭 데이터 4배, 더 빠른 상태 업데이트, 트러스트리스 슬롯 판매를 가능케 하는 변화들의 집합이며, 동시에 너무 복잡해서 관련자들의 신경이 곤두서 있다고 밝혔다. 'AI 시대의 출시(Shipping during AI times)'라는 말로 개발 환경의 변화도 함께 짚었다.",
-              "why": "클라이언트 개발 당사자가 포크의 리스크를 공개적으로 인정하는 것 자체가 테스트넷 기간의 집중 검증을 요청하는 신호다.",
-              "url": "https://x.com/potuz_eth/status/2105232321053859977",
-              "source": "@potuz_eth",
-              "date": "2026-09-30"
-            },
-            {
-              "title": "chfast, '글램스테르담은 바운티 헌터의 금광'",
-              "summary": "Ipsilon의 chfast가 실행 레이어만 봐도 밸리데이터·빌더 모드, BAL 검증 유무, 의무화된 병렬 실행이 서로 조합되며 복잡도가 누적된다고 지적했다. 심각한 EVM 기능 변경이 없는 것이 그나마 다행이라고 덧붙였다.",
-              "why": "조합 복잡성이 버그의 주 서식지라는 지적은 이번 버그바운티 범위 편입이 형식적 조치가 아님을 보여준다.",
-              "url": "https://x.com/chfast/status/2105271089198743669",
-              "source": "@chfast",
-              "date": "2026-09-30"
-            },
-            {
-              "title": "barnabemonnot, zk와 FCR의 결합으로 파이널리티 지연 30배 단축 가능성",
-              "summary": "EF의 Barnabé Monnot가 이더리움 파이널리티가 여전히 약 15분 걸린다는 점을 짚으며, Chainlink CCIP 2.0의 Succinct zk 라이트클라이언트를 계기로 zk 증명과 FCR(Fast Confirmation Rule)을 결합하면 이 지연을 30배 줄일 수 있다는 구상을 제시했다. 상태 포함 증명을 완전한 유효성 증명으로 확장하는 것과 파이널리티 도달 시간 자체를 줄이는 것, 두 가지 부스트를 경로로 들었다. 그는 유동성 분절의 상당 부분이 '시간', 즉 돈이 필요한 순간 필요한 곳에 없는 문제라고 설명했다.",
-              "why": "인터롭의 병목을 브리지 설계가 아니라 L1 파이널리티 지연으로 규정하면, 지난 호의 2~3분 파이널리티 로드맵이 곧 인터롭 로드맵이 된다.",
-              "url": "https://x.com/barnabemonnot/status/2104659921476391423",
-              "source": "@barnabemonnot",
-              "date": "2026-09-28"
-            },
-            {
-              "title": "lex_node, '리스테이킹은 트럼프 시대가 의도치 않게 죽였다'",
-              "summary": "MetaLeX의 lex_node가 리스테이킹의 초기 최대 세일즈포인트였던 '자체 코인 없이 보안 확보'가 토큰 발행이 규제 리스크였던 겐슬러 시대의 산물이라고 주장했다. 지금은 누구나 두려움 없이 코인을 발행하는 환경이 됐고, '경제적 보안은 밈'이라는 진영이 지적 우위를 점하면서 수요 기반이 무너졌다는 분석이다.",
-              "why": "프로토콜의 가치 제안이 규제 환경의 함수일 수 있다는 지적은 현재의 토큰화 열풍에도 똑같이 적용되는 경고다.",
-              "url": "https://x.com/lex_node/status/2104920121751855468",
-              "source": "@lex_node",
-              "date": "2026-09-29"
-            },
-            {
-              "title": "ryanberckmans, '롤업은 alt L1보다 5~10배 많은 L1 가스를 쓴다'",
-              "summary": "Ryan Berckmans가 Astra의 연구를 인용해 롤업이 alt L1 대비 약 5~10배, 비롤업 L2 대비 16배 많은 이더리움 L1 실행 가스를 사용한다는 데이터를 공유했다. 방법론상 L1 자체 앱과 토큰은 의도적으로 제외하고 타 체인의 L1 사용에 초점을 맞췄으며, 그는 롤업이 다른 체인들보다 L1 성장에 훨씬 크게 기여함을 보여주는 가장 엄밀한 데이터일 수 있다고 평가했다.",
-              "why": "'롤업은 L1의 기생이 아니라 최대 고객'이라는 주장에 처음으로 세분화된 수치 근거가 붙었고, 이는 L1 가스 확장의 수요 전망에도 영향을 준다.",
-              "url": "https://x.com/ryanberckmans/status/2105076871784210763",
-              "source": "@ryanberckmans",
-              "date": "2026-09-29"
-            }
-          ]
-        },
-        {
-          "heading": "생태계 · 보안",
-          "items": [
-            {
-              "title": "118년 된 자산운용사, 액티브 채권펀드의 법적 소유권 원장을 이더리움에",
-              "summary": "Etherealize에 따르면 118년 역사의 자산운용사가 영국 규제 하에서 액티브 운용 채권펀드의 법적 소유권 기록을 이더리움에 올렸다. 미러링이나 병행 기록이 아니라 체인이 '단일 진실 원천(single source of truth)'으로 프로덕션에서 작동한다는 점이 핵심이다. 지난 호에서 다룬 CFTC 스태프의 '체인 자체가 공식 기록이 될 수 있다'는 발언이 미국 밖에서 실제 사례로 구현된 셈이다.",
-              "why": "토큰화의 다음 단계인 '보조 기록에서 법적 원장으로'의 전환이 규제 관할 안에서 실증됐다.",
-              "url": "https://x.com/Etherealize_io/status/2104995738048741710",
-              "source": "@Etherealize_io",
-              "date": "2026-09-29"
-            },
-            {
-              "title": "OUSD 스테이블코인, Uniswap·Base·Tempo 동시 출시",
-              "summary": "Open Standard의 신규 스테이블코인 OUSD가 Uniswap 프로토콜·앱·API와 Base, Tempo에 동시 출시됐다. Visa, Mastercard, Coinbase, Stripe를 포함한 200개 이상의 파트너가 참여하고 첫날부터 수백만 달러 유동성이 공급됐으며, Uniswap Labs는 OUSD 보상을 LP에 분배하는 v4 훅을 개발 중이고 Aave에는 V3·V4 Core 온보딩 제안이 올라왔다. 발행 주체가 아니라 배포 네트워크의 폭으로 승부하는 런칭 전략이라는 점에서, 스테이블코인 경쟁이 체인 선택이 아니라 멀티체인 유통망 구축 단계로 넘어갔음을 보여준다.",
-              "why": "결제 대기업과 디파이 프로토콜이 한 스테이블코인의 출시 유통망으로 동시 동원된 첫 사례급 이벤트다.",
-              "url": "https://x.com/Uniswap/status/2105367521721233629",
-              "source": "@Uniswap",
-              "date": "2026-09-30"
-            },
-            {
-              "title": "Base Cobalt 메인넷 활성화, B20 발행자 권한 법적 고지 동반",
-              "summary": "Base의 2026년 세 번째 네트워크 업그레이드 Cobalt가 메인넷에 적용됐다. Validity Transactions와 B20 개선이 포함됐으며, Base는 자신이 중립적 프로토콜 인프라만 제공하고 B20 토큰의 발행·소각·동결·압류 같은 발행자 통제 기능은 전적으로 발행자 재량으로 행사된다는 법적 고지를 함께 게시했다. 기술 업그레이드와 책임 범위의 법적 문서화가 한 패키지로 나온 점이 특징이다.",
-              "why": "토큰화 자산을 품는 L2가 '인프라 중립성'을 사전에 명문화하는 선례로, 이후 규제 분쟁에서 기준 문서가 될 수 있다.",
-              "url": "https://x.com/base/status/2105380890310492415",
-              "source": "@base",
-              "date": "2026-09-30"
-            },
-            {
-              "title": "Aztec, 프라이버시 지갑 zkmoney 재출시",
-              "summary": "Aztec Labs가 스테이블코인 잔액과 금액, 수신자를 비공개로 유지하는 셀프커스터디 지갑 zkmoney를 재출시했다. 현재 모든 입금·결제·출금은 건당 2,500달러 한도로 제한된다. lex_node는 실드 자산을 '노트' 단위로 다루는 번거로움이 사라진다면 프로덕트로서 매우 뛰어날 것이라고 평가했다.",
-              "why": "프라이버시 도구가 한도 제한이라는 자발적 가드레일을 달고 재등장한 것은 규제 환경과의 공존 전략이 제품 설계에 들어왔다는 뜻이다.",
-              "url": "https://x.com/laurashin/status/2105080404034424913",
-              "source": "@laurashin",
-              "date": "2026-09-29"
-            },
-            {
-              "title": "Aave V4 활성 대출 4억 달러 돌파, 주식 담보와 멀티체인 확장 병행",
-              "summary": "Aave V4의 활성 대출이 메인넷 출시 6개월 만에 4억 달러를 넘었고 예치 자산은 13억 달러 이상이다. Token Logic이 올린 Monad 배포 제안(리스크 3단계 마켓, USDC·USDT0 차입)이 거버넌스에 올라왔고, 토큰화 주식 상장 첫 주에는 전통 시장이 닫힌 주말에 차입이 집중됐으며 가격 피드는 정상 작동했다. 지난 호에 다룬 Coinbase 토큰화 주식의 담보 편입이 실사용 데이터로 이어지는 국면이다.",
-              "why": "전통 시장 휴장 시간대의 차입 집중은 '24시간 금융'이라는 토큰화 주식의 가설이 실수요를 가늠할 수 있는 지표다.",
-              "url": "https://x.com/aave/status/2105009560142610587",
-              "source": "@aave",
-              "date": "2026-09-29"
-            },
-            {
-              "title": "Project Eleven, Riva Labs 인수로 포스트퀀텀 기술 내재화",
-              "summary": "포스트퀀텀 보안 기업 Project Eleven이 Riva Labs를 인수해 포스트퀀텀 지갑과 서명 기술을 내재화했다. CEO Alex Pruden은 Riva Labs가 원하던 인재 유형이라고 밝혔다. 프로토콜 레벨 전환과 별개로 지갑·키 관리 레이어의 양자 대비가 민간 시장에서 거래되기 시작했다.",
-              "why": "양자내성이 EIP 로드맵만이 아니라 기업 인수의 대상이 됐다는 것은 상업적 시간표가 돌기 시작했다는 뜻이다.",
-              "url": "https://x.com/laurashin/status/2104968697106616387",
-              "source": "@laurashin",
-              "date": "2026-09-29"
-            },
-            {
-              "title": "Optimism, 한국 금융기관과의 협업 전면화",
-              "summary": "Optimism이 Ethereum Korea One: Genesis에서 DB증권 곽봉석의 오프닝 키노트와 함께 한국 RWA 협업을 강조했다. jinglejam은 한국이 세계에서 가장 금융 이해도가 높은 시장 중 하나라며 '한국이여 빠르게, 함께 움직이자'고 말했고, OP Stack을 인프라로 선택한 금융기관 4곳의 사례와 Soneium의 OP Enterprise 합류(배포·시퀀싱·모니터링·업그레이드 운영 지원)도 발표됐다. 지난 호의 KB증권·Securitize 건에 이어 한국 대형 금융권의 OP Stack 수렴이 뚜렷해지고 있다.",
-              "why": "한국 금융권의 온체인 진출이 개별 실험이 아니라 특정 스택으로의 집단 수렴 양상을 보이기 시작했다.",
-              "url": "https://x.com/Optimism/status/2105141281542607271",
-              "source": "@Optimism",
-              "date": "2026-09-30"
-            },
-            {
-              "title": "Balancer 청산 가결, BAL당 약 16센트 분배 추정",
-              "summary": "Balancer의 청산 제안이 BAL 홀더 99% 이상의 찬성으로 가결됐다. 전 CEO Marcus Hardt의 비감사 추정에 따르면 트레저리 분배액은 BAL당 약 16센트다. 디파이 1세대 프로토콜이 거버넌스 투표로 질서 있는 청산을 선택한 드문 사례다.",
-              "why": "'프로토콜은 죽지 않는다'는 통념과 달리, 토큰 거버넌스가 해산 결정 기구로 작동할 수 있음을 보여준 선례다.",
-              "url": "https://x.com/laurashin/status/2105071970950025496",
-              "source": "@laurashin",
-              "date": "2026-09-29"
-            }
-          ]
-        },
-        {
-          "heading": "시장 브리핑",
-          "items": [
-            {
-              "title": "Citi, Coinbase Virtual Accounts의 은행 레이어로",
-              "summary": "자산 2조 9천억 달러의 Citi가 Coinbase Virtual Accounts에 Virtual Account Wallet을 제공한다. 법정화폐 입금이 자동으로 스테이블코인으로 전환되는 구조로 미국 우선 적용이며 출시일은 미정이다. 대형 상업은행이 스테이블코인 온램프의 기본 배관으로 들어온 사례다.",
-              "why": "은행과 스테이블코인의 관계가 경쟁이 아니라 수직 통합으로 정리되는 방향성을 보여준다.",
-              "url": "https://x.com/laurashin/status/2104697627342492110",
-              "source": "@laurashin",
-              "date": "2026-09-28"
-            },
-            {
-              "title": "CFTC, Coinbase Clearing을 파생상품 청산소로 등록",
-              "summary": "CFTC가 Coinbase Clearing을 파생상품 청산기관으로 등록했다. 완전 담보 선물·옵션·스왑만 허용되고 마진 거래는 제외된다. 지난 호의 '혁신 면제'와 크립토 FAQ에 이어 미국 파생상품 규제가 크립토 네이티브 청산 구조를 제도권에 편입시키는 흐름이다.",
-              "why": "완전 담보 조건부라는 점에서, 온체인 담보 모델이 전통 청산소 모델과 제도적으로 공존할 수 있는 틀이 생겼다.",
-              "url": "https://x.com/laurashin/status/2104732423565263268",
-              "source": "@laurashin",
-              "date": "2026-09-29"
-            },
-            {
-              "title": "Robinhood, 24/7 주식 거래와 실적 예측시장 발표",
-              "summary": "Robinhood가 Houston 행사에서 24/7 주식 거래(출시 예정), 옵션 거래시간 33% 연장, 데이트레이더용 장중 마진, 3분기 실적부터 적용되는 실적 예측시장, 8개 마켓의 퍼프 상품을 발표했다. 현장을 중계한 Bankless의 TrustlessState는 예상대로 크립토 비중은 약했다고 평했다. 24시간 거래라는 크립토의 구조적 특성이 전통 브로커리지의 로드맵으로 흡수되는 동시에, 토큰화 주식이 선점하려던 가치 제안과 정면 경쟁하게 됐다.",
-              "why": "전통 브로커가 24/7을 자체 구현하면 토큰화 주식의 차별점은 '거래 시간'에서 '담보성과 조합 가능성'으로 이동해야 한다.",
-              "url": "https://x.com/TrustlessState/status/2105063910399172801",
-              "source": "@TrustlessState",
-              "date": "2026-09-29"
-            },
-            {
-              "title": "엘살바도르 국가 송금 앱 Sivar, Base 위 스테이블코인 정산",
-              "summary": "엘살바도르의 국가 앱 Sivar가 미국 거주자 송금을 정액 2달러에 제공하며, Base 위 스테이블코인으로 정산되고 Coinbase 인프라를 쓴다. 국가 단위 송금 인프라가 이더리움 L2를 정산 레이어로 채택한 사례다.",
-              "why": "스테이블코인 송금의 '국가 공식 채널' 채택은 L2 블록스페이스의 수요가 소비자 송금이라는 반복 수요로 확장됨을 뜻한다.",
-              "url": "https://x.com/laurashin/status/2105075905366466861",
-              "source": "@laurashin",
-              "date": "2026-09-29"
-            },
-            {
-              "title": "한국 FSC, 크립토 마켓메이킹 허용 여부 검토",
-              "summary": "한국 금융위원회가 크립토 마켓메이킹 허용 여부를 검토 중이다. 현행법상 시세조종 금지에 예외가 없으며, JPYC의 Upbit 급등이 공적 감독 필요 사례로 거론됐다. 허용 방향이 정해지면 한국 시장의 유동성 구조와 상장 토큰의 가격 형성 방식이 달라진다.",
-              "why": "제도권 마켓메이킹의 합법화 여부는 한국발 유동성이 글로벌 이더리움 생태계 자산으로 흘러드는 통로의 폭을 결정한다.",
-              "url": "https://x.com/laurashin/status/2104711503387767117",
-              "source": "@laurashin",
-              "date": "2026-09-28"
-            },
-            {
-              "title": "토큰화 펀드의 담보 활용 확장, Benji와 Lynq",
-              "summary": "Franklin Templeton의 Benji 펀드 지분이 Bybit 장외 담보로 쓰이게 됐다. OKX와 Binance에 이은 사례로, 토큰화 머니 펀드가 수익 추구 상품을 넘어 거래소 담보 인프라로 쓰이는 흐름이 이어지고 있다.",
-              "why": "토큰화 펀드의 실수요가 '보유'에서 '담보'로 옮겨가면 발행 규모보다 회전율이 중요한 지표가 된다.",
-              "url": "https://x.com/laurashin/status/2104701435980165237",
-              "source": "@laurashin",
-              "date": "2026-09-28"
-            }
-          ]
-        },
-        {
-          "heading": "그 밖의 소식",
-          "items": [
-            {
-              "title": "예정된 콜, ACDT #99와 Frame Breakout #6, Encrypt the Mempool #11",
-              "summary": "ACDT #99가 10월 5일 열리며 devnet 업데이트와 10월 6일 세폴리아 업그레이드를 다룬다. Frame Transaction Breakout #6은 10월 6일(frames-devnet-0 상태, FOCIL과 Frames 전략, 지갑·툴링 피드백), Encrypt the Mempool #11은 10월 14일(Top of Block 정렬을 통한 옵션성 억제)이다.",
-              "why": "세폴리아 포크 전날과 당일에 몰린 콜 일정이 이번 주가 글램스테르담의 첫 실전임을 보여준다.",
-              "url": "https://ethereum-magicians.org/t/all-core-devs-testing-acdt-99-october-5-2026/29802",
-              "source": "Ethereum Magicians",
-              "date": "2026-09-30"
-            },
-            {
-              "title": "Centrifuge, S&P 500을 Base에 토큰화",
-              "summary": "Centrifuge가 S&P 500 지수 상품을 Base에 토큰화해 올렸다. 개별 주식에 이어 지수 상품까지 토큰화 대상이 넓어지고 있다.",
-              "why": "지수 토큰화는 개별 주식보다 담보·조합 수요가 커서 디파이 편입 속도가 빠를 수 있다.",
-              "url": "https://x.com/base/status/2105017159466328157",
-              "source": "@base",
-              "date": "2026-09-29"
-            },
-            {
-              "title": "Arbitrum의 Bitget Wallet 주식 토큰, 30일간 시총 1,200만 달러 증가",
-              "summary": "Arbitrum One에서 Bitget Wallet 주식 토큰이 최근 30일간 시가총액 1,200만 달러 이상 늘었으며 rMSTR, rOKLO, rVOO 등이 주도했다. 토큰화 주식 유통이 특정 L2 한 곳의 현상이 아님을 보여주는 데이터다.",
-              "why": "토큰화 주식이 멀티체인으로 확산될수록 유동성 분절과 가격 피드 신뢰가 다음 과제가 된다.",
-              "url": "https://x.com/arbitrum/status/2105398576386125833",
-              "source": "@arbitrum",
-              "date": "2026-09-30"
-            },
-            {
-              "title": "Fairblock, Arbitrum에 프라이버시 스테이블코인 CUSD 출시",
-              "summary": "Fairblock이 Arbitrum에 프라이버시 스테이블코인 CUSD를 출시했다. zkmoney 재출시와 같은 주에 나온 프라이버시 결제 실험이다.",
-              "why": "프라이버시가 전용 체인이 아니라 기존 L2 위의 자산 설계로 들어오는 흐름이 이어지고 있다.",
-              "url": "https://x.com/arbitrum/status/2105296131605557631",
-              "source": "@arbitrum",
-              "date": "2026-09-30"
-            },
-            {
-              "title": "L2BEAT, 실제 온체인 트랜잭션 디어나너마이즈 챌린지 공개",
-              "summary": "L2BEAT가 L2PrivacyBEAT에서 실제 온체인 트랜잭션을 추적해 익명성을 깨보는 트레저헌트를 공개했다. donnoh는 프라이버시를 잃는 경로를 이해하는 데 이보다 좋은 연습이 없다고 소개했다.",
-              "why": "프라이버시 교육을 추상적 경고가 아니라 실습 가능한 공격 연습으로 바꾼 시도다.",
-              "url": "https://x.com/donnoh_eth/status/2104945305628123636",
-              "source": "@donnoh_eth",
-              "date": "2026-09-29"
-            },
-            {
-              "title": "geth v1.17.7, Ubuntu PPA 배포 재개",
-              "summary": "geth v1.17.7이 Ubuntu PPA로 배포됐으며, 담당자 gary_rong이 이전 릴리스들의 업로드 누락을 사과했다. 세폴리아 포크를 앞둔 노드 운영자는 업데이트 확인이 필요하다.",
-              "why": "포크 직전의 클라이언트 배포 채널 정상화는 테스트넷 참여 노드의 준비 상태와 직결된다.",
-              "url": "https://x.com/gary_rong/status/2105325288498614458",
-              "source": "@gary_rong",
-              "date": "2026-09-30"
-            },
-            {
-              "title": "RISC-V 하드웨어에서 이더리움 노드·밸리데이터 구동기",
-              "summary": "약 2년간 RISC-V 하드웨어로 노드 구동을 시험해 온 운영자가 클라이언트 PR 제출과 Devcon 발표를 거쳐 약 1년 전 메인넷 동기화에 성공한 경과를 공유했다. 지난 호의 셀프호스팅 스택 논의와 이어지는, 하드웨어 다양성 측면의 탈중앙화 실험이다.",
-              "why": "오픈 ISA 하드웨어에서의 노드 구동은 공급망 수준의 검열·단일점 리스크를 줄이는 장기 과제다.",
-              "url": "https://www.reddit.com/r/ethereum/comments/1wt8peh/running_an_ethereum_node_and_validator_on_riscv/",
-              "source": "r/ethereum",
-              "date": "2026-09-29"
-            },
-            {
-              "title": "Devcon 8, 학생 티켓과 DeFi Security Summit 일정",
-              "summary": "11월 3~6일 뭄바이에서 열리는 Devcon 8의 학생 티켓이 ETH 결제 시 49달러부터로 공개됐고, DeFi Security Summit이 11월 3일 행사장 내 커뮤니티 서밋으로 열린다.",
-              "why": "인도 개최와 저가 학생 티켓은 차세대 개발자 유입이라는 Devcon의 전략적 목표를 보여준다.",
-              "url": "https://x.com/ethereum/status/2105310558048424311",
-              "source": "@ethereum",
-              "date": "2026-09-30"
-            },
-            {
-              "title": "Hunter Biden, Clarity Act 무산의 책임 공방",
-              "summary": "Hunter Biden이 Unchained 인터뷰에서 Clarity Act 무산의 최대 원인으로 행정부가 트럼프 일가 관련 윤리규정을 거부한 것을 지목했고, 향후 2년 내 통과는 매우 어렵다고 전망했다. 미국 시장구조 입법의 교착이 길어질수록 토큰화·디파이 규제는 SEC·CFTC의 개별 조치 중심으로 굴러가게 된다.",
-              "why": "포괄 입법 부재는 이더리움 생태계 규제가 FAQ와 등록 승인 같은 기관 재량에 계속 의존한다는 뜻이다.",
-              "url": "https://x.com/laurashin/status/2105455614453534811",
-              "source": "@laurashin",
-              "date": "2026-10-01"
-            }
-          ]
-        }
-      ],
-      "coverImage": "/assets/digests/2026-10-02.png?v=33934605",
-      "coverWebp": "/assets/digests/2026-10-02.webp?v=33934605",
-      "telegramMessageId": 1636
     }
   ]
 }
